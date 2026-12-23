@@ -125,9 +125,9 @@ public:
 
 export interface Trace2262Visual {
   s: string;
-  r: number; // -1 before loop, n after loop
+  r: number;
   ch: string | null;
-  p: number | null; // previous occurrence of ch, or -1 if first time, null when inactive
+  p: number | null;
   delta: number | null;
   ending: number;
   total: number;
@@ -161,13 +161,13 @@ export function generateTrace2262(rawInput: string): Trace2262Step[] {
   steps.push({
     debug: {
       stage: 'ENTRY',
-      stageLabel: 'INPUT · ENTRY',
+      stageLabel: '入口',
       lineKey: 'entry',
-      inlay: `s = "${s}" (len = ${s.length})`,
-      caption: `进入 appealSum("${s}")，准备按右端点 r 从左到右递推所有子串引力。`,
+      inlay: `s = "${s}"`,
+      caption: `传入字符串 "${s}"，从左到右按右端点 $r$ 递推所有子串的引力总和。`,
       vars: [
-        { name: 's', value: `"${s}"`, changed: true, tone: 'sky' },
-        { name: 'len(s)', value: String(s.length) },
+        { name: 's', value: `"${s}"`, changed: true },
+        { name: 'n', value: String(s.length) },
       ],
     },
     visual: {
@@ -190,12 +190,12 @@ export function generateTrace2262(rawInput: string): Trace2262Step[] {
   steps.push({
     debug: {
       stage: 'INIT',
-      stageLabel: 'INIT',
+      stageLabel: '初始化',
       lineKey: 'init',
       inlay: 'last[*] = -1, ending = 0, total = 0',
-      caption: '初始化 26 槽位哨兵 last[*] = -1，并清零当前右端点和 ending 与总和 total。',
+      caption: '将 $26$ 个字母的上次出现位置全部置为哨兵 $-1$，清零 $\\text{ending}$ 与 $\\text{total}$。',
       vars: [
-        { name: 'last[*]', value: '-1', changed: true },
+        { name: 's', value: `"${s}"` },
         { name: 'ending', value: '0', changed: true },
         { name: 'total', value: '0', changed: true },
       ],
@@ -222,21 +222,20 @@ export function generateTrace2262(rawInput: string): Trace2262Step[] {
     const p = ch in lastMap ? lastMap[ch] : -1;
     const delta = r - p;
 
-    // Step: loop header / read p
     steps.push({
       debug: {
         stage: 'ITER',
-        stageLabel: `ITER · r=${r}`,
+        stageLabel: `r = ${r}`,
         lineKey: 'readP',
-        inlay: p >= 0 ? `s[${r}]='${ch}', p=${p} (冲突!)` : `s[${r}]='${ch}', p=-1 (首次出现)`,
+        inlay: p >= 0 ? `p = ${p} (与上次 '${ch}' 冲突)` : `p = -1 (首次出现 '${ch}')`,
         caption:
           p >= 0
-            ? `右端点 r=${r} 读到 '${ch}'，上次出现在 p=${p}：左端点 l ∈ [0..${p}] 已有 '${ch}'，本次 +0。`
-            : `右端点 r=${r} 读到 '${ch}'，此前未出现 (p=-1)：所有左端点 l ∈ [0..${r}] 均获益 +1。`,
+            ? `读到 $s[${r}] = \\text{'${ch}'}$，上次出现在 $p = ${p}$：左端点 $[0, ${p}]$ 已含该字符（$+0$）。`
+            : `读到 $s[${r}] = \\text{'${ch}'}$，首次出现（$p = -1$）：全部左端点 $[0, ${r}]$ 均获益 $+1$。`,
         vars: [
-          { name: 'r', value: String(r), changed: true, tone: 'sky' },
-          { name: 'ch', value: `'${ch}'`, changed: true, tone: 'sky' },
-          { name: 'p', value: String(p), changed: true, tone: p >= 0 ? 'pink' : 'sky' },
+          { name: 'r', value: String(r), changed: true },
+          { name: 'ch', value: `'${ch}'`, changed: true },
+          { name: 'p', value: String(p), changed: true },
           { name: 'ending', value: String(ending) },
           { name: 'total', value: String(total) },
         ],
@@ -257,20 +256,18 @@ export function generateTrace2262(rawInput: string): Trace2262Step[] {
       },
     });
 
-    // Step: ending += r - p
     ending += delta;
     steps.push({
       debug: {
         stage: 'ITER',
-        stageLabel: `ITER · r=${r}`,
+        stageLabel: `r = ${r}`,
         lineKey: 'addEnding',
-        inlay: `r - p = ${r} - (${p}) = +${delta} → ending = ${ending}`,
-        caption: `左端点落在 (${p}..${r}] 的 ${delta} 个子串各新增 1 点引力，ending 升至 ${ending}。`,
+        inlay: `ending = ${ending} (+${delta})`,
+        caption: `左端点落在 $(${p}, ${r}]$ 的 ${delta} 个子串各新增 $1$ 点引力，$\\text{ending}$ 增至 ${ending}。`,
         vars: [
           { name: 'r', value: String(r) },
-          { name: 'p', value: String(p), tone: p >= 0 ? 'pink' : 'neutral' },
-          { name: 'r - p', value: `+${delta}`, changed: true, tone: 'sky' },
-          { name: 'ending', value: String(ending), changed: true, tone: 'sky' },
+          { name: 'p', value: String(p) },
+          { name: 'ending', value: String(ending), changed: true },
           { name: 'total', value: String(total) },
         ],
       },
@@ -290,19 +287,18 @@ export function generateTrace2262(rawInput: string): Trace2262Step[] {
       },
     });
 
-    // Step: total += ending
     total += ending;
     steps.push({
       debug: {
         stage: 'ITER',
-        stageLabel: `ITER · r=${r}`,
+        stageLabel: `r = ${r}`,
         lineKey: 'addTotal',
-        inlay: `total += ${ending} → ${total}`,
-        caption: `将以 r=${r} 结尾的引力和 ${ending} 并入总答案，total 累加为 ${total}。`,
+        inlay: `total = ${total}`,
+        caption: `将以 $r = ${r}$ 结尾的引力和 ${ending} 并入总答案，$\\text{total}$ 更新为 ${total}。`,
         vars: [
           { name: 'r', value: String(r) },
           { name: 'ending', value: String(ending) },
-          { name: 'total', value: String(total), changed: true, tone: 'emerald' },
+          { name: 'total', value: String(total), changed: true },
         ],
       },
       visual: {
@@ -321,18 +317,17 @@ export function generateTrace2262(rawInput: string): Trace2262Step[] {
       },
     });
 
-    // Step: last[slot] = r
     lastMap[ch] = r;
     steps.push({
       debug: {
         stage: 'ITER',
-        stageLabel: `ITER · r=${r}`,
+        stageLabel: `r = ${r}`,
         lineKey: 'setLast',
         inlay: `last['${ch}'] = ${r}`,
-        caption: `更新字符 '${ch}' 的最近出现位置为 ${r}，供后续右端点判定碰撞边界。`,
+        caption: `记录字符 '${ch}' 的最新下标为 ${r}，供后续右端点判定碰撞边界。`,
         vars: [
           { name: 'r', value: String(r) },
-          { name: `last['${ch}']`, value: String(r), changed: true, tone: 'sky' },
+          { name: `last['${ch}']`, value: String(r), changed: true },
           { name: 'ending', value: String(ending) },
           { name: 'total', value: String(total) },
         ],
@@ -358,14 +353,14 @@ export function generateTrace2262(rawInput: string): Trace2262Step[] {
   steps.push({
     debug: {
       stage: 'RETURN',
-      stageLabel: 'OUTPUT · RETURN',
+      stageLabel: '返回',
       lineKey: 'return',
       inlay: `return ${total}`,
-      caption: `扫描完所有 ${s.length} 个右端点，返回字符串 "${s}" 的总引力 ${total}。`,
+      caption: `扫描完所有右端点，返回字符串 "${s}" 的总引力 ${total}。`,
       vars: [
         { name: 's', value: `"${s}"` },
         { name: 'ending', value: String(ending) },
-        { name: 'total', value: String(total), changed: true, tone: 'emerald' },
+        { name: 'total', value: String(total), changed: true },
       ],
       returnValue: String(total),
     },

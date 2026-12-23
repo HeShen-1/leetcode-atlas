@@ -5,7 +5,6 @@ import {
   Download,
   Upload,
   Shuffle,
-  Sparkles,
   Check,
   RotateCcw,
 } from 'lucide-react';
@@ -47,8 +46,8 @@ const NEXT_STATUS: Record<StudyStatus, StudyStatus> = {
 };
 
 const STATUS_LABEL: Record<StudyStatus, string> = {
-  unstarted: '未学（点击切换为已掌握）',
-  mastered: '已掌握（点击切换为待复习）',
+  unstarted: '未学（点击标记为已掌握）',
+  mastered: '已掌握（点击标记为待复习）',
   review: '待复习（点击重置为未学）',
 };
 
@@ -123,7 +122,7 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
     const res = importProgressJson(text);
     if (res.ok) {
       setProgress(loadProgress());
-      setImportFeedback(`已成功导入 ${res.count} 条本地学习记录。`);
+      setImportFeedback(`已导入 ${res.count} 条学习记录。`);
     } else {
       setImportFeedback(`导入失败：${res.error || '文件格式不正确'}`);
     }
@@ -158,21 +157,20 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
 
   return (
     <div>
-      {/* Quiet Filter Bar (Full-bleed 1px hairline band) */}
+      {/* Quiet Filter Bar */}
       <div
-        className="border-b px-5 sm:px-8 lg:px-10 py-4 space-y-3"
+        className="border-b px-5 sm:px-8 lg:px-10 py-4 space-y-3.5"
         style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Scope + Top Algorithm Tags */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
                 setScope('all');
                 setSelectedTag('');
               }}
-              className="rounded-full border px-3 py-1 text-xs font-medium cursor-pointer transition-colors"
+              className="type-meta rounded-full border px-3 py-1 font-medium cursor-pointer transition-colors"
               style={{
                 borderColor: scope === 'all' && !selectedTag ? 'var(--ink)' : 'var(--hairline)',
                 background: scope === 'all' && !selectedTag ? 'var(--ink)' : 'var(--canvas)',
@@ -188,15 +186,14 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                 setScope(scope === 'flagship' ? 'all' : 'flagship');
                 setSelectedTag('');
               }}
-              className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium cursor-pointer transition-colors"
+              className="type-meta rounded-full border px-3 py-1 font-medium cursor-pointer transition-colors"
               style={{
                 borderColor: scope === 'flagship' ? 'var(--sky-border)' : 'var(--hairline)',
                 background: scope === 'flagship' ? 'var(--sky-surface)' : 'var(--canvas)',
                 color: scope === 'flagship' ? 'var(--sky-ink)' : 'var(--body)',
               }}
             >
-              <Sparkles className="h-3 w-3" />
-              <span>标杆精讲 3</span>
+              标杆精讲 3
             </button>
 
             {topTags.slice(0, 6).map((t) => {
@@ -209,7 +206,7 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                     setScope('all');
                     setSelectedTag(active ? '' : t.name);
                   }}
-                  className="rounded-full border px-2.5 py-1 text-xs cursor-pointer transition-colors"
+                  className="type-meta rounded-full border px-3 py-1 cursor-pointer transition-colors"
                   style={{
                     borderColor: active ? 'var(--ink)' : 'var(--hairline)',
                     background: active ? 'var(--ink)' : 'var(--canvas)',
@@ -217,25 +214,23 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                   }}
                 >
                   {t.name}
-                  <span className="ml-1 font-mono text-[10px] opacity-70">{t.count}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Right: Inline Filter Input + Subtle Progress Dialog Trigger */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
                 style={{ color: 'var(--ghost)' }}
               />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="筛选题号 / 标题 / 思路..."
-                className="h-8 w-48 sm:w-56 rounded-full border pl-8 pr-3 text-xs outline-none focus:border-[var(--hairline-strong)]"
+                placeholder="筛选题号或关键词..."
+                className="type-meta h-8 w-48 sm:w-56 rounded-full border pl-8 pr-3 outline-none focus:border-[var(--hairline-strong)]"
                 style={{
                   borderColor: 'var(--hairline)',
                   background: 'var(--canvas)',
@@ -248,15 +243,15 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
               <DialogTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-mono tabular-nums cursor-pointer transition-colors"
+                  className="type-meta inline-flex h-8 items-center gap-1.5 rounded-full border px-3 font-mono tabular-nums cursor-pointer transition-colors"
                   style={{
                     borderColor: 'var(--hairline)',
                     background: 'var(--canvas)',
                     color: 'var(--body)',
                   }}
-                  title="查看掌握统计与导入导出"
+                  title="查看学习进度与导入导出"
                 >
-                  <SlidersHorizontal className="h-3 w-3" style={{ color: 'var(--muted)' }} />
+                  <SlidersHorizontal className="h-3.5 w-3.5" style={{ color: 'var(--muted)' }} />
                   <span>
                     {stats.mastered}/{stats.total}
                   </span>
@@ -264,12 +259,12 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
               </DialogTrigger>
 
               <DialogContent className="rounded-xl p-6 space-y-5">
-                <div className="space-y-1">
-                  <DialogTitle className="text-base font-semibold">
-                    本地学习进度与备份
+                <div className="space-y-1.5">
+                  <DialogTitle className="type-h2">
+                    本地学习进度
                   </DialogTitle>
-                  <DialogDescription className="text-xs" style={{ color: 'var(--muted)' }}>
-                    进度保存在浏览器 localStorage 中，无需账号，支持随时导出 JSON 备份或跨设备恢复。
+                  <DialogDescription className="type-meta" style={{ color: 'var(--muted)' }}>
+                    进度保存在本地浏览器中，支持随时导出 JSON 备份或恢复。
                   </DialogDescription>
                 </div>
 
@@ -277,31 +272,31 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                   className="grid grid-cols-3 divide-x border text-center"
                   style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
                 >
-                  <div className="py-3">
-                    <div className="font-mono text-lg font-bold tabular-nums" style={{ color: 'var(--emerald-ink)' }}>
+                  <div className="py-3.5">
+                    <div className="font-mono text-xl font-semibold tabular-nums" style={{ color: 'var(--emerald-ink)' }}>
                       {stats.mastered}
                     </div>
-                    <div className="text-[11px]" style={{ color: 'var(--muted)' }}>已掌握</div>
+                    <div className="type-meta" style={{ color: 'var(--muted)' }}>已掌握</div>
                   </div>
-                  <div className="py-3">
-                    <div className="font-mono text-lg font-bold tabular-nums" style={{ color: 'var(--diff-med-ink)' }}>
+                  <div className="py-3.5">
+                    <div className="font-mono text-xl font-semibold tabular-nums" style={{ color: 'var(--diff-med-ink)' }}>
                       {stats.review}
                     </div>
-                    <div className="text-[11px]" style={{ color: 'var(--muted)' }}>待复习</div>
+                    <div className="type-meta" style={{ color: 'var(--muted)' }}>待复习</div>
                   </div>
-                  <div className="py-3">
-                    <div className="font-mono text-lg font-bold tabular-nums" style={{ color: 'var(--ink)' }}>
+                  <div className="py-3.5">
+                    <div className="font-mono text-xl font-semibold tabular-nums" style={{ color: 'var(--ink)' }}>
                       {stats.total - stats.mastered - stats.review}
                     </div>
-                    <div className="text-[11px]" style={{ color: 'var(--muted)' }}>未开始</div>
+                    <div className="type-meta" style={{ color: 'var(--muted)' }}>未开始</div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleRandomReview}
-                    className="pill-primary px-3.5 py-2 text-xs cursor-pointer"
+                    className="pill-primary px-4 py-2 cursor-pointer"
                   >
                     <Shuffle className="h-3.5 w-3.5" />
                     <span>随机复习一题</span>
@@ -309,7 +304,7 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                   <button
                     type="button"
                     onClick={handleExport}
-                    className="pill-ghost px-3.5 py-2 text-xs cursor-pointer"
+                    className="pill-ghost px-4 py-2 cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>导出 JSON</span>
@@ -317,7 +312,7 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="pill-ghost px-3.5 py-2 text-xs cursor-pointer"
+                    className="pill-ghost px-4 py-2 cursor-pointer"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     <span>导入 JSON</span>
@@ -332,10 +327,7 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                 </div>
 
                 {importFeedback && (
-                  <p
-                    className="text-xs font-medium"
-                    style={{ color: 'var(--emerald-ink)' }}
-                  >
+                  <p className="type-meta font-medium" style={{ color: 'var(--emerald-ink)' }}>
                     {importFeedback}
                   </p>
                 )}
@@ -344,19 +336,17 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
           </div>
         </div>
 
-        {/* Secondary Micro-Row: Difficulty + Mastery Filter + Active Count */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-3">
+        {/* Difficulty + Mastery Filter Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 type-meta">
+          <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-1">
-              <span className="mr-1 text-[11px]" style={{ color: 'var(--ghost)' }}>
-                难度
-              </span>
+              <span className="mr-1" style={{ color: 'var(--muted)' }}>难度</span>
               {(['', '简单', '中等', '困难'] as const).map((d) => (
                 <button
                   key={d || 'all'}
                   type="button"
                   onClick={() => setDifficulty(d)}
-                  className="rounded px-2 py-0.5 text-xs cursor-pointer transition-colors"
+                  className="rounded px-2 py-0.5 cursor-pointer transition-colors"
                   style={{
                     background: difficulty === d ? 'var(--canvas)' : 'transparent',
                     color: difficulty === d ? 'var(--ink)' : 'var(--muted)',
@@ -366,19 +356,13 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                         : '1px solid transparent',
                   }}
                 >
-                  {d || '不限'}
+                  {d || '全部'}
                 </button>
               ))}
             </div>
 
-            <span className="hidden sm:inline" style={{ color: 'var(--hairline-strong)' }}>
-              |
-            </span>
-
             <div className="flex items-center gap-1">
-              <span className="mr-1 text-[11px]" style={{ color: 'var(--ghost)' }}>
-                状态
-              </span>
+              <span className="mr-1" style={{ color: 'var(--muted)' }}>状态</span>
               {(
                 [
                   ['all', '全部'],
@@ -391,7 +375,7 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                   key={k}
                   type="button"
                   onClick={() => setMasteryFilter(k)}
-                  className="rounded px-2 py-0.5 text-xs cursor-pointer transition-colors"
+                  className="rounded px-2 py-0.5 cursor-pointer transition-colors"
                   style={{
                     background: masteryFilter === k ? 'var(--canvas)' : 'transparent',
                     color: masteryFilter === k ? 'var(--ink)' : 'var(--muted)',
@@ -407,8 +391,8 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
             </div>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums" style={{ color: 'var(--muted)' }}>
-            <span>显示 {filtered.length} / {problems.length}</span>
+          <div className="flex items-center gap-3 font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
+            <span>{filtered.length} / {problems.length}</span>
             {hasActiveFilters && (
               <button
                 type="button"
@@ -416,40 +400,38 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                 className="inline-flex items-center gap-1 font-sans hover:underline cursor-pointer"
                 style={{ color: 'var(--sky-ink)' }}
               >
-                <RotateCcw className="h-3 w-3" />
-                <span>清除筛选</span>
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>重置</span>
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Pure Typographic Hairline Directory */}
+      {/* Uncluttered Typographic Directory: ID · Title · 1-Line Intuition · Difficulty · Mastery */}
       <div className="divide-y" style={{ borderColor: 'var(--hairline)' }}>
-        {/* Column Header Strip */}
         <div
-          className="hidden md:grid grid-cols-[64px_220px_minmax(0,1fr)_84px_56px_44px] items-center gap-4 px-5 sm:px-8 lg:px-10 py-2.5 text-[11px] font-mono uppercase tracking-wider"
-          style={{ color: 'var(--ghost)', background: 'var(--canvas)' }}
+          className="hidden md:grid grid-cols-[68px_240px_minmax(0,1fr)_56px_44px] items-center gap-5 px-5 sm:px-8 lg:px-10 py-3 type-meta"
+          style={{ color: 'var(--muted)', background: 'var(--canvas)' }}
         >
-          <span>ID</span>
+          <span>题号</span>
           <span>题目</span>
-          <span>一句话核心直觉</span>
-          <span className="text-right">交互版</span>
+          <span>核心直觉</span>
           <span className="text-right">难度</span>
           <span className="text-center">掌握</span>
         </div>
 
         {filtered.length === 0 ? (
           <div className="px-6 py-16 text-center space-y-3">
-            <p className="text-sm" style={{ color: 'var(--muted)' }}>
+            <p className="type-body" style={{ color: 'var(--muted)' }}>
               当前筛选条件下暂无匹配题目。
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="pill-ghost px-4 py-1.5 text-xs cursor-pointer"
+              className="pill-ghost px-4 py-1.5 cursor-pointer"
             >
-              重置全部筛选条件
+              重置筛选条件
             </button>
           </div>
         ) : (
@@ -459,71 +441,41 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
             return (
               <div
                 key={p.id}
-                className="group grid grid-cols-[54px_minmax(0,1fr)_auto] md:grid-cols-[64px_220px_minmax(0,1fr)_84px_56px_44px] items-center gap-3 md:gap-4 px-5 sm:px-8 lg:px-10 py-3.5 transition-colors hover:bg-[var(--canvas-soft)]"
+                className="group grid grid-cols-[56px_minmax(0,1fr)_auto] md:grid-cols-[68px_240px_minmax(0,1fr)_56px_44px] items-center gap-3 md:gap-5 px-5 sm:px-8 lg:px-10 py-4 transition-colors hover:bg-[var(--canvas-soft)]"
                 style={{ borderColor: 'var(--hairline)' }}
               >
-                {/* ID */}
                 <a
                   href={`/problems/${p.id}/`}
-                  className="font-mono text-xs tabular-nums no-underline"
-                  style={{ color: flagship ? 'var(--sky-ink)' : 'var(--ghost)' }}
+                  className="font-mono type-meta tabular-nums no-underline"
+                  style={{ color: flagship ? 'var(--sky-ink)' : 'var(--muted)' }}
                 >
                   #{p.id}
                 </a>
 
-                {/* Title */}
-                <a
-                  href={`/problems/${p.id}/`}
-                  className="min-w-0 no-underline"
-                >
+                <a href={`/problems/${p.id}/`} className="min-w-0 no-underline">
                   <div
-                    className="truncate text-sm font-medium group-hover:underline"
+                    className="truncate text-[15px] font-medium group-hover:underline"
                     style={{ color: 'var(--ink)' }}
                   >
                     {p.title}
                   </div>
                   <div
-                    className="mt-0.5 truncate text-xs md:hidden"
+                    className="mt-1 truncate type-meta md:hidden"
                     style={{ color: 'var(--muted)' }}
                   >
                     {p.insight}
                   </div>
                 </a>
 
-                {/* Concise 1-line Core Intuition (Desktop) */}
                 <a
                   href={`/problems/${p.id}/`}
-                  className="hidden md:block min-w-0 truncate text-[13px] no-underline"
+                  className="hidden md:block min-w-0 truncate text-[14px] no-underline"
                   style={{ color: 'var(--muted)' }}
                   title={p.insight}
                 >
                   {p.insight}
                 </a>
 
-                {/* Subtle v2 / legacy indicator */}
-                <div className="hidden md:flex justify-end">
-                  {flagship ? (
-                    <span
-                      className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
-                      style={{
-                        background: 'var(--sky-surface)',
-                        color: 'var(--sky-ink)',
-                      }}
-                    >
-                      v2 Debug
-                    </span>
-                  ) : p.hasDemo ? (
-                    <span className="font-mono text-[10px]" style={{ color: 'var(--ghost)' }}>
-                      v1 Demo
-                    </span>
-                  ) : (
-                    <span className="font-mono text-[10px]" style={{ color: 'var(--ghost)' }}>
-                      精讲
-                    </span>
-                  )}
-                </div>
-
-                {/* Difficulty Text */}
                 <div className="hidden md:block text-right">
                   <span
                     className={`diff-text ${
@@ -538,8 +490,7 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                   </span>
                 </div>
 
-                {/* Quiet Mastery Dot Toggle */}
-                <div className="flex items-center justify-end md:justify-center gap-2">
+                <div className="flex items-center justify-end md:justify-center gap-2.5">
                   <span
                     className={`md:hidden diff-text ${
                       p.difficulty === '简单'

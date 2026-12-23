@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import gsap from 'gsap';
 import { RotateCcw } from 'lucide-react';
 import JetBrainsDebugger from '../debugger/JetBrainsDebugger';
+import { MathText } from '../ui/Math';
 import type { HighlightedLanguageFile } from '../debugger/types';
 import {
   generateTrace1254,
@@ -25,11 +26,11 @@ export default function ClosedIslands1254Workbench({
   const trace = React.useMemo(() => generateTrace1254(grid), [grid]);
   const debugSteps = React.useMemo(() => trace.map((t) => t.debug), [trace]);
   const safeIdx = Math.min(stepIndex, Math.max(0, trace.length - 1));
-  const vis = trace[safeIdx].visual;
+  const current = trace[safeIdx];
+  const vis = current.visual;
 
   const gridRef = React.useRef<HTMLDivElement | null>(null);
 
-  // GSAP wavefront pulse on newly flooded cells
   React.useEffect(() => {
     if (!gridRef.current || vis.pulseCells.length === 0) return;
     const targets = vis.pulseCells
@@ -40,8 +41,8 @@ export default function ClosedIslands1254Workbench({
     if (targets.length === 0) return;
     gsap.fromTo(
       targets,
-      { scale: 0.84 },
-      { scale: 1, duration: 0.34, stagger: 0.03, ease: 'back.out(2.2)' }
+      { scale: 0.86 },
+      { scale: 1, duration: 0.32, stagger: 0.03, ease: 'back.out(2)', overwrite: 'auto' }
     );
   }, [safeIdx, vis.pulseCells]);
 
@@ -61,110 +62,92 @@ export default function ClosedIslands1254Workbench({
     setStepIndex(0);
   };
 
-  const finalAnswer = trace[trace.length - 1]?.visual.ans ?? 0;
-
   return (
-    <div className="space-y-4" data-workbench="1254">
-      {/* Presets & Interactive Edit Controls */}
-      <div
-        className="flex flex-wrap items-center justify-between gap-3 border px-4 py-3"
-        style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
-      >
-        <div className="flex flex-wrap items-center gap-1.5">
-          {PRESETS_1254.map((p) => {
-            const active = presetId === p.id;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => selectPreset(p.id)}
-                className="rounded-full border px-3 py-1 text-xs cursor-pointer transition-colors"
-                style={{
-                  borderColor: active ? 'var(--ink)' : 'var(--hairline)',
-                  background: active ? 'var(--ink)' : 'var(--canvas)',
-                  color: active ? 'var(--ink-inverse)' : 'var(--body)',
-                }}
-              >
-                {p.label}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => selectPreset(presetId)}
-            className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs cursor-pointer"
-            style={{
-              borderColor: 'var(--hairline)',
-              background: 'var(--canvas)',
-              color: 'var(--muted)',
-            }}
-            title="重置当前预设网格"
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span>重置</span>
-          </button>
-        </div>
-
-        <span className="text-xs" style={{ color: 'var(--muted)' }}>
-          点击任意格子切换 <strong style={{ color: 'var(--ink)' }}>0 陆地</strong> /{' '}
-          <strong style={{ color: 'var(--ink)' }}>1 水域</strong>（实时重算封闭岛 = {finalAnswer}）
-        </span>
-      </div>
-
-      {/* 2D Wavefront Grid Drafting Stage */}
-      <div
-        className="drafting-grid border p-5 sm:p-6 space-y-5"
-        style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
-      >
-        {/* Phase Legend & Live Counters */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3.5 text-xs">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-3 w-3 rounded-[3px] border"
-                style={{ background: 'var(--canvas)', borderColor: 'var(--hairline-strong)' }}
-              />
-              <span style={{ color: 'var(--body)' }}>0 待判陆地</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-3 w-3 rounded-[3px] border border-dashed"
-                style={{ background: 'var(--pink-surface)', borderColor: 'var(--pink-border)' }}
-              />
-              <span style={{ color: 'var(--pink-ink)' }}>触边陆地 · 排除</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-3 w-3 rounded-[3px] border"
-                style={{ background: 'var(--sky-surface)', borderColor: 'var(--sky-border)' }}
-              />
-              <span style={{ color: 'var(--sky-ink)' }}>波前扩散中</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-3 w-3 rounded-[3px] border"
-                style={{ background: 'var(--emerald-surface)', borderColor: 'var(--emerald-border)' }}
-              />
-              <span style={{ color: 'var(--emerald-ink)' }}>已确认封闭岛</span>
-            </span>
+    <div
+      className="grid grid-cols-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] gap-6 items-stretch"
+      data-workbench="1254"
+      data-split-stage="true"
+    >
+      {/* Left: Interactive 2D Grid + Controls + Narration */}
+      <div className="flex flex-col gap-4 min-w-0">
+        {/* Preset Selector & Edit Hint */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2.5"
+          style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PRESETS_1254.map((p) => {
+              const active = presetId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => selectPreset(p.id)}
+                  className="type-meta rounded-full border px-3 py-0.5 cursor-pointer transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--ink)' : 'var(--hairline)',
+                    background: active ? 'var(--ink)' : 'var(--canvas)',
+                    color: active ? 'var(--ink-inverse)' : 'var(--body)',
+                  }}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => selectPreset(presetId)}
+              className="type-meta inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 cursor-pointer"
+              style={{
+                borderColor: 'var(--hairline)',
+                background: 'var(--canvas)',
+                color: 'var(--muted)',
+              }}
+              title="重置当前网格"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>重置</span>
+            </button>
           </div>
 
-          <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-            <span
-              className="border px-2.5 py-1"
-              style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
-            >
-              <span style={{ color: 'var(--muted)' }}>触边排除 </span>
-              <strong style={{ color: 'var(--pink-ink)' }}>{vis.excludedCount}</strong>
-            </span>
-            <span
-              className="border px-2.5 py-1"
-              style={{
-                borderColor: vis.phase === 3 ? 'var(--emerald-border)' : 'var(--hairline)',
-                background: vis.phase === 3 ? 'var(--emerald-surface)' : 'var(--canvas)',
-              }}
-            >
-              <span style={{ color: 'var(--muted)' }}>封闭岛 ans = </span>
+          <span className="type-meta" style={{ color: 'var(--muted)' }}>
+            点击格子切换陆地 / 水域
+          </span>
+        </div>
+
+        {/* Interactive 2D Grid Stage */}
+        <div
+          className="drafting-grid flex flex-1 flex-col justify-between rounded-lg border p-5 space-y-5"
+          style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
+        >
+          {/* Legend + Live Island Counter */}
+          <div className="flex flex-wrap items-center justify-between gap-3 type-meta">
+            <div className="flex flex-wrap items-center gap-3.5">
+              <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--pink-ink)' }}>
+                <span
+                  className="h-2.5 w-2.5 rounded-[3px] border border-dashed"
+                  style={{ background: 'var(--pink-surface)', borderColor: 'var(--pink-border)' }}
+                />
+                触边排除
+              </span>
+              <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--sky-ink)' }}>
+                <span
+                  className="h-2.5 w-2.5 rounded-[3px] border"
+                  style={{ background: 'var(--sky-surface)', borderColor: 'var(--sky-border)' }}
+                />
+                波前扩散
+              </span>
+              <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--emerald-ink)' }}>
+                <span
+                  className="h-2.5 w-2.5 rounded-[3px] border"
+                  style={{ background: 'var(--emerald-surface)', borderColor: 'var(--emerald-border)' }}
+                />
+                封闭岛
+              </span>
+            </div>
+
+            <span className="font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
+              封闭岛 ={' '}
               <strong
                 style={{ color: 'var(--emerald-ink)' }}
                 data-counter="closed-islands"
@@ -173,142 +156,109 @@ export default function ClosedIslands1254Workbench({
               </strong>
             </span>
           </div>
-        </div>
 
-        {/* Interactive 2D Grid */}
-        <div className="overflow-x-auto py-1">
-          <div
-            ref={gridRef}
-            className="mx-auto grid gap-1.5 w-fit"
-            style={{
-              gridTemplateColumns: `repeat(${vis.n}, minmax(40px, 48px))`,
-            }}
-          >
-            {vis.states.map((row, r) =>
-              row.map((st, c) => {
-                const isBorder =
-                  r === 0 || r === vis.m - 1 || c === 0 || c === vis.n - 1;
-                const isCursor =
-                  vis.cursor !== null && vis.cursor[0] === r && vis.cursor[1] === c;
-                const islandId = vis.islandIds[r][c];
-                const rawVal = grid[r]?.[c] ?? 1;
+          {/* 2D Grid Cells */}
+          <div className="overflow-x-auto py-1">
+            <div
+              ref={gridRef}
+              className="mx-auto grid gap-1.5 w-fit"
+              style={{
+                gridTemplateColumns: `repeat(${vis.n}, minmax(38px, 46px))`,
+              }}
+            >
+              {vis.states.map((row, r) =>
+                row.map((st, c) => {
+                  const isCursor =
+                    vis.cursor !== null && vis.cursor[0] === r && vis.cursor[1] === c;
+                  const islandId = vis.islandIds[r][c];
+                  const rawVal = grid[r]?.[c] ?? 1;
 
-                let bg = 'var(--canvas-soft)';
-                let borderColor = 'var(--hairline)';
-                let borderStyle: React.CSSProperties['borderStyle'] = 'solid';
-                let textColor = 'var(--ghost)';
-                let label = '1';
+                  let bg = 'var(--canvas-soft)';
+                  let borderColor = 'var(--hairline)';
+                  let borderStyle: React.CSSProperties['borderStyle'] = 'solid';
+                  let textColor = 'var(--ghost)';
+                  let label = '1';
 
-                if (st === 'land') {
-                  bg = 'var(--canvas)';
-                  borderColor = 'var(--hairline-strong)';
-                  textColor = 'var(--ink)';
-                  label = '0';
-                } else if (st === 'border_flooded') {
-                  bg = 'var(--pink-surface)';
-                  borderColor = 'var(--pink-border)';
-                  borderStyle = 'dashed';
-                  textColor = 'var(--pink-ink)';
-                  label = '×';
-                } else if (st === 'closed_active') {
-                  bg = 'var(--sky-surface)';
-                  borderColor = 'var(--sky-border)';
-                  textColor = 'var(--sky-ink)';
-                  label = `#${islandId}`;
-                } else if (st === 'closed_done') {
-                  bg = 'var(--emerald-surface)';
-                  borderColor = 'var(--emerald-border)';
-                  textColor = 'var(--emerald-ink)';
-                  label = `#${islandId}`;
-                }
+                  if (st === 'land') {
+                    bg = 'var(--canvas)';
+                    borderColor = 'var(--hairline-strong)';
+                    textColor = 'var(--ink)';
+                    label = '0';
+                  } else if (st === 'border_flooded') {
+                    bg = 'var(--pink-surface)';
+                    borderColor = 'var(--pink-border)';
+                    borderStyle = 'dashed';
+                    textColor = 'var(--pink-ink)';
+                    label = '×';
+                  } else if (st === 'closed_active') {
+                    bg = 'var(--sky-surface)';
+                    borderColor = 'var(--sky-border)';
+                    textColor = 'var(--sky-ink)';
+                    label = `#${islandId}`;
+                  } else if (st === 'closed_done') {
+                    bg = 'var(--emerald-surface)';
+                    borderColor = 'var(--emerald-border)';
+                    textColor = 'var(--emerald-ink)';
+                    label = `#${islandId}`;
+                  }
 
-                return (
-                  <button
-                    key={`${r}-${c}`}
-                    type="button"
-                    data-cell={`${r}-${c}`}
-                    data-raw={rawVal}
-                    onClick={() => toggleCell(r, c)}
-                    title={`(${r}, ${c}) 当前输入值 ${rawVal === 0 ? '0 (陆地)' : '1 (水域)'}，点击切换`}
-                    className="relative flex h-11 sm:h-12 flex-col items-center justify-center rounded-[5px] border font-mono text-xs font-semibold cursor-pointer transition-colors"
-                    style={{
-                      background: bg,
-                      borderColor,
-                      borderStyle,
-                      color: textColor,
-                    }}
-                  >
-                    <span>{label}</span>
-                    <span
-                      className="text-[9px] font-normal tabular-nums leading-none mt-0.5"
-                      style={{ color: isBorder ? 'var(--muted)' : 'var(--ghost)', opacity: 0.7 }}
+                  return (
+                    <button
+                      key={`${r}-${c}`}
+                      type="button"
+                      data-cell={`${r}-${c}`}
+                      data-raw={rawVal}
+                      onClick={() => toggleCell(r, c)}
+                      title={`(${r}, ${c}) 点击切换`}
+                      className="relative flex h-11 items-center justify-center rounded-[5px] border font-mono text-[13px] font-semibold cursor-pointer transition-colors"
+                      style={{
+                        background: bg,
+                        borderColor,
+                        borderStyle,
+                        color: textColor,
+                      }}
                     >
-                      {r},{c}
-                    </span>
+                      <span>{label}</span>
 
-                    {/* Smooth Sliding Cursor Ring */}
-                    {isCursor && (
-                      <motion.span
-                        layoutId="grid-cursor-1254"
-                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                        className="pointer-events-none absolute -inset-[2px] rounded-[6px] border-2"
-                        style={{
-                          borderColor:
-                            vis.phase === 1 ? 'var(--pink-border)' : 'var(--sky-border)',
-                        }}
-                      />
-                    )}
-                  </button>
-                );
-              })
-            )}
+                      {isCursor && (
+                        <motion.span
+                          layoutId="grid-cursor-1254"
+                          transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                          className="pointer-events-none absolute -inset-[2px] rounded-[6px] border-2"
+                          style={{
+                            borderColor:
+                              vis.phase === 1 ? 'var(--pink-border)' : 'var(--sky-border)',
+                          }}
+                        />
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Live BFS Wavefront Queue Watch */}
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 border-t pt-3.5 text-xs font-mono"
-          style={{ borderColor: 'var(--hairline)' }}
-        >
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span style={{ color: 'var(--muted)' }}>wavefront queue:</span>
-            {vis.queue.length === 0 ? (
-              <span style={{ color: 'var(--ghost)' }}>[ ] (空闲)</span>
-            ) : (
-              vis.queue.slice(0, 8).map(([qr, qc], idx) => (
-                <span
-                  key={`${qr}-${qc}-${idx}`}
-                  className="rounded border px-1.5 py-0.5 text-[11px] tabular-nums"
-                  style={{
-                    borderColor:
-                      vis.phase === 1 ? 'var(--pink-border)' : 'var(--sky-border)',
-                    background:
-                      vis.phase === 1 ? 'var(--pink-surface)' : 'var(--sky-surface)',
-                    color: vis.phase === 1 ? 'var(--pink-ink)' : 'var(--sky-ink)',
-                  }}
-                >
-                  ({qr},{qc})
-                </span>
-              ))
-            )}
-            {vis.queue.length > 8 && (
-              <span style={{ color: 'var(--muted)' }}>+{vis.queue.length - 8}</span>
-            )}
+          {/* Single Crisp Narration Line */}
+          <div className="border-t pt-4" style={{ borderColor: 'var(--hairline)' }}>
+            <p
+              className="type-body !text-[14.5px] leading-relaxed"
+              data-step-narration="true"
+            >
+              <MathText text={current.debug.caption} />
+            </p>
           </div>
-          <span style={{ color: 'var(--ghost)' }}>
-            {vis.cursor ? `cursor (${vis.cursor[0]}, ${vis.cursor[1]})` : 'scan idle'}
-          </span>
         </div>
       </div>
 
-      {/* Synced JetBrains One Dark Pro Full-Lifecycle Debugger */}
-      <JetBrainsDebugger
-        files={files}
-        steps={debugSteps}
-        stepIndex={safeIdx}
-        onStepChange={setStepIndex}
-        title="1254 · closedIsland(grid)"
-      />
+      {/* Right: JetBrains New UI + One Dark Pro Full-Lifecycle Debugger */}
+      <div className="min-w-0">
+        <JetBrainsDebugger
+          files={files}
+          steps={debugSteps}
+          stepIndex={safeIdx}
+          onStepChange={setStepIndex}
+        />
+      </div>
     </div>
   );
 }

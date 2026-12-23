@@ -2,6 +2,7 @@ import * as React from 'react';
 import { motion } from 'motion/react';
 import gsap from 'gsap';
 import JetBrainsDebugger from '../debugger/JetBrainsDebugger';
+import { Math as KatexMath, MathText } from '../ui/Math';
 import type { HighlightedLanguageFile } from '../debugger/types';
 import {
   generateTrace2262,
@@ -23,28 +24,26 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
   const debugSteps = React.useMemo(() => trace.map((t) => t.debug), [trace]);
 
   const safeIdx = Math.min(stepIndex, Math.max(0, trace.length - 1));
-  const vis = trace[safeIdx].visual;
+  const current = trace[safeIdx];
+  const vis = current.visual;
 
-  // Refs for GSAP choreography (SVG Bézier collision arc, gained tile stagger, rolling counters)
   const arcPathRef = React.useRef<SVGPathElement | null>(null);
   const tilesRowRef = React.useRef<HTMLDivElement | null>(null);
   const endingValRef = React.useRef<HTMLSpanElement | null>(null);
   const totalValRef = React.useRef<HTMLSpanElement | null>(null);
   const counterState = React.useRef({ ending: 0, total: 0 });
 
-  // Reset step when input string changes
   const handleSelectInput = (val: string) => {
     setRawInput(val);
     setStepIndex(0);
   };
 
-  // GSAP: Rolling numbers for ending & total
   React.useEffect(() => {
     const obj = counterState.current;
     gsap.to(obj, {
       ending: vis.ending,
       total: vis.total,
-      duration: 0.32,
+      duration: 0.3,
       ease: 'power2.out',
       onUpdate: () => {
         if (endingValRef.current) {
@@ -57,7 +56,6 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
     });
   }, [vis.ending, vis.total]);
 
-  // GSAP: Dynamically draw Pink SVG Bézier collision arc p -> r
   React.useEffect(() => {
     const pathEl = arcPathRef.current;
     if (!pathEl || !vis.highlightArc || vis.p === null || vis.p < 0) return;
@@ -65,11 +63,10 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
     gsap.fromTo(
       pathEl,
       { strokeDasharray: len, strokeDashoffset: len, opacity: 0.35 },
-      { strokeDashoffset: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }
+      { strokeDashoffset: 0, opacity: 1, duration: 0.42, ease: 'power2.out' }
     );
   }, [safeIdx, vis.highlightArc, vis.p, vis.r]);
 
-  // GSAP: Stagger lift on gained range (p..r] tiles, reset others to y=0
   React.useEffect(() => {
     if (!tilesRowRef.current) return;
     const allTiles = tilesRowRef.current.querySelectorAll('[data-zone]');
@@ -91,9 +88,8 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
     }
   }, [safeIdx, vis.highlightGain]);
 
-  // SVG arc geometry over uniform slot coordinates
   const n = vis.s.length;
-  const tileW = 64;
+  const tileW = n <= 6 ? 62 : 52;
   const gap = 8;
   const totalW = n * tileW + Math.max(0, n - 1) * gap;
   const centerX = (idx: number) => idx * (tileW + gap) + tileW / 2;
@@ -103,7 +99,7 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
   const arcX1 = showArc && vis.p !== null ? centerX(vis.p) : 0;
   const arcX2 = showArc ? centerX(vis.r) : 0;
   const arcSpan = Math.abs(arcX2 - arcX1);
-  const arcPeakY = Math.max(8, 42 - Math.min(30, arcSpan * 0.12));
+  const arcPeakY = Math.max(10, 42 - Math.min(28, arcSpan * 0.12));
   const arcPathD = showArc
     ? `M ${arcX1} 52 Q ${(arcX1 + arcX2) / 2} ${arcPeakY} ${arcX2} 52`
     : '';
@@ -111,330 +107,318 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
   const seenChars = Object.keys(vis.lastMap).sort();
 
   return (
-    <div className="space-y-4" data-workbench="2262">
-      {/* Editable Input & Presets Bar */}
-      <div
-        className="flex flex-wrap items-center justify-between gap-3 border px-4 py-3"
-        style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <label
-            htmlFor="input-2262"
-            className="font-mono text-xs font-medium"
-            style={{ color: 'var(--muted)' }}
-          >
-            s =
-          </label>
-          <input
-            id="input-2262"
-            type="text"
-            value={rawInput}
-            maxLength={9}
-            onChange={(e) => handleSelectInput(e.target.value)}
-            placeholder="输入小写字母 (≤9位)"
-            className="w-36 rounded-md border px-2.5 py-1 font-mono text-sm outline-none focus:border-[var(--sky-border)]"
-            style={{
-              borderColor: 'var(--hairline-strong)',
-              background: 'var(--canvas)',
-              color: 'var(--ink)',
-            }}
-          />
-          <span className="text-[11px]" style={{ color: 'var(--ghost)' }}>
-            实时生效（仅 a-z，最多 9 位）
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {PRESETS.map((preset) => {
-            const active = sanitized === preset;
-            return (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => handleSelectInput(preset)}
-                className="rounded-full border px-2.5 py-0.5 font-mono text-xs cursor-pointer transition-colors"
-                style={{
-                  borderColor: active ? 'var(--ink)' : 'var(--hairline)',
-                  background: active ? 'var(--ink)' : 'var(--canvas)',
-                  color: active ? 'var(--ink-inverse)' : 'var(--body)',
-                }}
-              >
-                "{preset}"
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* GSAP Choreographed Drafting Stage */}
-      <div
-        className="drafting-grid border p-5 sm:p-6 space-y-5"
-        style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
-      >
-        {/* Top Counters & Formula Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 text-xs">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-2.5 w-2.5 rounded-sm border border-dashed"
-                style={{ background: 'var(--pink-surface)', borderColor: 'var(--pink-border)' }}
-              />
-              <span style={{ color: 'var(--pink-ink)' }}>[0..p] 已含 s[r] (+0 冲突区)</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                className="h-2.5 w-2.5 rounded-sm border"
-                style={{ background: 'var(--sky-surface)', borderColor: 'var(--sky-border)' }}
-              />
-              <span style={{ color: 'var(--sky-ink)' }}>(p..r] 新获引力 (+1 增益区)</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 font-mono tabular-nums">
-            <div
-              className="border px-3 py-1.5 text-xs"
-              style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
-            >
-              <span style={{ color: 'var(--muted)' }}>ending = </span>
-              <span
-                ref={endingValRef}
-                className="text-sm font-bold"
-                style={{ color: 'var(--sky-ink)' }}
-                data-counter="ending"
-              >
-                {vis.ending}
-              </span>
-            </div>
-            <div
-              className="border px-3 py-1.5 text-xs"
-              style={{
-                borderColor: vis.isReturn ? 'var(--emerald-border)' : 'var(--hairline)',
-                background: vis.isReturn ? 'var(--emerald-surface)' : 'var(--canvas)',
-              }}
-            >
-              <span style={{ color: 'var(--muted)' }}>total = </span>
-              <span
-                ref={totalValRef}
-                className="text-sm font-bold"
-                style={{ color: vis.isReturn ? 'var(--emerald-ink)' : 'var(--ink)' }}
-                data-counter="total"
-              >
-                {vis.total}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Character Strip + Dynamic Pink SVG Collision Arc */}
-        <div className="overflow-x-auto pb-2">
-          <div className="mx-auto" style={{ width: `${totalW}px` }}>
-            {/* SVG Collision Arc Layer */}
-            <svg
-              width={totalW}
-              height={58}
-              viewBox={`0 0 ${totalW} 58`}
-              className="block overflow-visible"
-              aria-hidden="true"
-            >
-              <defs>
-                <marker
-                  id="pink-arrow-2262"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pink-border)" />
-                </marker>
-              </defs>
-              {showArc && (
-                <>
-                  <path
-                    ref={arcPathRef}
-                    d={arcPathD}
-                    fill="none"
-                    stroke="var(--pink-border)"
-                    strokeWidth="2"
-                    strokeDasharray="4 3"
-                    markerEnd="url(#pink-arrow-2262)"
-                    data-collision-arc="true"
-                  />
-                  <text
-                    x={(arcX1 + arcX2) / 2}
-                    y={Math.max(12, arcPeakY - 4)}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fontFamily="JetBrains Mono, monospace"
-                    fill="var(--pink-ink)"
-                    fontWeight="600"
-                  >
-                    碰撞 p={vis.p} → r={vis.r}
-                  </text>
-                </>
-              )}
-            </svg>
-
-            {/* Character Tiles Row */}
-            <div ref={tilesRowRef} className="flex items-start" style={{ gap: `${gap}px` }}>
-              {vis.s.split('').map((char, idx) => {
-                const isActiveR = idx === vis.r;
-                const isPrevP = vis.p !== null && vis.p >= 0 && idx === vis.p && vis.r >= 0 && vis.r < n;
-                const inExcluded =
-                  vis.r >= 0 && vis.r < n && vis.p !== null && vis.p >= 0 && idx <= vis.p;
-                const inGained =
-                  vis.r >= 0 &&
-                  vis.r < n &&
-                  vis.p !== null &&
-                  idx > vis.p &&
-                  idx <= vis.r;
-                const isFuture = vis.r >= 0 && idx > vis.r;
-
-                let borderColor = 'var(--hairline)';
-                let bg = 'var(--canvas)';
-                let borderStyle: React.CSSProperties['borderStyle'] = 'solid';
-                let zoneTag: string | null = null;
-                let zoneColor = 'var(--ghost)';
-
-                if (inExcluded) {
-                  borderColor = 'var(--pink-border)';
-                  bg = 'var(--pink-surface)';
-                  borderStyle = 'dashed';
-                  zoneTag = '+0';
-                  zoneColor = 'var(--pink-ink)';
-                } else if (inGained) {
-                  borderColor = 'var(--sky-border)';
-                  bg = 'var(--sky-surface)';
-                  zoneTag = '+1';
-                  zoneColor = 'var(--sky-ink)';
-                } else if (vis.isReturn) {
-                  borderColor = 'var(--emerald-border)';
-                  bg = 'var(--emerald-surface)';
-                }
-
-                return (
-                  <div
-                    key={idx}
-                    className="relative flex flex-col items-center"
-                    style={{ width: `${tileW}px` }}
-                  >
-                    <div
-                      data-zone={inGained ? 'gained' : inExcluded ? 'excluded' : 'idle'}
-                      className="flex h-16 w-full flex-col items-center justify-center rounded-md border transition-colors"
-                      style={{
-                        borderColor,
-                        borderStyle,
-                        background: bg,
-                        opacity: isFuture ? 0.45 : 1,
-                      }}
-                    >
-                      <span
-                        className="font-mono text-lg font-bold leading-none"
-                        style={{ color: 'var(--ink)' }}
-                      >
-                        {char}
-                      </span>
-                      <span
-                        className="mt-1.5 font-mono text-[10px] tabular-nums"
-                        style={{ color: zoneTag ? zoneColor : 'var(--ghost)' }}
-                      >
-                        {zoneTag ? `l=${idx} ${zoneTag}` : `[${idx}]`}
-                      </span>
-                    </div>
-
-                    {/* Pointer Label Row */}
-                    <div className="mt-2 h-5 flex items-center justify-center">
-                      {isActiveR && (
-                        <motion.span
-                          layoutId="appeal-r-cursor"
-                          transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                          className="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold"
-                          style={{ background: 'var(--sky-border)', color: '#ffffff' }}
-                        >
-                          r={idx}
-                        </motion.span>
-                      )}
-                      {!isActiveR && isPrevP && (
-                        <span
-                          className="rounded-full border border-dashed px-1.5 py-0.5 font-mono text-[10px] font-semibold"
-                          style={{
-                            borderColor: 'var(--pink-border)',
-                            color: 'var(--pink-ink)',
-                            background: 'var(--pink-surface)',
-                          }}
-                        >
-                          p={idx}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Live last[ch] Table Chips */}
+    <div
+      className="grid grid-cols-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] gap-6 items-stretch"
+      data-workbench="2262"
+      data-split-stage="true"
+    >
+      {/* Left: Input Controls + Animation Stage + 1-Line Step Narration */}
+      <div className="flex flex-col gap-4 min-w-0">
+        {/* Compact Editable Input & Presets */}
         <div
-          className="flex flex-wrap items-center justify-between gap-3 border-t pt-3.5 text-xs"
-          style={{ borderColor: 'var(--hairline)' }}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2.5"
+          style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
         >
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[11px] mr-1" style={{ color: 'var(--muted)' }}>
-              last[ch]:
-            </span>
-            {seenChars.length === 0 ? (
-              <span className="font-mono text-[11px]" style={{ color: 'var(--ghost)' }}>
-                全部字符均为初始哨兵 -1
-              </span>
-            ) : (
-              seenChars.map((ch) => {
-                const isUpdated = vis.updatedChar === ch;
-                const isCurrentRead = !isUpdated && vis.ch === ch;
-                return (
-                  <span
-                    key={ch}
-                    className="inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] tabular-nums transition-colors"
-                    style={{
-                      borderColor: isUpdated
-                        ? 'var(--sky-border)'
-                        : isCurrentRead
-                          ? 'var(--pink-border)'
-                          : 'var(--hairline)',
-                      background: isUpdated
-                        ? 'var(--sky-surface)'
-                        : isCurrentRead
-                          ? 'var(--pink-surface)'
-                          : 'var(--canvas-soft)',
-                      color: 'var(--ink)',
-                    }}
-                  >
-                    <span style={{ color: 'var(--muted)' }}>'{ch}'</span>
-                    <span>→</span>
-                    <span className="font-semibold">{vis.lastMap[ch]}</span>
-                  </span>
-                );
-              })
-            )}
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="input-2262"
+              className="type-meta font-mono"
+              style={{ color: 'var(--muted)' }}
+            >
+              s =
+            </label>
+            <input
+              id="input-2262"
+              type="text"
+              value={rawInput}
+              maxLength={9}
+              onChange={(e) => handleSelectInput(e.target.value)}
+              placeholder="输入小写字母"
+              className="w-32 rounded-md border px-2.5 py-1 font-mono text-[13.5px] outline-none focus:border-[var(--sky-border)]"
+              style={{
+                borderColor: 'var(--hairline-strong)',
+                background: 'var(--canvas)',
+                color: 'var(--ink)',
+              }}
+            />
           </div>
 
-          {vis.delta !== null && !vis.isReturn && (
-            <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--sky-ink)' }}>
-              本步增量 r - p = {vis.r} - ({vis.p}) = +{vis.delta}
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PRESETS.map((preset) => {
+              const active = sanitized === preset;
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => handleSelectInput(preset)}
+                  className="type-meta rounded-full border px-2.5 py-0.5 font-mono cursor-pointer transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--ink)' : 'var(--hairline)',
+                    background: active ? 'var(--ink)' : 'var(--canvas)',
+                    color: active ? 'var(--ink-inverse)' : 'var(--body)',
+                  }}
+                >
+                  "{preset}"
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Main Animation Canvas */}
+        <div
+          className="drafting-grid flex flex-1 flex-col justify-between rounded-lg border p-5 space-y-5"
+          style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
+        >
+          {/* Legend + Rolling Counters */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4 type-meta">
+              <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--pink-ink)' }}>
+                <span
+                  className="h-2.5 w-2.5 rounded-sm border border-dashed"
+                  style={{ background: 'var(--pink-surface)', borderColor: 'var(--pink-border)' }}
+                />
+                <KatexMath tex="[0, p]" /> 冲突 <KatexMath tex="+0" />
+              </span>
+              <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--sky-ink)' }}>
+                <span
+                  className="h-2.5 w-2.5 rounded-sm border"
+                  style={{ background: 'var(--sky-surface)', borderColor: 'var(--sky-border)' }}
+                />
+                <KatexMath tex="(p, r]" /> 增益 <KatexMath tex="+1" />
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 font-mono type-meta tabular-nums">
+              <span style={{ color: 'var(--muted)' }}>
+                ending ={' '}
+                <strong
+                  ref={endingValRef}
+                  style={{ color: 'var(--sky-ink)' }}
+                  data-counter="ending"
+                >
+                  {vis.ending}
+                </strong>
+              </span>
+              <span style={{ color: 'var(--hairline-strong)' }}>·</span>
+              <span style={{ color: 'var(--muted)' }}>
+                total ={' '}
+                <strong
+                  ref={totalValRef}
+                  style={{ color: vis.isReturn ? 'var(--emerald-ink)' : 'var(--ink)' }}
+                  data-counter="total"
+                >
+                  {vis.total}
+                </strong>
+              </span>
+            </div>
+          </div>
+
+          {/* Character Strip + Dynamic Pink SVG Collision Arc */}
+          <div className="overflow-x-auto py-2">
+            <div className="mx-auto" style={{ width: `${totalW}px` }}>
+              <svg
+                width={totalW}
+                height={58}
+                viewBox={`0 0 ${totalW} 58`}
+                className="block overflow-visible"
+                aria-hidden="true"
+              >
+                <defs>
+                  <marker
+                    id="pink-arrow-2262"
+                    viewBox="0 0 10 10"
+                    refX="8"
+                    refY="5"
+                    markerWidth="6"
+                    markerHeight="6"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--pink-border)" />
+                  </marker>
+                </defs>
+                {showArc && (
+                  <>
+                    <path
+                      ref={arcPathRef}
+                      d={arcPathD}
+                      fill="none"
+                      stroke="var(--pink-border)"
+                      strokeWidth="2"
+                      strokeDasharray="4 3"
+                      markerEnd="url(#pink-arrow-2262)"
+                      data-collision-arc="true"
+                    />
+                    <text
+                      x={(arcX1 + arcX2) / 2}
+                      y={Math.max(14, arcPeakY - 4)}
+                      textAnchor="middle"
+                      fontSize="12"
+                      fontFamily="JetBrains Mono, monospace"
+                      fill="var(--pink-ink)"
+                      fontWeight="500"
+                    >
+                      p={vis.p} → r={vis.r}
+                    </text>
+                  </>
+                )}
+              </svg>
+
+              <div ref={tilesRowRef} className="flex items-start" style={{ gap: `${gap}px` }}>
+                {vis.s.split('').map((char, idx) => {
+                  const isActiveR = idx === vis.r;
+                  const isPrevP =
+                    vis.p !== null && vis.p >= 0 && idx === vis.p && vis.r >= 0 && vis.r < n;
+                  const inExcluded =
+                    vis.r >= 0 && vis.r < n && vis.p !== null && vis.p >= 0 && idx <= vis.p;
+                  const inGained =
+                    vis.r >= 0 &&
+                    vis.r < n &&
+                    vis.p !== null &&
+                    idx > vis.p &&
+                    idx <= vis.r;
+                  const isFuture = vis.r >= 0 && idx > vis.r;
+
+                  let borderColor = 'var(--hairline)';
+                  let bg = 'var(--canvas)';
+                  let borderStyle: React.CSSProperties['borderStyle'] = 'solid';
+                  let zoneTag: string | null = null;
+                  let zoneColor = 'var(--ghost)';
+
+                  if (inExcluded) {
+                    borderColor = 'var(--pink-border)';
+                    bg = 'var(--pink-surface)';
+                    borderStyle = 'dashed';
+                    zoneTag = '+0';
+                    zoneColor = 'var(--pink-ink)';
+                  } else if (inGained) {
+                    borderColor = 'var(--sky-border)';
+                    bg = 'var(--sky-surface)';
+                    zoneTag = '+1';
+                    zoneColor = 'var(--sky-ink)';
+                  } else if (vis.isReturn) {
+                    borderColor = 'var(--emerald-border)';
+                    bg = 'var(--emerald-surface)';
+                  }
+
+                  return (
+                    <div
+                      key={idx}
+                      className="relative flex flex-col items-center"
+                      style={{ width: `${tileW}px` }}
+                    >
+                      <div
+                        data-zone={inGained ? 'gained' : inExcluded ? 'excluded' : 'idle'}
+                        className="flex h-16 w-full flex-col items-center justify-center rounded-md border transition-colors"
+                        style={{
+                          borderColor,
+                          borderStyle,
+                          background: bg,
+                          opacity: isFuture ? 0.45 : 1,
+                        }}
+                      >
+                        <span
+                          className="font-mono text-lg font-semibold leading-none"
+                          style={{ color: 'var(--ink)' }}
+                        >
+                          {char}
+                        </span>
+                        <span
+                          className="mt-1.5 font-mono text-[12px] tabular-nums leading-none"
+                          style={{ color: zoneTag ? zoneColor : 'var(--ghost)' }}
+                        >
+                          {zoneTag ?? idx}
+                        </span>
+                      </div>
+
+                      <div className="mt-2 h-6 flex items-center justify-center">
+                        {isActiveR && (
+                          <motion.span
+                            layoutId="appeal-r-cursor"
+                            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                            className="rounded-full px-2 py-0.5 font-mono text-[12px] font-medium leading-none"
+                            style={{ background: 'var(--sky-border)', color: '#ffffff' }}
+                          >
+                            r={idx}
+                          </motion.span>
+                        )}
+                        {!isActiveR && isPrevP && (
+                          <span
+                            className="rounded-full border border-dashed px-1.5 py-0.5 font-mono text-[12px] font-medium leading-none"
+                            style={{
+                              borderColor: 'var(--pink-border)',
+                              color: 'var(--pink-ink)',
+                              background: 'var(--pink-surface)',
+                            }}
+                          >
+                            p={idx}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Live last[ch] + Single Narration Line */}
+          <div className="space-y-3 border-t pt-4" style={{ borderColor: 'var(--hairline)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-2 type-meta font-mono">
+              <div className="flex flex-wrap items-center gap-2">
+                <span style={{ color: 'var(--muted)' }}>last:</span>
+                {seenChars.length === 0 ? (
+                  <span style={{ color: 'var(--ghost)' }}>全部为 -1</span>
+                ) : (
+                  seenChars.map((ch) => {
+                    const isUpdated = vis.updatedChar === ch;
+                    const isCurrentRead = !isUpdated && vis.ch === ch;
+                    return (
+                      <span
+                        key={ch}
+                        className="tabular-nums"
+                        style={{
+                          color: isUpdated
+                            ? 'var(--sky-ink)'
+                            : isCurrentRead
+                              ? 'var(--pink-ink)'
+                              : 'var(--body)',
+                          fontWeight: isUpdated || isCurrentRead ? 600 : 400,
+                        }}
+                      >
+                        '{ch}'→{vis.lastMap[ch]}
+                      </span>
+                    );
+                  })
+                )}
+              </div>
+
+              {vis.delta !== null && !vis.isReturn && (
+                <span style={{ color: 'var(--sky-ink)' }}>
+                  <KatexMath tex={`r - p = ${vis.r} - (${vis.p}) = +${vis.delta}`} />
+                </span>
+              )}
+            </div>
+
+            <p
+              className="type-body !text-[14.5px] leading-relaxed"
+              data-step-narration="true"
+            >
+              <MathText text={current.debug.caption} />
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Synced JetBrains One Dark Pro Full-Lifecycle Debugger */}
-      <JetBrainsDebugger
-        files={files}
-        steps={debugSteps}
-        stepIndex={safeIdx}
-        onStepChange={setStepIndex}
-        title="2262 · appealSum(s)"
-      />
+      {/* Right: JetBrains New UI + One Dark Pro Full-Lifecycle Debugger */}
+      <div className="min-w-0">
+        <JetBrainsDebugger
+          files={files}
+          steps={debugSteps}
+          stepIndex={safeIdx}
+          onStepChange={setStepIndex}
+        />
+      </div>
     </div>
   );
 }

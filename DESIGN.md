@@ -83,9 +83,15 @@ Always rendered in authentic One Dark Pro regardless of page light/dark mode, an
 
 Zero external CDN font requests. All font faces are bundled locally via `@fontsource` and `katex`:
 
-- **Sans UI & Editorial**: `Inter`, `"PingFang SC"`, `"Hiragino Sans GB"`, `"Noto Sans SC"`, system-ui, sans-serif.
-- **Monospace / Code / Indices**: `"JetBrains Mono"`, ui-monospace, SFMono-Regular, Menlo, monospace.
-- **Math**: Local `katex` CSS + bundled `.woff2` fonts.
+- **Sans UI & Editorial**: `"Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`.
+- **Monospace / Code / Indices**: `"JetBrains Mono"`, ui-monospace, SFMono-Regular, Menlo, monospace (`font-variant-ligatures: contextual`).
+- **Math**: Local `katex` CSS + bundled `.woff2` fonts via `<Math />` and `<MathText />` everywhere.
+- **Strict 4-Step Typographic Scale**:
+  - Page `h1`: `32px` (`26px` mobile), weight `600`, line-height `1.25`, tracking `-0.025em`.
+  - Section `h2` / Ladder headings: `18px`, weight `600`, line-height `1.4`.
+  - Body prose: `15.5px`–`16px`, line-height `1.8`.
+  - Meta / buttons / labels: unified `13px` (zero cramped sub-12px micro text).
+  - Code (`JetBrains Mono`): `13.5px`, line-height `1.8`.
 - **Numeric Tabular Alignment**: `font-variant-numeric: tabular-nums` on all problem IDs, indices, DP cells, step counters, and complexity readouts.
 
 ---
@@ -93,14 +99,9 @@ Zero external CDN font requests. All font faces are bundled locally via `@fontso
 ## 4. Layout & Structural Primitives
 
 1. **Drafting Margin Rails (`DraftingLayout.astro`)**:
-   - Centered max-width container (`max-w-[1200px]`) flanked on `xl+` viewports by `32px` diagonal-hatched vertical margin rails (`repeating-linear-gradient(315deg, ...)`).
-   - Full-bleed `1px solid var(--hairline)` section separators spanning edge-to-edge.
-2. **Whisper-Quiet Topbar (`h-14`)**:
-   - Left: Minimalist `LeetCode Atlas` wordmark + geometric rail mark.
-   - Center/Right: `题库`, `算法模型`, `标杆精讲`, `⌘K / /` Command Palette button, and Light/Dark Graphite toggle.
-3. **Pure Black Pill Actions**:
-   - Primary actions use `rounded-full bg-[var(--ink)] text-[var(--ink-inverse)]` with crisp `1px` ghost/outline secondary buttons.
-4. **Progressive Scroll-Reveal Thinking Ladder (`01 → 04`)**:
-   - Flagship problem pages unfold automatically as the reader scrolls along a vertical drafting timeline rail (`motion/react` `whileInView`). Zero click-to-unlock friction.
-5. **JetBrains Full-Lifecycle Debugger**:
-   - Synchronized step-by-step trace covering `INPUT · ENTRY → INIT → ITER/PHASE → OUTPUT · RETURN`, inline JetBrains inlay hints, Radix Slider scrubber, speed control (`0.5× / 1× / 2×`), keyboard controls (`← / → / Space`), and a live Variables & Watch drawer highlighting mutated variables on the exact line of change.
+   - Wide container (`max-w-[1384px]`) flanked on `xl+` viewports by `32px` diagonal-hatched vertical margin rails (`repeating-linear-gradient(315deg, ...)`), giving `1320px` inner width.
+   - Editorial headers, `01 → 03` thinking ladder, and post-workbench notes stay in a calm centered `max-w-3xl` reading column.
+2. **Stage 04 Left-Right Split-Screen Breakout**:
+   - Scrolling down into Stage 04 expands smoothly from `max-w-3xl` to `max-w-[1320px]` (`lg:grid-cols-12`): Left 6 cols = interactive animation stage + input controls + 1-line narration; Right 6 cols = JetBrains New UI + One Dark Pro debugger aligned side-by-side.
+3. **JetBrains New UI + One Dark Pro Code Blocks**:
+   - Single `40px` `#21252b` header bar with clean filename tabs (`2px solid #61afef` active underline) and monochrome Lucide icon controls, spacious `13.5px / 1.8` `#282c34` editor, active-line ghost inlay comment only, thin Radix Slider scrubber, and a single monospace variable row.

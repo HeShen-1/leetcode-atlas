@@ -5,17 +5,17 @@ export const CODE_SPECS_1254: LanguageSourceSpec[] = [
     lang: 'go',
     filename: 'solution.go',
     badge: 'GO',
-    breakpoints: [7, 17, 23, 28],
+    breakpoints: [7, 19, 26, 29],
     lineMap: {
       entry: 1,
       init: 2,
-      p1Scan: 15,
-      p1FloodStart: 17,
+      p1Scan: 16,
+      p1FloodStart: 19,
       p1FloodStep: 7,
-      p2Scan: 21,
-      p2Count: 23,
+      p2Scan: 24,
+      p2Count: 26,
       p2FloodStep: 7,
-      return: 28,
+      return: 29,
     },
     code: `func closedIsland(grid [][]int) int {
     m, n := len(grid), len(grid[0])
@@ -93,17 +93,17 @@ export const CODE_SPECS_1254: LanguageSourceSpec[] = [
     lang: 'cpp',
     filename: 'solution.cpp',
     badge: 'C++',
-    breakpoints: [9, 19, 25, 29],
+    breakpoints: [9, 21, 25, 26],
     lineMap: {
       entry: 3,
       init: 4,
-      p1Scan: 17,
-      p1FloodStart: 19,
+      p1Scan: 19,
+      p1FloodStart: 21,
       p1FloodStep: 9,
-      p2Scan: 22,
+      p2Scan: 23,
       p2Count: 25,
       p2FloodStep: 9,
-      return: 29,
+      return: 26,
     },
     code: `class Solution {
 public:
@@ -138,17 +138,17 @@ public:
     lang: 'java',
     filename: 'Solution.java',
     badge: 'JAVA',
-    breakpoints: [8, 17, 22, 26],
+    breakpoints: [8, 15, 20, 26],
     lineMap: {
       entry: 2,
       init: 3,
-      p1Scan: 15,
-      p1FloodStart: 17,
-      p1FloodStep: 8,
-      p2Scan: 20,
-      p2Count: 22,
-      p2FloodStep: 8,
-      return: 26,
+      p1Scan: 5,
+      p1FloodStart: 8,
+      p1FloodStep: 26,
+      p2Scan: 12,
+      p2Count: 15,
+      p2FloodStep: 26,
+      return: 20,
     },
     code: `class Solution {
     public int closedIsland(int[][] grid) {
@@ -188,59 +188,16 @@ public:
   },
 ];
 
-// Fix Java lineMap to match exact lines above
-CODE_SPECS_1254[3].lineMap = {
-  entry: 2,
-  init: 3,
-  p1Scan: 5,
-  p1FloodStart: 8,
-  p1FloodStep: 26,
-  p2Scan: 12,
-  p2Count: 15,
-  p2FloodStep: 26,
-  return: 20,
-};
-CODE_SPECS_1254[3].breakpoints = [8, 15, 20, 26];
-
-// Also fix Go & C++ exact lines
-CODE_SPECS_1254[0].lineMap = {
-  entry: 1,
-  init: 2,
-  p1Scan: 16,
-  p1FloodStart: 19,
-  p1FloodStep: 7,
-  p2Scan: 24,
-  p2Count: 26,
-  p2FloodStep: 7,
-  return: 29,
-};
-CODE_SPECS_1254[0].breakpoints = [7, 19, 26, 29];
-
-CODE_SPECS_1254[2].lineMap = {
-  entry: 3,
-  init: 4,
-  p1Scan: 19,
-  p1FloodStart: 21,
-  p1FloodStep: 9,
-  p2Scan: 23,
-  p2Count: 25,
-  p2FloodStep: 9,
-  return: 26,
-};
-CODE_SPECS_1254[2].breakpoints = [9, 21, 25, 26];
-
 export interface GridPreset1254 {
   id: string;
   label: string;
-  desc: string;
   grid: number[][];
 }
 
 export const PRESETS_1254: GridPreset1254[] = [
   {
     id: 'ex1',
-    label: '示例 1 (5×8)',
-    desc: '经典两岛 + 右侧贴边长条',
+    label: '示例 1',
     grid: [
       [1, 1, 1, 1, 1, 1, 1, 0],
       [1, 0, 0, 0, 0, 1, 1, 0],
@@ -251,8 +208,7 @@ export const PRESETS_1254: GridPreset1254[] = [
   },
   {
     id: 'ex2',
-    label: '示例 2 (3×5)',
-    desc: '四角贴边排除，仅中心 1 岛',
+    label: '示例 2',
     grid: [
       [0, 0, 1, 0, 0],
       [0, 1, 0, 1, 0],
@@ -261,8 +217,7 @@ export const PRESETS_1254: GridPreset1254[] = [
   },
   {
     id: 'custom',
-    label: '双岛对照 (5×6)',
-    desc: '2 处触边陆地 + 2 座封闭岛',
+    label: '双岛对照',
     grid: [
       [1, 1, 1, 1, 1, 0],
       [1, 0, 0, 1, 1, 0],
@@ -279,11 +234,11 @@ export interface Trace1254Visual {
   m: number;
   n: number;
   states: CellVisualState[][];
-  islandIds: number[][]; // 0 if not part of a closed island
+  islandIds: number[][];
   cursor: [number, number] | null;
   pulseCells: [number, number][];
   queue: [number, number][];
-  phase: 0 | 1 | 2 | 3; // 0=init, 1=border flood, 2=closed discovery, 3=return
+  phase: 0 | 1 | 2 | 3;
   ans: number;
   excludedCount: number;
 }
@@ -320,21 +275,20 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
     q.length === 0
       ? '[]'
       : `[${q
-          .slice(0, 4)
+          .slice(0, 3)
           .map(([r, c]) => `(${r},${c})`)
-          .join(', ')}${q.length > 4 ? `, +${q.length - 4}` : ''}]`;
+          .join(', ')}${q.length > 3 ? `, +${q.length - 3}` : ''}]`;
 
-  // 1. ENTRY
   steps.push({
     debug: {
       stage: 'ENTRY',
-      stageLabel: 'INPUT · ENTRY',
+      stageLabel: '入口',
       lineKey: 'entry',
-      inlay: `grid = ${m}×${n}`,
-      caption: `进入 closedIsland(grid)，网格尺寸 ${m}×${n}（0=陆地，1=水域）。`,
+      inlay: `m = ${m}, n = ${n}`,
+      caption: `读入 $${m} \\times ${n}$ 网格（$0$ 为陆地，$1$ 为水域），准备分两阶段洪泛。`,
       vars: [
-        { name: 'm', value: String(m), changed: true, tone: 'sky' },
-        { name: 'n', value: String(n), changed: true, tone: 'sky' },
+        { name: 'm', value: String(m), changed: true },
+        { name: 'n', value: String(n), changed: true },
       ],
     },
     visual: {
@@ -351,17 +305,15 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
     },
   });
 
-  // 2. INIT
   steps.push({
     debug: {
       stage: 'INIT',
-      stageLabel: 'PHASE 1 · 边界扫描',
+      stageLabel: '第一阶段',
       lineKey: 'p1Scan',
-      inlay: `扫描四条边 (0 / ${m - 1} 行, 0 / ${n - 1} 列)`,
-      caption: '第 1 阶段：巡检四条边界上的陆地 (0)，凡触边连通块必不封闭，优先洪泛排除。',
+      inlay: '扫描四条外边界',
+      caption: '第一阶段：扫描矩阵四条边界上的陆地，优先淹没所有触边连通块。',
       vars: [
-        { name: 'phase', value: '1 (边界排除)', changed: true, tone: 'pink' },
-        { name: 'excluded', value: '0' },
+        { name: 'excluded', value: '0', changed: true },
         { name: 'ans', value: '0' },
       ],
     },
@@ -379,7 +331,6 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
     },
   });
 
-  // PHASE 1: Border flood-fill (BFS wave-by-wave for crisp wavefront visualization)
   for (let r = 0; r < m; r++) {
     for (let c = 0; c < n; c++) {
       const isBorder = r === 0 || r === m - 1 || c === 0 || c === n - 1;
@@ -393,14 +344,14 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
       steps.push({
         debug: {
           stage: 'PHASE1',
-          stageLabel: 'PHASE 1 · 触边排除',
+          stageLabel: '排除触边',
           lineKey: 'p1FloodStart',
-          inlay: `grid[${r}][${c}] == 0 → flood(${r}, ${c})`,
-          caption: `边界 (${r}, ${c}) 发现触边陆地！启动洪泛将其所在连通块全部标记排除。`,
+          inlay: `flood(${r}, ${c})`,
+          caption: `边界 $(${r}, ${c})$ 发现触边陆地，启动波前淹没将其整块排除。`,
           vars: [
-            { name: '(r, c)', value: `(${r}, ${c})`, changed: true, tone: 'pink' },
-            { name: 'queue', value: formatQueue(frontier), changed: true, tone: 'pink' },
-            { name: 'excluded', value: String(excludedCount), changed: true, tone: 'pink' },
+            { name: '(r, c)', value: `(${r}, ${c})`, changed: true },
+            { name: 'q', value: formatQueue(frontier), changed: true },
+            { name: 'excluded', value: String(excludedCount), changed: true },
             { name: 'ans', value: String(ans) },
           ],
         },
@@ -436,14 +387,13 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
           steps.push({
             debug: {
               stage: 'PHASE1',
-              stageLabel: 'PHASE 1 · 波前扩散',
+              stageLabel: '排除触边',
               lineKey: 'p1FloodStep',
-              inlay: `扩散淹没 ${nextWave.length} 格 → ${formatQueue(nextWave)}`,
-              caption: `触边洪泛向外扩散一圈，淹没 ${nextWave.length} 个相邻陆地格，共排除 ${excludedCount} 格。`,
+              inlay: `淹没 ${nextWave.length} 格`,
+              caption: `触边洪泛扩散至相邻 ${nextWave.length} 格，累计排除 ${excludedCount} 个触边陆地格。`,
               vars: [
-                { name: 'wave', value: `${nextWave.length} 格`, changed: true, tone: 'pink' },
-                { name: 'queue', value: formatQueue(nextWave), changed: true, tone: 'pink' },
-                { name: 'excluded', value: String(excludedCount), changed: true, tone: 'pink' },
+                { name: 'q', value: formatQueue(nextWave), changed: true },
+                { name: 'excluded', value: String(excludedCount), changed: true },
                 { name: 'ans', value: String(ans) },
               ],
             },
@@ -466,18 +416,16 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
     }
   }
 
-  // PHASE 2: Interior scan & closed island flood
   steps.push({
     debug: {
       stage: 'PHASE2',
-      stageLabel: 'PHASE 2 · 内部计数',
+      stageLabel: '第二阶段',
       lineKey: 'p2Scan',
-      inlay: `ans = 0, 扫描内部 [1..${Math.max(1, m - 2)}]×[1..${Math.max(1, n - 2)}]`,
-      caption: '第 2 阶段：所有触边陆地已清空！内部残留的每个 0 连通块必为独立封闭岛屿。',
+      inlay: 'ans = 0, 扫描内部网格',
+      caption: '第二阶段：触边陆地已全部排除，内部残留的每个 $0$ 连通块均为封闭岛。',
       vars: [
-        { name: 'phase', value: '2 (封闭岛计数)', changed: true, tone: 'sky' },
         { name: 'excluded', value: String(excludedCount) },
-        { name: 'ans', value: '0', changed: true, tone: 'sky' },
+        { name: 'ans', value: '0', changed: true },
       ],
     },
     visual: {
@@ -508,14 +456,14 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
       steps.push({
         debug: {
           stage: 'PHASE2',
-          stageLabel: `PHASE 2 · 封闭岛 #${ans}`,
+          stageLabel: `封闭岛 #${ans}`,
           lineKey: 'p2Count',
-          inlay: `ans++ → ${ans}, flood(${r}, ${c})`,
-          caption: `内部 (${r}, ${c}) 发现第 ${ans} 座封闭岛！计数 ans 增至 ${ans}，开始洪泛标记整岛。`,
+          inlay: `ans = ${ans}, flood(${r}, ${c})`,
+          caption: `内部 $(${r}, ${c})$ 发现第 ${ans} 座封闭岛，计数增至 ${ans} 并开始标记整岛。`,
           vars: [
-            { name: '(r, c)', value: `(${r}, ${c})`, changed: true, tone: 'sky' },
-            { name: 'ans', value: String(ans), changed: true, tone: 'emerald' },
-            { name: 'queue', value: formatQueue(frontier), changed: true, tone: 'sky' },
+            { name: '(r, c)', value: `(${r}, ${c})`, changed: true },
+            { name: 'ans', value: String(ans), changed: true },
+            { name: 'q', value: formatQueue(frontier), changed: true },
           ],
         },
         visual: {
@@ -551,13 +499,12 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
           steps.push({
             debug: {
               stage: 'PHASE2',
-              stageLabel: `PHASE 2 · 岛 #${ans} 洪泛`,
+              stageLabel: `封闭岛 #${ans}`,
               lineKey: 'p2FloodStep',
-              inlay: `纳入 ${nextWave.length} 格 → 岛 #${ans} 面积 ${islandCells.length}`,
-              caption: `封闭岛 #${ans} 波前扩展 ${nextWave.length} 格，避免后续重复计数。`,
+              inlay: `岛 #${ans} 纳入 ${nextWave.length} 格`,
+              caption: `封闭岛 #${ans} 波前扩展 ${nextWave.length} 格，整块标记完毕后避免重复计数。`,
               vars: [
-                { name: 'island', value: `#${ans} (${islandCells.length} 格)`, changed: true, tone: 'sky' },
-                { name: 'queue', value: formatQueue(nextWave), changed: true, tone: 'sky' },
+                { name: 'q', value: formatQueue(nextWave), changed: true },
                 { name: 'ans', value: String(ans) },
               ],
             },
@@ -578,24 +525,22 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
         frontier = nextWave;
       }
 
-      // Confirm island cells as emerald done
       for (const [ir, ic] of islandCells) {
         states[ir][ic] = 'closed_done';
       }
     }
   }
 
-  // RETURN
   steps.push({
     debug: {
       stage: 'RETURN',
-      stageLabel: 'OUTPUT · RETURN',
+      stageLabel: '返回',
       lineKey: 'return',
       inlay: `return ${ans}`,
-      caption: `两阶段扫描结束，共排除 ${excludedCount} 个触边陆地格，确认 ${ans} 座封闭岛屿。`,
+      caption: `扫描完成，共排除 ${excludedCount} 个触边陆地格，确认 ${ans} 座封闭岛屿。`,
       vars: [
         { name: 'excluded', value: String(excludedCount) },
-        { name: 'ans', value: String(ans), changed: true, tone: 'emerald' },
+        { name: 'ans', value: String(ans), changed: true },
       ],
       returnValue: String(ans),
     },

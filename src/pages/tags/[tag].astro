@@ -36,51 +36,46 @@ const tagProblemIds = problems.map((p) => p.id);
 
 <DraftingLayout
   title={`${tag.name} — 算法模型 — LeetCode Atlas`}
-  description={`「${tag.name}」算法模型专题，共收录 ${tag.count} 道精讲题（简单 ${tag.easy} / 中等 ${tag.medium} / 困难 ${tag.hard}）。`}
+  description={`「${tag.name}」算法模型专题，共收录 ${tag.count} 道精讲题目。`}
   activeNav="tags"
 >
-  <!-- Breadcrumb & Header -->
   <section
-    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-8 space-y-4"
+    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-10 space-y-5"
     style="border-color: var(--hairline);"
   >
-    <nav class="flex items-center gap-2 text-xs font-mono" style="color: var(--ghost);" aria-label="面包屑">
+    <nav class="flex items-center gap-2 type-meta" style="color: var(--muted);" aria-label="面包屑">
       <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
-      <span>/</span>
+      <span style="color: var(--ghost);">/</span>
       <a href="/tags/" class="no-underline hover:underline" style="color: var(--muted);">算法模型</a>
-      <span>/</span>
+      <span style="color: var(--ghost);">/</span>
       <span style="color: var(--ink);">{tag.name}</span>
     </nav>
 
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div class="space-y-1.5">
-        <div class="flex items-baseline gap-3 flex-wrap">
-          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight" style="color: var(--ink);">
-            {tag.name}
-          </h1>
-          <span class="font-mono text-xs tabular-nums" style="color: var(--muted);">
-            共 {tag.count} 题 · 简 {tag.easy} / 中 {tag.medium} / 难 {tag.hard}
-          </span>
+      <div class="space-y-2">
+        <h1 class="type-h1">{tag.name}</h1>
+        <div class="type-meta font-mono tabular-nums" style="color: var(--muted);">
+          共 {tag.count} 题 · 简单 {tag.easy} / 中等 {tag.medium} / 困难 {tag.hard}
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <button
           type="button"
           id="tag-random-btn"
-          class="pill-primary px-3.5 py-1.5 text-xs cursor-pointer"
+          class="pill-primary px-4 py-1.5 cursor-pointer"
         >
           本专题随机复习
         </button>
-        <a href="/tags/" class="pill-ghost px-3.5 py-1.5 text-xs no-underline">
+        <a href="/tags/" class="pill-ghost px-4 py-1.5 no-underline">
           全部模型
         </a>
       </div>
     </div>
 
     <div class="max-w-md space-y-1.5 pt-1">
-      <div class="flex items-center justify-between text-[11px] font-mono tabular-nums">
-        <span style="color: var(--muted);">本模型掌握进度</span>
+      <div class="flex items-center justify-between type-meta font-mono tabular-nums">
+        <span style="color: var(--muted);">本专题掌握度</span>
         <span id="tag-progress-text" style="color: var(--ink);">0 / {tag.count} (0%)</span>
       </div>
       <div class="h-1 w-full overflow-hidden" style="background: var(--hairline);">
@@ -93,65 +88,49 @@ const tagProblemIds = problems.map((p) => p.id);
     </div>
   </section>
 
-  <!-- Pure Typographic Hairline Directory for this Tag -->
   <div id="tag-problem-list" class="divide-y" style="border-color: var(--hairline);">
     {problems.map((p) => {
       const flagship = isFlagshipId(p.id);
       return (
         <div
-          class="tag-row group grid grid-cols-[54px_minmax(0,1fr)_auto] md:grid-cols-[64px_220px_minmax(0,1fr)_84px_56px_44px] items-center gap-3 md:gap-4 px-5 sm:px-8 lg:px-10 py-3.5 transition-colors hover:bg-[var(--canvas-soft)]"
+          class="tag-row group grid grid-cols-[56px_minmax(0,1fr)_auto] md:grid-cols-[68px_240px_minmax(0,1fr)_56px_44px] items-center gap-3 md:gap-5 px-5 sm:px-8 lg:px-10 py-4 transition-colors hover:bg-[var(--canvas-soft)]"
           style="border-color: var(--hairline);"
           data-id={p.id}
         >
           <a
             href={`/problems/${p.id}/`}
-            class="font-mono text-xs tabular-nums no-underline"
-            style={flagship ? 'color: var(--sky-ink);' : 'color: var(--ghost);'}
+            class="font-mono type-meta tabular-nums no-underline"
+            style={flagship ? 'color: var(--sky-ink);' : 'color: var(--muted);'}
           >
             #{p.id}
           </a>
 
           <a href={`/problems/${p.id}/`} class="min-w-0 no-underline">
-            <div class="truncate text-sm font-medium group-hover:underline" style="color: var(--ink);">
+            <div class="truncate text-[15px] font-medium group-hover:underline" style="color: var(--ink);">
               {p.title}
             </div>
-            <div class="mt-0.5 truncate text-xs md:hidden" style="color: var(--muted);">
+            <div class="mt-1 truncate type-meta md:hidden" style="color: var(--muted);">
               {p.insight}
             </div>
           </a>
 
           <a
             href={`/problems/${p.id}/`}
-            class="hidden md:block min-w-0 truncate text-[13px] no-underline"
+            class="hidden md:block min-w-0 truncate text-[14px] no-underline"
             style="color: var(--muted);"
           >
             {p.insight}
           </a>
 
-          <div class="hidden md:flex justify-end">
-            {flagship ? (
-              <span
-                class="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
-                style="background: var(--sky-surface); color: var(--sky-ink);"
-              >
-                v2 Debug
-              </span>
-            ) : p.hasDemo ? (
-              <span class="font-mono text-[10px]" style="color: var(--ghost);">v1 Demo</span>
-            ) : (
-              <span class="font-mono text-[10px]" style="color: var(--ghost);">精讲</span>
-            )}
-          </div>
-
           <div class="hidden md:block text-right">
             <span class={diffClass(p.difficulty)}>{p.difficulty}</span>
           </div>
 
-          <div class="flex items-center justify-end md:justify-center gap-2">
+          <div class="flex items-center justify-end md:justify-center gap-2.5">
             <span class={`md:hidden ${diffClass(p.difficulty)}`}>{p.difficulty}</span>
             <button
               type="button"
-              class="tag-mastery-dot inline-flex h-5 w-5 items-center justify-center rounded-full border cursor-pointer transition-colors text-[10px]"
+              class="tag-mastery-dot inline-flex h-5 w-5 items-center justify-center rounded-full border cursor-pointer transition-colors text-[11px]"
               style="border-color: var(--hairline-strong); color: transparent;"
               data-problem-id={p.id}
               aria-label={`切换 #${p.id} 掌握状态`}

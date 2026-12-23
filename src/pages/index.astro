@@ -1,10 +1,17 @@
 ---
+import katex from 'katex';
 import DraftingLayout from '../layouts/DraftingLayout.astro';
 import HomeDirectory from '../components/HomeDirectory';
 import problemsRaw from '../data/problems.json';
 import tagsRaw from '../data/tags.json';
 import { FLAGSHIP_LIST } from '../data/flagships';
 import type { ProblemIndexItem, TagIndexItem } from '../lib/types';
+
+function renderInlineMath(text: string): string {
+  return text.replace(/\$([^$]+)\$/g, (_, tex: string) =>
+    katex.renderToString(tex, { throwOnError: false, strict: false })
+  );
+}
 
 const problems = problemsRaw as ProblemIndexItem[];
 const tags = tagsRaw as TagIndexItem[];
@@ -16,6 +23,9 @@ const flagshipShowcase = FLAGSHIP_LIST.map((f) => {
     ...f,
     title: item?.title ?? '',
     difficulty: item?.difficulty ?? '中等',
+    summaryHtml: renderInlineMath(f.summary),
+    timeHtml: katex.renderToString(f.timeTex, { throwOnError: false, strict: false }),
+    spaceHtml: katex.renderToString(f.spaceTex, { throwOnError: false, strict: false }),
   };
 });
 
@@ -23,45 +33,36 @@ const topTags = tags.slice(0, 8).map((t) => ({ name: t.name, count: t.count }));
 ---
 
 <DraftingLayout
-  title="LeetCode Atlas — 算法直觉画纸与全程单步调试图谱"
-  description={`收录 ${problems.length} 道 LeetCode 深度精讲与 ${tags.length} 个算法模型，全新 v2 标杆精讲提供滚动渐进思维阶梯、GSAP 互动动画与 JetBrains One Dark 全程单步调试器。`}
+  title="LeetCode Atlas — 算法精讲与调试图谱"
+  description={`收录 ${problems.length} 道 LeetCode 精讲与 ${tags.length} 个算法模型，提供互动动画与单步调试。`}
   activeNav="home"
 >
-  <!-- Restrained Editorial Header (Full-bleed 1px hairline) -->
+  <!-- Calm Editorial Header -->
   <section
-    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-10 sm:py-12"
+    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-12 sm:py-16"
     style="border-color: var(--hairline);"
   >
-    <div class="max-w-3xl space-y-4">
-      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-widest" style="color: var(--muted);">
-        <span>LEETCODE ATLAS · V2 DRAFTING SHEET</span>
-        <span style="color: var(--ghost);">/</span>
-        <span class="tabular-nums">{problems.length} 题 · {tags.length} 算法模型</span>
-      </div>
-
-      <h1
-        class="text-2xl sm:text-4xl font-semibold tracking-tight leading-[1.18]"
-        style="color: var(--ink);"
-      >
-        把每一道算法题，拆成看得见的直觉与逐行执行轨迹。
+    <div class="max-w-2xl space-y-4">
+      <h1 class="type-h1">
+        把每一道算法题，拆成看得见的直觉。
       </h1>
 
-      <p class="text-sm sm:text-[15px] leading-relaxed" style="color: var(--body);">
-        没有花哨仪表盘与标签堆砌。从暴力直觉、瓶颈定位、核心不变量到实时可编辑沙盒与 JetBrains One Dark 全生命周期单步调试器，直达算法本质。
+      <p class="type-body">
+        收录 {problems.length} 道算法精讲与 {tags.length} 个核心模型，从暴力直觉推演到核心不变量，配合实时互动动画与逐行单步调试。
       </p>
 
-      <div class="flex flex-wrap items-center gap-2.5 pt-1">
-        <a href="/problems/2262/" class="pill-primary px-4 py-2 text-xs no-underline">
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a href="/problems/2262/" class="pill-primary px-4 py-2 no-underline">
           从标杆题 #2262 开始 →
         </a>
-        <a href="/tags/" class="pill-ghost px-4 py-2 text-xs no-underline">
-          浏览 {tags.length} 个算法模型
+        <a href="/tags/" class="pill-ghost px-4 py-2 no-underline">
+          浏览算法模型
         </a>
       </div>
     </div>
   </section>
 
-  <!-- Compact 3-Item Flagship Showcase Strip (v2 原生动画 + 全程 Debug) -->
+  <!-- Compact 3-Item Flagship Showcase Strip -->
   <section
     id="flagships"
     class="border-b"
@@ -69,22 +70,14 @@ const topTags = tags.slice(0, 8).map((t) => ({ name: t.name, count: t.count }));
     aria-labelledby="flagships-heading"
   >
     <div
-      class="flex flex-wrap items-center justify-between gap-2 border-b px-5 sm:px-8 lg:px-10 py-3"
+      class="flex items-center justify-between gap-2 border-b px-5 sm:px-8 lg:px-10 py-3.5"
       style="border-color: var(--hairline); background: var(--canvas-soft);"
     >
-      <div class="flex items-center gap-2">
-        <span
-          class="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
-          style="background: var(--sky-surface); color: var(--sky-ink);"
-        >
-          V2 FLAGSHIP
-        </span>
-        <h2 id="flagships-heading" class="text-xs font-semibold tracking-wide" style="color: var(--ink);">
-          标杆精讲（v2 原生动画 + 全程 Debug）
-        </h2>
-      </div>
-      <span class="font-mono text-[11px]" style="color: var(--ghost);">
-        3 大跨原型示范 · 滚动渐进 01→04 · Go / Py / C++ / Java
+      <h2 id="flagships-heading" class="type-meta font-semibold" style="color: var(--ink);">
+        标杆精讲
+      </h2>
+      <span class="type-meta" style="color: var(--muted);">
+        动画与代码逐行同步调试
       </span>
     </div>
 
@@ -95,12 +88,12 @@ const topTags = tags.slice(0, 8).map((t) => ({ name: t.name, count: t.count }));
       {flagshipShowcase.map((f) => (
         <a
           href={`/problems/${f.id}/`}
-          class="group flex flex-col justify-between gap-4 px-5 sm:px-6 lg:px-8 py-6 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
+          class="group flex flex-col justify-between gap-5 px-5 sm:px-7 lg:px-8 py-7 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
           style="border-color: var(--hairline);"
         >
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-xs font-semibold tabular-nums" style="color: var(--sky-ink);">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 type-meta">
+              <span class="font-mono font-medium tabular-nums" style="color: var(--sky-ink);">
                 #{f.id} · {f.archetype}
               </span>
               <span
@@ -117,19 +110,21 @@ const topTags = tags.slice(0, 8).map((t) => ({ name: t.name, count: t.count }));
               </span>
             </div>
 
-            <div class="text-base font-semibold tracking-tight group-hover:underline" style="color: var(--ink);">
+            <div class="type-h2 group-hover:underline">
               {f.title}
             </div>
 
-            <p class="text-xs leading-relaxed" style="color: var(--body);">
-              {f.summary}
-            </p>
+            <p class="type-body !text-[14.5px]" set:html={f.summaryHtml} />
           </div>
 
-          <div class="flex items-center justify-between pt-2 text-[11px] font-mono tabular-nums" style="color: var(--muted);">
-            <span>{f.timeComplexity} · {f.spaceComplexity}</span>
-            <span class="font-sans font-medium" style="color: var(--ink);">
-              进入调试沙盒 →
+          <div class="flex items-center justify-between pt-2 type-meta" style="color: var(--muted);">
+            <span class="inline-flex items-center gap-2">
+              <span set:html={f.timeHtml} />
+              <span>·</span>
+              <span set:html={f.spaceHtml} />
+            </span>
+            <span class="font-medium" style="color: var(--ink);">
+              进入调试 →
             </span>
           </div>
         </a>
@@ -137,6 +132,6 @@ const topTags = tags.slice(0, 8).map((t) => ({ name: t.name, count: t.count }));
     </div>
   </section>
 
-  <!-- Quiet Filter Bar + Pure Typographic Hairline Directory -->
+  <!-- Quiet Filter Bar + Uncluttered Typographic Directory -->
   <HomeDirectory client:load problems={problems} topTags={topTags} />
 </DraftingLayout>

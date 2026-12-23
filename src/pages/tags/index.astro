@@ -9,39 +9,33 @@ const problems = problemsRaw as ProblemIndexItem[];
 ---
 
 <DraftingLayout
-  title="算法模型图谱 — LeetCode Atlas"
-  description={`按 ${tags.length} 个算法模型与数据结构索引全部 ${problems.length} 道精讲题，实时追踪每个模型的本地掌握进度。`}
+  title="算法模型 — LeetCode Atlas"
+  description={`按 ${tags.length} 个算法模型索引全部 ${problems.length} 道精讲题目。`}
   activeNav="tags"
 >
-  <!-- Editorial Header -->
   <section
-    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-9"
+    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-11 sm:py-12"
     style="border-color: var(--hairline);"
   >
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div class="space-y-2 max-w-2xl">
-        <div class="font-mono text-[11px] uppercase tracking-widest" style="color: var(--muted);">
-          TOPIC ATLAS · {tags.length} MODELS · {problems.length} PROBLEMS
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight" style="color: var(--ink);">
-          算法模型图谱
-        </h1>
-        <p class="text-sm leading-relaxed" style="color: var(--body);">
-          按核心数据结构与算法范式归类全部题解。直观对比各模型题量、难度分布与你的本地掌握度。
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+      <div class="space-y-2.5 max-w-2xl">
+        <h1 class="type-h1">算法模型</h1>
+        <p class="type-body">
+          共 {tags.length} 个模型覆盖 {problems.length} 道精讲，按数据结构与算法范式归类并记录本地掌握进度。
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <input
           id="tag-search-input"
           type="search"
           placeholder="筛选算法模型..."
-          class="h-8 w-44 sm:w-52 rounded-full border px-3 text-xs outline-none"
+          class="type-meta h-9 w-44 sm:w-52 rounded-full border px-3.5 outline-none"
           style="border-color: var(--hairline-strong); background: var(--canvas); color: var(--ink);"
         />
         <select
           id="tag-sort-select"
-          class="h-8 rounded-full border px-3 text-xs outline-none cursor-pointer"
+          class="type-meta h-9 rounded-full border px-3.5 outline-none cursor-pointer"
           style="border-color: var(--hairline-strong); background: var(--canvas); color: var(--body);"
           aria-label="算法模型排序方式"
         >
@@ -54,7 +48,6 @@ const problems = problemsRaw as ProblemIndexItem[];
     </div>
   </section>
 
-  <!-- Restrained Drafting-Grid Index of All 63 Algorithm Tags -->
   <div
     id="tags-grid"
     class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b"
@@ -67,42 +60,40 @@ const problems = problemsRaw as ProblemIndexItem[];
       return (
         <a
           href={`/tags/${encodeURIComponent(t.name)}/`}
-          class="tag-cell group flex flex-col justify-between gap-4 border-b border-r px-5 sm:px-6 py-5 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
+          class="tag-cell group flex flex-col justify-between gap-4 border-b border-r px-6 py-6 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
           style="border-color: var(--hairline);"
           data-name={t.name}
           data-count={t.count}
           data-ids={t.problemIds.join(',')}
           data-mastery="0"
         >
-          <div class="space-y-2.5">
+          <div class="space-y-3">
             <div class="flex items-baseline justify-between gap-2">
-              <h2 class="text-sm font-semibold group-hover:underline" style="color: var(--ink);">
+              <h2 class="text-[16px] font-semibold group-hover:underline" style="color: var(--ink);">
                 {t.name}
               </h2>
-              <span class="font-mono text-xs tabular-nums" style="color: var(--muted);">
+              <span class="type-meta font-mono tabular-nums" style="color: var(--muted);">
                 {t.count} 题
               </span>
             </div>
 
-            <!-- Difficulty Mix Micro-Bar -->
             <div class="flex items-center gap-3">
               <div class="h-1 flex-1 overflow-hidden flex" style="background: var(--hairline);">
                 {t.easy > 0 && <div style={`width:${easyPct}%; background: var(--diff-easy-ink);`} />}
                 {t.medium > 0 && <div style={`width:${medPct}%; background: var(--diff-med-ink);`} />}
                 {t.hard > 0 && <div style={`width:${hardPct}%; background: var(--diff-hard-ink);`} />}
               </div>
-              <span class="font-mono text-[10px] tabular-nums shrink-0" style="color: var(--ghost);">
+              <span class="type-meta font-mono tabular-nums shrink-0" style="color: var(--muted);">
                 简{t.easy} 中{t.medium} 难{t.hard}
               </span>
             </div>
           </div>
 
-          <!-- Per-Tag Mastery Progress Bar -->
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] font-mono tabular-nums">
-              <span style="color: var(--ghost);">掌握度</span>
-              <span class="tag-mastery-label" style="color: var(--muted);">
-                0 / {t.count}
+            <div class="flex items-center justify-between type-meta font-mono tabular-nums">
+              <span style="color: var(--muted);">掌握度</span>
+              <span class="tag-mastery-label" style="color: var(--body);">
+                0/{t.count}
               </span>
             </div>
             <div class="h-1 w-full overflow-hidden" style="background: var(--hairline);">

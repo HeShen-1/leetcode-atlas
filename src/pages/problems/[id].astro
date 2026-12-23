@@ -1,11 +1,10 @@
 ---
 import { getCollection, render } from 'astro:content';
-import katex from 'katex';
 import DraftingLayout from '../../layouts/DraftingLayout.astro';
 import FlagshipPageView from '../../components/flagships/FlagshipPageView';
 import LegacyDemoCollapsible from '../../components/LegacyDemoCollapsible';
 import { diffClass, isFlagshipId } from '../../lib/types';
-import { FLAGSHIPS, type FlagshipMeta, type FlagshipStepContent } from '../../data/flagships';
+import { FLAGSHIPS, type FlagshipMeta } from '../../data/flagships';
 import { highlightLanguageFiles } from '../../lib/shiki-highlight';
 import { CODE_SPECS_2262 } from '../../lib/traces/trace2262';
 import { CODE_SPECS_1254 } from '../../lib/traces/trace1254';
@@ -42,20 +41,7 @@ let LegacyContent: Awaited<ReturnType<typeof render>>['Content'] | null = null;
 
 if (isFlagship) {
   const fid = p.id as 2262 | 1254 | 1140;
-  const rawMeta = FLAGSHIPS[fid];
-  flagshipMeta = {
-    ...rawMeta,
-    ladder: rawMeta.ladder.map((step) => ({
-      ...step,
-      formulaHtml: step.formula
-        ? katex.renderToString(step.formula, {
-            displayMode: true,
-            throwOnError: false,
-            strict: false,
-          })
-        : undefined,
-    })) as [FlagshipStepContent, FlagshipStepContent, FlagshipStepContent],
-  };
+  flagshipMeta = FLAGSHIPS[fid];
   const specs =
     fid === 2262
       ? CODE_SPECS_2262
@@ -76,74 +62,62 @@ const demoUrl = `/demos/${p.id}/index.html`;
   description={p.insight || `${p.id}. ${p.title} 算法精讲与交互式单步演示。`}
   activeNav={isFlagship ? 'flagship' : 'problem'}
 >
-  <!-- Top Breadcrumb + Prev/Next Strip -->
+  <!-- Quiet Breadcrumb + Prev/Next Bar -->
   <div
-    class="flex flex-wrap items-center justify-between gap-3 border-b px-5 sm:px-8 lg:px-10 py-3 text-xs"
+    class="border-b"
     style="border-color: var(--hairline); background: var(--canvas-soft);"
   >
-    <nav class="flex items-center gap-2 font-mono" style="color: var(--ghost);" aria-label="面包屑">
-      <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
-      <span>/</span>
-      <span style="color: var(--ink);">#{p.id}</span>
-      {isFlagship && flagshipMeta && (
-        <>
-          <span>/</span>
-          <span style="color: var(--sky-ink);">{flagshipMeta.archetype}</span>
-        </>
-      )}
-    </nav>
+    <div class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 sm:px-8 lg:px-10 py-3 type-meta">
+      <nav class="flex items-center gap-2" style="color: var(--muted);" aria-label="面包屑">
+        <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
+        <span style="color: var(--ghost);">/</span>
+        <span class="font-mono" style="color: var(--ink);">#{p.id}</span>
+      </nav>
 
-    <div class="flex items-center gap-3 font-mono text-[11px]">
-      {prevProblem && (
-        <a
-          href={`/problems/${prevProblem.id}/`}
-          class="no-underline hover:underline max-w-[160px] truncate"
-          style="color: var(--muted);"
-          title={`上一题：#${prevProblem.id} ${prevProblem.title}`}
-        >
-          ← #{prevProblem.id}
-        </a>
-      )}
-      {prevProblem && nextProblem && <span style="color: var(--hairline-strong);">|</span>}
-      {nextProblem && (
-        <a
-          href={`/problems/${nextProblem.id}/`}
-          class="no-underline hover:underline max-w-[160px] truncate"
-          style="color: var(--muted);"
-          title={`下一题：#${nextProblem.id} ${nextProblem.title}`}
-        >
-          #{nextProblem.id} →
-        </a>
-      )}
+      <div class="flex items-center gap-3 font-mono">
+        {prevProblem && (
+          <a
+            href={`/problems/${prevProblem.id}/`}
+            class="no-underline hover:underline"
+            style="color: var(--muted);"
+            title={`上一题：#${prevProblem.id} ${prevProblem.title}`}
+          >
+            ← #{prevProblem.id}
+          </a>
+        )}
+        {prevProblem && nextProblem && <span style="color: var(--hairline-strong);">|</span>}
+        {nextProblem && (
+          <a
+            href={`/problems/${nextProblem.id}/`}
+            class="no-underline hover:underline"
+            style="color: var(--muted);"
+            title={`下一题：#${nextProblem.id} ${nextProblem.title}`}
+          >
+            #{nextProblem.id} →
+          </a>
+        )}
+      </div>
     </div>
   </div>
 
-  <!-- Restrained Editorial Problem Header -->
-  <header
-    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-8 space-y-4"
-    style="border-color: var(--hairline);"
-  >
-    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-      <div class="space-y-3 min-w-0">
-        <div class="flex flex-wrap items-center gap-2.5 text-xs">
-          <span class="font-mono font-semibold tabular-nums" style="color: var(--muted);">
-            LeetCode #{p.id}
+  <!-- Centered max-w-3xl Problem Header -->
+  <header class="drafting-grid border-b" style="border-color: var(--hairline);">
+    <div class="mx-auto max-w-3xl px-5 sm:px-8 py-10 sm:py-12 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 type-meta">
+          <span class="font-mono font-medium tabular-nums" style="color: var(--muted);">
+            #{p.id}
           </span>
           <span class={diffClass(p.difficulty)}>{p.difficulty}</span>
-          {isFlagship && flagshipMeta && (
-            <span
-              class="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold"
-              style="background: var(--sky-surface); color: var(--sky-ink);"
-            >
-              v2 标杆精讲 · {flagshipMeta.archetype}
-            </span>
+          {flagshipMeta && (
+            <span style="color: var(--sky-ink);">{flagshipMeta.archetype}</span>
           )}
           {p.url && (
             <a
               href={p.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="font-mono text-[11px] no-underline hover:underline"
+              class="no-underline hover:underline"
               style="color: var(--muted);"
             >
               力扣原题 ↗
@@ -151,71 +125,61 @@ const demoUrl = `/demos/${p.id}/index.html`;
           )}
         </div>
 
-        <div>
-          <h1
-            class="text-2xl sm:text-3xl font-semibold tracking-tight leading-snug"
-            style="color: var(--ink);"
+        <!-- Quiet Mastery Toggle -->
+        <div
+          class="inline-flex items-center rounded-full border p-0.5 shrink-0"
+          style="border-color: var(--hairline); background: var(--canvas);"
+          id="detail-status-controls"
+          data-problem-id={p.id}
+          role="group"
+          aria-label="掌握状态"
+        >
+          <button
+            type="button"
+            class="detail-status-btn type-meta rounded-full px-3 py-0.5 font-medium cursor-pointer transition-colors"
+            data-status="unstarted"
+            data-active="true"
           >
-            {p.id}. {p.title}
-          </h1>
-          {p.englishTitle && (
-            <p class="mt-1 font-mono text-xs" style="color: var(--ghost);">
-              {p.englishTitle}
-            </p>
-          )}
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-          {p.tags.map((tag) => (
-            <a
-              href={`/tags/${encodeURIComponent(tag)}/`}
-              class="rounded-full border px-2.5 py-0.5 text-[11px] no-underline transition-colors hover:border-[var(--hairline-strong)]"
-              style="border-color: var(--hairline); background: var(--canvas); color: var(--muted);"
-            >
-              {tag}
-            </a>
-          ))}
+            未学
+          </button>
+          <button
+            type="button"
+            class="detail-status-btn type-meta rounded-full px-3 py-0.5 font-medium cursor-pointer transition-colors"
+            data-status="review"
+            data-active="false"
+          >
+            待复习
+          </button>
+          <button
+            type="button"
+            class="detail-status-btn type-meta rounded-full px-3 py-0.5 font-medium cursor-pointer transition-colors"
+            data-status="mastered"
+            data-active="false"
+          >
+            已掌握
+          </button>
         </div>
       </div>
 
-      <!-- Quiet Mastery Status Segmented Control -->
-      <div
-        class="inline-flex items-center rounded-full border p-0.5 self-start shrink-0"
-        style="border-color: var(--hairline); background: var(--canvas);"
-        id="detail-status-controls"
-        data-problem-id={p.id}
-        role="group"
-        aria-label="掌握状态"
-      >
-        <button
-          type="button"
-          class="detail-status-btn rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors"
-          data-status="unstarted"
-          data-active="true"
-        >
-          未学
-        </button>
-        <button
-          type="button"
-          class="detail-status-btn rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors"
-          data-status="review"
-          data-active="false"
-        >
-          待复习
-        </button>
-        <button
-          type="button"
-          class="detail-status-btn rounded-full px-3 py-1 text-xs font-medium cursor-pointer transition-colors"
-          data-status="mastered"
-          data-active="false"
-        >
-          已掌握
-        </button>
+      <h1 class="type-h1">
+        {p.id}. {p.title}
+      </h1>
+
+      <div class="flex flex-wrap items-center gap-2">
+        {p.tags.map((tag) => (
+          <a
+            href={`/tags/${encodeURIComponent(tag)}/`}
+            class="type-meta rounded-full border px-3 py-0.5 no-underline transition-colors hover:border-[var(--hairline-strong)]"
+            style="border-color: var(--hairline); background: var(--canvas); color: var(--muted);"
+          >
+            {tag}
+          </a>
+        ))}
       </div>
     </div>
   </header>
 
-  <!-- BODY: Flagship v2 Interactive Experience vs Unified Drafting Legacy Note -->
+  <!-- BODY: Flagship (01->03 centered + Stage 04 full-width split-screen) OR Unified Legacy Editorial Column -->
   {isFlagship && flagshipMeta ? (
     <FlagshipPageView
       client:load
@@ -223,122 +187,116 @@ const demoUrl = `/demos/${p.id}/index.html`;
       files={highlightedFiles}
     />
   ) : (
-    <div class="px-5 sm:px-8 lg:px-10 py-8 space-y-6">
-      <div class="max-w-4xl space-y-6">
-        {p.hasDemo && (
-          <LegacyDemoCollapsible
-            client:load
-            demoUrl={demoUrl}
-            problemTitle={`${p.id}. ${p.title}`}
-          />
-        )}
+    <div class="mx-auto max-w-3xl px-5 sm:px-8 py-10 sm:py-12 space-y-8">
+      {p.hasDemo && (
+        <LegacyDemoCollapsible
+          client:load
+          demoUrl={demoUrl}
+          problemTitle={`${p.id}. ${p.title}`}
+        />
+      )}
 
-        <article class="atlas-prose" id="note-prose">
-          {LegacyContent && <LegacyContent />}
-        </article>
-      </div>
+      <article class="atlas-prose" id="note-prose">
+        {LegacyContent && <LegacyContent />}
+      </article>
     </div>
   )}
 
-  <!-- Related Problems (Clean Hairline Index) -->
+  <!-- Related Problems (Centered max-w-3xl Hairline Index) -->
   {(p.relatedSynced.length > 0 || p.relatedExternal.length > 0) && (
-    <section
-      class="border-t px-5 sm:px-8 lg:px-10 py-8 space-y-4"
-      style="border-color: var(--hairline);"
-      id="related-problems"
-    >
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-base font-semibold tracking-tight" style="color: var(--ink);">
-          相关题目
-        </h2>
-        <span class="font-mono text-[11px] tabular-nums" style="color: var(--ghost);">
-          站内关联 {p.relatedSynced.length} 题
-        </span>
-      </div>
-
-      {p.relatedSynced.length > 0 && (
-        <div class="divide-y border" style="border-color: var(--hairline);">
-          {p.relatedSynced.map((rel) => (
-            <a
-              href={`/problems/${rel.id}/`}
-              class="group grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)_auto] items-baseline gap-2 sm:gap-4 px-4 py-3 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
-              style="border-color: var(--hairline);"
-            >
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="font-mono text-xs tabular-nums shrink-0" style="color: var(--ghost);">
-                  #{rel.id}
-                </span>
-                <span class="truncate text-sm font-medium group-hover:underline" style="color: var(--ink);">
-                  {rel.title}
-                </span>
-              </div>
-              <p class="text-xs leading-relaxed" style="color: var(--muted);">
-                {rel.reason || '共享核心算法思想或题型延伸'}
-              </p>
-              <span class={`shrink-0 ${diffClass(rel.difficulty)}`}>{rel.difficulty}</span>
-            </a>
-          ))}
+    <section class="border-t" style="border-color: var(--hairline);" id="related-problems">
+      <div class="mx-auto max-w-3xl px-5 sm:px-8 py-10 space-y-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="type-h2">相关题目</h2>
+          <span class="type-meta font-mono tabular-nums" style="color: var(--muted);">
+            {p.relatedSynced.length} 题
+          </span>
         </div>
-      )}
 
-      {p.relatedExternal.length > 0 && (
-        <div class="space-y-2 pt-2">
-          <div class="font-mono text-[11px]" style="color: var(--ghost);">
-            延伸题单（站外力扣）
-          </div>
-          <ul class="space-y-1.5 text-xs" style="color: var(--body);">
-            {p.relatedExternal.map((ext) => (
-              <li>
-                <a
-                  href={`https://leetcode.cn/problemset/?search=${ext.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="font-medium hover:underline"
-                  style="color: var(--sky-ink);"
-                >
-                  #{ext.id} {ext.title} ↗
-                </a>
-                {ext.reason && <span style="color: var(--muted);"> — {ext.reason}</span>}
-              </li>
+        {p.relatedSynced.length > 0 && (
+          <div class="divide-y border" style="border-color: var(--hairline);">
+            {p.relatedSynced.map((rel) => (
+              <a
+                href={`/problems/${rel.id}/`}
+                class="group grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)_auto] items-baseline gap-2 sm:gap-5 px-4 py-3.5 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
+                style="border-color: var(--hairline);"
+              >
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono type-meta tabular-nums shrink-0" style="color: var(--muted);">
+                    #{rel.id}
+                  </span>
+                  <span class="truncate text-[14.5px] font-medium group-hover:underline" style="color: var(--ink);">
+                    {rel.title}
+                  </span>
+                </div>
+                <p class="type-meta leading-relaxed" style="color: var(--muted);">
+                  {rel.reason || '共享核心算法思想或题型延伸'}
+                </p>
+                <span class={`shrink-0 ${diffClass(rel.difficulty)}`}>{rel.difficulty}</span>
+              </a>
             ))}
-          </ul>
-        </div>
-      )}
+          </div>
+        )}
+
+        {p.relatedExternal.length > 0 && (
+          <div class="space-y-2 pt-2">
+            <div class="type-meta" style="color: var(--muted);">延伸题单</div>
+            <ul class="space-y-1.5 type-meta" style="color: var(--body);">
+              {p.relatedExternal.map((ext) => (
+                <li>
+                  <a
+                    href={`https://leetcode.cn/problemset/?search=${ext.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-medium hover:underline"
+                    style="color: var(--sky-ink);"
+                  >
+                    #{ext.id} {ext.title} ↗
+                  </a>
+                  {ext.reason && <span style="color: var(--muted);"> — {ext.reason}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </section>
   )}
 
-  <!-- Bottom Prev/Next Hairline Band -->
-  <div
-    class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x border-t"
-    style="border-color: var(--hairline);"
-  >
-    {prevProblem ? (
-      <a
-        href={`/problems/${prevProblem.id}/`}
-        class="px-5 sm:px-8 lg:px-10 py-5 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
-      >
-        <div class="font-mono text-[11px]" style="color: var(--ghost);">← 上一题</div>
-        <div class="mt-1 truncate text-sm font-medium" style="color: var(--ink);">
-          {prevProblem.id}. {prevProblem.title}
-        </div>
-      </a>
-    ) : (
-      <div class="hidden sm:block" />
-    )}
+  <!-- Bottom Prev/Next Navigation -->
+  <div class="border-t" style="border-color: var(--hairline);">
+    <div
+      class="mx-auto grid max-w-3xl grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x px-5 sm:px-8"
+      style="border-color: var(--hairline);"
+    >
+      {prevProblem ? (
+        <a
+          href={`/problems/${prevProblem.id}/`}
+          class="py-6 sm:pr-6 no-underline transition-opacity hover:opacity-75"
+        >
+          <div class="type-meta" style="color: var(--muted);">← 上一题</div>
+          <div class="mt-1 truncate text-[15px] font-medium" style="color: var(--ink);">
+            {prevProblem.id}. {prevProblem.title}
+          </div>
+        </a>
+      ) : (
+        <div class="hidden sm:block" />
+      )}
 
-    {nextProblem ? (
-      <a
-        href={`/problems/${nextProblem.id}/`}
-        class="px-5 sm:px-8 lg:px-10 py-5 sm:text-right no-underline transition-colors hover:bg-[var(--canvas-soft)]"
-      >
-        <div class="font-mono text-[11px]" style="color: var(--ghost);">下一题 →</div>
-        <div class="mt-1 truncate text-sm font-medium" style="color: var(--ink);">
-          {nextProblem.id}. {nextProblem.title}
-        </div>
-      </a>
-    ) : (
-      <div class="hidden sm:block" />
-    )}
+      {nextProblem ? (
+        <a
+          href={`/problems/${nextProblem.id}/`}
+          class="py-6 sm:pl-6 sm:text-right no-underline transition-opacity hover:opacity-75"
+        >
+          <div class="type-meta" style="color: var(--muted);">下一题 →</div>
+          <div class="mt-1 truncate text-[15px] font-medium" style="color: var(--ink);">
+            {nextProblem.id}. {nextProblem.title}
+          </div>
+        </a>
+      ) : (
+        <div class="hidden sm:block" />
+      )}
+    </div>
   </div>
 
   <style>
@@ -368,7 +326,6 @@ const demoUrl = `/demos/${p.id}/index.html`;
     } from '../../lib/progress';
     import type { StudyStatus } from '../../lib/types';
 
-    // 1. Problem Mastery Status Controls
     const statusControls = document.getElementById('detail-status-controls');
     const problemId = statusControls?.dataset.problemId || '';
     const statusBtns = Array.from(
@@ -394,7 +351,6 @@ const demoUrl = `/demos/${p.id}/index.html`;
 
     syncDetailStatus();
 
-    // 2. JetBrains One Dark Pro Static Code Tabs for Legacy Pages
     const tabGroups = Array.from(
       document.querySelectorAll<HTMLElement>('[data-code-tabs]')
     );
@@ -450,10 +406,10 @@ const demoUrl = `/demos/${p.id}/index.html`;
           try {
             await navigator.clipboard.writeText(codeText);
             const oldText = copyBtn.textContent;
-            copyBtn.textContent = '已复制 ✓';
+            copyBtn.textContent = '已复制';
             copyBtn.classList.add('is-copied');
             window.setTimeout(() => {
-              copyBtn.textContent = oldText || '复制代码';
+              copyBtn.textContent = oldText || '复制';
               copyBtn.classList.remove('is-copied');
             }, 1600);
           } catch {

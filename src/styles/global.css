@@ -41,15 +41,15 @@
   --diff-med-ink: #b45309;
   --diff-hard-ink: #db2777;
 
-  /* JetBrains One Dark Pro Embedded IDE */
+  /* JetBrains New UI + One Dark Pro */
   --ide-editor: #282c34;
   --ide-chrome: #21252b;
   --ide-border: #181a1f;
-  --ide-line-active: #2c313c;
-  --ide-line-return: rgba(16, 185, 129, 0.14);
-  --ide-gutter: #545d6e;
-  --ide-breakpoint: #e06c75;
-  --ide-tab-accent: #00a6f4;
+  --ide-line-active: rgba(97, 175, 239, 0.12);
+  --ide-line-return: rgba(152, 195, 121, 0.14);
+  --ide-gutter: #4b5263;
+  --ide-accent: #61afef;
+  --ide-return: #98c379;
   --ide-text: #abb2bf;
   --ide-muted: #7f848e;
 }
@@ -85,15 +85,15 @@
   --diff-med-ink: #fbbf24;
   --diff-hard-ink: #f472b6;
 
-  /* JetBrains One Dark Pro Embedded IDE */
+  /* JetBrains New UI + One Dark Pro */
   --ide-editor: #282c34;
   --ide-chrome: #21252b;
   --ide-border: #181a1f;
-  --ide-line-active: #2c313c;
-  --ide-line-return: rgba(16, 185, 129, 0.16);
-  --ide-gutter: #545d6e;
-  --ide-breakpoint: #e06c75;
-  --ide-tab-accent: #00a6f4;
+  --ide-line-active: rgba(97, 175, 239, 0.12);
+  --ide-line-return: rgba(152, 195, 121, 0.14);
+  --ide-gutter: #4b5263;
+  --ide-accent: #61afef;
+  --ide-return: #98c379;
   --ide-text: #abb2bf;
   --ide-muted: #7f848e;
 }
@@ -102,7 +102,8 @@
   html {
     background-color: var(--canvas);
     color: var(--ink);
-    font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    font-size: 16px;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -113,12 +114,47 @@
     min-height: 100vh;
     background-color: var(--canvas);
     color: var(--ink);
-    line-height: 1.65;
+    font-size: 15.5px;
+    line-height: 1.8;
   }
 
   code, pre, kbd, .font-mono {
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-ligatures: contextual;
   }
+}
+
+/* Harmonious 4-Step Editorial Typographic Scale */
+.type-h1 {
+  font-size: 1.625rem; /* 26px mobile */
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+@media (min-width: 640px) {
+  .type-h1 {
+    font-size: 2rem; /* 32px desktop */
+  }
+}
+
+.type-h2 {
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.type-body {
+  font-size: 0.96875rem; /* 15.5px */
+  line-height: 1.8;
+  color: var(--body);
+}
+
+.type-meta {
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.5;
 }
 
 .tabular-nums {
@@ -144,15 +180,16 @@
   background-size: 24px 24px;
 }
 
-/* Pill Buttons */
+/* Pill Buttons (Unified 13px meta scale) */
 .pill-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   border-radius: 9999px;
   background: var(--ink);
   color: var(--ink-inverse);
+  font-size: 0.8125rem;
   font-weight: 500;
   transition: opacity 140ms ease;
 }
@@ -164,11 +201,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   border-radius: 9999px;
   border: 1px solid var(--hairline);
   background: var(--canvas);
   color: var(--body);
+  font-size: 0.8125rem;
   font-weight: 500;
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
@@ -178,9 +216,9 @@
   background: var(--canvas-soft);
 }
 
-/* Difficulty Typographic Text */
+/* Difficulty Typographic Text (13px) */
 .diff-text {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -199,7 +237,7 @@
    ============================================================ */
 .atlas-prose {
   color: var(--body);
-  font-size: 0.95rem;
+  font-size: 0.96875rem; /* 15.5px */
   line-height: 1.82;
   word-break: break-word;
 }
@@ -209,46 +247,46 @@
 }
 
 .atlas-prose h2 {
-  font-size: 1.25rem;
+  font-size: 1.125rem; /* 18px */
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
   color: var(--ink);
-  margin-top: 2.4rem;
-  margin-bottom: 0.9rem;
-  padding-bottom: 0.5rem;
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--hairline);
   scroll-margin-top: 4.5rem;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
 .atlas-prose h3 {
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.45;
-  margin-top: 1.5rem;
-  margin-bottom: 0.6rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.7rem;
   scroll-margin-top: 4.5rem;
   color: var(--ink);
 }
 
 .atlas-prose h4 {
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  margin-top: 1.1rem;
-  margin-bottom: 0.45rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
   color: var(--ink);
 }
 
 .atlas-prose p {
   margin-top: 0;
-  margin-bottom: 0.95rem;
+  margin-bottom: 1.1rem;
 }
 
 .atlas-prose ul,
 .atlas-prose ol {
-  margin-top: 0.25rem;
-  margin-bottom: 1.05rem;
-  padding-left: 1.4rem;
+  margin-top: 0.35rem;
+  margin-bottom: 1.2rem;
+  padding-left: 1.45rem;
 }
 
 .atlas-prose ul {
@@ -260,11 +298,11 @@
 }
 
 .atlas-prose li {
-  margin-bottom: 0.38rem;
+  margin-bottom: 0.45rem;
 }
 
 .atlas-prose li > p {
-  margin-bottom: 0.38rem;
+  margin-bottom: 0.45rem;
 }
 
 .atlas-prose strong {
@@ -284,8 +322,8 @@
 }
 
 .atlas-prose blockquote {
-  margin: 1.1rem 0;
-  padding: 0.8rem 1.1rem;
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.2rem;
   border-left: 2px solid var(--ink);
   background: var(--canvas-soft);
   color: var(--body);
@@ -296,24 +334,24 @@
 }
 
 .atlas-prose :not(pre) > code {
-  font-size: 0.84em;
-  padding: 0.12rem 0.38rem;
+  font-size: 0.85em;
+  padding: 0.14rem 0.4rem;
   border-radius: 0.25rem;
   background: var(--canvas-soft);
   border: 1px solid var(--hairline);
   color: var(--ink);
 }
 
-/* Shiki One Dark Pro Single Code Blocks */
+/* Shiki One Dark Pro Single Code Blocks (13.5px / 1.8) */
 .atlas-prose pre.astro-code {
-  margin: 1.1rem 0;
-  padding: 1rem 1.15rem;
+  margin: 1.25rem 0;
+  padding: 1.15rem 1.3rem;
   border-radius: 0.5rem;
   border: 1px solid var(--ide-border);
   background: var(--ide-editor) !important;
   overflow-x: auto;
-  font-size: 0.84rem;
-  line-height: 1.65;
+  font-size: 0.84375rem; /* 13.5px */
+  line-height: 1.8;
 }
 
 .atlas-prose pre code {
@@ -321,12 +359,13 @@
   border: 0;
   padding: 0;
   font-size: inherit;
+  line-height: inherit;
 }
 
 /* Pedagogical Insight Section (`## 核心思路`) */
 .atlas-prose .pedagogy-insight {
-  margin: 1.75rem 0;
-  padding: 1.25rem 1.4rem;
+  margin: 2rem 0;
+  padding: 1.4rem 1.55rem;
   background: var(--canvas-soft);
   border: 1px solid var(--hairline);
   border-left: 2px solid var(--sky-border);
@@ -341,10 +380,10 @@
   margin-bottom: 0;
 }
 
-/* Pedagogical Pitfall / Boundary Callout (`### 易错点` / `### 边界情况` / `### 边界验证`) */
+/* Pedagogical Pitfall / Boundary Callout */
 .atlas-prose .pedagogy-pitfall {
-  margin: 1.35rem 0;
-  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.35rem;
   background: var(--pink-surface);
   border: 1px solid var(--hairline);
   border-left: 2px solid var(--pink-border);
@@ -366,7 +405,7 @@
 .atlas-prose .table-scroll {
   width: 100%;
   overflow-x: auto;
-  margin: 1.1rem 0;
+  margin: 1.25rem 0;
   border: 1px solid var(--hairline);
   background: var(--canvas);
 }
@@ -374,22 +413,22 @@
 .atlas-prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.88rem;
-  line-height: 1.55;
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 
 .atlas-prose thead th {
   text-align: left;
   font-weight: 600;
   background: var(--canvas-soft);
-  padding: 0.6rem 0.9rem;
+  padding: 0.65rem 1rem;
   border-bottom: 1px solid var(--hairline);
   color: var(--ink);
   white-space: nowrap;
 }
 
 .atlas-prose tbody td {
-  padding: 0.58rem 0.9rem;
+  padding: 0.65rem 1rem;
   border-bottom: 1px solid var(--hairline);
   vertical-align: top;
 }
@@ -403,15 +442,17 @@
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 1.15rem auto;
+  margin: 1.25rem auto;
   border: 1px solid var(--hairline);
   background: #ffffff;
   padding: 0.5rem;
 }
 
-/* JetBrains One Dark Pro Multi-language Static Code Tabs */
+/* ============================================================
+   Sleek JetBrains New UI + One Dark Pro Static Code Tabs
+   ============================================================ */
 .atlas-prose .code-tabs {
-  margin: 1.25rem 0 1.5rem;
+  margin: 1.5rem 0 1.75rem;
   border: 1px solid var(--ide-border);
   border-radius: 0.5rem;
   overflow: hidden;
@@ -420,86 +461,71 @@
 
 .atlas-prose .code-tabs-bar {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0 0.65rem 0 0;
+  height: 40px;
+  padding-right: 0.65rem;
   background: var(--ide-chrome);
   border-bottom: 1px solid var(--ide-border);
-  flex-wrap: wrap;
 }
 
 .atlas-prose .code-tabs-list {
   display: flex;
   align-items: stretch;
-  flex-wrap: wrap;
+  overflow-x: auto;
 }
 
 .atlas-prose .code-tab-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
   border: 0;
   border-bottom: 2px solid transparent;
-  border-right: 1px solid var(--ide-border);
   background: transparent;
   color: var(--ide-muted);
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.76rem;
-  font-weight: 500;
-  padding: 0.58rem 0.85rem;
+  font-size: 0.8125rem; /* 13px */
+  font-weight: 400;
+  padding: 0 0.95rem;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
 .atlas-prose .code-tab-btn:hover {
-  color: #e5e7eb;
-  background: rgba(255, 255, 255, 0.03);
+  color: #dcdfe4;
 }
 
 .atlas-prose .code-tab-btn.is-active {
   color: #f3f4f6;
   background: var(--ide-editor);
-  border-bottom-color: var(--ide-tab-accent);
+  border-bottom-color: var(--ide-accent);
+  font-weight: 500;
 }
-
-.atlas-prose .code-tab-badge {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0.1rem 0.3rem;
-  border-radius: 0.2rem;
-  background: rgba(255, 255, 255, 0.07);
-  color: #abb2bf;
-}
-.atlas-prose .code-tab-badge.lang-go { color: #38bdf8; }
-.atlas-prose .code-tab-badge.lang-python { color: #e5c07b; }
-.atlas-prose .code-tab-badge.lang-cpp { color: #c678dd; }
-.atlas-prose .code-tab-badge.lang-java { color: #e06c75; }
 
 .atlas-prose .code-copy-btn {
   appearance: none;
-  border: 1px solid #353b45;
-  background: #282c34;
-  color: #abb2bf;
-  font-family: "Inter", sans-serif;
-  font-size: 0.72rem;
+  align-self: center;
+  border: 0;
+  background: transparent;
+  color: var(--ide-muted);
+  font-family: "Inter", "PingFang SC", sans-serif;
+  font-size: 0.8125rem; /* 13px */
   font-weight: 500;
-  padding: 0.26rem 0.65rem;
-  border-radius: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.3rem;
   cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .atlas-prose .code-copy-btn:hover {
   color: #f3f4f6;
-  border-color: #545d6e;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .atlas-prose .code-copy-btn.is-copied {
-  color: #34d399;
-  border-color: rgba(52, 211, 153, 0.5);
+  color: var(--ide-return);
 }
 
 .atlas-prose .code-tab-panel {
@@ -511,8 +537,8 @@
 }
 
 .atlas-prose .code-tab-note {
-  padding: 0.45rem 1rem;
-  font-size: 0.78rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.8125rem;
   color: #9da5b4;
   background: #242830;
   border-bottom: 1px solid var(--ide-border);
@@ -522,6 +548,7 @@
   margin: 0;
   border: 0;
   border-radius: 0;
+  padding: 1.15rem 1.3rem;
 }
 
 .atlas-prose .code-tab-panel pre + pre {
@@ -533,7 +560,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.35rem 0;
-  margin: 0.85rem 0;
+  margin: 0.75rem 0;
 }
 .katex {
   font-size: 1.02em;
@@ -558,21 +585,19 @@
   width: 100%;
 }
 [cmdk-group-heading] {
-  padding: 0.5rem 0.75rem 0.25rem;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ghost);
+  padding: 0.55rem 0.75rem 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 [cmdk-item] {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.55rem 0.75rem;
+  padding: 0.6rem 0.75rem;
   border-radius: 0.375rem;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   cursor: pointer;
   color: var(--body);
   transition: background-color 100ms ease, color 100ms ease;

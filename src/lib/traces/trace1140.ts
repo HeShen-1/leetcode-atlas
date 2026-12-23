@@ -5,12 +5,12 @@ export const CODE_SPECS_1140: LanguageSourceSpec[] = [
     lang: 'go',
     filename: 'solution.go',
     badge: 'GO',
-    breakpoints: [5, 14, 18, 23],
+    breakpoints: [5, 13, 18, 23],
     lineMap: {
       entry: 1,
       suffix: 5,
       initDp: 8,
-      takeAll: 14,
+      takeAll: 13,
       tryX: 18,
       commitCell: 19,
       return: 23,
@@ -77,15 +77,15 @@ export const CODE_SPECS_1140: LanguageSourceSpec[] = [
     lang: 'cpp',
     filename: 'solution.cpp',
     badge: 'C++',
-    breakpoints: [6, 13, 17, 21],
+    breakpoints: [7, 13, 17, 23],
     lineMap: {
       entry: 3,
-      suffix: 6,
-      initDp: 8,
+      suffix: 7,
+      initDp: 9,
       takeAll: 13,
       tryX: 17,
       commitCell: 18,
-      return: 21,
+      return: 23,
     },
     code: `class Solution {
 public:
@@ -117,7 +117,7 @@ public:
     lang: 'java',
     filename: 'Solution.java',
     badge: 'JAVA',
-    breakpoints: [6, 12, 16, 20],
+    breakpoints: [6, 12, 16, 22],
     lineMap: {
       entry: 2,
       suffix: 6,
@@ -125,7 +125,7 @@ public:
       takeAll: 12,
       tryX: 16,
       commitCell: 17,
-      return: 20,
+      return: 22,
     },
     code: `class Solution {
     public int stoneGameII(int[] piles) {
@@ -154,40 +154,6 @@ public:
   },
 ];
 
-// Align exact 1-based line numbers
-CODE_SPECS_1140[0].lineMap = {
-  entry: 1,
-  suffix: 5,
-  initDp: 8,
-  takeAll: 13,
-  tryX: 18,
-  commitCell: 19,
-  return: 23,
-};
-CODE_SPECS_1140[0].breakpoints = [5, 13, 18, 23];
-
-CODE_SPECS_1140[2].lineMap = {
-  entry: 3,
-  suffix: 7,
-  initDp: 9,
-  takeAll: 13,
-  tryX: 17,
-  commitCell: 18,
-  return: 23,
-};
-CODE_SPECS_1140[2].breakpoints = [7, 13, 17, 23];
-
-CODE_SPECS_1140[3].lineMap = {
-  entry: 2,
-  suffix: 6,
-  initDp: 8,
-  takeAll: 12,
-  tryX: 16,
-  commitCell: 17,
-  return: 22,
-};
-CODE_SPECS_1140[3].breakpoints = [6, 12, 16, 22];
-
 export interface PilesPreset1140 {
   id: string;
   label: string;
@@ -203,7 +169,7 @@ export const PRESETS_1140: PilesPreset1140[] = [
 export interface Trace1140Visual {
   piles: number[];
   suffix: number[];
-  dp: (number | null)[][]; // n rows x (n+1) cols (index 1..n used)
+  dp: (number | null)[][];
   activeI: number | null;
   activeM: number | null;
   activeX: number | null;
@@ -240,16 +206,15 @@ export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
 
   const cloneDp = () => dp.map((row) => [...row]);
 
-  // 1. ENTRY
   steps.push({
     debug: {
       stage: 'ENTRY',
-      stageLabel: 'INPUT · ENTRY',
+      stageLabel: '入口',
       lineKey: 'entry',
-      inlay: `piles = [${piles.join(', ')}] (n = ${n})`,
-      caption: `进入 stoneGameII，共 ${n} 堆石子，目标求初始位置 i=0、参数 M=1 时 Alice 的最大得分 dp[0][1]。`,
+      inlay: `n = ${n}`,
+      caption: `读入 ${n} 堆石子，目标计算初始局面 $\\text{dp}[0][1]$。`,
       vars: [
-        { name: 'piles', value: `[${piles.join(',')}]`, changed: true, tone: 'sky' },
+        { name: 'piles', value: `[${piles.join(',')}]`, changed: true },
         { name: 'n', value: String(n), changed: true },
       ],
     },
@@ -269,20 +234,18 @@ export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
     },
   });
 
-  // 2. Suffix Sum computation
   for (let i = n - 1; i >= 0; i--) {
     suffix[i] = suffix[i + 1] + piles[i];
   }
   steps.push({
     debug: {
       stage: 'INIT',
-      stageLabel: 'INIT · 后缀和',
+      stageLabel: '后缀和',
       lineKey: 'suffix',
-      inlay: `suffix = [${suffix.slice(0, n).join(', ')}]`,
-      caption: `倒序预处理后缀和 suffix[i] = Σ piles[i..n-1]，总石子数 suffix[0] = ${suffix[0]}。`,
+      inlay: `suffix[0] = ${suffix[0]}`,
+      caption: `倒序预处理后缀和 $\\text{suffix}[i]$，全部石子总数为 ${suffix[0]}。`,
       vars: [
-        { name: 'suffix', value: `[${suffix.slice(0, n).join(',')}]`, changed: true, tone: 'sky' },
-        { name: 'total', value: String(suffix[0]) },
+        { name: 'suffix', value: `[${suffix.slice(0, n).join(',')}]`, changed: true },
       ],
     },
     visual: {
@@ -301,17 +264,16 @@ export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
     },
   });
 
-  // 3. Init DP table
   steps.push({
     debug: {
       stage: 'INIT',
-      stageLabel: 'INIT · DP 表',
+      stageLabel: '填表',
       lineKey: 'initDp',
-      inlay: `dp[${n}][1..${n}] 自底向上倒序填表`,
-      caption: '状态 dp[i][M] 表示剩 piles[i..n-1] 且参数为 M 时，当前先手能拿的最大石子数。',
+      inlay: `dp[${n}][1..${n}]`,
+      caption: `按 $i$ 从 ${n - 1} 倒推至 $0$ 填写二维状态表 $\\text{dp}[i][M]$。`,
       vars: [
-        { name: 'dp', value: `${n}×${n} 状态表`, changed: true },
-        { name: '目标', value: 'dp[0][1]', tone: 'emerald' },
+        { name: 'n', value: String(n) },
+        { name: 'suffix[0]', value: String(suffix[0]) },
       ],
     },
     visual: {
@@ -330,7 +292,6 @@ export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
     },
   });
 
-  // 4. Bottom-up DP filling (i = n-1 down to 0)
   for (let i = n - 1; i >= 0; i--) {
     let takeAllMStart: number | null = null;
 
@@ -355,19 +316,18 @@ export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
           steps.push({
             debug: {
               stage: 'ITER',
-              stageLabel: `DP · i=${i}, M=${m}`,
+              stageLabel: `i=${i}, M=${m}`,
               lineKey: improved ? 'commitCell' : 'tryX',
-              inlay: `x=${x}: ${suffix[i]} - dp[${i + x}][${nm}](${oppVal}) = ${cand}${improved ? ' ★更新' : ''}`,
+              inlay: `x = ${x}, cand = ${suffix[i]} - ${oppVal} = ${cand}`,
               caption: improved
-                ? `位置 i=${i}, M=${m} 尝试拿 x=${x} 堆：对手剩 dp[${i + x}][${nm}]=${oppVal}，我方净得 ${cand}，刷新最优！`
-                : `位置 i=${i}, M=${m} 尝试拿 x=${x} 堆：我方得 ${cand} ≤ 当前最优 ${best}，保持不变。`,
+                ? `$(i=${i}, M=${m})$ 尝试拿 $x=${x}$ 堆：对手剩 $\\text{dp}[${i + x}][${nm}] = ${oppVal}$，我方净得 ${cand}，刷新最优。`
+                : `$(i=${i}, M=${m})$ 尝试拿 $x=${x}$ 堆：我方得 $${cand} \\le ${best}$，保持原最优值。`,
               vars: [
-                { name: 'i', value: String(i), tone: 'sky' },
-                { name: 'M', value: String(m), tone: 'sky' },
-                { name: 'x', value: String(x), changed: true, tone: 'sky' },
-                { name: `dp[${i + x}][${nm}]`, value: String(oppVal), changed: true, tone: 'pink' },
-                { name: 'cand', value: String(cand), changed: true, tone: improved ? 'emerald' : 'neutral' },
-                { name: `dp[${i}][${m}]`, value: String(best), changed: improved, tone: 'emerald' },
+                { name: 'i', value: String(i) },
+                { name: 'm', value: String(m) },
+                { name: 'x', value: String(x), changed: true },
+                { name: `dp[${i + x}][${nm}]`, value: String(oppVal) },
+                { name: `dp[${i}][${m}]`, value: String(best), changed: improved },
               ],
             },
             visual: {
@@ -389,20 +349,19 @@ export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
       }
     }
 
-    // Group the trivial take-all cells for this row i into one crisp step so trace stays focused & rhythmic
     if (takeAllMStart !== null) {
-      const mRange = takeAllMStart === n ? `M=${n}` : `M=${takeAllMStart}..${n}`;
+      const mRange = takeAllMStart === n ? `${n}` : `${takeAllMStart}..${n}`;
       steps.push({
         debug: {
           stage: 'ITER',
-          stageLabel: `DP · i=${i} 全拿`,
+          stageLabel: `i=${i}`,
           lineKey: 'takeAll',
-          inlay: `i + 2M ≥ ${n} (${mRange}) → dp[${i}][M] = suffix[${i}] = ${suffix[i]}`,
-          caption: `位置 i=${i} 当 ${mRange} 时可一次拿光剩余 ${n - i} 堆，直接填入 suffix[${i}] = ${suffix[i]}。`,
+          inlay: `dp[${i}][${mRange}] = ${suffix[i]}`,
+          caption: `位置 $i = ${i}$ 当 $M \\in [${mRange}]$ 时满足 $i + 2M \\ge ${n}$，直接拿光剩余石子得 ${suffix[i]}。`,
           vars: [
-            { name: 'i', value: String(i), changed: true, tone: 'sky' },
-            { name: 'M', value: mRange, changed: true, tone: 'sky' },
-            { name: `suffix[${i}]`, value: String(suffix[i]), changed: true, tone: 'emerald' },
+            { name: 'i', value: String(i), changed: true },
+            { name: 'm', value: mRange, changed: true },
+            { name: `suffix[${i}]`, value: String(suffix[i]), changed: true },
           ],
         },
         visual: {
@@ -425,17 +384,16 @@ export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
 
   const answer = dp[0][1] ?? 0;
 
-  // 5. RETURN
   steps.push({
     debug: {
       stage: 'RETURN',
-      stageLabel: 'OUTPUT · RETURN',
+      stageLabel: '返回',
       lineKey: 'return',
-      inlay: `return dp[0][1] = ${answer}`,
-      caption: `全部状态推导完毕！初始局面 (i=0, M=1) 下 Alice 最多可拿 ${answer} 颗石子。`,
+      inlay: `return ${answer}`,
+      caption: `全部状态推导完毕，Alice 在初始局面最多可得 ${answer} 颗石子。`,
       vars: [
         { name: 'suffix[0]', value: String(suffix[0]) },
-        { name: 'dp[0][1]', value: String(answer), changed: true, tone: 'emerald' },
+        { name: 'dp[0][1]', value: String(answer), changed: true },
       ],
       returnValue: String(answer),
     },

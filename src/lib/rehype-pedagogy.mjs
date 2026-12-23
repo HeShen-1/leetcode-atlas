@@ -23,10 +23,10 @@ function parseCodeLangHeading(text) {
       ? 'cpp'
       : rawLang.toLowerCase();
   const meta = {
-    python: { display: 'Python', filename: 'solution.py', badge: 'PY' },
-    java: { display: 'Java', filename: 'Solution.java', badge: 'JAVA' },
-    cpp: { display: 'C++', filename: 'solution.cpp', badge: 'C++' },
-    go: { display: 'Go', filename: 'solution.go', badge: 'GO' },
+    python: { display: 'Python', filename: 'solution.py' },
+    java: { display: 'Java', filename: 'Solution.java' },
+    cpp: { display: 'C++', filename: 'solution.cpp' },
+    go: { display: 'Go', filename: 'solution.go' },
   }[normalized];
   const note = match[2] ? match[2].trim() : '';
   return { lang: normalized, ...meta, note };
@@ -98,12 +98,7 @@ function groupCodeTabs(tree) {
                 'aria-selected': idx === 0 ? 'true' : 'false',
                 'data-lang': item.lang,
               },
-              [
-                el('span', { className: ['code-tab-badge', `lang-${item.lang}`] }, [
-                  { type: 'text', value: item.badge },
-                ]),
-                el('span', { className: ['code-tab-file'] }, [{ type: 'text', value: item.filename }]),
-              ]
+              [{ type: 'text', value: item.filename }]
             )
           );
 
@@ -115,7 +110,7 @@ function groupCodeTabs(tree) {
               'data-copy-code': 'true',
               'aria-label': '复制当前语言代码',
             },
-            [{ type: 'text', value: '复制代码' }]
+            [{ type: 'text', value: '复制' }]
           );
 
           const tabBar = el('div', { className: ['code-tabs-bar'], role: 'tablist' }, [
@@ -202,7 +197,6 @@ function wrapPedagogicalSections(tree) {
   while (i < children.length) {
     const node = children[i];
 
-    // Wrap `## 核心思路` section
     if (node.type === 'element' && node.tagName === 'h2' && getText(node).includes('核心思路')) {
       const sectionNodes = [node];
       let cursor = i + 1;
@@ -223,7 +217,6 @@ function wrapPedagogicalSections(tree) {
       continue;
     }
 
-    // Wrap `## 易错点` / `### 易错点` / `### 边界情况` / `### 边界与易错点` / `### 边界验证`
     if (
       node.type === 'element' &&
       (node.tagName === 'h2' || node.tagName === 'h3') &&
