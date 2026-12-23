@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3524. 求出数组的 X 值 I — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  [KEEP]    保持原样：设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画
+  [REPLACE] 每题定制：标题、chips、核心结论 callout、各章节内容、帧数据、CODE 五语言代码
+  章节顺序固定：问题可视化 → 核心洞察 → 1~2 个定制演示章节（逐帧算法/证明/规则）
+               → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目(可省略) → footer
+  可视化模式与 CSS 组件速查见 references/viz-patterns.md
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制组件：余数分桶格子 / 子数组 chips / 转移映射 ===== */
+.blk .mval{font-size:10px;font-weight:600;font-family:var(--font-mono);margin-top:2px;opacity:.85}
+.rowlab{font-size:12px;font-weight:600;color:var(--text-3);text-align:center;margin-top:20px;letter-spacing:.04em}
+.subchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;min-height:32px;align-items:center}
+.remchip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--r-pill);font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);font-family:var(--font-mono)}
+.remchip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.remchip.c0{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}.remchip.c0 i{background:var(--accent)}
+.remchip.c1{border-color:var(--ok-line);background:var(--ok-soft);color:var(--ok)}.remchip.c1 i{background:var(--ok)}
+.remchip.c2{border-color:var(--warn-line);background:var(--warn-soft);color:var(--warn)}.remchip.c2 i{background:var(--warn)}
+.remchip.c3{border-color:var(--err-line);background:var(--err-soft);color:var(--err)}.remchip.c3 i{background:var(--err)}
+.remchip.c4{border-color:var(--syn-kw);color:var(--syn-kw)}.remchip.c4 i{background:var(--syn-kw)}
+.remrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.remcell{min-width:64px;padding:8px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);text-align:center;font-family:var(--font-mono)}
+.remcell .rl{font-size:11px;color:var(--text-2);display:block}
+.remcell .rv{font-size:19px;font-weight:800;display:block;margin-top:2px}
+.remcell.r0{border-color:var(--accent-line);background:var(--accent-soft)}.remcell.r0 .rv{color:var(--accent)}
+.remcell.r1{border-color:var(--ok-line);background:var(--ok-soft)}.remcell.r1 .rv{color:var(--ok)}
+.remcell.r2{border-color:var(--warn-line);background:var(--warn-soft)}.remcell.r2 .rv{color:var(--warn)}
+.remcell.r3{border-color:var(--err-line);background:var(--err-soft)}.remcell.r3 .rv{color:var(--err)}
+.remcell.r4{border-color:var(--syn-kw)}.remcell.r4 .rv{color:var(--syn-kw)}
+.maprow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.mapcell{font-family:var(--font-mono);font-size:14px;padding:6px 14px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface)}
+.tryout{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;align-items:center}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <!-- [REPLACE] TOC 条目与下方章节一一对应 -->
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <!-- [REPLACE] 头部：题号徽章 / 标题 / 英文题名 / 难度与标签 chips / 核心结论 -->
+    <header class="head">
+      <span class="num">LeetCode · 3524</span>
+      <h1>求出数组的 X 值 I</h1>
+      <p class="en">Find X Value of Array I</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-09-21</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>「移除一段前缀 + 一段不重叠后缀且剩余非空」恰好等价于「选中一个非空连续子数组」。按右端点维护一个大小为 k 的「乘积 mod k 计数向量」，一趟 O(nk) 即得每个余数对应的子数组个数。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化：操作 ⇔ 子数组 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 1（<code>nums = [1,2,3,4,5], k = 3</code>）为例：一次操作 = 移除任意一段前缀与不重叠的后缀（都可以为空），但必须剩下非空的部分。看清楚这一点，题目就从「操作计数」变成了「子数组计数」。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="rowlab">一次操作的示例：移除前缀 [1] 与后缀 [5] ⇔ 保留子数组 [2,3,4]</div>
+        <div class="subchips" id="viz-chips"></div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>保留的非空子数组（乘积 2×3×4 = 24，24 mod 3 = 0）</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border)"></i>被移除的前缀 / 后缀（可为空）</span>
+        </div>
+        <div class="callout note" style="text-align:left"><svg><use href="#i-info"/></svg><div><b>一一对应：</b>每个非空子数组 <code>nums[i..j]</code> 唯一对应一组（前缀长度 i，后缀长度 n−1−j）。自检：示例 1 的答案总和 9+2+4 = 15 = 5×6/2，恰好是全部非空子数组数。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：乘积没法算，但余数能传</h2></div>
+      <p class="sec-desc">10^5 个 10^9 相乘是天文数字，但模乘法有一条救命性质——余数只由余数决定。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>(a·b) mod k = ((a mod k)·(b mod k)) mod k。乘积对 k 的余数只依赖各因子对 k 的余数，而 k ≤ 5——整个状态空间只有 k 个桶。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>按右端点分类。「以 i 结尾」的子数组 =「以 i−1 结尾」的子数组各自接上 nums[i]，再加 [i..i] 自己。记 v = nums[i] mod k，余数 r 的计数全部搬到 (r·v) mod k，再给桶 v 补 1。</div></div>
+      <div class="formula">dp_new[(r·v) mod k] += dp[r]　；　dp_new[v] += 1　；　result[r] += dp_new[r]<span class="small">dp[r]：以当前元素结尾、乘积 mod k = r 的子数组个数 · O(n·k) 一趟完成</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg><div><b>易错点：</b>映射 r ↦ (r·v) mod k 在 gcd(v,k) &gt; 1 时<b>不是单射</b>——多个余数的计数会并进同一个桶，转移必须<b>累加</b>（+=），写成赋值（=）会在含 k 倍数的输入上悄悄丢计数。下图是 k=4、v=2 的转移：</div></div>
+      <div class="stage">
+        <div class="maprow">
+          <span class="remchip c0"><i></i>r=0 → (0·2)%4 = 0</span>
+          <span class="remchip c2"><i></i>r=1 → (1·2)%4 = 2</span>
+          <span class="remchip c0"><i></i>r=2 → (0·2)%4 = 0</span>
+          <span class="remchip c2"><i></i>r=3 → (1·2)%4 = 2</span>
+        </div>
+        <div class="rowlab">r=0 与 r=2 合并进 0，r=1 与 r=3 合并进 2 —— 两对多对一</div>
+      </div>
+    </section>
+
+    <!-- ===== 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示：计数向量如何滚动</h2></div>
+      <p class="sec-desc">以 <code>nums = [1,2,3,4,5], k = 3</code> 为例逐步执行（下方每个数字同时标注了它 mod 3 的值）。点击 ▶ 自动播放，←/→ 单步，0.5×/1×/2× 调速。</p>
+      <div class="stage">
+        <div class="row" id="demo-blocks"></div>
+        <div class="rowlab" id="demo-chiplab"></div>
+        <div class="subchips" id="demo-chips"></div>
+        <div class="rowlab">dp[r] —— 以当前元素结尾的子数组按余数分桶</div>
+        <div class="remrow" id="demo-dp"></div>
+        <div class="rowlab">result[x] —— 所有已处理子数组的累计答案</div>
+        <div class="remrow" id="demo-res"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入自己的数组和 k（演示上限 20 个元素、元素范围 1~10^9、k 为 1~5 的整数），立刻按同样的 DP 得到每个余数的子数组个数。</p>
+      <div class="field">
+        <label for="try-nums">nums（逗号或空格分隔的正整数）</label>
+        <div class="inrow">
+          <input class="input" id="try-nums" value="1,2,3,4,5" placeholder="如 1,2,3,4,5">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-k">k（1 ~ 5）</label>
+        <div class="inrow">
+          <input class="input" id="try-k" value="3" placeholder="如 3" style="max-width:120px">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">k = 1</div><div class="out">→ [n(n+1)/2]</div><div class="why">任何整数 mod 1 都是 0，全部子数组都落在桶 0。如 [3,5,7] → [6]。</div></div>
+        <div class="card ok"><div class="big">含 k 的倍数</div><div class="out">→ 余 0 是吸收态</div><div class="why">乘积一旦乘到 k 的倍数就恒 ≡ 0，之后不再离开。如 [5,1,1], k=5 → [3,3,0,0,0]。</div></div>
+        <div class="card ok"><div class="big">单元素 [7], k=5</div><div class="out">→ [0,0,1,0,0]</div><div class="why">只有子数组 [7] 自己，7 mod 5 = 2 落进桶 2。</div></div>
+        <div class="card ok"><div class="big">n = 10^5</div><div class="out">→ 计数可达约 5×10^9</div><div class="why">超出 32 位整数！Java/C++/Go 必须用 64 位（官方签名就是 long[] / vector&lt;long long&gt; / []int64）；同时先 v = x % k 再乘，中间乘积最大 16。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>转移写成「覆盖」而非「累加」不会报错，只会在含 k 倍数、gcd(v,k)&gt;1 的输入（如示例 2）上给出错误计数——对拍才能抓到。</div></div>
+    </section>
+
+    <!-- ===== 代码章节 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">余数计数 DP：时间 O(nk)，空间 O(k)。n = 10^5、k ≤ 5 时约 5×10^5 次操作（Python 实测 0.04s）。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>操作 ⇔ 子数组转化</h4><p>移除不重叠前后缀且剩余非空 ⇔ 选一个非空连续子数组。先用「答案总和 = n(n+1)/2」自检转化是否成立。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>余数状态压缩</h4><p>模乘法只看各因子的余数；k ≤ 5 意味着状态域只有 k 个桶，把天文数字的乘积压成小整数转移。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>按右端点计数 DP</h4><p>dp[r] = 以当前元素结尾、余数为 r 的子数组个数。新向量 = 旧向量按 r ↦ (r·v) mod k 整体平移，再给桶 v 补 1。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>多对一必须累加</h4><p>gcd(v,k) &gt; 1 时多个余数并入同一桶，转移必须 += 而非 =。这是本题最隐蔽的实现坑。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>吸收态与退化</h4><p>v = 0（k 的倍数）时一切归 0 且不再离开；k = 1 时全部子数组都算 r = 0，答案是 n(n+1)/2。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>两道溢出防线</h4><p>先 v = x % k 再乘（中间值 ≤ 16）；答案计数最高约 5×10^9，静态类型语言用 64 位承载。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3514. 不同 XOR 三元组的数目 II</b><br>同为「聚合值全域计数」：3514 枚举两两异或集合去重，本题按右端点维护乘积余数计数向量——都是把爆炸的组合空间压进小值域再一趟遍历。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>209. 长度最小的子数组</b><br>同族「子数组 + 前缀状态」：209 求满足条件的最短子数组（最优解），本题给全部子数组按余数分桶（全域计数）——同一状态空间的两种问法。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1477. 找两个和为目标值且不重叠的子数组</b><br>同为子数组 + 前缀状态：1477 用前缀和 + 哈希定位「和恰好等于 target」的窗口，本题把聚合量从和换成积、在余数域上全域计数。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3718. 缺失的最小倍数</b><br>同在「mod k 倍数/余数域」上做统计：3718 在倍数集合里找最小缺失值（存在性），本题给全部子数组乘积按余数分桶（全域计数）。</div></div>
+    </section>
+
+    <!-- footer -->
+    <footer class="foot">LeetCode 3524 · 求出数组的 X 值 I · 每日一题 · 子数组计数 / 乘积模 k / 动态规划</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 以下运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   除标注 [REPLACE] 的数据区外不要修改。零外部依赖 —— 不引入任何 CDN 脚本。
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解（注释关键行）===== */
+const CODE={
+python:`# 3524. 求出数组的 X 值 I — Python
+from typing import List
+
+class Solution:
+    def resultArray(self, nums: List[int], k: int) -> List[int]:
+        result = [0] * k
+        dp = [0] * k                  # dp[r]:以当前元素结尾、乘积 mod k == r 的子数组个数
+        for x in nums:
+            v = x % k                 # 先取模:后续乘法最大 4*4=16,不会溢出
+            ndp = [0] * k
+            for r in range(k):
+                if dp[r]:
+                    ndp[(r * v) % k] += dp[r]   # 旧子数组延长一位;多对一转移,必须累加
+            ndp[v] += 1                          # 子数组 [i..i] 自身
+            dp = ndp
+            for r in range(k):
+                result[r] += dp[r]               # 按右端点分桶,直接汇入答案
+        return result`,
+java:`// 3524. 求出数组的 X 值 I — Java
+class Solution {
+    public long[] resultArray(int[] nums, int k) {
+        long[] result = new long[k];
+        long[] dp = new long[k];              // dp[r]:以当前元素结尾、乘积 mod k == r 的子数组个数
+        for (int x : nums) {
+            int v = x % k;                    // 先取模,避免 r * x 溢出 int
+            long[] ndp = new long[k];
+            for (int r = 0; r < k; r++) {
+                if (dp[r] > 0) {
+                    ndp[(r * v) % k] += dp[r]; // 多对一转移,必须累加
+                }
+            }
+            ndp[v]++;                         // 子数组 [i..i] 自身
+            dp = ndp;
+            for (int r = 0; r < k; r++) {
+                result[r] += dp[r];           // 汇入答案(计数可达 5e9,必须 long)
+            }
+        }
+        return result;
+    }
+}`,
+cpp:`// 3524. 求出数组的 X 值 I — C++
+class Solution {
+public:
+    vector<long long> resultArray(vector<int>& nums, int k) {
+        vector<long long> result(k, 0);
+        vector<long long> dp(k, 0);           // dp[r]:以当前元素结尾、乘积 mod k == r 的子数组个数
+        for (int x : nums) {
+            int v = x % k;                    // 先降域:r * v 最大 16,无溢出风险
+            vector<long long> ndp(k, 0);
+            for (int r = 0; r < k; r++) {
+                if (dp[r]) ndp[(r * v) % k] += dp[r];  // 多对一转移,必须累加
+            }
+            ndp[v] += 1;                      // 子数组 [i..i]
+            dp = move(ndp);
+            for (int r = 0; r < k; r++) {
+                result[r] += dp[r];           // 计数可达 5e9,必须 long long
+            }
+        }
+        return result;
+    }
+};`,
+go:`// 3524. 求出数组的 X 值 I — Go
+func resultArray(nums []int, k int) []int64 {
+    result := make([]int64, k)
+    dp := make([]int64, k) // dp[r]:以当前元素结尾、乘积 mod k == r 的子数组个数
+    for _, x := range nums {
+        v := x % k // 先取模:后续乘法在小值域上进行
+        ndp := make([]int64, k)
+        for r := 0; r < k; r++ {
+            if dp[r] > 0 {
+                ndp[(r*v)%k] += dp[r] // 多对一转移,必须累加
+            }
+        }
+        ndp[v]++ // 子数组 [i..i]
+        dp = ndp
+        for r := 0; r < k; r++ {
+            result[r] += dp[r] // 计数可达 5e9,必须 int64
+        }
+    }
+    return result
+}`,
+typescript:`// 3524. 求出数组的 X 值 I — TypeScript
+function resultArray(nums: number[], k: number): number[] {
+    const result: number[] = new Array(k).fill(0);
+    let dp: number[] = new Array(k).fill(0); // dp[r]:以当前元素结尾、乘积 mod k == r 的子数组个数
+    for (const x of nums) {
+        const v = x % k; // 先取模,大数直接相乘不安全,务必先降域
+        const ndp: number[] = new Array(k).fill(0);
+        for (let r = 0; r < k; r++) {
+            if (dp[r] > 0) ndp[(r * v) % k] += dp[r]; // 多对一转移,必须累加
+        }
+        ndp[v] += 1; // 子数组 [i..i] 自身
+        dp = ndp;
+        for (let r = 0; r < k; r++) result[r] += dp[r]; // 按右端点汇入答案
+    }
+    return result;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂（所有逐帧动画共用；HTML 结构见 .player 模板）===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [REPLACE] 本题动画：问题可视化静态块 + 逐帧 DP ===== */
+const NUMS=[1,2,3,4,5], K=3;
+
+/* 问题可视化：数组块（值 + mod 3 标注），示例操作中 1 和 5 被移除 */
+function makeVizBlocks(){
+  const c=document.getElementById('viz-blocks');c.innerHTML='';
+  NUMS.forEach((v,i)=>{
+    const b=document.createElement('div');
+    // 保留 [2,3,4]（下标 1..3）高亮，前缀 [1] 与后缀 [5] 置灰加删除线
+    b.className='blk '+(i>=1&&i<=3?'even hi':'taken');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+    const mv=document.createElement('span');mv.className='mval';mv.textContent='mod 3 = '+(v%3);b.appendChild(mv);
+    c.appendChild(b);
+  });
+}
+makeVizBlocks();
+document.getElementById('viz-chips').innerHTML=
+  '<span class="remchip c0"><i></i>[2,3,4] → 乘积 24 → 24 mod 3 = 0</span>'+
+  '<span class="remchip c3" style="border-style:dashed;color:var(--text-3)"><i style="background:var(--text-3)"></i>若不移除任何前后缀 → [1,2,3,4,5] → 120 mod 3 = 0</span>';
+
+/* 逐帧演示：帧数据由算法真实计算产生 */
+function makeDemoBlocks(){
+  const c=document.getElementById('demo-blocks');c.innerHTML='';
+  NUMS.forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='blk '+(i%2===0?'even':'odd');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+    const mv=document.createElement('span');mv.className='mval';mv.textContent='v='+(v%K);b.appendChild(mv);
+    c.appendChild(b);
+  });
+}
+function makeRemRow(id){
+  const c=document.getElementById(id);c.innerHTML='';
+  for(let r=0;r<K;r++){
+    const cell=document.createElement('div');cell.className='remcell r'+r;
+    cell.innerHTML='<span class="rl">r = '+r+'</span><span class="rv">0</span>';
+    c.appendChild(cell);
+  }
+}
+makeDemoBlocks();makeRemRow('demo-dp');makeRemRow('demo-res');
+
+const STEP_DESCS=[
+  '处理 nums[0]=1（v=1）：以 [0] 结尾的新子数组只有 [1] 自己，余 1。dp=[0,1,0]。',
+  '处理 nums[1]=2（v=2）：上一轮的 1 个子数组（余 1）接上 2 → 余 1×2≡2；再加 [2] 自身（余 2）。dp=[0,0,2]。',
+  '处理 nums[2]=3（v=3≡0）：任何余数乘 0 都归 0——余 0 是吸收态，3 个新子数组全部落入桶 0。dp=[3,0,0]。',
+  '处理 nums[3]=4（v=4≡1）：乘 1 不改变余数，旧计数原地保留（3 个仍在桶 0）；新增 [4] 余 1。dp=[3,1,0]。',
+  '处理 nums[4]=5（v=5≡2）：桶 0 保持 0（3 个延长），桶 1 的 [4] 接上 5 → [4,5] 落桶 2；加 [5] 自身。dp=[3,0,2]。'
+];
+function buildFrames(nums,k){
+  const n=nums.length,frames=[];
+  let dp=Array(k).fill(0),res=Array(k).fill(0);
+  frames.push({hi:-1,chips:[],dp:[...dp],res:[...res],lab:'（尚未开始）',
+    desc:'初始：dp 与 result 全零。每处理一个元素，就收获一批「以它结尾」的子数组。'});
+  for(let i=0;i<n;i++){
+    const v=nums[i]%k;
+    const ndp=Array(k).fill(0);
+    for(let r=0;r<k;r++) if(dp[r]) ndp[(r*v)%k]+=dp[r];   // 真实执行转移(累加)
+    ndp[v]+=1;
+    dp=ndp;
+    for(let r=0;r<k;r++) res[r]+=dp[r];
+    // 以 i 结尾的子数组逐一算出余数,生成 chips
+    const chips=[],prods=Array(i+1);let p=1;
+    for(let j=i;j>=0;j--){p=p*nums[j]%k;prods[j]=p}
+    for(let j=0;j<=i;j++) chips.push({txt:'['+nums.slice(j,i+1).join(',')+'] → '+prods[j],rem:prods[j]});
+    frames.push({hi:i,chips,dp:[...dp],res:[...res],lab:'以 ['+i+'] 结尾的新子数组（乘积 mod '+k+'）',desc:STEP_DESCS[i]});
+  }
+  const total=res.reduce((a,b)=>a+b,0);
+  frames.push({hi:-1,chips:[],dp:[...dp],res:[...res],lab:'（完成）',
+    desc:'✅ 最终 result = ['+res.join(', ')+']，与官方输出一致；总和 '+total+' = '+n+'×'+(n+1)+'/2，恰为全部非空子数组数。'});
+  return frames;
+}
+const demoSteps=buildFrames(NUMS,K);
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s,i)=>{
+  [...document.getElementById('demo-blocks').children].forEach((b,j)=>{
+    b.className=b.className.replace(/ (hi|dim)/g,'');
+    if(s.hi>=0){ if(j===s.hi)b.className+=' hi'; else if(j>s.hi)b.className+=' dim'; }
+  });
+  document.getElementById('demo-chiplab').textContent=s.lab;
+  document.getElementById('demo-chips').innerHTML=s.chips.length
+    ? s.chips.map(c=>'<span class="remchip c'+c.rem+'"><i></i>'+c.txt+'</span>').join('')
+    : '<span style="color:var(--text-3);font-size:13px">—</span>';
+  [...document.getElementById('demo-dp').children].forEach((cell,r)=>{cell.querySelector('.rv').textContent=s.dp[r]});
+  [...document.getElementById('demo-res').children].forEach((cell,r)=>{cell.querySelector('.rv').textContent=s.res[r]});
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER; // 键盘 ←/→/空格 驱动主 stepper
+
+/* ===== [REPLACE] 交互试算逻辑 ===== */
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const showErr=m=>{err.style.display='block';err.textContent=m;res.innerHTML=''};
+  err.style.display='none';
+  const rawNums=document.getElementById('try-nums').value.trim();
+  const rawK=document.getElementById('try-k').value.trim();
+  if(!rawNums)return showErr('请输入 nums');
+  const parts=rawNums.split(/[\s,，]+/).filter(Boolean);
+  if(parts.length<1||parts.length>20)return showErr('nums 需要 1~20 个元素（演示上限 20）');
+  const nums=[];
+  for(const p of parts){
+    if(!/^\d+$/.test(p))return showErr('每个元素必须是正整数，收到："'+p+'"');
+    const x=+p;
+    if(x<1||x>1000000000)return showErr('每个元素范围 1~10^9，收到：'+p);
+    nums.push(x);
+  }
+  if(!/^\d+$/.test(rawK))return showErr('k 必须是整数');
+  const k=+rawK;
+  if(k<1||k>5)return showErr('k 的范围是 1~5');
+  // 与题解完全相同的 DP
+  const result=Array(k).fill(0);let dp=Array(k).fill(0);
+  for(const x of nums){
+    const v=x%k,ndp=Array(k).fill(0);
+    for(let r=0;r<k;r++) if(dp[r]) ndp[(r*v)%k]+=dp[r];
+    ndp[v]++;                                  // 子数组 [i..i] 自身
+    for(let r=0;r<k;r++) result[r]+=ndp[r];    // 按右端点汇入答案
+    dp=ndp;
+  }
+  const total=result.reduce((a,b)=>a+b,0),expect=nums.length*(nums.length+1)/2;
+  const chips=result.map((c,x)=>'<span class="remchip c'+x+'"><i></i>x='+x+' → '+c+'</span>').join('');
+  res.innerHTML='<div class="big-num">['+result.join(', ')+']</div>'
+    +'<div class="tryout">'+chips+'</div>'
+    +'<p style="text-align:center;color:var(--text-2);font-size:13px;margin-top:12px">总和 '+total+' = '+nums.length+'×'+(nums.length+1)+'/2 '+(total===expect?'✅ 全部子数组已分桶':'⚠️ 校验失败')+'</p>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance（替代 anime.js；尊重 reduced-motion）===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

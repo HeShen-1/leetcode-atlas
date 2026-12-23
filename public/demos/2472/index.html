@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2472. 不重叠回文子字符串的最大数目 — 解题演示</title>
+<!--
+  LeetCode 2472 · Hard · 贪心/双指针/字符串/DP
+  核心套路：收缩引理（候选长度只需 k / k+1）+ 活动选择（按右端点最早贪心）
+  单文件自包含，零外部依赖。
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (字符串格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.blk.pick{background:var(--ok);color:var(--accent-contrast);border-color:var(--ok)}
+.blk.pick.alt{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.pick.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.win{outline:2px dashed var(--warn);outline-offset:2px;background:var(--warn-soft)}
+.blk.win.pass{outline:2px solid var(--ok);background:var(--ok-soft);color:var(--ok)}
+.blk.win.fail{outline:2px solid var(--err);background:var(--err-soft)}
+.blk.sm{width:38px;height:38px;font-size:15px;gap:0}
+.blk.sm .idx{font-size:9px;margin-bottom:0}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* 表格 / 小节标题 */
+.subhead{font-size:12px;font-weight:600;color:var(--text-3);letter-spacing:.05em;margin:16px 0 8px;text-align:center}
+.tbl{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.tbl th,.tbl td{padding:7px 10px;border:1px solid var(--border);text-align:center}
+.tbl th{background:var(--surface-3);color:var(--text-2);font-weight:600}
+.tbl td.mono{font-family:var(--font-mono)}
+.tbl tr.cur td{background:var(--accent-soft)}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.k{flex:0 0 110px;min-width:110px;letter-spacing:0}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.picklist{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.pline{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2)}
+.pline i{width:14px;height:14px;border-radius:3px;flex-shrink:0;display:inline-block}
+.pline .t{font-family:var(--font-mono);font-weight:700;color:var(--text)}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*:not(.progress){transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h8M14 12h8"/><path d="m6 8 4 4-4 4M18 8l-4 4 4 4"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-shrink">收缩引理演示</a>
+    <a href="#sec-algo">贪心逐帧演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2472</span>
+      <h1>不重叠回文子字符串的最大数目</h1>
+      <p class="en">Maximum Number of Non-overlapping Palindrome Substrings</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-09-15</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#双指针</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>任何长度 ≥ k 的回文都能收缩成<b>同中心、长度恰为 k 或 k+1</b> 的子回文——候选只剩两种长度后，问题变成经典活动选择：<b>按右端点最早贪心</b>，一次扫描 O(n·k) 解决。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">在字符串里挑尽量多的「互不重叠、长度 ≥ k 的回文子串」。以示例 1 的 <code>s = "abaccdbbd"</code>、<code>k = 3</code> 为例：最优解是 <code>"aba"</code> 和 <code>"dbbd"</code> 两个。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="leg">
+          <span><i style="background:var(--ok)"></i>选中子串 1："aba"（长 3 = k）</span>
+          <span><i style="background:var(--accent)"></i>选中子串 2："dbbd"（长 4 = k+1）</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border-strong)"></i>未使用的字符</span>
+        </div>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>注意两个入选子串的长度：一个是 3，一个是 4——这正暗示了「k 与 k+1」这对关键长度。子串之间<b>不共享任何下标</b>。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：收缩到极短，再按右端点贪心</h2></div>
+      <p class="sec-desc">直接在「所有 O(n²) 个子串」里做不重叠选择无从下手。两步观察把问题打到最简。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>观察一（收缩引理）：</b>回文从两端各删一个字符，剩下的<b>仍是回文</b>，且中心不变、长度每次 −2、奇偶性不变。于是任何长度 ≥ k 的回文，都内含一个同中心、长度恰为 <b>k</b>（同奇偶）或 <b>k+1</b>（异奇偶）的子回文。收缩只会让区间变小——不重叠性保持、数目不变。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>观察二（活动选择）：</b>候选只剩两种长度后，每个候选是一个区间，问题就是「不重叠区间最大独立集」——按<b>右端点最早</b>贪心：能取就取。同一位置先试短的 k（右端点更早）；更靠右起点的候选右端点只会更晚，所以扫描中第一次命中必是全场最早右端点，交换论证归纳即最优。</div></div>
+      <div class="subhead">坑一：只查长度 k（奇偶性）</div>
+      <div class="sumpair">
+        <div class="sumcard even"><div class="lab">只查长度 k</div><div class="val">0 ✗</div><div class="det">"aba", k=2 → 0</div><div class="det">没有长度 2 的回文，漏解</div></div>
+        <div class="vs">VS</div>
+        <div class="sumcard odd win"><div class="lab">k 和 k+1 都查</div><div class="val">1 ✓</div><div class="det">"aba", k=2 → 1</div><div class="det">"aba" 长 3 = k+1，合法</div></div>
+      </div>
+      <div class="subhead">坑二：贪「长」不贪「早」</div>
+      <div class="sumpair">
+        <div class="sumcard even"><div class="lab">取整串（极大回文）</div><div class="val">1 ✗</div><div class="det">"aaaa", k=2 → 1</div><div class="det">一个长回文占满全串</div></div>
+        <div class="vs">VS</div>
+        <div class="sumcard odd win"><div class="lab">收缩后按右端点贪心</div><div class="val">2 ✓</div><div class="det">"aaaa", k=2 → 2</div><div class="det">"aa" + "aa"，短选择留空间</div></div>
+      </div>
+      <div class="formula">候选长度 ∈ { k, k+1 } &nbsp;⇒&nbsp; 按右端点最早贪心<span class="small">收缩引理（保不重叠、数目不变） + 活动选择（保最优）</span></div>
+    </section>
+
+    <!-- ===== 定制演示一：收缩引理 ===== -->
+    <section class="sec" id="sec-shrink">
+      <div class="sec-head"><svg><use href="#i-shrink"/></svg><h2>收缩引理演示：长回文如何变成 k / k+1</h2></div>
+      <p class="sec-desc">以 <code>"abcba"</code>（长度 5 的回文）为例，看 k 的奇偶如何决定收缩终点。点击 ▶ 自动播放，←/→ 单步（本节与下节各有播放器，键盘驱动下方主演示）。</p>
+      <div class="stage">
+        <div class="subhead" id="shrink-badge" style="margin-top:0;margin-bottom:12px"></div>
+        <div class="row" id="shrink-blocks"></div>
+        <div class="leg">
+          <span><i style="background:var(--ok)"></i>收缩后存活的子回文</span>
+          <span><i style="background:var(--surface-3);opacity:.35"></i>被删去的两端字符</span>
+        </div>
+        <div class="player" id="shrink-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 4</span>
+        </div>
+        <div class="speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="shrink-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示二：贪心逐帧 ===== -->
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>贪心逐帧演示：一次扫描，能取就取</h2></div>
+      <p class="sec-desc">以 <code>s = "abaccdbbd"</code>、<code>k = 3</code> 为例完整执行：每个起点先查长度 3 的窗口，再查长度 4 的，都不是回文才前进一格。键盘 ←/→/空格 可控制本演示。</p>
+      <div class="stage">
+        <div class="row" id="algo-blocks"></div>
+        <div class="leg">
+          <span><i style="background:var(--ok)"></i>已选中（第 1 个）</span>
+          <span><i style="background:var(--accent)"></i>已选中（第 2 个）</span>
+          <span><i style="background:var(--warn-soft);outline:2px dashed var(--warn);outline-offset:1px"></i>当前检查窗口</span>
+          <span><i style="background:var(--surface-3);opacity:.35"></i>已扫过</span>
+        </div>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="algo-desc"></p>
+        <table class="tbl">
+          <thead><tr><th>起点 i</th><th>检查子串</th><th>回文?</th><th>动作</th><th>ans</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入任意小写字母串（≤ 60 字符）和 k（1 ≤ k ≤ 串长），立即得到贪心选中的全部回文子串。算法是即时的，随便试。</p>
+      <div class="field">
+        <label for="try-input">字符串 s（仅小写字母 a–z，长度 1–60）与整数 k</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="abaccdbbd" maxlength="60" placeholder="如 abaccdbbd" spellcheck="false">
+          <input class="input k" id="try-k" type="number" value="3" min="1" step="1">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+      <div class="subhead" id="try-viz-label" style="display:none">选中方案（绿 / 蓝按选中顺序交替标出）</div>
+      <div class="row" id="try-viz"></div>
+      <div class="picklist" id="try-picks"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">"abcde", k=1</div><div class="out">→ 5</div><div class="why">k = 1 时每个单字符都是回文，答案恒为 n。</div></div>
+        <div class="card ok"><div class="big">"aba", k=2</div><div class="out">→ 1</div><div class="why">奇偶坑：没有长度 2 的回文，但有长度 3（= k+1）的 "aba"。只查 k 会错得 0。</div></div>
+        <div class="card ok"><div class="big">"aaaa", k=2</div><div class="out">→ 2</div><div class="why">不收缩、直接选整串只得 1；收缩成 "aa"+"aa" 得 2。同位置先试短的 k。</div></div>
+        <div class="card ok"><div class="big">"ababa", k=3</div><div class="out">→ 1</div><div class="why">"aba"(0..2) 与 "aba"(2..4) 共享下标 2——不重叠 = 不共享任何下标。</div></div>
+        <div class="card ok"><div class="big">"adbcda", k=2</div><div class="out">→ 0</div><div class="why">示例 2：串里不存在任何长度 ≥ 2 的回文子串。</div></div>
+        <div class="card ok"><div class="big">"abcba", k=5</div><div class="out">→ 1</div><div class="why">k = n 的极端：整串是回文才得 1，否则 0。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>两个 off-by-one：</b>① 检查长度 k+1 的窗口前先判 <code>i+k+1 ≤ n</code>；② 选中后 <code>i 跳到右端点+1</code>（i += k 或 k+1），写成 k−1 会重叠。另外循环条件 <code>i + k ≤ n</code> 本身就处理了「剩余放不下」的出口。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">贪心主解：每个起点至多两次 O(k) 对折判定，时间 O(n·k) ⊆ O(n²)、空间 O(1)。n = 2000 约 4×10⁶ 次字符比较，无需回文预处理。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>收缩引理</h4><p>回文两端各删一字符仍是回文；长度每次 −2、奇偶不变 → 收到 k（同奇偶）或 k+1（异奇偶）。候选从 O(n²) 个区间缩到每起点 2 个。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>活动选择</h4><p>不重叠区间最大独立集 = 按右端点最早贪心、能取就取。区间只有两种长度时，从左到右扫描 + 命中即跳，就是它本身。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>交换论证</h4><p>任取最优解，把其中第一个与贪心冲突的区间换成贪心的首个选择（右端点不增、后续仍兼容），归纳得贪心数目 ≥ 最优数目。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>双指针对折</h4><p>O(k) 判回文的最省写法。追求 O(n) 总复杂度只有 Manacher 一条路；O(n²) 回文 DP 表只是把单次判定降到 O(1)，建表本身就要 O(n²)——本题规模两者都不需要。</p></div>
+        <div class="card know"><h4><svg><use href="#i-book"/></svg>贪心 vs 前缀 DP</h4><p>官方提示是 dp[i] = 前缀最大数目 + 回文表（O(n²)）。收缩引理同样能把 DP 转移降到每位置 2 个长度；两种解法随机对拍数万组一致。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>坑位清单</h4><p>① 必须同时查 k 与 k+1（奇偶）；② 同位置先试短的 k；③ 选中后 i += k 或 k+1，不是 k−1；④ k = 1 答案是 n；⑤ 查 k+1 前判边界。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2904. 最短且字典序最小的美丽子字符串</b><br>同为按端点扫描挑合法子串：2904 滑窗按右端点收紧求「最短」（等长时取字典序最小），本题按右端点最早贪心选「最多」——单串最优 vs 集合最大。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3517. 最小回文排列 I</b><br>回文×贪心的两种视角：3517 重排字符「构造」最小回文，本题在原串中「选取」回文子串，造回文 vs 挑回文。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3734. 大于目标字符串的最小字典序回文排列</b><br>同用双指针处理回文对称性：3734 靠「前半唯一决定整串」做构造判定，本题靠双指针对折做子串回文判定。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3302. 字典序最小的合法序列</b><br>同款「贪心 + 双指针 + 字符串 + DP」四标签组合：都是先做线性判定预处理（后缀匹配数组 / 回文判定），再逐位或逐段贪心。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3499. 操作后最大活跃区段数 I</b><br>同为一次遍历的跳跃式字符串贪心：贪心合并区段 vs 贪心跳跃选子串，都靠交换论证保正确。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2472 · 每日一题 2026-09-15 · 贪心 / 双指针 / 字符串 / 动态规划</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE：五语言题解 ===== */
+const CODE={
+python:`# 2472. 不重叠回文子字符串的最大数目 — Python（贪心，O(n·k)）
+class Solution:
+    def maxPalindromes(self, s: str, k: int) -> int:
+        def is_pal(l, r):                 # [l, r] 双指针对折判回文
+            while l < r:
+                if s[l] != s[r]:
+                    return False
+                l, r = l + 1, r - 1
+            return True
+
+        n, ans, i = len(s), 0, 0
+        while i + k <= n:
+            if is_pal(i, i + k - 1):      # 先试长度 k：右端点最早
+                ans += 1
+                i += k
+            elif i + k + 1 <= n and is_pal(i, i + k):  # 再试 k+1
+                ans += 1
+                i += k + 1
+            else:
+                i += 1                    # 都不是回文，起点前进
+        return ans`,
+java:`// 2472. 不重叠回文子字符串的最大数目 — Java（贪心，O(n·k)）
+class Solution {
+    public int maxPalindromes(String s, int k) {
+        int n = s.length(), ans = 0, i = 0;
+        while (i + k <= n) {
+            if (isPal(s, i, i + k - 1)) {                      // 先试长度 k：右端点最早
+                ans++;
+                i += k;
+            } else if (i + k + 1 <= n && isPal(s, i, i + k)) { // 再试 k+1
+                ans++;
+                i += k + 1;
+            } else {
+                i++;
+            }
+        }
+        return ans;
+    }
+
+    private boolean isPal(String s, int l, int r) {  // [l, r] 双指针对折
+        while (l < r) {
+            if (s.charAt(l++) != s.charAt(r--)) return false;
+        }
+        return true;
+    }
+}`,
+cpp:`// 2472. 不重叠回文子字符串的最大数目 — C++（贪心，O(n·k)）
+class Solution {
+public:
+    int maxPalindromes(string s, int k) {
+        int n = s.size(), ans = 0, i = 0;
+        while (i + k <= n) {
+            if (isPal(s, i, i + k - 1)) {                      // 先试长度 k：右端点最早
+                ++ans;
+                i += k;
+            } else if (i + k + 1 <= n && isPal(s, i, i + k)) { // 再试 k+1
+                ++ans;
+                i += k + 1;
+            } else {
+                ++i;
+            }
+        }
+        return ans;
+    }
+
+private:
+    bool isPal(const string& s, int l, int r) {      // [l, r] 双指针对折
+        while (l < r) {
+            if (s[l++] != s[r--]) return false;
+        }
+        return true;
+    }
+};`,
+go:`// 2472. 不重叠回文子字符串的最大数目 — Go（贪心，O(n·k)）
+func maxPalindromes(s string, k int) int {
+	isPal := func(l, r int) bool { // [l, r] 双指针对折判回文
+		for l < r {
+			if s[l] != s[r] {
+				return false
+			}
+			l, r = l+1, r-1
+		}
+		return true
+	}
+
+	n, ans, i := len(s), 0, 0
+	for i+k <= n {
+		switch {
+		case isPal(i, i+k-1): // 先试长度 k：右端点最早
+			ans++
+			i += k
+		case i+k+1 <= n && isPal(i, i+k): // 再试 k+1
+			ans++
+			i += k + 1
+		default:
+			i++
+		}
+	}
+	return ans
+}`,
+typescript:`// 2472. 不重叠回文子字符串的最大数目 — TypeScript（贪心，O(n·k)）
+function maxPalindromes(s: string, k: number): number {
+    const isPal = (l: number, r: number): boolean => {  // [l, r] 对折
+        while (l < r) {
+            if (s[l++] !== s[r--]) return false;
+        }
+        return true;
+    };
+
+    const n = s.length;
+    let ans = 0, i = 0;
+    while (i + k <= n) {
+        if (isPal(i, i + k - 1)) {                       // 先试长度 k：右端点最早
+            ans++;
+            i += k;
+        } else if (i + k + 1 <= n && isPal(i, i + k)) {  // 再试 k+1
+            ans++;
+            i += k + 1;
+        } else {
+            i++;
+        }
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 通用：建字符串格子 ===== */
+function buildRow(id,s,small){
+  const c=document.getElementById(id);c.innerHTML='';
+  [...s].forEach((ch,i)=>{
+    const b=document.createElement('div');
+    b.className='blk'+(small?' sm':'');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent=i;b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=ch;b.appendChild(val);
+    c.appendChild(b);
+  });
+}
+/* ===== 问题可视化（静态）===== */
+const VIZ_S='abaccdbbd';
+buildRow('viz-blocks',VIZ_S,false);
+(function(){
+  const cls=Array(VIZ_S.length).fill('');
+  for(let j=0;j<3;j++)cls[j]='pick';
+  for(let j=5;j<9;j++)cls[j]='pick alt';
+  [...document.getElementById('viz-blocks').children].forEach((b,i)=>{
+    if(cls[i])cls[i].split(' ').forEach(c=>b.classList.add(c));
+  });
+})();
+
+/* ===== 演示一：收缩引理（"abcba"）===== */
+const SHRINK_S='abcba';
+buildRow('shrink-blocks',SHRINK_S,false);
+const shrinkSteps=[
+  {tag:'整串 "abcba"：长度 5 的回文',pick:[0,4],taken:[],desc:'整串 "abcba" 是长度 5 的回文（5 ≥ k）。作为候选它能选，但占满了整个串——数目只有 1。'},
+  {tag:'情形 k = 3 · 与 5 同奇偶',pick:[1,3],taken:[0,4],desc:'k = 3（与 5 同奇偶）：两端各删 1 个字符 → "bcb"。中心不变、仍是回文，长度恰为 k = 3——个数不变，还空出了两侧位置。'},
+  {tag:'情形 k = 4 · 与 5 异奇偶',pick:[0,4],taken:[],desc:'k = 4（与 5 异奇偶）：若也删两端，长度 3 < 4 不合法——收缩只能停在 k + 1 = 5，即整串本身。'},
+  {tag:'结论',pick:[1,3],taken:[0,4],desc:'结论：任何长度 ≥ k 的回文都内含「同中心、长度为 k 或 k+1」的子回文；收缩只缩小区间 → 不重叠保持、数目不变。候选只需考虑两种长度 ✅。'}
+];
+makeStepper('#shrink-player',shrinkSteps,(s)=>{
+  [...document.getElementById('shrink-blocks').children].forEach((b,i)=>{
+    b.className='blk'+(s.taken.includes(i)?' taken':s.pick[0]<=i&&i<=s.pick[1]?' pick':'');
+  });
+  document.getElementById('shrink-badge').textContent=s.tag||'';
+  document.getElementById('shrink-desc').textContent=s.desc;
+});
+
+/* ===== 演示二：贪心逐帧（"abaccdbbd", k=3）===== */
+const ALGO_S='abaccdbbd', ALGO_K=3;
+buildRow('algo-blocks',ALGO_S,false);
+const algoSteps=[
+  {i:0,win:null,ok:null,picks:[],ans:0,row:null,
+   desc:'初始：i = 0，ans = 0。规则——每个起点先查长度 k = 3 的窗口，再查长度 k+1 = 4 的，都不是回文才前进 1。'},
+  {i:0,win:[0,2],ok:true,picks:[[0,3]],ans:1,row:['0','"aba"（长3）','✓','选中，i → 3','1'],
+   desc:'i = 0：s[0..2] = "aba" 是回文 ✓ —— 选中第 1 个，i 跳到右端点 + 1 = 3。'},
+  {i:3,win:[3,5],ok:false,picks:[[0,3]],ans:1,row:['3','"ccd"（长3）','✗','再查 k+1','1'],
+   desc:'i = 3：先查 "ccd" —— c ≠ d，不是回文 ✗。'},
+  {i:3,win:[3,6],ok:false,picks:[[0,3]],ans:1,row:['3','"ccdb"（长4）','✗','i → 4','1'],
+   desc:'再查长度 4 的 "ccdb"（反转是 "bdcc"）✗ → 起点前进到 4。'},
+  {i:4,win:[4,6],ok:false,picks:[[0,3]],ans:1,row:['4','"cdb"（长3）','✗','再查 k+1','1'],
+   desc:'i = 4：先查 "cdb" ✗。'},
+  {i:4,win:[4,7],ok:false,picks:[[0,3]],ans:1,row:['4','"cdbb"（长4）','✗','i → 5','1'],
+   desc:'再查 "cdbb" ✗ → 起点前进到 5。'},
+  {i:5,win:[5,7],ok:false,picks:[[0,3]],ans:1,row:['5','"dbb"（长3）','✗','再查 k+1','1'],
+   desc:'i = 5：先查 "dbb" ✗。'},
+  {i:5,win:[5,8],ok:true,picks:[[0,3],[5,4]],ans:2,row:['5','"dbbd"（长4）','✓','选中，i → 9','2'],
+   desc:'再查长度 4 的 "dbbd" 是回文 ✓ —— 选中第 2 个（长度 k+1），i 跳到 9。'},
+  {i:9,win:null,ok:null,picks:[[0,3],[5,4]],ans:2,row:['9','—','—','i+k > 9，结束','2'],
+   desc:'i = 9：i + k = 12 > 9，剩余位置放不下任何候选 → 扫描结束，答案 2 ✅（"aba" + "dbbd"）。'}
+];
+const MAIN_STEPPER=makeStepper('#algo-player',algoSteps,(s,idx)=>{
+  [...document.getElementById('algo-blocks').children].forEach((b,i)=>{
+    let cls='';
+    const p=s.picks.findIndex(([st,ln])=>i>=st&&i<st+ln);
+    if(p>=0)cls='pick'+(p>0?' alt':'');
+    if(s.win&&i>=s.win[0]&&i<=s.win[1])cls='win'+(s.ok===null?'':s.ok?' pass':' fail');
+    else if(cls===''&&i<s.i)cls='dim';
+    b.className='blk'+(cls?' '+cls:'');
+  });
+  document.getElementById('algo-desc').textContent=s.desc;
+  const tb=document.getElementById('algo-tbody');tb.innerHTML='';
+  algoSteps.slice(0,idx+1).forEach(st=>{
+    if(!st.row)return;
+    const tr=document.createElement('tr');
+    if(st===s)tr.className='cur';
+    st.row.forEach((c,ci)=>{const td=document.createElement('td');td.textContent=c;
+      if(ci===0||ci===4)td.className='mono';if(ci===1)td.className='mono';
+      if(ci===2&&c==='✓')td.style.color='var(--ok)';if(ci===2&&c==='✗')td.style.color='var(--err)';
+      tr.appendChild(td);});
+    tb.appendChild(tr);
+  });
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 交互试算（solvePick / solveValue 为纯函数，便于抽出对拍）===== */
+function solvePick(s,k){
+  const picks=[];
+  const n=s.length;
+  let i=0;
+  const isPal=function(l,r){while(l<r){if(s[l++]!==s[r--])return false}return true};
+  while(i+k<=n){
+    if(isPal(i,i+k-1)){picks.push([i,k]);i+=k}
+    else if(i+k+1<=n&&isPal(i,i+k)){picks.push([i,k+1]);i+=k+1}
+    else{i++}
+  }
+  return picks;
+}
+function solveValue(s,k){return solvePick(s,k).length}
+
+function onTry(){
+  const sRaw=document.getElementById('try-input').value;
+  const kRaw=document.getElementById('try-k').value;
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const viz=document.getElementById('try-viz'),picksEl=document.getElementById('try-picks');
+  const lab=document.getElementById('try-viz-label');
+  err.style.display='none';res.innerHTML='';viz.innerHTML='';picksEl.innerHTML='';lab.style.display='none';
+  const s=sRaw.trim();
+  if(!s){err.style.display='block';err.textContent='请输入字符串';return}
+  if(/[^a-z]/.test(s)){err.style.display='block';err.textContent='字符串只能包含小写字母 a–z';return}
+  if(s.length>60){err.style.display='block';err.textContent='演示上限为 60 个字符';return}
+  const k=Number(kRaw);
+  if(!Number.isInteger(k)||k<1){err.style.display='block';err.textContent='k 需为 ≥ 1 的整数';return}
+  if(k>s.length){err.style.display='block';err.textContent='k 不能超过字符串长度（'+s.length+'）';return}
+  const picks=solvePick(s,k);
+  const ans=picks.length;
+  res.innerHTML='<div class="big-num">'+ans+'</div><div style="color:var(--text-2);font-size:13px">最多可选 <b>'+ans+'</b> 个不重叠回文子串（k = '+k+'）</div>';
+  lab.style.display='block';
+  buildRow('try-viz',s,true);
+  const cls=Array(s.length).fill('');
+  picks.forEach(([st,ln],pi)=>{for(let j=st;j<st+ln;j++)cls[j]='pick'+(pi%2?' alt':'')});
+  [...viz.children].forEach((b,i)=>{
+    if(cls[i])cls[i].split(' ').forEach(c=>b.classList.add(c));
+    else b.classList.add('dim');
+  });
+  picks.forEach(([st,ln],pi)=>{
+    const sub=s.slice(st,st+ln);
+    const line=document.createElement('div');line.className='pline';
+    line.innerHTML='<i style="background:var(--'+(pi%2?'accent':'ok')+')"></i><span>第 '+(pi+1)+' 个：<span class="t">"'+sub+'"</span> — s['+st+'..'+(st+ln-1)+']，长度 '+ln+(ln===k?' = k':' = k+1')+'</span>';
+    picksEl.appendChild(line);
+  });
+  if(picks.length===0){
+    const line=document.createElement('div');line.className='pline';
+    line.textContent='没有任何长度 ≥ '+k+' 的回文子串';
+    picksEl.appendChild(line);
+  }
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+document.querySelector('.toc a').classList.add('active'); // 顶端观察带落在头部区域前，先点亮第一项
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+
+/* ===== reduced-motion 下进度条兜底（CSS 已排除 .progress，这里手动驱动 transform）===== */
+(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const p=document.querySelector('.progress'),h=document.documentElement;
+  const upd=()=>{p.style.transform='scaleX('+(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+')'};
+  addEventListener('scroll',upd,{passive:true});upd();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3738. 替换至多一个元素后最长非递减子数组 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含,零外部依赖(无 CDN / 无网络字体 / 无远程图片)
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== [本题定制] 多行数组 + 状态徽标 + 断层/替换块 ===== */
+.rowwrap{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rowlab{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text-3);min-width:52px;text-align:right;padding-right:6px;flex-shrink:0}
+.blk.sm{width:46px;height:46px;font-size:15px}
+.blk.sm .idx{font-size:9px}
+.blk .tag{font-size:9.5px;font-weight:700;font-family:var(--font-mono);position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:0 5px;border-radius:var(--r-xs);background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text-2);white-space:nowrap}
+.rowwrap{margin-top:18px}
+.rowwrap:first-child{margin-top:0}
+.blk.fix{background:var(--err);color:#fff;border-color:var(--err)}
+.blk.fix .idx{opacity:.85}
+.blk.newv{background:var(--warn);color:#fff;border-color:var(--warn)}
+.blk.chain{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.chain2{background:var(--ok);color:#fff;border-color:var(--ok)}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">前后缀分解逐帧演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3738 · 每日一题 2026-12-16</span>
+      <h1>替换至多一个元素后最长非递减子数组</h1>
+      <p class="en">Longest Non-Decreasing Subarray After Replacing at Most One Element</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论:</b>替换值可任取,所以替换点 <code>i</code> 能否"桥接"左右两段只取决于原值——<code>nums[i-1] ≤ nums[i+1]</code>。预处理前后缀最长非递减段 <code>pref</code>/<code>suff</code>,枚举替换位置拼出 <code>pref[i-1]+1+suff[i+1]</code> 即可,一次线性扫描 O(n)。</div>
+      </div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">示例 1 的数组 <code>[1,2,3,1,2]</code>:按"断层"(<code>nums[i] &lt; nums[i-1]</code>)切开,数组被分成两段内部非递减的极大段。一次替换,本质就是花一个"免费值"去修复断点——要么桥接两侧,要么把替换点当作新段的端点向外延伸。</p>
+      <div class="stage">
+        <div class="rowwrap" id="viz-blocks"></div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>极大段 ①[1,2,3]</span><span><i style="background:var(--ok)"></i>极大段 ②[1,2]</span><span><i style="background:var(--err)"></i>断层:3→1(nums[3]&lt;nums[2])</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:替换值任意 ⇒ 桥接条件只看原值</h2></div>
+      <p class="sec-desc">替换成"任何整数值"是一个极强的自由度——强到最优解的结构完全由原数组的值决定。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察:</b>设替换位置为 <code>i</code>(不在两端),新值 <code>X</code> 要同时满足 <code>nums[i-1] ≤ X ≤ nums[i+1]</code>。这样的 X 存在 ⇔ <code>nums[i-1] ≤ nums[i+1]</code>——与 X 具体取什么无关。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此:</b>枚举替换位置,答案由三段拼接:<code>pref[i-1]</code>(左侧以 i-1 结尾的最长非递减段)+ 1(替换点本身)+ <code>suff[i+1]</code>(右侧从 i+1 开始的最长非递减段)。桥接条件不满足时退化为单侧延伸。</div></div>
+      <div class="formula">ans(i) = pref[i-1] + 1 + suff[i+1],当 nums[i-1] ≤ nums[i+1]<span class="small">否则单侧:max(pref[i-1], suff[i+1]) + 1;端点处一侧取 0,公式自然覆盖</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg><div><b>陷阱:</b>不能只维护"未用替换 / 已用替换"两个 DP 值一路递推——替换会<b>改变值</b>,"已替换"链的尾可能是虚拟值,下一步能不能接上取决于这个自由值。朴素双状态会把示例 1 算成 5(正确答案 4)。必须区分"替换在链尾(尾是虚拟值,不可延伸)"与"替换在链内(尾是原值,可延伸)",见笔记解法二的三状态设计。</div></div>
+    </section>
+
+    <!-- ===== 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>前后缀分解:逐帧演示</h2></div>
+      <p class="sec-desc">以 <code>nums = [1,2,3,1,2]</code> 为例逐步执行。点击 ▶ 自动播放,←/→ 单步。</p>
+      <div class="stage">
+        <div id="demo-rows"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入一个整数数组(逗号或空格分隔,长度 ≤ 60),立即得到答案与一个最优替换方案。</p>
+      <div class="field">
+        <label for="try-input">nums =</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1,2,3,1,2" placeholder="如:3,1,2 或 -5,-3,-4">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[7]</div><div class="out">→ 1</div><div class="why">单元素:非递减平凡成立,替换不改变长度。</div></div>
+        <div class="card ok"><div class="big">[2,2,2,2,2]</div><div class="out">→ 5</div><div class="why">全相等已非递减,"至多一次替换"允许不替换,整个数组即答案。</div></div>
+        <div class="card ok"><div class="big">[5,4]</div><div class="out">→ 2</div><div class="why">任替一个:5→4 得 [4,4],或 4→5 得 [5,5]。端点替换只需单侧约束。</div></div>
+        <div class="card ok"><div class="big">[3,1,2]</div><div class="out">→ 3</div><div class="why">断层在开头右侧:替换队首 3→0 得 [0,1,2]。别漏掉"替换首/尾元素"这类单侧方案。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意:</b>① "非递减"是 <code>≥</code>,别写成严格递增 <code>&gt;</code>;② "至多一次"包含零次,基线 <code>max(pref)</code> 必须先入答案;③ 遍历替换位置时端点(i=0 / i=n-1)没有双侧邻居,单侧公式要能退化处理。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">解法一(前后缀分解):O(n) 时间 / O(n) 空间,与上方演示一致。O(1) 空间的一次遍历三状态变体见笔记《3738》解法二。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>"一次任意修改"类题的通用钥匙</h4><p>修改值完全自由时,可行性只由两侧原值决定(存在 X ⇔ nums[i-1] ≤ nums[i+1]),最优解结构因此被原数组锁定——把"选什么值"从枚举中彻底消掉。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>前后缀分解</h4><p>"答案要跨越位置 i"的问题,常拆成以 i-1 结尾(pref)与从 i+1 开始(suff)两个方向的预处理,再 O(1) 拼接。桥接、断点、区间合并类题反复出现。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>状态机 DP 的"死端"状态</h4><p>替换出的虚拟值不能参与后续比较,对应状态(解法二的 C)只进答案、不进转移。识别"哪些状态不可延伸"是设计状态机的要点。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>对比:删除 vs 替换</h4><p>1186"删除一次"可以用朴素双状态(删除不产生新值);"替换一次"必须区分尾是否虚拟值。改一个字,状态设计差一档。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2213. 由单个字符重复的最长子字符串</b><br>同为"最长连续合格段 + 值可改":2213 是多次修改后动态查询(线段树),本题只允许一次替换(线性扫描)。修改次数从"任意"退到"一次",复杂度从线段树退到一遍扫描。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3. 无重复字符的最长子串</b><br>"最长连续合格段"入门形态:窗口不满足就收缩。本题把条件换成"非递减"并多一张"免费修复一次断层"的牌。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2567. 修改两个元素的最小分数</b><br>同属"允许修改元素值":2567 免费瞬移压极差(排序贪心只看端点),本题买一次桥接延长合格段(线性 DP)。修改自由度与优化方向决定算法形态。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3738 · 替换至多一个元素后最长非递减子数组 · 每日一题 2026-12-16 · 数组 / 动态规划 / 前后缀分解</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时(主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画)
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE:五语言题解(前后缀分解) ===== */
+const CODE={
+python:`# 3738. 替换至多一个元素后最长非递减子数组 — Python(前后缀分解 O(n)/O(n))
+class Solution:
+    def maxNonDecreasingLength(self, nums: List[int]) -> int:
+        n = len(nums)
+        if n == 1:
+            return 1
+        pref = [1] * n   # pref[i]:以 i 结尾的最长非递减段
+        suff = [1] * n   # suff[i]:从 i 开始的最长非递减段
+        for i in range(1, n):
+            pref[i] = pref[i - 1] + 1 if nums[i] >= nums[i - 1] else 1
+        for i in range(n - 2, -1, -1):
+            suff[i] = suff[i + 1] + 1 if nums[i] <= nums[i + 1] else 1
+        ans = max(pref)                    # 基线:一次也不替换
+        for i in range(n):                 # 枚举替换位置 i
+            left = pref[i - 1] if i > 0 else 0
+            right = suff[i + 1] if i < n - 1 else 0
+            if 0 < i < n - 1 and nums[i - 1] <= nums[i + 1]:
+                ans = max(ans, left + 1 + right)      # 桥接成功
+            else:
+                ans = max(ans, left + 1, 1 + right)   # 只能单侧延伸
+        return ans`,
+java:`// 3738. 替换至多一个元素后最长非递减子数组 — Java(前后缀分解 O(n)/O(n))
+class Solution {
+    public int maxNonDecreasingLength(int[] nums) {
+        int n = nums.length;
+        if (n == 1) return 1;
+        int[] pref = new int[n], suff = new int[n];
+        pref[0] = suff[n - 1] = 1;
+        for (int i = 1; i < n; i++)              // 以 i 结尾的最长非递减段
+            pref[i] = nums[i] >= nums[i - 1] ? pref[i - 1] + 1 : 1;
+        for (int i = n - 2; i >= 0; i--)         // 从 i 开始的最长非递减段
+            suff[i] = nums[i] <= nums[i + 1] ? suff[i + 1] + 1 : 1;
+        int ans = 0;
+        for (int x : pref) ans = Math.max(ans, x);   // 基线:不替换
+        for (int i = 0; i < n; i++) {               // 枚举替换位置
+            int left = i > 0 ? pref[i - 1] : 0;
+            int right = i < n - 1 ? suff[i + 1] : 0;
+            if (i > 0 && i < n - 1 && nums[i - 1] <= nums[i + 1])
+                ans = Math.max(ans, left + 1 + right);          // 桥接
+            else
+                ans = Math.max(ans, Math.max(left + 1, right + 1)); // 单侧
+        }
+        return ans;
+    }
+}`,
+cpp:`// 3738. 替换至多一个元素后最长非递减子数组 — C++(前后缀分解 O(n)/O(n))
+class Solution {
+public:
+    int maxNonDecreasingLength(vector<int>& nums) {
+        int n = nums.size();
+        if (n == 1) return 1;
+        vector<int> pref(n, 1), suff(n, 1);
+        for (int i = 1; i < n; ++i)              // 以 i 结尾的最长非递减段
+            pref[i] = nums[i] >= nums[i - 1] ? pref[i - 1] + 1 : 1;
+        for (int i = n - 2; i >= 0; --i)         // 从 i 开始的最长非递减段
+            suff[i] = nums[i] <= nums[i + 1] ? suff[i + 1] + 1 : 1;
+        int ans = *max_element(pref.begin(), pref.end());  // 基线:不替换
+        for (int i = 0; i < n; ++i) {                      // 枚举替换位置
+            int left = i > 0 ? pref[i - 1] : 0;
+            int right = i < n - 1 ? suff[i + 1] : 0;
+            if (i > 0 && i < n - 1 && nums[i - 1] <= nums[i + 1])
+                ans = max(ans, left + 1 + right);          // 桥接成功
+            else
+                ans = max({ans, left + 1, right + 1});     // 单侧延伸
+        }
+        return ans;
+    }
+};`,
+go:`// 3738. 替换至多一个元素后最长非递减子数组 — Go(前后缀分解 O(n)/O(n))
+func maxNonDecreasingLength(nums []int) int {
+	n := len(nums)
+	if n == 1 {
+		return 1
+	}
+	pref := make([]int, n) // 以 i 结尾的最长非递减段
+	suff := make([]int, n) // 从 i 开始的最长非递减段
+	pref[0], suff[n-1] = 1, 1
+	for i := 1; i < n; i++ {
+		if nums[i] >= nums[i-1] {
+			pref[i] = pref[i-1] + 1
+		} else {
+			pref[i] = 1
+		}
+	}
+	for i := n - 2; i >= 0; i-- {
+		if nums[i] <= nums[i+1] {
+			suff[i] = suff[i+1] + 1
+		} else {
+			suff[i] = 1
+		}
+	}
+	ans := slices.Max(pref) // 基线:不替换
+	for i := 0; i < n; i++ { // 枚举替换位置
+		left, right := 0, 0
+		if i > 0 {
+			left = pref[i-1]
+		}
+		if i < n-1 {
+			right = suff[i+1]
+		}
+		if i > 0 && i < n-1 && nums[i-1] <= nums[i+1] {
+			ans = max(ans, left+1+right)    // 桥接成功
+		} else {
+			ans = max(ans, left+1, right+1) // 单侧延伸
+		}
+	}
+	return ans
+}`,
+typescript:`// 3738. 替换至多一个元素后最长非递减子数组 — TypeScript(前后缀分解 O(n)/O(n))
+function maxNonDecreasingLength(nums: number[]): number {
+    const n = nums.length;
+    if (n === 1) return 1;
+    const pref = new Array(n).fill(1);  // 以 i 结尾的最长非递减段
+    const suff = new Array(n).fill(1);  // 从 i 开始的最长非递减段
+    for (let i = 1; i < n; i++)
+        pref[i] = nums[i] >= nums[i - 1] ? pref[i - 1] + 1 : 1;
+    for (let i = n - 2; i >= 0; i--)
+        suff[i] = nums[i] <= nums[i + 1] ? suff[i + 1] + 1 : 1;
+    let ans = pref.reduce((a, b) => Math.max(a, b));  // 基线:不替换
+    for (let i = 0; i < n; i++) {                     // 枚举替换位置
+        const left = i > 0 ? pref[i - 1] : 0;
+        const right = i < n - 1 ? suff[i + 1] : 0;
+        if (i > 0 && i < n - 1 && nums[i - 1] <= nums[i + 1])
+            ans = Math.max(ans, left + 1 + right);        // 桥接成功
+        else
+            ans = Math.max(ans, left + 1, right + 1);     // 单侧延伸
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ============================================================================
+   [本题定制] 演示数据与渲染
+   ============================================================================ */
+const EX=[1,2,3,1,2];
+function prefOf(a){const p=[1];for(let i=1;i<a.length;i++)p[i]=a[i]>=a[i-1]?p[i-1]+1:1;return p}
+function suffOf(a){const n=a.length,s=Array(n).fill(1);for(let i=n-2;i>=0;i--)s[i]=a[i]<=a[i+1]?s[i+1]+1:1;return s}
+const PREF=prefOf(EX),SUFF=suffOf(EX);
+
+/* 单行渲染:label + 块列表
+   cells: {v, cls(附加类), tag(角标), idx} */
+function rowHTML(label,cells){
+  let h=`<div class="rowwrap"><span class="rowlab">${label}</span>`;
+  for(const c of cells){
+    h+=`<div class="blk ${c.sm?'sm':''} ${c.cls||''}">`+
+       (c.tag?`<span class="tag">${c.tag}</span>`:'')+
+       `<span class="idx">${c.idx!==undefined?'['+c.idx+']':''}</span><span>${c.v}</span></div>`;
+  }
+  return h+'</div>';
+}
+
+/* 问题可视化(静态):两段极大段 + 断层块 */
+(()=>{
+  const seg1=[0,1,2],seg2=[3,4];
+  document.getElementById('viz-blocks').innerHTML=rowHTML('nums',EX.map((v,i)=>({
+    v,i,
+    cls:i===3?'fix':(seg1.includes(i)?'even':'odd'),
+    tag:i===3?'断层 ↓':(i===2?'段①尾':(i===3?'':''))
+  })));
+})();
+
+/* 逐帧演示:前后缀分解 */
+function baseRow(label,arr,opts){
+  const o=opts||{};
+  return rowHTML(label,arr.map((v,i)=>({
+    v,i,sm:o.sm,
+    cls:(o.fix&&o.fix.includes(i)?'fix':(o.chain&&o.chain.includes(i)?'chain':(o.chain2&&o.chain2.includes(i)?'chain2':(i%2===0?'even':'odd'))))
+         +(o.hi&&o.hi.includes(i)?' hi':'')+(o.dim&&!o.dim.includes(i)&&o.dimAll?' dim':''),
+    tag:o.tags?o.tags[i]:''
+  })));
+}
+const demoSteps=[
+ {desc:'输入 [1,2,3,1,2]。唯一断层在 3→1(nums[3] < nums[2]):数组被切成两段内部非递减的极大段 [1,2,3] 和 [1,2]。',kind:'intro'},
+ {desc:'正向扫描求 pref[i](以 i 结尾的最长非递减段):pref = [1,2,3,1,2]。断层右侧的 pref[3] 重开为 1。',kind:'pref',hi:[3]},
+ {desc:'反向扫描求 suff[i](从 i 开始的最长非递减段):suff = [3,2,1,2,1]。断层左侧的 suff[2] 截断为 1。',kind:'suff',hi:[2]},
+ {desc:'基线答案 = max(pref) = 3:完全不替换时,最长非递减段是 [1,2,3]。"至多一次"包含零次,这一步不能省。',kind:'baseline',chain:[0,1,2]},
+ {desc:'尝试替换 i=1:nums[0]=1 ≤ nums[2]=3,存在 X∈[1,3] 可同时接住两侧 → 桥接 pref[0]+1+suff[2] = 1+1+1 = 3,没超过基线。',kind:'try',i:1,ok:true,cand:'1+1+1 = 3'},
+ {desc:'尝试替换 i=2:nums[1]=2 > nums[3]=1,不存在 X 同时 ≥2 且 ≤1,桥接失败 → 退化为单侧 max(pref[1]+1, 1+suff[3]) = max(3,3) = 3。',kind:'try',i:2,ok:false,cand:'max(3,3) = 3'},
+ {desc:'尝试替换 i=3:nums[2]=3 > nums[4]=2,桥接失败 → 单侧 max(pref[2]+1, 1+suff[4]) = max(4,2) = 4,刷新答案!',kind:'try',i:3,ok:false,cand:'max(4,2) = 4 ★'},
+ {desc:'答案 4:把 nums[3]=1 替换为 3(取单侧左端值),数组变为 [1,2,3,3,2],最长非递减子数组 [1,2,3,3] ✅',kind:'final'}
+];
+function renderDemo(s){
+  const host=document.getElementById('demo-rows');
+  let h='';
+  const numsRow=(opts)=>baseRow('nums',EX,opts);
+  if(s.kind==='intro'){
+    h=numsRow({fix:[3],tags:{3:'断层 ↓'}});
+  }else if(s.kind==='pref'){
+    h=numsRow({})+baseRow('pref',PREF.map(String),{sm:true,hi:s.hi,tags:s.hi.includes(3)?{3:'重开为 1'}:{}});
+  }else if(s.kind==='suff'){
+    h=numsRow({})+baseRow('pref',PREF.map(String),{sm:true})+baseRow('suff',SUFF.map(String),{sm:true,hi:s.hi,tags:{2:'截断为 1'}});
+  }else if(s.kind==='baseline'){
+    h=baseRow('nums',PREF.map((_,i)=>EX[i]),{chain:[0,1,2]})+baseRow('pref',PREF.map(String),{sm:true,hi:[2],tags:{2:'max=3'}});
+  }else if(s.kind==='try'){
+    const L=s.i-1,R=s.i+1;
+    const tags={};tags[s.i]='替换位';if(s.ok){tags[L]='X ≥ '+EX[L];tags[R]='X ≤ '+EX[R];}
+    h=numsRow({hi:[L,s.i,R],tags})+
+      baseRow('pref',PREF.map(String),{sm:true,hi:s.ok||s.i>0?[L]:[]})+
+      baseRow('suff',SUFF.map(String),{sm:true,hi:s.ok?[R]:[R]})+
+      `<div style="text-align:center;font-family:var(--font-mono);font-size:15px;font-weight:700;margin-top:14px;color:${s.ok?'var(--ok)':'var(--err)'}">${s.ok?'桥接成功 → '+s.cand:'桥接失败 → 单侧 '+s.cand}</div>`;
+  }else if(s.kind==='final'){
+    const arr=[1,2,3,3,2];
+    h=rowHTML('替换后',arr.map((v,i)=>({v,i,cls:i===3?'newv':(i<=3?'chain':'odd'),tag:i===3?'1→3 ★':(i<3?'':'')})))+
+      `<div style="text-align:center;font-family:var(--font-mono);font-size:15px;font-weight:700;margin-top:14px;color:var(--ok)">最长非递减段 [1,2,3,3],长度 4 ✅</div>`;
+  }
+  host.innerHTML=h;
+  document.getElementById('demo-desc').textContent=s.desc;
+}
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,renderDemo);
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 交互试算 ===== */
+function solvePlan(nums){
+  const n=nums.length;
+  const pref=prefOf(nums),suff=suffOf(nums);
+  let best={len:Math.max(...pref),type:'none',i:-1,lo:0,hi:0};
+  for(let i=0;i<n;i++){
+    const left=i>0?pref[i-1]:0,right=i<n-1?suff[i+1]:0;
+    if(i>0&&i<n-1&&nums[i-1]<=nums[i+1]){
+      const c=left+1+right;
+      if(c>best.len)best={len:c,type:'bridge',i,lo:nums[i-1],hi:nums[i+1]};
+    }else{
+      const c=Math.max(left+1,1+right);
+      if(c>best.len)best={len:c,type:left+1>=1+right?'left':'right',i,
+        lo:left+1>=1+right?nums[i-1]:-Infinity,hi:left+1>=1+right?Infinity:nums[i+1]};
+    }
+  }
+  return best;
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim().replace(/^\[|\]$/g,'');
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  if(!raw){err.style.display='block';err.textContent='请输入整数数组,如:1,2,3,1,2';return}
+  const parts=raw.split(/[\s,;]+/).filter(Boolean);
+  if(parts.length>60){err.style.display='block';err.textContent='演示最多支持 60 个元素';return}
+  const nums=[];
+  for(const p of parts){
+    if(!/^-?\d+$/.test(p)){err.style.display='block';err.textContent='包含非法元素:"'+p+'"(只允许整数)';return}
+    nums.push(parseInt(p,10));
+  }
+  const best=solvePlan(nums);
+  const n=nums.length;
+  /* 构造展示用的替换后数组与高亮区间 */
+  let arr=nums.slice(),range=null,planText='';
+  if(best.type==='none'){
+    let bi=0;for(let i=1;i<n;i++)if(prefOf(nums)[i]>prefOf(nums)[bi])bi=i;
+    range=[bi-prefOf(nums)[bi]+1,bi];
+    planText='无需替换:原数组已有长度 '+best.len+' 的非递减段(替换也可以不发生)';
+  }else if(best.type==='bridge'){
+    arr[best.i]=nums[best.i-1];
+    range=[best.i-(prefOf(nums)[best.i-1]),best.i+suffOf(nums)[best.i+1]];
+    planText='替换 nums['+best.i+']='+nums[best.i]+' 为区间 ['+best.lo+', '+best.hi+'] 内任意值(桥接左右两段)';
+  }else if(best.type==='left'){
+    arr[best.i]=nums[best.i-1];
+    range=[best.i-prefOf(nums)[best.i-1],best.i];
+    planText='替换 nums['+best.i+']='+nums[best.i]+' 为任意 X ≥ '+best.lo+'(向左延伸)';
+  }else{
+    arr[best.i]=nums[best.i+1];
+    range=[best.i,best.i+suffOf(nums)[best.i+1]];
+    planText='替换 nums['+best.i+']='+nums[best.i]+' 为任意 X ≤ '+best.hi+'(向右延伸)';
+  }
+  const fmt=v=>(v===Infinity?'+∞':(v===-Infinity?'−∞':v));
+  res.innerHTML=
+    '<div class="big-num">'+best.len+'</div>'+
+    '<p style="color:var(--text-2);font-size:13.5px;margin:6px 0 2px">最长非递减子数组长度 &nbsp;·&nbsp; '+planText+'</p>'+
+    rowHTML('nums',nums.map((v,i)=>({v,i,cls:(best.i===i&&best.type!=='none')?'fix':(i%2===0?'even':'odd'),tag:(best.i===i&&best.type!=='none')?'替换位':''})))+
+    rowHTML('替换后',arr.map((v,i)=>({v,i,cls:(i>=range[0]&&i<=range[1])?(best.i===i&&best.type!=='none'?'newv':'chain'):'odd'})))+
+    '<div class="leg"><span><i style="background:var(--accent)"></i>最长非递减段</span><span><i style="background:var(--warn)"></i>替换位(新值)</span><span><i style="background:var(--err)"></i>原断层位</span></div>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

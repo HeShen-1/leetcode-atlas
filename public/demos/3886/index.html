@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3886. 可排序整数求和 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  章节顺序：问题可视化 → 核心洞察 → 逐帧算法演示 → 旋转判定显微镜 → 交互试算
+            → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.chip.hard{color:var(--err);border-color:var(--err-line);background:var(--err-soft)}.chip.hard .dot{background:var(--err)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制:分块框 / 环形箭头 / 判定清单 ===== */
+.bgrp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bgrp .gbox{display:flex;gap:6px;padding:8px 10px;border:1.5px dashed var(--border-strong);border-radius:var(--r-md);transition:all .28s}
+.bgrp.cur .gbox{border-color:var(--accent);background:var(--accent-soft)}
+.bgrp.pass .gbox{border-color:var(--ok);background:var(--ok-soft)}
+.bgrp.fail .gbox{border-color:var(--err);background:var(--err-soft)}
+.bgrp .glab{font-size:11px;color:var(--text-3);font-weight:600;font-family:var(--font-mono)}
+.bgrp.pass .glab{color:var(--ok)}.bgrp.fail .glab{color:var(--err)}
+.kbadge{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;font-weight:700;padding:6px 14px;border-radius:var(--r-pill);background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);margin:0 auto 16px;width:fit-content}
+.kbadge.bad{background:var(--err-soft);color:var(--err);border-color:var(--err-line)}
+.kbadge.good{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.rowlab{font-size:12px;font-weight:600;color:var(--text-3);letter-spacing:.06em;margin:14px 0 6px;text-align:center;font-family:var(--font-mono)}
+.arow{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;margin-top:8px}
+.ar{font-family:var(--font-mono);font-size:15px;font-weight:700;padding:0 8px;color:var(--text-3)}
+.ar.down{color:var(--err)}
+.ar.up{color:var(--ok)}
+.wrapchip{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:12px;font-weight:700;padding:4px 12px;border-radius:var(--r-pill);border:1px solid var(--border-strong);color:var(--text-2);margin-left:10px}
+.wrapchip.down{color:var(--err);border-color:var(--err-line);background:var(--err-soft)}
+.wrapchip.up{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}
+.conds{display:flex;flex-direction:column;gap:8px;max-width:520px;margin:16px auto 0}
+.cond{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);font-size:13.5px}
+.cond .mk{font-weight:800;font-family:var(--font-mono);flex-shrink:0}
+.cond.pass{border-color:var(--ok-line);background:var(--ok-soft)}.cond.pass .mk{color:var(--ok)}
+.cond.fail{border-color:var(--err-line);background:var(--err-soft)}.cond.fail .mk{color:var(--err)}
+.cond.todo{opacity:.55}
+.cond code{font-size:.92em}
+.winrow{position:relative}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">算法逐帧演示</a>
+    <a href="#sec-micro">旋转判定显微镜</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3886</span>
+      <h1>可排序整数求和</h1>
+      <p class="en">Sum of Sortable Integers</p>
+      <div class="chips">
+        <span class="chip hard"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-10-20</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+        <span class="chip"><i class="dot"></i>#枚举</span>
+        <span class="chip"><i class="dot"></i>#排序</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>块内循环移动不改变元素多重集，而非递减排列唯一——所以排好的终态只能是 <code>sorted(nums)</code>。于是「k 可排序」⟺ 每块能旋转成排序数组的对应段；而「有序段是某块的旋转」⟺ <b>多重集相等</b> 且 <b>环形下降点 ≤ 1</b>。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 1 的 <code>nums = [3,1,2]</code>（n = 3，因数 {1, 3}）呈现题面结构：选定因数 k 后，数组被切成等长块，每块内部可整体循环移动，块与块之间不许交换。</p>
+      <div class="stage">
+        <div class="kbadge">因数 k = 3 → 单块，旋转一次即可有序</div>
+        <div class="rowlab">nums（1 块 × 3）</div>
+        <div class="row">
+          <div class="bgrp cur"><div class="gbox">
+            <div class="blk even"><span class="idx">[0]</span>3</div>
+            <div class="blk odd"><span class="idx">[1]</span>1</div>
+            <div class="blk even hi"><span class="idx">[2]</span>2</div>
+          </div><span class="glab">块 0</span></div>
+        </div>
+        <div class="arow"><span class="ar down">⟲ 左移 1 次</span><span class="ar">⬇</span></div>
+        <div class="rowlab">sorted(nums) = [1,2,3]（终态唯一）</div>
+        <div class="row">
+          <div class="blk odd"><span class="idx">[0]</span>1</div>
+          <div class="blk even"><span class="idx">[1]</span>2</div>
+          <div class="blk odd"><span class="idx">[2]</span>3</div>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>偶下标块</span>
+          <span><i style="background:var(--ok)"></i>奇下标块</span>
+          <span><i style="border:1.5px dashed var(--border-strong);background:transparent"></i>虚线框 = 一个待旋转的块</span>
+        </div>
+        <div class="callout note" style="margin-bottom:0"><svg><use href="#i-info"/></svg>
+          <div>换成 <b>k = 1</b> 时切成 [3] [1] [2] 三块——每块单元素，循环移动毫无效果，数组原样不动。所以 k = 1 可排序当且仅当数组本身已经有序。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：终态唯一 + 旋转两判据</h2></div>
+      <p class="sec-desc">题目的自由度看似很大（每个块左移右移任意多次），其实终态完全没有选择余地——这把全局问题压成了逐块的局部判定。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg>
+        <div><b>关键观察：</b>操作只做块内旋转：元素的多重集不变、所属的块也不变。设结果数组 f 非递减，则 f 与 nums 组成相同——而<b>同一多重集的非递减排列是唯一的</b>，故 f 必须逐位等于 <code>s = sorted(nums)</code>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div><b>因此：</b>k 可排序 ⟺ 对每个块 <code>b = nums[i..i+k)</code>，目标段 <code>t = s[i..i+k)</code> 恰好是 b 的一个循环旋转。判定「有序段 t 是 b 的旋转」有两个等价刻画：</div></div>
+      <div class="formula">刻画 A：t 是 b 的旋转 ⟺ t 是 b+b 的子串（双倍拼接）<span class="small">任取一个旋转起点，都能从双倍串里截出连续 k 位；反之双倍串里截出的每段都是旋转</span></div>
+      <div class="formula">刻画 B：t 是 b 的旋转 ⟺ sorted(b) = t 且 环形下降点 ≤ 1<span class="small">环形下降点：首尾相接成环后 b[j] &gt; b[(j+1) mod k] 的边数。旋转起点会「跳过」恰好 1 条环绕边，非递减 ⟺ 其余 k−1 条边都不降</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg>
+        <div><b>两个条件缺一不可：</b>[1,5] 对目标 [1,2] 环形下降点只有 1 个（环绕边 5→1），但多重集不同，永远变不出 2；[1,3,2] 线性看只有 1 处下降，加上环绕边 2→1 共 <b>2</b> 个环形下降点，三种旋转全都不有序。实现用刻画 B（排序比对 + 数下降边），Python 里刻画 A 一行 <code>t in b+b</code> 更短。</div></div>
+    </section>
+
+    <!-- ===== 定制演示 1：算法逐帧 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示：示例 1 全流程</h2></div>
+      <p class="sec-desc">对 <code>nums = [3,1,2]</code> 完整走一遍算法：预计算 s → 枚举因数 k = 1、3 → 逐块双重判定 → 求和。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="kbadge" id="d1-kbadge">准备：计算排序基准 s</div>
+        <div class="rowlab">nums（当前 k 的分块）</div>
+        <div class="row" id="d1-nums"></div>
+        <div class="arow" id="d1-arrows"></div>
+        <div class="rowlab">s = sorted(nums) 的对应目标段</div>
+        <div class="row" id="d1-target"></div>
+        <div class="conds" id="d1-conds"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 6</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：旋转判定显微镜 ===== -->
+    <section class="sec" id="sec-micro">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>旋转判定显微镜：双倍拼接</h2></div>
+      <p class="sec-desc">逐帧看刻画 A 怎么判「t 是 b 的循环旋转」：把块 b 拼成 b+b，目标段 t 若是旋转，必作为其中连续 k 位出现。先后检验 [3,1,2]（成功）与 [7,6,5]（失败）。</p>
+      <div class="stage">
+        <div class="kbadge" id="d2-badge">块 b = [3,1,2]，目标 t = [1,2,3]</div>
+        <div class="rowlab">双倍串 b + b（高亮 = 当前窗口）</div>
+        <div class="row" id="d2-doubled"></div>
+        <div class="player" id="d2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="d2-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="d2-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入一个数组（1~40 个整数，逗号或空格分隔，值域 1~999），立即算出每个因数 k 的判定结果与可排序整数之和。</p>
+      <div class="field">
+        <label for="try-input">数组 nums</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="2,1,4,3" placeholder="如 3,1,2 或 5 8">
+          <button class="btn" onclick="onTry()">判定</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[42]</div><div class="out">→ 1</div><div class="why">n = 1 唯一因数 k = 1，单元素恒有序，答案恒为 1。</div></div>
+        <div class="card ok"><div class="big">[5,8]</div><div class="out">→ 3（= σ(2)）</div><div class="why">数组已有序：所有因数通过全部检查，答案 = 因数和。示例 3。</div></div>
+        <div class="card ok"><div class="big">[1,1,1,1]</div><div class="out">→ 7（1+2+4）</div><div class="why">全相等元素：每个块任何旋转都等于自身，全部因数可排序。</div></div>
+        <div class="card ok"><div class="big">[7,6,5]</div><div class="out">→ 0</div><div class="why">严格逆序：k=1 无效果，k=3 整块的任何旋转都不有序。示例 2。</div></div>
+        <div class="card"><div class="big">[1,3,2]</div><div class="out">→ 0</div><div class="why">环形下降点陷阱：线性只有 1 处下降，环绕边 2→1 是第 2 处 → 整块旋转失败。</div></div>
+        <div class="card ok"><div class="big">[2,2,1,1]</div><div class="out">→ 4</div><div class="why">k=2 的块 [2,2]/[1,1] 多重集不匹配；k=4 左移两次得 [1,1,2,2] ✓。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg>
+        <div><b>注意：</b>① 环形下降点要数<b>环绕边</b> b[k−1]→b[0]，只数线性相邻对会漏判 [1,3,2]；② 多重集与下降点两个条件缺一不可（[1,5] 对 [1,2]）；③ 已有序数组是算法最坏输入——128 个因数全部跑满、零早退；④ 答案上界 σ(n) &lt; 4.1×10⁵，int 无溢出风险。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">主解法：预计算 sorted(nums)，枚举 n 的因数 k，逐块做「多重集相等 + 环形下降点 ≤ 1」双重判定，O(n log n · d(n))。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>终态唯一性</h4><p>块内旋转不改多重集，同一多重集的非递减排列唯一 → 终态必为 sorted(nums)。「自由操作 + 唯一终态」是这类存在性问题的常见压缩手法。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>循环旋转判定</h4><p>t 是 b 的旋转 ⟺ t 是 b+b 的子串（双倍拼接）⟺ 多重集相等且环形下降点 ≤ 1。下降点判据只对「t 有序」的情形成立，恰好是本题的目标段。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>因数枚举</h4><p>n ≤ 10⁵ 时因数个数 d(n) ≤ 128；扫 1..n 的 O(n) 可忽略，抠常数用试除法 O(√n) 成对收集（记得完全平方数去重）。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>早退剪枝</h4><p>逐块判定任一块失败立即跳出该因数。随机数据几乎瞬间失败；已有序数组无早退，是最坏输入（Python 实测约 0.7s）。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>复杂度意识</h4><p>刻画 A 若用朴素子串查找最坏 O(k²)（k=n 时 10¹⁰），需 KMP / two-way 保证线性；刻画 B 的排序自带 O(log) 因子但实现最稳。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2778. 特殊元素平方和</b><br>同为「枚举 n 的因数」骨架：2778 拿到因数下标一次累加就完事，3886 拿到因数长度后还要分块逐块两重判定——同一套试除骨架，每因数成本差三个数量级。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>242. 有效的字母异位词</b><br>本题每块的第一个判定「多重集相等」就是 242 的数组版异位词判定，排序比对与计数两条实现路线也完全同构。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2089. 找出数组排序后的目标下标</b><br>同为「与 sorted(nums) 建立对应」：2089 排序后二分定位目标值的下标域，3886 把排序数组切成等长段、作为每块旋转的终点。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1569. 将子数组重新排序得到同一个二叉搜索树的方案数</b><br>同考「重排等价性」：1569 数哪些重排保持 BST 结构一致（组合计数），3886 判定受限重排能否抵达全局有序（存在性判定）。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>977. 有序数组的平方</b><br>有序性的两个方向：977 从有序数组出发首尾归并「保持有序」，3886 以有序数组为终点、逐块旋转「走向有序」。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3886 · 可排序整数求和 · 每日一题 · 循环旋转 / 因数枚举 / 多重集 / 环形下降点</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self List',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var Arrays',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t vector sort copy',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover sort',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE：五语言题解 ===== */
+const CODE={
+python:`# 3886. 可排序整数求和 — Python
+class Solution:
+    def sortableIntegers(self, nums: List[int]) -> int:
+        n = len(nums)
+        s = sorted(nums)                        # 终态唯一:全局非递减排列
+        ans = 0
+        for k in range(1, n + 1):
+            if n % k:                           # k 必须整除 n
+                continue
+            ok = True
+            for i in range(0, n, k):            # 逐块检查 [i, i+k)
+                blk = nums[i:i + k]
+                if sorted(blk) != s[i:i + k]:   # 条件一:多重集相等
+                    ok = False
+                    break
+                # 条件二:环形下降点(含环绕边)至多 1 个
+                desc = sum(blk[j] > blk[(j + 1) % k] for j in range(k))
+                if desc > 1:
+                    ok = False
+                    break
+            if ok:
+                ans += k
+        return ans
+
+# 进阶:试除法枚举因数 + 双倍拼接判定
+#   while i * i <= n: 收集 i 与 n//i(完全平方去重)
+#   判定改为 ','.join(t) in ','.join(b) * 2`,
+java:`// 3886. 可排序整数求和 — Java
+class Solution {
+    public int sortableIntegers(int[] nums) {
+        int n = nums.length;
+        int[] s = nums.clone();
+        Arrays.sort(s);                           // 终态唯一:全局非递减排列
+        int ans = 0;
+        for (int k = 1; k <= n; k++) {
+            if (n % k != 0) continue;             // k 必须整除 n
+            int[] buf = new int[k];               // 块内排序缓冲区
+            boolean ok = true;
+            for (int i = 0; i < n; i += k) {
+                System.arraycopy(nums, i, buf, 0, k);
+                Arrays.sort(buf);
+                for (int j = 0; j < k; j++) {     // 条件一:多重集相等
+                    if (buf[j] != s[i + j]) { ok = false; break; }
+                }
+                if (!ok) break;
+                int desc = 0;                     // 条件二:环形下降点
+                for (int j = 0; j < k && desc <= 1; j++) {
+                    if (nums[i + j] > nums[i + (j + 1) % k]) desc++;
+                }
+                if (desc > 1) ok = false;
+                if (!ok) break;
+            }
+            if (ok) ans += k;
+        }
+        return ans;
+    }
+}`,
+cpp:`// 3886. 可排序整数求和 — C++
+class Solution {
+public:
+    int sortableIntegers(vector<int>& nums) {
+        int n = nums.size();
+        vector<int> s(nums);
+        sort(s.begin(), s.end());                 // 终态唯一:全局非递减排列
+        int ans = 0;
+        for (int k = 1; k <= n; k++) {
+            if (n % k) continue;                  // k 必须整除 n
+            vector<int> buf(k);
+            bool ok = true;
+            for (int i = 0; i < n && ok; i += k) {
+                copy(nums.begin() + i, nums.begin() + i + k, buf.begin());
+                sort(buf.begin(), buf.end());
+                for (int j = 0; j < k; j++) {     // 条件一:多重集相等
+                    if (buf[j] != s[i + j]) { ok = false; break; }
+                }
+                if (!ok) break;
+                int desc = 0;                     // 条件二:环形下降点
+                for (int j = 0; j < k && desc <= 1; j++) {
+                    if (nums[i + j] > nums[i + (j + 1) % k]) desc++;
+                }
+                if (desc > 1) ok = false;
+            }
+            if (ok) ans += k;
+        }
+        return ans;
+    }
+};`,
+go:`// 3886. 可排序整数求和 — Go
+func sortableIntegers(nums []int) int {
+	n := len(nums)
+	s := append([]int(nil), nums...)
+	sort.Ints(s) // 终态唯一:全局非递减排列
+	ans := 0
+	for k := 1; k <= n; k++ {
+		if n%k != 0 { // k 必须整除 n
+			continue
+		}
+		buf := make([]int, k) // 块内排序缓冲区
+		ok := true
+		for i := 0; i < n; i += k {
+			copy(buf, nums[i:i+k])
+			sort.Ints(buf)
+			for j := 0; j < k; j++ { // 条件一:多重集相等
+				if buf[j] != s[i+j] {
+					ok = false
+					break
+				}
+			}
+			if !ok {
+				break
+			}
+			desc := 0 // 条件二:环形下降点
+			for j := 0; j < k && desc <= 1; j++ {
+				if nums[i+j] > nums[i+(j+1)%k] {
+					desc++
+				}
+			}
+			if desc > 1 {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			ans += k
+		}
+	}
+	return ans
+}`,
+typescript:`// 3886. 可排序整数求和 — TypeScript(本页交互试算所用实现)
+function sortableIntegers(nums: number[]): number {
+  const n = nums.length;
+  const s = [...nums].sort((a, b) => a - b); // 终态唯一:全局非递减排列
+  let ans = 0;
+  for (let k = 1; k <= n; k++) {
+    if (n % k !== 0) continue;               // k 必须整除 n
+    let ok = true;
+    let firstFail = '';
+    for (let i = 0; i < n; i += k) {         // 逐块检查
+      const blk = nums.slice(i, i + k);
+      const sortedBlk = [...blk].sort((a, b) => a - b);
+      const tgt = s.slice(i, i + k);
+      if (sortedBlk.join() !== tgt.join()) { // 条件一:多重集相等
+        ok = false; firstFail = '块 ' + (i / k) + ' 多重集不等';
+        break;
+      }
+      let desc = 0;                          // 条件二:环形下降点
+      for (let j = 0; j < k; j++) {
+        if (blk[j] > blk[(j + 1) % k]) desc++;
+      }
+      if (desc > 1) { ok = false; firstFail = '块 ' + (i / k) + ' 环形下降点 ' + desc + ' 个'; break; }
+    }
+    if (ok) ans += k;
+  }
+  return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 演示 1:示例 [3,1,2] 全流程 ===== */
+const NUMS=[3,1,2], S=[1,2,3];
+function mkBlk(v,idx,cls){
+  const b=document.createElement('div');
+  b.className='blk '+(idx%2===0?'even':'odd')+(cls?' '+cls:'');
+  const i=document.createElement('span');i.className='idx';i.textContent='['+idx+']';b.appendChild(i);
+  const x=document.createElement('span');x.textContent=v;b.appendChild(x);
+  return b;
+}
+/* 按 k 分块渲染 nums;groups = [{state:'cur|pass|fail', hiBlock:bool}] */
+function renderPartition(container,vals,k,groups){
+  container.innerHTML='';
+  if(!k){ // init 帧:不分组
+    vals.forEach((v,i)=>container.appendChild(mkBlk(v,i,i===2?'hi':'')));
+    return;
+  }
+  for(let g=0;g<vals.length/k;g++){
+    const w=document.createElement('div');
+    w.className='bgrp '+(groups&&groups[g]?groups[g]:'cur');
+    const box=document.createElement('div');box.className='gbox';
+    for(let j=0;j<k;j++)box.appendChild(mkBlk(vals[g*k+j],g*k+j));
+    const lab=document.createElement('span');lab.className='glab';lab.textContent='块 '+g;
+    w.appendChild(box);w.appendChild(lab);container.appendChild(w);
+  }
+}
+function renderTarget(container,segs){ // segs = [{vals, ok:null|true|false}]
+  container.innerHTML='';
+  segs.forEach(seg=>{
+    const w=document.createElement('div');
+    w.className='bgrp'+(seg.ok===true?' pass':seg.ok===false?' fail':'');
+    const box=document.createElement('div');box.className='gbox';
+    seg.vals.forEach((v,j)=>box.appendChild(mkBlk(v,seg.base+j)));
+    const lab=document.createElement('span');lab.className='glab';
+    lab.textContent='s 段 '+seg.g+(seg.ok===true?' ✓':seg.ok===false?' ✗':'');
+    w.appendChild(box);w.appendChild(lab);container.appendChild(w);
+  });
+}
+function condRow(state,html){
+  return '<div class="cond '+state+'"><span class="mk">'+(state==='pass'?'✓':state==='fail'?'✗':'·')+'</span><div>'+html+'</div></div>';
+}
+const d1Steps=[
+ {tag:'init',desc:'输入 nums = [3,1,2],n = 3。先算终态基准 s = sorted(nums) = [1,2,3]:块内旋转不改变元素多重集,而非递减排列唯一,所以无论怎么转,排好的结果只能是 s。',
+  kb:'准备:计算排序基准 s',kbCls:'',
+  conds:'<div class="rowlab" style="margin-top:0">s = [1,2,3](下方目标行)</div>'},
+ {tag:'k1',desc:'枚举因数 k = 1:切成 [3] [1] [2] 三块,每块单元素、旋转无效果。块 0 是 [3],目标 s 段是 [1]:sorted([3]) = [3] ≠ [1],多重集都不相等,直接失败。',
+  kb:'因数 k = 1 → 失败 ✗',kbCls:'bad',
+  conds:condRow('fail','块 0:<code>sorted([3]) = [3] ≠ s段 [1]</code> —— 多重集不等,k = 1 不可排序')+condRow('todo','条件二:环形下降点(未到达)')},
+ {tag:'k3c1',desc:'枚举因数 k = 3:整个数组是一块 b = [3,1,2],目标段 t = s[0..3) = [1,2,3]。条件一:sorted(b) = [1,2,3] = t ✓,元素组成完全一致。',
+  kb:'因数 k = 3 → 条件一 ✓',kbCls:'',
+  conds:condRow('pass','条件一(多重集):<code>sorted([3,1,2]) = [1,2,3] = t</code> ✓')+condRow('todo','条件二:环形下降点 ≤ 1(检查中…)')},
+ {tag:'k3c2',desc:'条件二:把 b 首尾相接成环,数下降边——3→1 ↓ 是唯一的下降,1→2 ✓,环绕边 2→3 ✓,共 1 个 ≤ 1。从下降点之后切开旋转,得到的恰好就是 t!',
+  kb:'因数 k = 3 → 条件二 ✓',kbCls:'good',
+  conds:condRow('pass','条件一(多重集):<code>sorted(b) = t</code> ✓')+condRow('pass','条件二(下降点):3→1 ↓、1→2 ✓、⟲2→3 ✓ → 共 <b>1</b> ≤ 1 ✓')},
+ {tag:'k3done',desc:'k = 3 可排序:左移一次 [3,1,2] → [1,2,3],整块归位。✅',
+  kb:'因数 k = 3 → 可排序 ✅',kbCls:'good',
+  conds:condRow('pass','块 0 旋转 1 次 = [1,2,3] = t')+condRow('pass','该因数全部块通过,计入答案')},
+ {tag:'done',desc:'枚举完毕:可排序因数只有 {3},答案 = 3。示例 2 的 [7,6,5] 则两个因数都失败,答案 0。',
+  kb:'答案 ans = 0 + 3 = 3 ✅',kbCls:'good',
+  conds:condRow('fail','k = 1:块 0 多重集不等')+condRow('pass','k = 3:两条件全过 → ans += 3 → <b>3</b>')}
+];
+const MAIN_STEPPER=makeStepper('#demo-player',d1Steps,(f)=>{
+  const badge=document.getElementById('d1-kbadge');
+  badge.textContent=f.kb;badge.className='kbadge'+(f.kbCls?' '+f.kbCls:'');
+  const numsC=document.getElementById('d1-nums'),tgtC=document.getElementById('d1-target');
+  const arrC=document.getElementById('d1-arrows');
+  arrC.innerHTML='';
+  if(f.tag==='init'){
+    renderPartition(numsC,NUMS,0,null);
+    renderPartition(tgtC,S,0,null);
+  }else if(f.tag==='k1'){
+    renderPartition(numsC,NUMS,1,['fail','fail','fail']);
+    renderTarget(tgtC,[{g:0,base:0,vals:[S[0]],ok:false},{g:1,base:1,vals:[S[1]],ok:null},{g:2,base:2,vals:[S[2]],ok:null}]);
+  }else if(f.tag==='k3c1'){
+    renderPartition(numsC,NUMS,3,['cur']);
+    renderTarget(tgtC,[{g:0,base:0,vals:S,ok:true}]);
+  }else if(f.tag==='k3c2'){
+    renderPartition(numsC,NUMS,3,['cur']);
+    renderTarget(tgtC,[{g:0,base:0,vals:S,ok:true}]);
+    arrC.innerHTML='<span class="ar down">3→1 ↓</span><span class="ar up">1→2 ✓</span><span class="wrapchip up">⟲ 环绕 2→3 ✓</span><span class="wrapchip down">下降边共 1 个 ≤ 1 ✓</span>';
+  }else if(f.tag==='k3done'){
+    renderPartition(numsC,NUMS,3,['pass']);
+    renderTarget(tgtC,[{g:0,base:0,vals:S,ok:true}]);
+    arrC.innerHTML='<span class="ar down">⟵ 左移 1 次</span><span class="ar up">[1,2,3] ✓</span>';
+  }else{ // done
+    renderPartition(numsC,NUMS,3,['pass']);
+    renderTarget(tgtC,[{g:0,base:0,vals:S,ok:true}]);
+  }
+  document.getElementById('d1-conds').innerHTML=f.conds;
+  document.getElementById('demo-desc').textContent=f.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 演示 2:双倍拼接显微镜 ===== */
+const d2Steps=[
+ {b:[3,1,2],win:-1,desc:'判「t 是 b 的循环旋转」的通用技巧:把 b 拼成双倍串 b+b = [3,1,2,3,1,2]。t = [1,2,3] 若是 b 的旋转,必然作为双倍串里连续 3 位出现。'},
+ {b:[3,1,2],win:0,desc:'窗口 0:[3,1,2] ≠ t = [1,2,3] ✗(这就是 b 本身,显然没转)。'},
+ {b:[3,1,2],win:1,desc:'窗口 1:[1,2,3] = t ✓ —— 命中!t 是 b 左移 1 次的旋转,判定通过。'},
+ {b:[7,6,5],win:-1,desc:'换失败样本 b = [7,6,5]:t = [5,6,7],双倍串 [7,6,5,7,6,5]。'},
+ {b:[7,6,5],win:0,desc:'窗口 0:[7,6,5] ≠ t ✗。'},
+ {b:[7,6,5],win:1,desc:'窗口 1:[6,5,7] ≠ t ✗。'},
+ {b:[7,6,5],win:2,desc:'窗口 2:[5,7,6] ≠ t ✗ —— 三个窗口(= 三种旋转)全部落空,不是旋转。'},
+ {b:[7,6,5],win:3,desc:'环形下降点视角复核:[7,6,5] 有 7→6、6→5 两条下降边(还有环绕 5→7 ✓),2 个 > 1 ✗;而 [3,1,2] 只有 3→1 一条。两判据等价,实现里用「排序比对 + 数下降边」最省事。✅'}
+];
+function renderD2(f){
+  const b=f.b,k=b.length,t=[...b].sort((x,y)=>x-y);
+  const doubled=b.concat(b);
+  const c=document.getElementById('d2-doubled');c.innerHTML='';
+  doubled.forEach((v,i)=>{
+    let cls='';
+    if(f.win>=0&&f.win<k&&i>=f.win&&i<f.win+k){
+      const seg=doubled.slice(f.win,f.win+k).join();
+      cls=seg===t.join()?'passwin':'failwin';
+    }
+    const el=mkBlk(v,i,cls);
+    if(i>=k)el.classList.add('dim');
+    if(cls==='passwin'){el.style.boxShadow='0 0 0 3px var(--ok-line)';el.style.borderColor='var(--ok)';el.style.opacity='1'}
+    if(cls==='failwin'){el.style.boxShadow='0 0 0 3px var(--err-line)';el.style.borderColor='var(--err)';el.style.opacity='1'}
+    c.appendChild(el);
+  });
+  const badge=document.getElementById('d2-badge');
+  badge.textContent='块 b = ['+b.join(',')+'],目标 t = ['+t.join(',')+']';
+  badge.className='kbadge'+(f.win===3?(f.b[0]===3?' good':' bad'):'');
+  if(f.win===3){
+    const stale=c.nextSibling;
+    if(stale&&stale.classList&&stale.classList.contains('arow'))stale.remove();
+    const arr=document.createElement('div');arr.className='arow';
+    arr.innerHTML='<span class="ar down">'+b[0]+'→'+b[1]+' ↓</span><span class="ar down">'+b[1]+'→'+b[2]+' ↓</span><span class="wrapchip up">⟲ 环绕 '+b[2]+'→'+b[0]+' ✓</span><span class="wrapchip down">下降边 2 个 &gt; 1 ✗</span>';
+    c.parentElement.insertBefore(arr,c.nextSibling);
+  }else{
+    const next=c.nextSibling;
+    if(next&&next.classList&&next.classList.contains('arow'))next.remove();
+  }
+}
+makeStepper('#d2-player',d2Steps,(f)=>{renderD2(f);document.getElementById('d2-desc').textContent=f.desc});
+
+/* ===== 交互试算 ===== */
+function judgeAll(nums){
+  const n=nums.length;
+  const s=[...nums].sort((a,b)=>a-b);
+  const res=[];
+  for(let k=1;k<=n;k++){
+    if(n%k!==0)continue;
+    let ok=true,fail='';
+    for(let i=0;i<n;i+=k){
+      const blk=nums.slice(i,i+k);
+      if([...blk].sort((a,b)=>a-b).join()!==s.slice(i,i+k).join()){
+        ok=false;fail='块 '+(i/k)+':多重集不等';break;
+      }
+      let d=0;
+      for(let j=0;j<k;j++)if(blk[j]>blk[(j+1)%k])d++;
+      if(d>1){ok=false;fail='块 '+(i/k)+':环形下降点 '+d+' 个';break;}
+    }
+    res.push({k,ok,fail});
+  }
+  return res;
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  if(!raw){err.style.display='block';err.textContent='请输入数组,如 3,1,2';return}
+  const parts=raw.split(/[\s,，]+/).filter(Boolean);
+  if(parts.length<1){err.style.display='block';err.textContent='至少需要 1 个元素';return}
+  if(parts.length>40){err.style.display='block';err.textContent='演示上限 40 个元素(题面上限 10^5,算法本身瞬间完成)';return}
+  const nums=[];
+  for(const p of parts){
+    if(!/^\d+$/.test(p)){err.style.display='block';err.textContent='元素必须是正整数,收到「'+p+'」';return}
+    const v=+p;
+    if(v<1||v>999){err.style.display='block';err.textContent='元素值域 1~999,收到「'+p+'」';return}
+    nums.push(v);
+  }
+  const rs=judgeAll(nums);
+  const total=rs.filter(r=>r.ok).reduce((a,r)=>a+r.k,0);
+  let html='<div class="big-num">ans = '+total+'</div>';
+  html+='<div class="grid" style="margin-top:14px">';
+  rs.forEach(r=>{
+    html+=r.ok
+      ?'<div class="card ok"><div class="big">k = '+r.k+'</div><div class="out">✓ 可排序</div><div class="why">全部 '+(nums.length/r.k)+' 块两条件通过,计入答案。</div></div>'
+      :'<div class="card"><div class="big">k = '+r.k+'</div><div class="out" style="color:var(--err)">✗ 不可排序</div><div class="why">'+r.fail+'。</div></div>';
+  });
+  html+='</div>';
+  if(!rs.some(r=>r.ok))html+='<div class="callout note" style="margin-top:14px"><svg><use href="#i-info"/></svg><div>没有任何可排序整数,答案为 0(类似示例 2 的 [7,6,5])。</div></div>';
+  res.innerHTML=html;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

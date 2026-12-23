@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3720. 大于目标字符串的最小字典序排列 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== [CUSTOM 3720] 本题演示专用：计数卡 / 目标行标签 ===== */
+.cnt-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.cnt{min-width:76px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);text-align:center;font-family:var(--font-mono);transition:all .28s}
+.cnt .ch{font-size:19px;font-weight:700;color:var(--text)}
+.cnt .n{font-size:14px;font-weight:700;color:var(--text-2);margin-top:2px}
+.cnt.dim{opacity:.35}
+.cnt.hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rowlab{text-align:center;font-size:12px;font-weight:600;color:var(--text-3);letter-spacing:.06em;margin:14px 0 6px;text-transform:uppercase}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-why">为何取最晚突破位</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3720</span>
+      <h1>大于目标字符串的最小字典序排列</h1>
+      <p class="en">Lexicographically Smallest Permutation Greater Than Target</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-08-27</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+        <span class="chip"><i class="dot"></i>#计数</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>能贴着 <code>target</code> 抄就尽量抄，在<b>最晚的可行突破位</b>放一个「严格更大的最小字符」，剩余字符升序垫底——一趟正扫 + 一趟倒扫，<code>O(26n)</code>。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 1 为例：<code>s = "abc"</code> 的字符可以任意重排，要找<b>严格大于</b> <code>target = "bba"</code> 的最小排列。把全部 6 个排列按字典序摆开，答案一目了然。</p>
+      <div class="stage">
+        <div class="rowlab">target（要严格超过的串）</div>
+        <div class="row">
+          <div class="blk even"><span class="idx">[0]</span>b</div>
+          <div class="blk even"><span class="idx">[1]</span>b</div>
+          <div class="blk even"><span class="idx">[2]</span>a</div>
+        </div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>target 字符</span><span><i style="background:var(--ok)"></i>答案（最小的大于者）</span><span><i style="background:var(--surface-3);border:1px solid var(--border)"></i>&gt; target 但更大 / 被淘汰</span></div>
+        <div class="grid" style="margin-top:22px">
+          <div class="card"><div class="big">abc</div><div class="out">&lt; target</div><div class="why">首位 a &lt; b，淘汰</div></div>
+          <div class="card"><div class="big">acb</div><div class="out">&lt; target</div><div class="why">首位 a &lt; b，淘汰</div></div>
+          <div class="card"><div class="big">bac</div><div class="out">&lt; target</div><div class="why">首位同为 b，第 1 位 a &lt; b，淘汰</div></div>
+          <div class="card ok"><div class="big">bca</div><div class="out">✓ &gt; target 且最小 → 答案</div><div class="why">首位同为 b，第 1 位 c &gt; b，首次分叉即胜出</div></div>
+          <div class="card"><div class="big">cab</div><div class="out">&gt; target</div><div class="why">首位 c &gt; b，但整体比 bca 大</div></div>
+          <div class="card"><div class="big">cba</div><div class="out">&gt; target</div><div class="why">首位 c &gt; b，但整体比 bca 大</div></div>
+        </div>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>n ≤ 300 排除了枚举：</b>把 6 个排列摆开只为看清结构——当 <code>s = "ab"</code> 重复 150 次时，不同排列有 C(300,150) ≈ 9.4×10⁸⁸ 个。必须<b>直接构造</b>。</div></div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：突破位分解</h2></div>
+      <p class="sec-desc">把「在所有排列中挑最小的 &gt; target」改写为「在每个位置上做一次决定」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>等长串比字典序只看<b>第一个不同的位置</b>。任何严格大于 <code>target</code> 的排列，都与 <code>target</code> 共享一段前缀，然后在某位 <code>j</code> 上放一个<b>更大</b>的字符，之后随意——称 <code>j</code> 为<b>突破位</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>突破位越晚，候选越小——两个候选的分叉处，贴着 target（更小）的那个整体更小。所以取<b>最晚的可行突破位</b>：前缀照抄，突破位放「大于 <code>target[j]</code> 的最小可用字符」，剩余字符升序铺底。</div></div>
+      <div class="formula">C<sub>j</sub> = target[0..j−1] ＋ min{ c ∈ 剩余 : c &gt; target[j] } ＋ sort↑(其余)<span class="small">j 取最晚的可行突破位：前缀可从 s 的多重集原样取出，且剩余中还有更大的字符</span></div>
+    </section>
+
+    <!-- ===== 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示：正扫照抄，倒扫突破</h2></div>
+      <p class="sec-desc">以 <code>s = "abbc"</code>、<code>target = "abcb"</code> 为例（target 恰好是 s 的一个排列，能完整走完「照抄 → 死局 → 回退 → 突破」全程）。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="rowlab">target 逐位状态</div>
+        <div class="row" id="demo-target"></div>
+        <div class="rowlab">s 的字符多重集（26 桶计数，此处只显示用到的字母）</div>
+        <div class="cnt-row" id="demo-cnt"></div>
+        <div id="demo-answrap" style="display:none">
+          <div class="rowlab">答案拼装</div>
+          <div class="row" id="demo-ans"></div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+        <div class="leg"><span><i style="background:var(--accent)"></i>已照抄（＝target）</span><span><i style="background:var(--ok)"></i>突破位（放更大字符）</span><span><i style="background:var(--surface-3);border:1px solid var(--border)"></i>待定</span><span><i style="background:var(--surface-3);opacity:.3"></i>突破失败（划掉）</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 为何取最晚突破位 ===== -->
+    <section class="sec" id="sec-why">
+      <div class="sec-head"><svg><use href="#i-key"/></svg><h2>为何取最晚突破位：早突破反而更大</h2></div>
+      <p class="sec-desc">同例 <code>s = "abbc"</code>、<code>target = "abcb"</code>，把不同突破位的候选摆在一起对比。</p>
+      <div class="stage">
+        <div class="sumpair">
+          <div class="sumcard even">
+            <div class="lab">早突破 · j = 0</div>
+            <div class="val">babc</div>
+            <div class="det">b ＋ sort↑(abc)＝放最大胆的开头</div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="sumcard odd win">
+            <div class="lab">晚突破 · j = 1 ✓ 答案</div>
+            <div class="val">acbb</div>
+            <div class="det">照抄 a ＋ 放 c ＋ sort↑(bb)</div>
+          </div>
+        </div>
+        <div class="grid" style="margin-top:16px">
+          <div class="card"><div class="big">j = 3</div><div class="out">✗ 不可行</div><div class="why">剩余只剩 {b}，没有 &gt; target[3]='b' 的字符</div></div>
+          <div class="card"><div class="big">j = 2</div><div class="out">✗ 不可行</div><div class="why">剩余 {b,c}，没有 &gt; target[2]='c' 的字符</div></div>
+          <div class="card"><div class="big">j = 0</div><div class="out">babc &gt; acbb</div><div class="why">两候选在第 0 位分叉：b &gt; a——贴 target 贴得越久，分叉处越小</div></div>
+        </div>
+      </div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>一句话：</b>设 j &lt; j'，两候选前 j 位都是 target 前缀，第 j 位上早突破的放的是「更大字符」、晚突破的还贴着 target——分叉即定胜负，<code>C<sub>j</sub> &gt; C<sub>j'</sub></code>。所以要<b>扫到最晚还能突破的地方</b>再突破。</div></div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入 <code>s</code> 与 <code>target</code>（均为 1～12 个小写字母、长度相等），即时算出最小的严格大于排列，并标出照抄前缀 / 突破位 / 升序后缀。</p>
+      <div class="field">
+        <label for="try-s">s（字符池）</label>
+        <div class="inrow">
+          <input class="input" id="try-s" value="aabbc" placeholder="如 aabbc">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-t">target（要严格超过的串）</label>
+        <div class="inrow">
+          <input class="input" id="try-t" value="abacb" placeholder="如 abacb">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">s="a" target="a"</div><div class="out">→ ""</div><div class="why">唯一排列恰等于 target；「严格」大于不含相等</div></div>
+        <div class="card ok"><div class="big">s="aa" target="ab"</div><div class="out">→ ""</div><div class="why">最大排列 "aa" &lt; "ab"，全部候选淘汰；倒扫到 j=−1 返回空串</div></div>
+        <div class="card ok"><div class="big">s="abc" target="abc"</div><div class="out">→ "acb"</div><div class="why">j_form = n：target 整段可照抄，须先归还最后一个字符再倒扫，退化为「下一个排列」</div></div>
+        <div class="card ok"><div class="big">s="dcba" target="abcc"</div><div class="out">→ "abcd"</div><div class="why">前缀全部照抄，末位放仅剩的更大字符 d——倒扫第一步即命中</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>易错点：</b>① <code>j_form == n</code> 时必须先把 <code>target[n−1]</code> 还回多重集再倒扫（突破位最多是 n−1），漏掉这步会让计数整体错位；② 倒扫每左移一步要归还 <code>target[j−1]</code>，保持「迭代 j 时的多重集 ＝ 照抄 target[0..j−1] 后的剩余」这一循环不变量。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">最晚突破点贪心：时间 <code>O(26n)</code>，空间 <code>O(26)</code>。五语言实现均已通过对拍验证。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>字典序 ＝ 首个分叉位</h4><p>等长串比较只看第一个不同位。构造或比较类题目，先想「在哪里分叉、分叉处放什么」。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>多重集思维</h4><p>n ≤ 300 时排列不可枚举；桶计数（26 个桶）之后，「排列」退化为桶的取放，照抄 / 归还都是 O(1)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>能贴就贴，贴不住回退</h4><p>贪心范式：贴着 target 抄得越久，突破位越晚，答案越小；抄死了就从最晚处逐位回退找突破。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>别迭代 next_permutation</h4><p>从最小排列逐个「下一个」直到超过 target，步数是排列总数级别（可达 10^88 量级）；必须直接构造。</p></div>
+        <div class="card know"><h4><svg><use href="#i-flask"/></svg>暴力是最好的裁判</h4><p>全排列暴力 O(n!·n) 在 n ≤ 8 完全可行；随机对拍能在几秒内抓住贪心实现里的边角 bug。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3302. 字典序最小的合法序列</b><br>同是「贴着 target 逐位构造、贴不住再回头」：3302 在「至多 1 处不同」的预算下贪心选最小下标，3720 在最晚突破位放最小的大字符；一个构造下标序列，一个构造多重集排列。</div></div>
+      <div class="callout note" style="margin-top:12px"><svg><use href="#i-link"/></svg><div><b>3518. 最小回文排列 II</b><br>同在字符多重集上逐位试填：3518 每位填「仍能构成回文的第 k 小方案」，3720 每位先贴 target、在突破位放最小大字符；共享「桶计数 + 逐位构造 + 可行性检查」骨架。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3720 · 大于目标字符串的最小字典序排列 · 每日一题 · 贪心 / 字典序 / 多重集计数</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解 ===== */
+const CODE={
+python:`# 3720. 大于目标字符串的最小字典序排列 — Python
+class Solution:
+    def lexGreaterPermutation(self, s: str, target: str) -> str:
+        n = len(s)
+        freq = [0] * 26
+        for ch in s:
+            freq[ord(ch) - 97] += 1
+
+        # ① 正扫：target 前缀最多能原样照抄多长（能贴就贴）
+        j_form = 0
+        while j_form < n and freq[ord(target[j_form]) - 97]:
+            freq[ord(target[j_form]) - 97] -= 1
+            j_form += 1
+
+        # ② 突破位最多到 n-1：若整个 target 都能照抄，先归还最后一个字符
+        #    （照抄到底只得到"等于 target"，不满足严格大于）
+        if j_form == n:
+            freq[ord(target[n - 1]) - 97] += 1
+
+        # ③ 倒扫：找最晚的可行突破位（剩余中存在 > target[j] 的字符）
+        for j in range(min(j_form, n - 1), -1, -1):
+            c = ord(target[j]) - 96              # 从 target[j] 的下一个字母找起
+            while c < 26 and freq[c] == 0:
+                c += 1
+            if c < 26:                           # j 即最晚突破位
+                freq[c] -= 1
+                rest = ''.join(chr(97 + d) * k for d, k in enumerate(freq))
+                return target[:j] + chr(97 + c) + rest   # 前缀 + 放大 + 升序垫底
+            if j:                                # 本位突破不了：归还 target[j-1] 往左回退
+                freq[ord(target[j - 1]) - 97] += 1
+        return ""`,
+java:`// 3720. 大于目标字符串的最小字典序排列 — Java
+class Solution {
+    public String lexGreaterPermutation(String s, String target) {
+        int n = s.length();
+        int[] freq = new int[26];
+        for (int i = 0; i < n; i++) freq[s.charAt(i) - 'a']++;
+
+        // ① 正扫：target 前缀最多能原样照抄多长（能贴就贴）
+        int jForm = 0;
+        while (jForm < n && freq[target.charAt(jForm) - 'a'] > 0) {
+            freq[target.charAt(jForm) - 'a']--;
+            jForm++;
+        }
+
+        // ② 突破位最多到 n-1：若整个 target 都能照抄，先归还最后一个字符
+        if (jForm == n) freq[target.charAt(n - 1) - 'a']++;
+
+        StringBuilder sb = new StringBuilder();
+        // ③ 倒扫：找最晚的可行突破位（剩余中存在 > target[j] 的字符）
+        for (int j = Math.min(jForm, n - 1); j >= 0; j--) {
+            int c = target.charAt(j) - 'a' + 1;      // 从 target[j] 的下一个字母找起
+            while (c < 26 && freq[c] == 0) c++;
+            if (c < 26) {                            // j 即最晚突破位
+                sb.append(target, 0, j).append((char) ('a' + c));
+                freq[c]--;
+                for (int d = 0; d < 26; d++)         // 剩余字符升序垫底
+                    sb.append(String.valueOf((char) ('a' + d)).repeat(freq[d]));
+                return sb.toString();
+            }
+            if (j > 0) freq[target.charAt(j - 1) - 'a']++;  // 归还 target[j-1] 往左回退
+        }
+        return "";
+    }
+}`,
+cpp:`// 3720. 大于目标字符串的最小字典序排列 — C++
+class Solution {
+public:
+    string lexGreaterPermutation(string s, string target) {
+        int n = s.size();
+        array<int, 26> freq{};
+        for (char ch : s) freq[ch - 'a']++;
+
+        // ① 正扫：target 前缀最多能原样照抄多长（能贴就贴）
+        int jForm = 0;
+        while (jForm < n && freq[target[jForm] - 'a'] > 0) {
+            freq[target[jForm] - 'a']--;
+            jForm++;
+        }
+
+        // ② 突破位最多到 n-1：若整个 target 都能照抄，先归还最后一个字符
+        if (jForm == n) freq[target[n - 1] - 'a']++;
+
+        // ③ 倒扫：找最晚的可行突破位（剩余中存在 > target[j] 的字符）
+        for (int j = min(jForm, n - 1); j >= 0; j--) {
+            int c = target[j] - 'a' + 1;             // 从 target[j] 的下一个字母找起
+            while (c < 26 && freq[c] == 0) c++;
+            if (c < 26) {                            // j 即最晚突破位
+                freq[c]--;
+                string ans = target.substr(0, j) + char('a' + c);
+                for (int d = 0; d < 26; d++)         // 剩余字符升序垫底
+                    ans += string(freq[d], 'a' + d);
+                return ans;
+            }
+            if (j > 0) freq[target[j - 1] - 'a']++;  // 归还 target[j-1] 往左回退
+        }
+        return "";
+    }
+};`,
+go:`// 3720. 大于目标字符串的最小字典序排列 — Go
+func lexGreaterPermutation(s string, target string) string {
+	n := len(s)
+	var freq [26]int
+	for i := 0; i < n; i++ {
+		freq[s[i]-'a']++
+	}
+
+	// ① 正扫：target 前缀最多能原样照抄多长（能贴就贴）
+	jForm := 0
+	for jForm < n && freq[target[jForm]-'a'] > 0 {
+		freq[target[jForm]-'a']--
+		jForm++
+	}
+
+	// ② 突破位最多到 n-1：若整个 target 都能照抄，先归还最后一个字符
+	if jForm == n {
+		freq[target[n-1]-'a']++
+	}
+
+	// ③ 倒扫：找最晚的可行突破位（剩余中存在 > target[j] 的字符）
+	for j := min(jForm, n-1); j >= 0; j-- {
+		c := int(target[j]-'a') + 1 // 从 target[j] 的下一个字母找起
+		for c < 26 && freq[c] == 0 {
+			c++
+		}
+		if c < 26 { // j 即最晚突破位
+			freq[c]--
+			ans := make([]byte, 0, n)
+			ans = append(ans, target[:j]...)
+			ans = append(ans, byte('a'+c))
+			for d := 0; d < 26; d++ { // 剩余字符升序垫底
+				for k := 0; k < freq[d]; k++ {
+					ans = append(ans, byte('a'+d))
+				}
+			}
+			return string(ans)
+		}
+		if j > 0 { // 归还 target[j-1] 往左回退
+			freq[target[j-1]-'a']++
+		}
+	}
+	return ""
+}`,
+typescript:`// 3720. 大于目标字符串的最小字典序排列 — TypeScript
+function lexGreaterPermutation(s: string, target: string): string {
+    const n = s.length;
+    const freq: number[] = new Array(26).fill(0);
+    for (const ch of s) freq[ch.charCodeAt(0) - 97]++;
+
+    let jForm = 0; // ① 正扫：target 前缀最多能原样照抄多长（能贴就贴）
+    while (jForm < n && freq[target.charCodeAt(jForm) - 97] > 0) {
+        freq[target.charCodeAt(jForm) - 97]--;
+        jForm++;
+    }
+
+    // ② 突破位最多到 n-1：若整个 target 都能照抄，先归还最后一个字符
+    if (jForm === n) freq[target.charCodeAt(n - 1) - 97]++;
+
+    // ③ 倒扫：找最晚的可行突破位（剩余中存在 > target[j] 的字符）
+    for (let j = Math.min(jForm, n - 1); j >= 0; j--) {
+        let c = target.charCodeAt(j) - 96;              // 从 target[j] 的下一个字母找起
+        while (c < 26 && freq[c] === 0) c++;
+        if (c < 26) {                                   // j 即最晚突破位
+            freq[c]--;
+            let rest = '';
+            for (let d = 0; d < 26; d++) rest += String.fromCharCode(97 + d).repeat(freq[d]);
+            return target.slice(0, j) + String.fromCharCode(97 + c) + rest;
+        }
+        if (j > 0) freq[target.charCodeAt(j - 1) - 97]++; // 归还 target[j-1] 往左回退
+    }
+    return '';
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [3720] 逐帧演示：s = "abbc"，target = "abcb" → "acbb" ===== */
+const DEMO_T='abcb', DEMO_CNT=[1,2,1]; // s = "abbc" 的 a/b/c 计数
+// blk 状态: copy=照抄 copyHi=刚照抄 check=正在检查 fail=突破失败 bump=突破位 plain=待定
+const demoSteps=[
+ {desc:'初始：s = "abbc" 的多重集计数 a×1、b×2、c×1；target = "abcb"。目标：严格大于 target 的最小排列。',st:['plain','plain','plain','plain'],freq:[1,2,1],hot:-1,ans:null},
+ {desc:'正扫 k=0：target[0]=a，桶里还有 a → 照抄并消耗（a: 1→0）。能贴就贴——贴得越久，突破位越晚，答案越小。',st:['copyHi','plain','plain','plain'],freq:[0,2,1],hot:0,ans:null},
+ {desc:'正扫 k=1：target[1]=b 还有存量 → 照抄（b: 2→1）。',st:['copy','copyHi','plain','plain'],freq:[0,1,1],hot:1,ans:null},
+ {desc:'正扫 k=2：target[2]=c → 照抄（c: 1→0）。',st:['copy','copy','copyHi','plain'],freq:[0,1,0],hot:2,ans:null},
+ {desc:'正扫 k=3：target[3]=b → 照抄（b: 1→0）。j_form = 4 = n：整个 target 都能照抄，但照抄到底只是「等于」target，不是严格大于！归还 target[3]=b（b: 0→1），倒扫从 j=3 开始。',st:['copy','copy','copy','copyHi'],freq:[0,1,0],hot:1,ans:null},
+ {desc:'倒扫 j=3：剩余只有 {b}，找 > target[3]=b 的字符——没有 ✗。归还 target[2]=c（c: 0→1），继续左移。',st:['copy','copy','copy','check'],freq:[0,1,0],hot:2,ans:null},
+ {desc:'倒扫 j=2：剩余 {b,c}，找 > target[2]=c 的字符——没有比 c 更大的 ✗。归还 target[1]=b（b: 1→2）。',st:['copy','copy','check','fail'],freq:[0,1,1],hot:1,ans:null},
+ {desc:'倒扫 j=1：剩余 {b,b,c}，找 > target[1]=b 的字符——c ✓！找到最晚可行突破位 j=1。',st:['copy','bump','check','fail'],freq:[0,2,1],hot:2,ans:null},
+ {desc:'拼装：照抄前缀 a ＋ 突破位放 c ＋ 剩余 {b,b} 升序 → "acbb" ✅（第 1 位 c > b，严格大于 target，且是所有可行排列中最小的）。',st:['copy','bump','fail','fail'],freq:[0,2,0],hot:2,ans:'acbb'},
+];
+const STCLS={copy:'even',copyHi:'even hi',check:'even hi',fail:'taken',bump:'odd hi',plain:''};
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s,i)=>{
+  const tg=document.getElementById('demo-target');
+  tg.innerHTML='';
+  [...DEMO_T].forEach((ch,k)=>{
+    const b=document.createElement('div');
+    b.className='blk '+STCLS[s.st[k]];
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+k+']'+(s.st[k]==='check'?' ↻':'');
+    b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=ch;b.appendChild(val);
+    tg.appendChild(b);
+  });
+  const cw=document.getElementById('demo-cnt');
+  cw.innerHTML='';
+  'abc'.split('').forEach((ch,k)=>{
+    const c=document.createElement('div');
+    c.className='cnt'+(s.freq[k]===0?' dim':'')+(s.hot===k?' hot':'');
+    c.innerHTML='<div class="ch">'+ch+'</div><div class="n">×'+s.freq[k]+'</div>';
+    cw.appendChild(c);
+  });
+  const aw=document.getElementById('demo-answrap'),ar=document.getElementById('demo-ans');
+  if(s.ans){aw.style.display='';ar.innerHTML='';
+    // 答案块：位置 0 = 照抄(even)，位置 1 = 突破位(odd hi)，其余 = 升序垫底
+    [...s.ans].forEach((ch,k)=>{
+      const b=document.createElement('div');b.className='blk'+(k===0?' even':k===1?' odd hi':'');
+      const idx=document.createElement('span');idx.className='idx';idx.textContent=k===0?'抄':k===1?'破':'升';
+      b.appendChild(idx);
+      const val=document.createElement('span');val.textContent=ch;b.appendChild(val);
+      ar.appendChild(b);
+    });
+  } else aw.style.display='none';
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== [3720] 交互试算 ===== */
+// 正式实现（与「代码」章 TypeScript 版逐行一致，已对拍验证）
+function lexGreaterPermutation(s, target) {
+    const n = s.length;
+    const freq = new Array(26).fill(0);
+    for (const ch of s) freq[ch.charCodeAt(0) - 97]++;
+    let jForm = 0;
+    while (jForm < n && freq[target.charCodeAt(jForm) - 97] > 0) {
+        freq[target.charCodeAt(jForm) - 97]--;
+        jForm++;
+    }
+    if (jForm === n) freq[target.charCodeAt(n - 1) - 97]++;
+    for (let j = Math.min(jForm, n - 1); j >= 0; j--) {
+        let c = target.charCodeAt(j) - 96;
+        while (c < 26 && freq[c] === 0) c++;
+        if (c < 26) {
+            freq[c]--;
+            let rest = '';
+            for (let d = 0; d < 26; d++) rest += String.fromCharCode(97 + d).repeat(freq[d]);
+            return target.slice(0, j) + String.fromCharCode(97 + c) + rest;
+        }
+        if (j > 0) freq[target.charCodeAt(j - 1) - 97]++;
+    }
+    return '';
+}
+function solveDetailed(s,target){ // 同一算法的解说版，额外记录 j_form / 突破位 / 突破字符
+  const n=s.length,freq=new Array(26).fill(0);
+  for(const ch of s)freq[ch.charCodeAt(0)-97]++;
+  let jForm=0;
+  while(jForm<n&&freq[target.charCodeAt(jForm)-97]>0){freq[target.charCodeAt(jForm)-97]--;jForm++;}
+  if(jForm===n)freq[target.charCodeAt(n-1)-97]++;
+  for(let j=Math.min(jForm,n-1);j>=0;j--){
+    let c=target.charCodeAt(j)-96;
+    while(c<26&&freq[c]===0)c++;
+    if(c<26){
+      freq[c]--;
+      let rest='';for(let d=0;d<26;d++)rest+=String.fromCharCode(97+d).repeat(freq[d]);
+      return{ans:target.slice(0,j)+String.fromCharCode(97+c)+rest,jForm,j,bump:String.fromCharCode(97+c),prefix:target.slice(0,j)};
+    }
+    if(j>0)freq[target.charCodeAt(j-1)-97]++;
+  }
+  return{ans:'',jForm,j:-1,bump:'',prefix:''};
+}
+const LEX=s=>[...s].sort().join('');
+const GEX=s=>[...s].sort().reverse().join('');
+function onTry(){
+  const sv=document.getElementById('try-s').value.trim(),
+        tv=document.getElementById('try-t').value.trim(),
+        err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const bad=m=>{err.style.display='block';err.textContent=m;res.innerHTML='';};
+  if(!sv||!tv)return bad('请输入 s 和 target');
+  if(!/^[a-z]+$/.test(sv)||!/^[a-z]+$/.test(tv))return bad('只能包含小写英文字母 a–z');
+  if(sv.length!==tv.length)return bad('s 与 target 必须等长（当前 '+sv.length+' vs '+tv.length+'）');
+  if(sv.length>12)return bad('演示上限 12 个字符（当前 '+sv.length+'）');
+  err.style.display='none';
+  const r=solveDetailed(sv,tv);
+  // 自检：演示版与「代码」章的正式实现必须逐字符一致
+  console.assert(r.ans===lexGreaterPermutation(sv,tv),'solver divergence');
+  if(!r.ans){
+    res.innerHTML='<div class="big-num" style="color:var(--err)">无解 ""</div>'+
+      '<p style="color:var(--text-2);font-size:13.5px;margin-top:8px">s 的最大排列 <code>'+GEX(sv)+'</code> 也不严格大于 target，全部候选被淘汰。</p>';
+    return;
+  }
+  let blocks='';
+  [...r.ans].forEach((ch,k)=>{
+    const cls=k<r.prefix.length?'even':k===r.prefix.length?'odd hi':'';
+    const tag=k<r.prefix.length?'抄':k===r.prefix.length?'破':'升';
+    blocks+='<div class="blk '+cls+'" style="width:52px;height:52px;font-size:17px"><span class="idx">'+tag+'</span>'+ch+'</div>';
+  });
+  res.innerHTML='<div class="big-num">'+r.ans+'</div>'+
+    '<div class="row" style="margin-top:14px">'+blocks+'</div>'+
+    '<p style="color:var(--text-2);font-size:13.5px;margin-top:12px">j_form = '+r.jForm+'（前缀最多照抄 '+r.jForm+' 位）→ 最晚可行突破位 j = '+r.j+'，放 <b>'+r.bump+'</b>，其余升序垫底。最小排列为 <code>'+LEX(sv)+'</code>。</p>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

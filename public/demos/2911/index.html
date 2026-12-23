@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2911. 得到 K 个半回文串的最少修改次数 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  [KEEP]    设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画
+  [REPLACE] 2911 定制：半回文分组演示（真因数 d 分组配对）+ 划分 DP 扫描 + 交互试算
+  章节顺序：问题可视化 → 核心洞察 → 代价计算演示 → 划分 DP 演示 → 交互试算
+           → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.sumcard .val.inf{color:var(--err)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:160px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+/* ===== 2911 定制:半回文分组配色 / 分割线 / 分组信息条 / 交互分段卡 ===== */
+.blk.g0{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.g1{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.g2{background:var(--warn);color:var(--accent-contrast);border-color:var(--warn)}
+.blk.g3{background:var(--err);color:var(--accent-contrast);border-color:var(--err)}
+.blk.g0.hi,.blk.g1.hi,.blk.g2.hi,.blk.g3.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(15,23,42,.22);transform:translateY(-4px)}
+.blk.mis{border-bottom:4px solid var(--err);box-shadow:0 0 0 3px var(--err-soft)}
+.blk.sm{width:44px;height:44px;font-size:16px}
+.blk.sm .idx{font-size:9px}
+.divider{width:5px;height:54px;border-radius:3px;background:var(--text-3);flex-shrink:0}
+.grps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.grp-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--surface);font-family:var(--font-mono);font-size:12.5px;color:var(--text-2)}
+.grp-chip i{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+.grp-chip.bad{border-color:var(--err-line);background:var(--err-soft);color:var(--err)}
+.grp-chip.good{border-color:var(--ok-line);background:var(--ok-soft);color:var(--ok)}
+.dcost{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-family:var(--font-mono);font-size:13.5px}
+.dcost span{padding:5px 13px;border-radius:var(--r-pill);border:1px dashed var(--border-strong);color:var(--text-3)}
+.dcost span.on{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:700}
+.dcost span.best{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--ok-soft);font-weight:700}
+.drow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.dlab{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text-2);width:52px;text-align:right;flex-shrink:0}
+.dres{font-family:var(--font-mono);font-size:12.5px;font-weight:700;border-radius:var(--r-pill);padding:4px 12px;flex-shrink:0}
+.dres.ok{color:var(--ok);background:var(--ok-soft);border:1px solid var(--ok-line)}
+.dres.no{color:var(--err);background:var(--err-soft);border:1px solid var(--err-line)}
+.kinput{flex:0 0 90px;min-width:90px}
+.total{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:16px;font-family:var(--font-mono);font-size:14.5px;color:var(--text-2);flex-wrap:wrap}
+.total b{font-size:28px;color:var(--accent)}
+.total b.good{color:var(--ok)}
+.total b.inf{color:var(--err)}
+.card.seg0{border-top:3px solid var(--accent)}
+.card.seg1{border-top:3px solid var(--ok)}
+.card.seg2{border-top:3px solid var(--warn)}
+.card.seg3{border-top:3px solid var(--err)}
+.split-line{font-family:var(--font-mono);font-size:15px;text-align:center;margin-top:14px;color:var(--text);letter-spacing:1px}
+.split-line b{color:var(--ok)}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-cost">代价计算演示</a>
+    <a href="#sec-dp">划分 DP 演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2911</span>
+      <h1>得到 K 个半回文串的最少修改次数</h1>
+      <p class="en">Minimum Changes to Make K Semi-palindromes</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+        <span class="chip"><i class="dot"></i>#双指针</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>总代价按段可加，于是「每段改成半回文的最少修改数」与「怎么划分」彻底解耦——先用真因数 <code>d</code> 分组配对暴力预处理每个子串的 cost 表（n ≤ 200 只有约 10⁶ 次比较），再上划分型 DP <code>dp[i][j] = min(dp[x][j-1] + cost(x, i-1))</code>。</div>
+      </div>
+    </header>
+
+    <!-- ===== 问题可视化:半回文 = 换个 d 分组 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">半回文的自由度只有一个：<b>选长度的哪个真因数 d 来分组</b>。同一个串 "abcabc"（L=6，真因数 1/2/3），三种分组方式命运完全不同——同色块同组，组内首尾配对，红下划线标记必须修改（改一处救一对）。</p>
+      <div class="stage">
+        <div class="drow">
+          <span class="dlab">d=1</span>
+          <span class="row">
+            <div class="blk sm g0 mis"><span class="idx">1</span>a</div><div class="blk sm g0"><span class="idx">2</span>b</div><div class="blk sm g0 mis"><span class="idx">3</span>c</div><div class="blk sm g0 mis"><span class="idx">4</span>a</div><div class="blk sm g0"><span class="idx">5</span>b</div><div class="blk sm g0 mis"><span class="idx">6</span>c</div>
+          </span>
+          <span class="dres no">整串 1 组 → 改 2 处 ✗</span>
+        </div>
+        <div class="drow">
+          <span class="dlab">d=2</span>
+          <span class="row">
+            <div class="blk sm g0 mis"><span class="idx">1</span>a</div><div class="blk sm g1 mis"><span class="idx">2</span>b</div><div class="blk sm g0"><span class="idx">3</span>c</div><div class="blk sm g1"><span class="idx">4</span>a</div><div class="blk sm g0 mis"><span class="idx">5</span>b</div><div class="blk sm g1 mis"><span class="idx">6</span>c</div>
+          </span>
+          <span class="dres no">2 组各改 1 → 2 处 ✗</span>
+        </div>
+        <div class="drow">
+          <span class="dlab">d=3</span>
+          <span class="row">
+            <div class="blk sm g0"><span class="idx">1</span>a</div><div class="blk sm g1"><span class="idx">2</span>b</div><div class="blk sm g2"><span class="idx">3</span>c</div><div class="blk sm g0"><span class="idx">4</span>a</div><div class="blk sm g1"><span class="idx">5</span>b</div><div class="blk sm g2"><span class="idx">6</span>c</div>
+          </span>
+          <span class="dres ok">3 组全回文 → 0 处 ✓</span>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>第 1 组(位置 ≡ 1 mod d)</span>
+          <span><i style="background:var(--ok)"></i>第 2 组</span>
+          <span><i style="background:var(--warn)"></i>第 3 组</span>
+          <span><i style="background:var(--err);height:4px;border-radius:2px"></i>不等对,改一处救一对</span>
+        </div>
+      </div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>"abcabc" 根本不是回文，却零代价成为半回文。</b>半回文 = 普通回文（d=1）的推广：允许换一个真因数 d，把「下标每隔 d 同组」的每组单独配成回文。d=L 被禁止——否则每组只剩 1 个字符、天然回文，任何串都免费；长度 1 的串同理无真因数，永远当不了半回文。</div></div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：代价与划分解耦</h2></div>
+      <p class="sec-desc">k ≤ 200/2 很小、n ≤ 200 更小——这两个数字一起指明了「先局部后全局」的两层结构。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>划分定了之后，每段改几个字符只取决于这段自身，与其它段无关 ⇒ 总代价 = Σ cost(段)，<b>可加</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>第一层对所有 O(n²) 个子串预处理 cost（枚举真因数 d 分组、组内数不等对，n=200 共约 108 万次比较）；第二层在 cost 表上做恰好 k 段的划分 DP。长度 1 无真因数 cost=∞，非法划分自动被挡住。</div></div>
+      <div class="formula">dp[i][j] = min<sub>x</sub> ( dp[x][j−1] + cost(x, i−1) )<span class="small">dp[i][j]：前 i 个字符分 j 段的最小总代价；第 j 段取 s[x..i−1]。答案 dp[n][k]，总复杂度 O(n²·D̄ + k·n²) ≈ 2×10⁶</span></div>
+    </section>
+
+    <!-- ===== 演示一:单串代价(主 stepper) ===== -->
+    <section class="sec" id="sec-cost">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>演示一：单串代价——枚举真因数分组配对</h2></div>
+      <p class="sec-desc">以 "abcabc" 为例计算 cost：真因数 1、2、3 逐一试。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="d1-blocks"></div>
+        <div class="grps" id="d1-grps"></div>
+        <div class="dcost" id="d1-cost"></div>
+        <div class="player" id="d1-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <div class="speed" id="d1-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="d1-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 演示二:划分 DP 扫描 ===== -->
+    <section class="sec" id="sec-dp">
+      <div class="sec-head"><svg><use href="#i-info"/></svg><h2>演示二：划分 DP——扫描第 2 段起点</h2></div>
+      <p class="sec-desc">s = "abcac"，k = 2：求 dp[5][2] = min<sub>x</sub>( dp[x][1] + cost(x,4) )。竖线是分割点，左右两段代价直接查演示一算出的 cost 表。</p>
+      <div class="stage">
+        <div class="row" id="d2-blocks"></div>
+        <div class="sumpair" id="d2-sum"></div>
+        <div class="total" id="d2-total"></div>
+        <div class="player" id="d2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <div class="speed" id="d2-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="d2-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入小写字母串 s（2~40 个字符）与段数 k（1 ≤ k ≤ ⌊n/2⌋），立即算出最少修改次数与一组最优划分（含每段所选因数 d 与分组明细）。n ≤ 40 时算法瞬间完成。</p>
+      <div class="field">
+        <label for="try-s">字符串 s（2~40 个小写字母）</label>
+        <div class="inrow">
+          <input class="input" id="try-s" value="abcabcabcabc" placeholder="如 abcabcabcabc">
+          <input class="input kinput" id="try-k" value="2" placeholder="k">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">"abcabc", k=1</div><div class="out">→ 0</div><div class="why">不是回文也能零代价：真因数 d=3 分组 aa/bb/cc 全回文。半回文的「免费午餐」全靠 d &gt; 1。</div></div>
+        <div class="card ok"><div class="big">"ab", k=1</div><div class="out">→ 1</div><div class="why">长度 2 只有真因数 d=1：整串当回文，两字符必须相等，改一处。</div></div>
+        <div class="card ok"><div class="big">"aabb", k=2</div><div class="out">→ 0</div><div class="why">k = n/2 的满划分：每段恰好长 2，都被迫走 d=1，好在 "aa"/"bb" 本来就相等。</div></div>
+        <div class="card ok"><div class="big">"abcac", k=1</div><div class="out">→ 2</div><div class="why">素数长度 L=5 的真因数只有 1：整段按普通回文改，(a,c)、(b,a) 两对各改一处。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>① d=L 被禁止（每组剩 1 字符天然回文，任何串免费）；② 长度 1 的段无真因数、cost=∞，k ≤ n/2 恰好保证存在全段 ≥ 2 的划分；③ 不等对计数按「对」不按「位置」——一对不等字符改一处即可，逐位比较会让答案翻倍。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">正解：真因数表 + cost 预处理 + 划分 DP，时间 O(n²·D̄ + k·n²) ≈ 2×10⁶，空间 O(n²)。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>划分型 DP 骨架</h4><p>dp[i][j] = min(dp[x][j−1] + cost(x, i−1))：前 i 个字符分 j 段。与 3505、1621、1477 同一副骨架，k 是变量就上分层 DP，别写 k 层嵌套。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>局部代价与全局选取解耦</h4><p>总代价可加 ⇒ 子串代价与划分无关，先 O(n²) 全部算完存表，DP 只做组合。这是「n 小到能随便预处理」时最该想到的第一刀。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>半回文 = 回文按真因数推广</h4><p>d=1 退化为普通回文；d&gt;1 给「换个分组方式」的自由度。真因数很少（L≤200 最多 17 个），枚举近乎免费；素数长度、长度 1 是两个天然边界。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>复杂度预算从约束读起</h4><p>n ≤ 200 ⇒ cost 表约 108 万次比较、DP 约 101 万次转移，都是 10⁶ 量级——「数据范围小」本身就是「允许暴力预处理」的提示，别过度优化。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3505. 使 K 个子数组内元素相等的最少操作数</b><br>同一副「代价表 + 恰好 k 段划分 DP」骨架：3505 的代价靠中位数定理 + 滑窗维护（n ≤ 10⁵），2911 靠真因数分组配对（n ≤ 200）——两条数据范围正好划出「必须滑动维护」与「暴力预处理即可」的分界线。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2472. 不重叠回文子字符串的最大数目</b><br>回文家族的另一端：2472 在原串里「选」不重叠回文子串求数量最多（贪心跳跃），2911 把回文推广成半回文求「改」的最少代价（划分 DP）；一个选最多、一个改最少。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1621. 大小为 K 的不重叠线段的数目</b><br>「恰好 k 段」的计数版对照：1621 数方案数（隔板法一步闭式），2911 求最小总代价（划分 DP）；k ≤ n/2 的可行性条件在 2911 里由「每段长度 ≥ 2」给出。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2911 · 得到 K 个半回文串的最少修改次数 · 每日一题 · 划分DP / 半回文 / 真因数分组</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时：主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解 ===== */
+const CODE={
+python:`# 2911. 得到 K 个半回文串的最少修改次数 — Python
+class Solution:
+    def minimumChanges(self, s: str, k: int) -> int:
+        n = len(s)
+        INF = float("inf")
+
+        # 1. 每个长度 L 的真因数表(1 <= d < L 且 d | L),只建一次
+        divisors = [[] for _ in range(n + 1)]
+        for L in range(2, n + 1):
+            for d in range(1, int(L**0.5) + 1):
+                if L % d == 0:
+                    divisors[L].append(d)              # d <= sqrt(L) 必为真因数
+                    if L // d not in (d, L):
+                        divisors[L].append(L // d)
+
+        # 2. cost[a][b]:s[a..b] 改成半回文的最少修改次数
+        cost = [[INF] * n for _ in range(n)]
+        for a in range(n):
+            for b in range(a + 1, n):
+                best = INF
+                for d in divisors[b - a + 1]:
+                    c = 0
+                    for r in range(d):                 # 第 r 组:s[a+r], s[a+r+d], ...
+                        g = s[a + r : b + 1 : d]
+                        for j in range(len(g) // 2):
+                            if g[j] != g[-1 - j]:      # 首尾配对,不等只需改一处
+                                c += 1
+                    best = min(best, c)
+                cost[a][b] = best
+
+        # 3. dp[i][j]:前 i 个字符分 j 段的最小总代价
+        dp = [[INF] * (k + 1) for _ in range(n + 1)]
+        dp[0][0] = 0
+        for i in range(2, n + 1):
+            for j in range(1, min(k, i // 2) + 1):
+                for x in range(j - 1, i - 1):          # 第 j 段 = s[x..i-1]
+                    c, p = cost[x][i - 1], dp[x][j - 1]
+                    if c < INF and p < INF:            # 长度 1 / 不可行自动跳过
+                        dp[i][j] = min(dp[i][j], c + p)
+        return dp[n][k]`,
+java:`// 2911. 得到 K 个半回文串的最少修改次数 — Java
+class Solution {
+    public int minimumChanges(String s, int k) {
+        int n = s.length();
+        final int INF = 0x3f3f3f3f;                // 两倍相加仍 < Integer.MAX_VALUE
+        char[] cs = s.toCharArray();
+
+        // 1. 每个长度 L 的真因数表,只建一次
+        List<List<Integer>> divisors = new ArrayList<>();
+        for (int i = 0; i <= n; i++) divisors.add(new ArrayList<>());
+        for (int L = 2; L <= n; L++)
+            for (int d = 1; d * d <= L; d++)
+                if (L % d == 0) {
+                    divisors.get(L).add(d);
+                    if (L / d != d && L / d != L) divisors.get(L).add(L / d);
+                }
+
+        // 2. cost[a][b]:s[a..b] 改成半回文的最少修改次数
+        int[][] cost = new int[n][n];
+        for (int a = 0; a < n; a++)
+            for (int b = a + 1; b < n; b++) {
+                int L = b - a + 1, best = INF;
+                for (int d : divisors.get(L)) {
+                    int m = L / d, c = 0;           // 每组 m 个字符
+                    for (int r = 0; r < d; r++)     // 第 r 组:a+r, a+r+d, ...
+                        for (int j = 0; j < m / 2; j++)
+                            if (cs[a + r + j * d] != cs[a + r + (m - 1 - j) * d]) c++;
+                    best = Math.min(best, c);
+                }
+                cost[a][b] = best;
+            }
+
+        // 3. dp[i][j]:前 i 个字符分 j 段的最小总代价
+        int[][] dp = new int[n + 1][k + 1];
+        for (int[] row : dp) Arrays.fill(row, INF);
+        dp[0][0] = 0;
+        for (int i = 2; i <= n; i++)
+            for (int j = 1; j <= Math.min(k, i / 2); j++)
+                for (int x = j - 1; x <= i - 2; x++) // 第 j 段 = s[x..i-1]
+                    if (dp[x][j - 1] < INF && cost[x][i - 1] < INF)
+                        dp[i][j] = Math.min(dp[i][j], dp[x][j - 1] + cost[x][i - 1]);
+        return dp[n][k];
+    }
+}`,
+cpp:`// 2911. 得到 K 个半回文串的最少修改次数 — C++
+class Solution {
+public:
+    int minimumChanges(string s, int k) {
+        int n = s.size();
+        const int INF = 0x3f3f3f3f;              // 两倍相加仍 < INT_MAX
+
+        // 1. 每个长度 L 的真因数表,只建一次
+        vector<vector<int>> divisors(n + 1);
+        for (int L = 2; L <= n; ++L)
+            for (int d = 1; d * d <= L; ++d)
+                if (L % d == 0) {
+                    divisors[L].push_back(d);
+                    if (L / d != d && L / d != L) divisors[L].push_back(L / d);
+                }
+
+        // 2. cost[a][b]:s[a..b] 改成半回文的最少修改次数
+        vector<vector<int>> cost(n, vector<int>(n, INF));
+        for (int a = 0; a < n; ++a)
+            for (int b = a + 1; b < n; ++b) {
+                int L = b - a + 1, best = INF;
+                for (int d : divisors[L]) {
+                    int m = L / d, c = 0;        // 每组 m 个字符
+                    for (int r = 0; r < d; ++r)  // 第 r 组:a+r, a+r+d, ...
+                        for (int j = 0; j < m / 2; ++j)
+                            if (s[a + r + j * d] != s[a + r + (m - 1 - j) * d]) ++c;
+                    best = min(best, c);
+                }
+                cost[a][b] = best;
+            }
+
+        // 3. dp[i][j]:前 i 个字符分 j 段的最小总代价
+        vector<vector<int>> dp(n + 1, vector<int>(k + 1, INF));
+        dp[0][0] = 0;
+        for (int i = 2; i <= n; ++i)
+            for (int j = 1; j <= min(k, i / 2); ++j)
+                for (int x = j - 1; x <= i - 2; ++x) // 第 j 段 = s[x..i-1]
+                    if (dp[x][j - 1] < INF && cost[x][i - 1] < INF)
+                        dp[i][j] = min(dp[i][j], dp[x][j - 1] + cost[x][i - 1]);
+        return dp[n][k];
+    }
+};`,
+go:`// 2911. 得到 K 个半回文串的最少修改次数 — Go
+func minimumChanges(s string, k int) int {
+	n := len(s)
+	const INF = 0x3f3f3f3f
+
+	// 1. 每个长度 L 的真因数表,只建一次
+	divisors := make([][]int, n+1)
+	for L := 2; L <= n; L++ {
+		for d := 1; d*d <= L; d++ {
+			if L%d == 0 {
+				divisors[L] = append(divisors[L], d)
+				if q := L / d; q != d && q != L {
+					divisors[L] = append(divisors[L], q)
+				}
+			}
+		}
+	}
+
+	// 2. cost[a][b]:s[a..b] 改成半回文的最少修改次数
+	cost := make([][]int, n)
+	for a := range cost {
+		cost[a] = make([]int, n)
+		for b := range cost[a] {
+			cost[a][b] = INF
+		}
+	}
+	for a := 0; a < n; a++ {
+		for b := a + 1; b < n; b++ {
+			L := b - a + 1
+			best := INF
+			for _, d := range divisors[L] {
+				m := L / d
+				c := 0
+				for r := 0; r < d; r++ { // 第 r 组:a+r, a+r+d, ...
+					for j := 0; j < m/2; j++ {
+						if s[a+r+j*d] != s[a+r+(m-1-j)*d] {
+							c++
+						}
+					}
+				}
+				if c < best {
+					best = c
+				}
+			}
+			cost[a][b] = best
+		}
+	}
+
+	// 3. dp[i][j]:前 i 个字符分 j 段的最小总代价
+	dp := make([][]int, n+1)
+	for i := range dp {
+		dp[i] = make([]int, k+1)
+		for j := range dp[i] {
+			dp[i][j] = INF
+		}
+	}
+	dp[0][0] = 0
+	for i := 2; i <= n; i++ {
+		for j := 1; j <= k && j <= i/2; j++ {
+			for x := j - 1; x <= i-2; x++ { // 第 j 段 = s[x..i-1]
+				if dp[x][j-1] < INF && cost[x][i-1] < INF {
+					if v := dp[x][j-1] + cost[x][i-1]; v < dp[i][j] {
+						dp[i][j] = v
+					}
+				}
+			}
+		}
+	}
+	return dp[n][k]
+}`,
+typescript:`// 2911. 得到 K 个半回文串的最少修改次数 — TypeScript
+function minimumChanges(s: string, k: number): number {
+  const n = s.length, INF = 0x3f3f3f3f;
+
+  // 1. 每个长度 L 的真因数表,只建一次
+  const divisors: number[][] = Array.from({ length: n + 1 }, () => []);
+  for (let L = 2; L <= n; L++)
+    for (let d = 1; d * d <= L; d++)
+      if (L % d === 0) {
+        divisors[L].push(d);
+        if (L / d !== d && L / d !== L) divisors[L].push(L / d);
+      }
+
+  // 2. cost[a][b]:s[a..b] 改成半回文的最少修改次数
+  const cost: number[][] = Array.from({ length: n }, () => new Array(n).fill(INF));
+  for (let a = 0; a < n; a++)
+    for (let b = a + 1; b < n; b++) {
+      const L = b - a + 1;
+      let best = INF;
+      for (const d of divisors[L]) {
+        const m = L / d;
+        let c = 0;
+        for (let r = 0; r < d; r++)              // 第 r 组:a+r, a+r+d, ...
+          for (let j = 0; j < m / 2; j++)        // 组内首尾配对
+            if (s[a + r + j * d] !== s[a + r + (m - 1 - j) * d]) c++;
+        best = Math.min(best, c);
+      }
+      cost[a][b] = best;
+    }
+
+  // 3. dp[i][j]:前 i 个字符分 j 段的最小总代价
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array(k + 1).fill(INF));
+  dp[0][0] = 0;
+  for (let i = 2; i <= n; i++)
+    for (let j = 1; j <= Math.min(k, i >> 1); j++)
+      for (let x = j - 1; x <= i - 2; x++)       // 第 j 段 = s[x..i-1]
+        if (dp[x][j - 1] < INF && cost[x][i - 1] < INF)
+          dp[i][j] = Math.min(dp[i][j], dp[x][j - 1] + cost[x][i - 1]);
+  return dp[n][k];
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 2911 定制:演示一 —— 单串代价(主 stepper) ===== */
+const D1='abcabc';
+const D1_COSTS=[2,2,0]; // d=1/2/3 的代价(与问题可视化一致)
+const GC=['g0','g1','g2','g3'];
+const GVAR=['accent','ok','warn','err'];
+
+function groupsOf(s,d){ // 按 下标 mod d 分组;组内首尾配对找不等对
+  const gs=[];
+  for(let r=0;r<d;r++){
+    const idx=[];
+    for(let i=r;i<s.length;i+=d)idx.push(i);
+    const g=idx.map(i=>s[i]).join('');
+    const mis=[];
+    for(let j=0;j<g.length/2;j++)
+      if(g[j]!==g[g.length-1-j])mis.push([idx[j],idx[g.length-1-j]]);
+    gs.push({idx,str:g,mis});
+  }
+  return gs;
+}
+function d1Render(f){
+  const host=document.getElementById('d1-blocks');host.innerHTML='';
+  const misSet=new Set();let groups=null;
+  if(f.d>=1){groups=groupsOf(D1,f.d);groups.forEach(g=>g.mis.forEach(([p,q])=>{misSet.add(p);misSet.add(q)}))}
+  [...D1].forEach((ch,i)=>{
+    const b=document.createElement('div');
+    b.className='blk '+(f.d>=1?GC[i%f.d]:'')+(misSet.has(i)?' mis':'');
+    b.innerHTML=`<span class="idx">${i+1}</span>${ch}`;
+    host.appendChild(b);
+  });
+  document.getElementById('d1-grps').innerHTML=groups
+    ?groups.map((g,r)=>`<span class="grp-chip ${g.mis.length?'bad':'good'}"><i style="background:var(--${GVAR[r]})"></i>第${r+1}组 "${g.str}" ${g.mis.length?'✗ '+g.mis.length+' 对不等':'✓ 回文'}</span>`).join('')
+    :'<span class="grp-chip">真因数 d ∈ {1, 2, 3} —— 逐个试</span>';
+  document.getElementById('d1-cost').innerHTML=[1,2,3].map((d,i)=>{
+    let cls='';if(f.ev[i])cls='on';if(f.done&&f.ev[i]&&D1_COSTS[i]===f.best)cls='best';
+    return `<span class="${cls}">d=${d} → ${f.ev[i]?D1_COSTS[i]:'?'}</span>`;
+  }).join('')+(f.best!==null?`<span class="${f.done?'best':'on'}">最优 = ${f.best}</span>`:'');
+  document.getElementById('d1-desc').textContent=f.desc;
+}
+const d1Steps=[
+  {d:0,ev:[false,false,false],best:null,desc:'子串 "abcabc",L=6,真因数 {1,2,3}。cost = 所有 d 里「分组后不等对总数」的最小值。'},
+  {d:1,ev:[true,false,false],best:2,desc:'d=1:整串一组,首尾配对 (a,c)✗ (b,b)✓ (c,a)✗ → 2 处(一对不等只需改一个字符)。'},
+  {d:2,ev:[true,true,false],best:2,desc:'d=2:下标 mod 2 分组得 "acb"/"bac",各组首尾 (a,b)、(b,c) 各 1 对不等 → 仍 2 处,没有更优。'},
+  {d:3,ev:[true,true,true],best:0,desc:'d=3:分组 "aa"/"bb"/"cc" 全部天然回文 → 0 处!分组自由度第一次兑现。'},
+  {d:3,ev:[true,true,true],best:0,done:true,desc:'✅ cost("abcabc") = min(2, 2, 0) = 0:不是回文也能零代价——这就是「半」字的含义。'}
+];
+const MAIN_STEPPER=makeStepper('#d1-player',d1Steps,d1Render);
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 2911 定制:演示二 —— 划分 DP 扫描分割点 ===== */
+const D2='abcac';
+const D2_INFO={ // x -> [前段, 前段cost, 前段d, 后段, 后段cost, 后段d, 总代价]
+  1:{inf:true,l:'a',r:'bcac'},
+  2:{l:['ab',1,1],r:['cac',0,1],tot:1},
+  3:{l:['abc',1,1],r:['ac',1,1],tot:2}
+};
+function d2Render(f){
+  const host=document.getElementById('d2-blocks');host.innerHTML='';
+  [...D2].forEach((ch,i)=>{
+    if(f.x>=1&&i===f.x){const dv=document.createElement('div');dv.className='divider';host.appendChild(dv)}
+    const b=document.createElement('div');
+    let cls='blk ';
+    if(f.x===0)cls+=(i%2?'odd':'even');
+    else if(i<f.x)cls+=f.inf?'even dim':'g0';
+    else cls+='g1';
+    b.className=cls;
+    b.innerHTML=`<span class="idx">${i+1}</span>${ch}`;
+    host.appendChild(b);
+  });
+  const sum=document.getElementById('d2-sum');
+  if(f.x===0){
+    sum.innerHTML='<div class="callout note" style="margin:0;grid-column:1/-1"><svg><use href="#i-info"/></svg><div>第 2 段从位置 x+1 开始:x ∈ {1,2,3}。每段长度必须 ≥ 2 —— 长度 1 的串没有真因数,永远当不了半回文。</div></div>';
+  }else{
+    const info=D2_INFO[f.x];
+    const lc=info.inf?{v:'∞',det:'长度 1,无真因数'}:{v:info.l[1],det:`d=${info.l[2]} · 改 ${info.l[1]} 处`};
+    const rc=info.inf?{v:'1',det:'d=2 · 改 1 处'}:{v:info.r[1],det:`d=${info.r[2]} · 改 ${info.r[1]} 处`};
+    const win=(f.win||f.final)?' win':'';
+    sum.innerHTML=
+      `<div class="sumcard even${win}"><div class="lab">第 1 段 "${info.inf?info.l:info.l[0]}"</div><div class="val${info.inf?' inf':''}">${lc.v}</div><div class="det">${lc.det}</div></div>`+
+      `<div class="vs">+</div>`+
+      `<div class="sumcard odd${info.inf?'':' '}${win}"><div class="lab">第 2 段 "${info.inf?info.r:info.r[0]}"</div><div class="val">${rc.v}</div><div class="det">${rc.det}</div></div>`;
+  }
+  const tot=document.getElementById('d2-total');
+  if(f.x===0)tot.innerHTML='';
+  else if(D2_INFO[f.x].inf)tot.innerHTML=`dp[5][2] ← 候选 = <b class="inf">∞</b> 剪掉`;
+  else tot.innerHTML=`dp[5][2] ← dp[${f.x}][1] + cost = <b class="${f.final?'good':''}">${D2_INFO[f.x].tot}</b>${f.final?' ✅':''}${f.win?' ← 当前最优':''}`;
+  document.getElementById('d2-desc').textContent=f.desc;
+}
+const d2Steps=[
+  {x:0,desc:'求 dp[5][2]:前 5 个字符 "abcac" 分 2 段 = min(dp[x][1] + cost(x,4)),枚举第 2 段起点 x。'},
+  {x:1,inf:true,desc:'x=1:第 1 段 "a" 长度 1,没有真因数 → ∞,这个分割点直接剪掉。'},
+  {x:2,win:true,desc:'x=2:"ab"(d=1,改 1)+ "cac"(d=1,本身回文,改 0)= 1 ✅ 当前最优。'},
+  {x:3,desc:'x=3:"abc"(d=1,改 1)+ "ac"(d=1,改 1)= 2,不如 x=2。'},
+  {x:2,final:true,desc:'✅ dp[5][2] = 1,最优划分 "ab" | "cac":只需把 "ab" 改成 "aa"。'}
+];
+makeStepper('#d2-player',d2Steps,d2Render);
+
+/* ===== 2911 定制:交互试算(完整算法 + 最优划分回溯) ===== */
+function solve2911(s,k){
+  const n=s.length,INF=0x3f3f3f3f;
+  const divisors=Array.from({length:n+1},()=>[]);
+  for(let L=2;L<=n;L++)
+    for(let d=1;d*d<=L;d++)
+      if(L%d===0){divisors[L].push(d);if(L/d!==d&&L/d!==L)divisors[L].push(L/d)}
+  const cost=Array.from({length:n},()=>new Array(n).fill(INF));
+  const pickD=Array.from({length:n},()=>new Array(n).fill(0));
+  for(let a=0;a<n;a++)
+    for(let b=a+1;b<n;b++){
+      const L=b-a+1;let best=INF,bd=0;
+      for(const d of divisors[L]){
+        const m=L/d;let c=0;
+        for(let r=0;r<d;r++)
+          for(let j=0;j<m/2;j++)
+            if(s[a+r+j*d]!==s[a+r+(m-1-j)*d])c++;
+        if(c<best){best=c;bd=d}
+      }
+      cost[a][b]=best;pickD[a][b]=bd;
+    }
+  const dp=Array.from({length:n+1},()=>new Array(k+1).fill(INF));
+  const arg=Array.from({length:n+1},()=>new Array(k+1).fill(-1));
+  dp[0][0]=0;
+  for(let i=2;i<=n;i++)
+    for(let j=1;j<=Math.min(k,i>>1);j++)
+      for(let x=j-1;x<=i-2;x++)
+        if(dp[x][j-1]<INF&&cost[x][i-1]<INF){
+          const v=dp[x][j-1]+cost[x][i-1];
+          if(v<dp[i][j]){dp[i][j]=v;arg[i][j]=x}
+        }
+  if(dp[n][k]>=INF)return null;
+  const segs=[];let i=n,j=k;
+  while(j>0){const x=arg[i][j];segs.unshift({s:s.slice(x,i),cost:cost[x][i-1],d:pickD[x][i-1]});i=x;j--}
+  return{ans:dp[n][k],segs};
+}
+function groupsOfStr(sub,d){
+  const out=[];
+  for(let r=0;r<d;r++){let g='';for(let i=r;i<sub.length;i+=d)g+=sub[i];out.push(g)}
+  return out;
+}
+function onTry(){
+  const s=document.getElementById('try-s').value.trim();
+  const kRaw=document.getElementById('try-k').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const fail=m=>{err.style.display='block';err.textContent=m;res.innerHTML=''};
+  if(!/^[a-z]{2,40}$/.test(s))return fail('s 需为 2~40 个小写英文字母');
+  const k=Number(kRaw);
+  if(!Number.isInteger(k)||k<1||k>Math.floor(s.length/2))return fail(`k 需为 1 ~ ⌊n/2⌋ = ${Math.floor(s.length/2)} 之间的整数`);
+  err.style.display='none';
+  const r=solve2911(s,k);
+  if(!r)return fail('内部错误:无可行划分(理论上不应发生)');
+  const segCards=r.segs.map((g,i)=>`<div class="card seg${i%4}"><div class="big">${g.s.split('').join(' ')}</div><div class="out">→ 改 ${g.cost} 处 · d=${g.d}</div><div class="why">分组:${groupsOfStr(g.s,g.d).map(x=>`"${x}"`).join(' | ')}</div></div>`).join('');
+  res.innerHTML=`<div class="big-num">${r.ans}</div>
+    <div class="split-line">最优划分:${r.segs.map(g=>`"${g.s}"`).join(' <b>|</b> ')} &nbsp;(共 ${r.segs.length} 段,总修改 ${r.ans} 处)</div>
+    <div class="grid" style="margin-top:14px">${segCards}</div>`;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

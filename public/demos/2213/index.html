@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- ============================================================
+  2213. 由单个字符重复的最长子字符串 — 解题演示
+  v2 engine (base.html) + string-array viz + segment-tree merge demo
+  线段树 · 单点更新 · 合并 (pre, suf, mx, lc, rc)
+  ============================================================ -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2213. 由单个字符重复的最长子字符串 — 解题演示</title>
+<style>
+/* ===== Tokens (v2, see design-system.md) ===== */
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --shadow-lg:0 10px 30px -12px rgba(15,23,42,.18);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;
+  --text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 16px 40px -16px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;
+  font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+
+/* reading progress — CSS scroll-driven, no JS scroll listeners */
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;
+  background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* layout: TOC + main */
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;
+  grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+
+/* header */
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);
+  background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;
+  font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.easy{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}.chip.easy .dot{background:var(--ok)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.chip.hard{color:var(--err);border-color:var(--err-line);background:var(--err-soft)}.chip.hard .dot{background:var(--err)}
+
+/* section */
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:8px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+
+/* callout */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:16px;font-weight:600;padding:16px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0;overflow-x:auto}
+
+/* stage */
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+
+/* viz blocks — stable DOM, class swap, CSS transition */
+.row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.blk{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:17px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s}
+.blk.on{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.blk.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.06)}
+.blk.sel{background:var(--surface);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.blk.err{background:var(--err);color:#fff;border-color:var(--err)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* index row under blocks */
+.idxrow{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.idxrow span{width:46px;text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--text-3)}
+
+/* run chips */
+.segs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.segs span{font-family:var(--font-mono);font-size:12px;font-weight:600;padding:3px 10px;border-radius:var(--r-pill);border:1px solid}
+
+/* merge rows */
+.mrow-wrap{margin:10px 0}
+.mrow-label{font-family:var(--font-mono);font-size:12px;color:var(--text-3);font-weight:600;text-align:center;margin-bottom:6px}
+.mrow-label span{color:var(--accent)}
+
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);
+  color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s,background .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}
+.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2);color:var(--accent-contrast)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);
+  color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+
+/* state table */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:8px}
+.tbl th,.tbl td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.cur{background:var(--warn-soft);color:var(--text);font-weight:700}
+.tbl td.k{color:var(--accent);font-weight:700}
+
+/* code tabs + code (follows theme) */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;
+  border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-radius:0 var(--r-md) var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:.5px}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.know .rel{font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:600;margin-top:4px}
+
+/* interactive field */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:180px;font-family:var(--font-mono);font-size:16px;letter-spacing:1px;padding:11px 14px;
+  background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result .big-num{font-size:44px;font-weight:800;color:var(--accent);font-family:var(--font-mono);line-height:1.1}
+
+/* tester per-query rows */
+.trow{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:12px 14px;margin:10px 0}
+.trow-h{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:12px;color:var(--text-2);margin-bottom:8px;flex-wrap:wrap}
+.tq{background:var(--accent-soft);color:var(--accent);font-weight:700;padding:2px 8px;border-radius:var(--r-pill);font-size:11px}
+.tans{margin-left:auto;font-weight:700;color:var(--accent)}
+.row.mini{gap:3px}
+.mcell{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:13px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);border:1px solid var(--border);transition:background .28s,transform .28s}
+.mcell.sel{background:var(--surface);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.mcell.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.12)}
+
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);
+  background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed,.btn{display:none!important}.shell{grid-template-columns:1fr}
+  .sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- ===== Icon sprite (inline SVG, uniform stroke 1.5, currentColor) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14H14z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-merge">合并规则演示</a>
+    <a href="#sec-algo">算法逐帧演示</a>
+    <a href="#sec-test">交互测试</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">多语言代码</a>
+    <a href="#sec-know">知识总结</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2213</span>
+      <h1>由单个字符重复的最长子字符串</h1>
+      <p class="en">Longest Substring of One Repeating Character</p>
+      <div class="chips">
+        <span class="chip hard"><i class="dot"></i>困难 · 难度分 2629</span>
+        <span class="chip"><i class="dot"></i>第 285 场周赛 Q4</span>
+        <span class="chip"><i class="dot"></i>#线段树</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>每次查询只改动一个字符，用线段树维护每个区间的最长同字符前缀 / 后缀 / 整段最长（<code>(pre, suf, mx)</code>）+ 左右端字符 <code>(lc, rc)</code>；点更新后直接读根节点 <code>mx</code>，复杂度 <code>O(n + k·log n)</code>。</div></div>
+    </header>
+
+    <!-- ===== VIZ ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 1 为例：<code>s = "babacc"</code>，三次查询依次把 <code>s[1]→b</code>、<code>s[3]→c</code>、<code>s[3]→b</code>。方框 = 字符，选中块 = 当前最长同字符子串。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="idxrow" id="viz-idx"></div>
+        <div class="segs" id="viz-segs"></div>
+        <div class="segs" id="viz-queries"></div>
+        <div class="leg">
+          <span><i style="background:var(--surface-3)"></i>普通字符</span>
+          <span><i style="background:var(--accent);opacity:.9"></i>选中（最长重复子串）</span>
+          <span><i style="background:var(--warn)"></i>被更新位置</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== INSIGHT ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察</h2></div>
+      <p class="sec-desc">朴素做法是每次更新后全串重扫（每次 <code>O(n)</code>）。线段树把字符串切成区间，每个区间只需一份 <b>O(1) 可合并</b>的摘要，点更新沿树回溯 <code>O(log n)</code> 次合并即可。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>节点摘要（5 元组 + 长度）：</b><code>pre</code> 最长同字符前缀 · <code>suf</code> 最长同字符后缀 · <code>mx</code> 区间内最长同字符子串 · <code>lc</code> / <code>rc</code> 左右端字符 · <code>len</code> 区间长度（判断整段是否同字符）。</div></div>
+      <div class="formula">mx(p) = max( L.mx , R.mx , L.rc == R.lc ? L.suf + R.pre : 0 )</div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>关键点：</b>前缀 / 后缀只有在"整段同字符"时才能跨过分界点继续拼接（用 <code>len</code> 判断）；跨分界的最长同字符串一定等于 <code>L.suf + R.pre</code>（当 <code>L.rc == R.lc</code> 时）。</div></div>
+    </section>
+
+    <!-- ===== MERGE DEMO ===== -->
+    <section class="sec" id="sec-merge">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>合并规则演示</h2></div>
+      <p class="sec-desc">两个相邻区间的摘要在 <code>O(1)</code> 内合并。以左孩子 <code>L = "bb"</code>（整段同字符）与右孩子 <code>R = "ba"</code> 合并成 <code>"bbba"</code> 为例。</p>
+      <div class="stage">
+        <div class="mrow-wrap">
+          <div class="mrow-label">左孩子 L <span>"bb"</span></div>
+          <div class="row" id="merge-L"></div>
+        </div>
+        <div class="mrow-wrap">
+          <div class="mrow-label">右孩子 R <span>"ba"</span></div>
+          <div class="row" id="merge-R"></div>
+        </div>
+        <div class="mrow-wrap">
+          <div class="mrow-label">合并后 P <span>"bbba"</span></div>
+          <div class="row" id="merge-P"></div>
+        </div>
+        <p class="sec-desc" id="merge-desc" style="text-align:center;margin:14px 0 0"></p>
+        <div class="player" id="merge-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i id="merge-fill"></i></div>
+          <span class="pinfo" id="merge-info">1 / 5</span>
+        </div>
+        <table class="tbl" style="margin-top:18px">
+          <thead><tr><th>节点</th><th>区间</th><th>pre</th><th>suf</th><th>mx</th><th>lc</th><th>rc</th></tr></thead>
+          <tbody id="merge-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== ALGO WALKTHROUGH ===== -->
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示</h2></div>
+      <p class="sec-desc">示例 1 的三次查询逐帧推进：字符串、run 分段、状态表、代码行<b>四方同步</b>。高亮块 = 被更新的位置；选中块 = 当前最长重复子串。</p>
+      <div class="stage">
+        <div class="row" id="algo-blocks"></div>
+        <div class="idxrow" id="algo-idx"></div>
+        <div class="segs" id="algo-segs"></div>
+        <p class="sec-desc" id="algo-desc" style="text-align:center;margin:14px 0 0"></p>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i id="algo-fill"></i></div>
+          <span class="pinfo" id="algo-info">1 / 5</span>
+        </div>
+        <div class="speed" id="algo-speed">
+          <button data-spd="1600">0.5×</button><button class="on" data-spd="1000">1×</button><button data-spd="500">2×</button>
+        </div>
+        <table class="tbl" style="margin-top:18px">
+          <thead><tr><th>步骤</th><th>查询</th><th>位置</th><th>旧→新</th><th>更新后 s</th><th>最长重复子串</th><th>答案</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== TESTER ===== -->
+    <section class="sec" id="sec-test">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互测试</h2></div>
+      <p class="sec-desc">任意输入 <code>s</code>、<code>queryCharacters</code> 与逗号分隔的 <code>queryIndices</code>，前端用线段树实时求解并逐查询展示。</p>
+      <div class="stage">
+        <div class="inrow" style="align-items:flex-end">
+          <div class="field" style="flex:1.4"><label for="t-s">s</label><input class="input" id="t-s" value="babacc" spellcheck="false"></div>
+          <div class="field" style="flex:1"><label for="t-qc">queryCharacters</label><input class="input" id="t-qc" value="bcb" spellcheck="false"></div>
+          <div class="field" style="flex:1"><label for="t-qi">queryIndices（逗号分隔）</label><input class="input" id="t-qi" value="1,3,3" spellcheck="false"></div>
+        </div>
+        <div class="inrow" style="margin-top:4px">
+          <button class="btn" id="t-run">运行</button>
+          <button class="btn ghost" id="t-ex1">示例 1</button>
+          <button class="btn ghost" id="t-ex2">示例 2</button>
+          <button class="btn ghost" id="t-reset">重置</button>
+        </div>
+        <div id="t-err" style="color:var(--err);font-size:13px;margin:8px 0"></div>
+        <div class="result" id="t-result" style="text-align:center;padding:18px 0"></div>
+        <div id="t-rows"></div>
+      </div>
+    </section>
+
+    <!-- ===== EDGE CASES ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <p class="sec-desc">点更新 + 全局最长，最容易出错的几种输入形态。</p>
+      <div class="grid">
+        <div class="card"><div class="big">s = "aaaaa" · 更新中间 → [2]</div><div class="out">"aabaa"：最长 "aa" ×2</div><div class="why">全部相同字符时，一次更新会把最长 run 从 5 断开为 2。</div></div>
+        <div class="card"><div class="big">s = "bab" · 更新中间 → [3]</div><div class="out">"bbb"</div><div class="why">一个更新把左右两个同字符 run 连通，直接得到全长。</div></div>
+        <div class="card"><div class="big">s = "abbb" · s[2]→b → [3]</div><div class="out">"abbb"（不变）</div><div class="why">更新为相同字符：点更新是幂等的，答案不变。</div></div>
+        <div class="card"><div class="big">s = "x" · s[0]→y → [1]</div><div class="out">"y"</div><div class="why">单字符字符串答案恒为 1。</div></div>
+        <div class="card"><div class="big">s = "abcde" · s[1]→b → [2]</div><div class="out">"abbde"：最长 "bb"</div><div class="why">原本互不相同（mx=1），相邻位置更新成同字符即形成 run。</div></div>
+        <div class="card"><div class="big">s = "bbbccc" · s[3]→b → [4]</div><div class="out">"bbbbcc"：最长 "bbbb"</div><div class="why">在 run 边界更新，把两个 run 合并成一个更长的 run。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== CODE ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言代码</h2></div>
+      <p class="sec-desc">同一份线段树逻辑，五种语言。Prism 自动高亮；上方两个演示推进时会同步高亮 Python 当前执行行。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== KNOWLEDGE ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识总结</h2></div>
+      <p class="sec-desc">把"动态字符串 + 单点修改 + 整串查询"翻译成线段树摘要合并的通用套路。</p>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>5 元摘要合并</h4><p>每个节点只需 <code>(pre, suf, mx, lc, rc)</code> + 长度，两个相邻区间的摘要即可在 <code>O(1)</code> 内合并。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>整段性判断</h4><p>前缀能否跨段拼接，取决于左孩子是否整段同字符（<code>pre == len</code>）且端字符相等；后缀对称。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>mx 跨分界组合</h4><p>区间最长可能是跨界组合 <code>L.suf + R.pre</code>，仅当 <code>L.rc == R.lc</code> 时成立。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>点更新 O(log n)</h4><p>单点修改只动叶子，回溯路径上做 <code>O(log n)</code> 次 <code>pull</code> 即可恢复整棵树的一致性。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>答案 = 根 mx</h4><p>整串信息汇总在根节点，每次查询后 <code>O(1)</code> 取 <code>root.mx</code>，因此总复杂度 <code>O(n + k log n)</code>。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>有序集合替代</h4><p>用 TreeMap 维护各 run 的区间并就地合并也可达到 <code>O((n+k) log n)</code>，对应本题"有序集合"标签。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== RELATED ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <p class="sec-desc">同一"单字符重复 / 动态区间维护"家族。</p>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>1446. 连续字符</h4><p>本题特例：不修改、只求一次最长连续相同字符，一次遍历即可。</p><div class="rel">简单</div></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>424. 替换后的最长重复字符</h4><p>允许替换 k 个字符后求最长重复字符子串，滑动窗口解决（单次查询）。</p><div class="rel">中等</div></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>1649. 通过指令创建有序数组</h4><p>同为"动态更新 + 计数查询"，线段树 / 树状数组的经典应用。</p><div class="rel">困难</div></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>2407. 最长递增子序列 II</h4><p>线段树做值域区间查询（区间最大值）的进阶应用。</p><div class="rel">困难</div></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>56. 合并区间</h4><p>区间合并的思想与本题线段树"合并两个区间摘要"的直觉相通。</p><div class="rel">中等</div></div>
+      </div>
+    </section>
+
+    <footer class="foot">LeetCode 2213 · v2 engine · 生成于 2026-08-13</footer>
+  </main>
+</div>
+
+<!-- Prism (core + languages) — NO theme CSS; token colors come from --syn-* vars -->
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);
+  toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})()
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')
+
+/* ===== Code renderer ===== */
+const CODE={
+python:`class Solution:
+    def longestRepeating(self, s, queryCharacters, queryIndices):
+        n = len(s)
+        N = 4 * n
+        pre = [0] * N
+        suf = [0] * N
+        mx = [0] * N
+        ln = [0] * N
+        lc = [''] * N
+        rc = [''] * N
+
+        def pull(p):
+            a, b = p * 2, p * 2 + 1
+            ln[p] = ln[a] + ln[b]
+            lc[p], rc[p] = lc[a], rc[b]
+            pre[p] = pre[a]
+            if pre[a] == ln[a] and rc[a] == lc[b]:
+                pre[p] += pre[b]
+            suf[p] = suf[b]
+            if suf[b] == ln[b] and rc[a] == lc[b]:
+                suf[p] += suf[a]
+            mx[p] = max(mx[a], mx[b])
+            if rc[a] == lc[b]:
+                mx[p] = max(mx[p], suf[a] + pre[b])
+
+        def build(p, l, r):
+            if l == r:
+                ln[p] = 1
+                pre[p] = suf[p] = mx[p] = 1
+                lc[p] = rc[p] = s[l - 1]
+                return
+            m = (l + r) // 2
+            build(p * 2, l, m)
+            build(p * 2 + 1, m + 1, r)
+            pull(p)
+
+        def update(p, l, r, idx, ch):
+            if l == r:
+                lc[p] = rc[p] = ch
+                return
+            m = (l + r) // 2
+            if idx <= m:
+                update(p * 2, l, m, idx, ch)
+            else:
+                update(p * 2 + 1, m + 1, r, idx, ch)
+            pull(p)
+
+        build(1, 1, n)
+        ans = []
+        for i in range(len(queryIndices)):
+            update(1, 1, n, queryIndices[i] + 1, queryCharacters[i])
+            ans.append(mx[1])
+        return ans`,
+java:`class Solution {
+    int n;
+    int[] pre, suf, mx, len;
+    char[] lc, rc;
+
+    public int[] longestRepeating(String s, String queryCharacters, int[] queryIndices) {
+        n = s.length();
+        int N = 4 * n;
+        pre = new int[N];
+        suf = new int[N];
+        mx = new int[N];
+        len = new int[N];
+        lc = new char[N];
+        rc = new char[N];
+        build(1, 1, n, s);
+        int[] ans = new int[queryIndices.length];
+        for (int i = 0; i < queryIndices.length; i++) {
+            update(1, 1, n, queryIndices[i] + 1, queryCharacters.charAt(i));
+            ans[i] = mx[1];
+        }
+        return ans;
+    }
+
+    void pull(int p) {
+        int a = p * 2, b = p * 2 + 1;
+        len[p] = len[a] + len[b];
+        lc[p] = lc[a];
+        rc[p] = rc[b];
+        pre[p] = pre[a];
+        if (pre[a] == len[a] && rc[a] == lc[b]) pre[p] += pre[b];
+        suf[p] = suf[b];
+        if (suf[b] == len[b] && rc[a] == lc[b]) suf[p] += suf[a];
+        mx[p] = Math.max(mx[a], mx[b]);
+        if (rc[a] == lc[b]) mx[p] = Math.max(mx[p], suf[a] + pre[b]);
+    }
+
+    void build(int p, int l, int r, String s) {
+        if (l == r) {
+            len[p] = 1;
+            pre[p] = suf[p] = mx[p] = 1;
+            lc[p] = rc[p] = s.charAt(l - 1);
+            return;
+        }
+        int m = (l + r) / 2;
+        build(p * 2, l, m, s);
+        build(p * 2 + 1, m + 1, r, s);
+        pull(p);
+    }
+
+    void update(int p, int l, int r, int idx, char ch) {
+        if (l == r) {
+            lc[p] = rc[p] = ch;
+            return;
+        }
+        int m = (l + r) / 2;
+        if (idx <= m) update(p * 2, l, m, idx, ch);
+        else update(p * 2 + 1, m + 1, r, idx, ch);
+        pull(p);
+    }
+}`,
+cpp:`class Solution {
+    int n;
+    vector<int> pre, suf, mx, len;
+    vector<char> lc, rc;
+
+    void pull(int p) {
+        int a = p * 2, b = p * 2 + 1;
+        len[p] = len[a] + len[b];
+        lc[p] = lc[a];
+        rc[p] = rc[b];
+        pre[p] = pre[a];
+        if (pre[a] == len[a] && rc[a] == lc[b]) pre[p] += pre[b];
+        suf[p] = suf[b];
+        if (suf[b] == len[b] && rc[a] == lc[b]) suf[p] += suf[a];
+        mx[p] = max(mx[a], mx[b]);
+        if (rc[a] == lc[b]) mx[p] = max(mx[p], suf[a] + pre[b]);
+    }
+
+    void build(int p, int l, int r, const string& s) {
+        if (l == r) {
+            len[p] = 1;
+            pre[p] = suf[p] = mx[p] = 1;
+            lc[p] = rc[p] = s[l - 1];
+            return;
+        }
+        int m = (l + r) / 2;
+        build(p * 2, l, m, s);
+        build(p * 2 + 1, m + 1, r, s);
+        pull(p);
+    }
+
+    void update(int p, int l, int r, int idx, char ch) {
+        if (l == r) {
+            lc[p] = rc[p] = ch;
+            return;
+        }
+        int m = (l + r) / 2;
+        if (idx <= m) update(p * 2, l, m, idx, ch);
+        else update(p * 2 + 1, m + 1, r, idx, ch);
+        pull(p);
+    }
+
+public:
+    vector<int> longestRepeating(string s, string queryCharacters, vector<int>& queryIndices) {
+        n = s.size();
+        pre.assign(4 * n, 0);
+        suf.assign(4 * n, 0);
+        mx.assign(4 * n, 0);
+        len.assign(4 * n, 0);
+        lc.assign(4 * n, 0);
+        rc.assign(4 * n, 0);
+        build(1, 1, n, s);
+        vector<int> ans(queryIndices.size());
+        for (int i = 0; i < queryIndices.size(); i++) {
+            update(1, 1, n, queryIndices[i] + 1, queryCharacters[i]);
+            ans[i] = mx[1];
+        }
+        return ans;
+    }
+};`,
+go:`func longestRepeating(s string, queryCharacters string, queryIndices []int) []int {
+    n := len(s)
+    N := 4 * n
+    pre := make([]int, N)
+    suf := make([]int, N)
+    mx := make([]int, N)
+    ln := make([]int, N)
+    lc := make([]byte, N)
+    rc := make([]byte, N)
+
+    pull := func(p int) {
+        a, b := p*2, p*2+1
+        ln[p] = ln[a] + ln[b]
+        lc[p], rc[p] = lc[a], rc[b]
+        pre[p] = pre[a]
+        if pre[a] == ln[a] && rc[a] == lc[b] {
+            pre[p] += pre[b]
+        }
+        suf[p] = suf[b]
+        if suf[b] == ln[b] && rc[a] == lc[b] {
+            suf[p] += suf[a]
+        }
+        mx[p] = max(mx[a], mx[b])
+        if rc[a] == lc[b] {
+            mx[p] = max(mx[p], suf[a]+pre[b])
+        }
+    }
+
+    var build func(p, l, r int)
+    build = func(p, l, r int) {
+        if l == r {
+            ln[p] = 1
+            pre[p], suf[p], mx[p] = 1, 1, 1
+            lc[p], rc[p] = s[l-1], s[l-1]
+            return
+        }
+        m := (l + r) / 2
+        build(p*2, l, m)
+        build(p*2+1, m+1, r)
+        pull(p)
+    }
+
+    var update func(p, l, r, idx int, ch byte)
+    update = func(p, l, r, idx int, ch byte) {
+        if l == r {
+            lc[p], rc[p] = ch, ch
+            return
+        }
+        m := (l + r) / 2
+        if idx <= m {
+            update(p*2, l, m, idx, ch)
+        } else {
+            update(p*2+1, m+1, r, idx, ch)
+        }
+        pull(p)
+    }
+
+    build(1, 1, n)
+    ans := make([]int, len(queryIndices))
+    for i := range queryIndices {
+        update(1, 1, n, queryIndices[i]+1, queryCharacters[i])
+        ans[i] = mx[1]
+    }
+    return ans
+}
+
+func max(a, b int) int {
+    if a > b {
+        return a
+    }
+    return b
+}`,
+typescript:`function longestRepeating(s: string, queryCharacters: string, queryIndices: number[]): number[] {
+    const n = s.length;
+    const N = 4 * n;
+    const pre = new Array(N).fill(0);
+    const suf = new Array(N).fill(0);
+    const mx = new Array(N).fill(0);
+    const ln = new Array(N).fill(0);
+    const lc = new Array(N).fill('');
+    const rc = new Array(N).fill('');
+
+    const pull = (p: number): void => {
+        const a = p * 2, b = p * 2 + 1;
+        ln[p] = ln[a] + ln[b];
+        lc[p] = lc[a];
+        rc[p] = rc[b];
+        pre[p] = pre[a];
+        if (pre[a] === ln[a] && rc[a] === lc[b]) pre[p] += pre[b];
+        suf[p] = suf[b];
+        if (suf[b] === ln[b] && rc[a] === lc[b]) suf[p] += suf[a];
+        mx[p] = Math.max(mx[a], mx[b]);
+        if (rc[a] === lc[b]) mx[p] = Math.max(mx[p], suf[a] + pre[b]);
+    };
+
+    const build = (p: number, l: number, r: number): void => {
+        if (l === r) {
+            ln[p] = 1;
+            pre[p] = suf[p] = mx[p] = 1;
+            lc[p] = rc[p] = s[l - 1];
+            return;
+        }
+        const m = (l + r) >> 1;
+        build(p * 2, l, m);
+        build(p * 2 + 1, m + 1, r);
+        pull(p);
+    };
+
+    const update = (p: number, l: number, r: number, idx: number, ch: string): void => {
+        if (l === r) {
+            lc[p] = rc[p] = ch;
+            return;
+        }
+        const m = (l + r) >> 1;
+        if (idx <= m) update(p * 2, l, m, idx, ch);
+        else update(p * 2 + 1, m + 1, r, idx, ch);
+        pull(p);
+    };
+
+    build(1, 1, n);
+    const ans: number[] = [];
+    for (let i = 0; i < queryIndices.length; i++) {
+        update(1, 1, n, queryIndices[i] + 1, queryCharacters[i]);
+        ans.push(mx[1]);
+    }
+    return ans;
+}`
+}
+let curLang='python';
+function renderCode(lang,hlLine){
+  curLang=lang;
+  const lines=CODE[lang].split('\n');
+  document.getElementById('code-pre').innerHTML=lines.map((l,i)=>{
+    const h=(hl(l||' ',lang)||'&nbsp;');
+    return `<div class="ln${i+1===hlLine?' hl':''}" data-line="${i+1}">${h}</div>`;
+  }).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang,step?.codeLine||0)});
+renderCode('python',0);
+
+/* ===== Viz helpers (stable DOM + class swap + CSS transition) ===== */
+function setCharBlocks(id,chars,mark){
+  const c=document.getElementById(id);
+  while(c.children.length<chars.length){const b=document.createElement('div');b.className='blk';c.appendChild(b)}
+  while(c.children.length>chars.length){c.lastChild.remove()}
+  [...c.children].forEach((b,i)=>{
+    b.textContent=chars[i];
+    let cls='blk';
+    if(mark.cur?.includes(i))cls+=' cur';
+    if(mark.sel?.includes(i))cls+=' sel';
+    if(mark.err?.includes(i))cls+=' err';
+    b.className=cls;
+  });
+}
+function renderSegChips(id,str){
+  const segs=[];
+  for(let i=0;i<str.length;){let j=i;while(j<str.length&&str[j]===str[i])j++;segs.push({ch:str[i],len:j-i});i=j;}
+  document.getElementById(id).innerHTML=segs.map(g=>
+    `<span style="color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)">'${g.ch}' × ${g.len}</span>`).join('');
+}
+function buildIdx(id,n){
+  document.getElementById(id).innerHTML=Array.from({length:n},(_,i)=>`<span>${i}</span>`).join('');
+}
+
+/* ===== Stepper factory (FLIP-style: stable DOM, class swap) ===== */
+function makeStepper(rootSel,steps,render,speedSel){
+  const root=document.querySelector(rootSel);
+  let idx=0,timer=null,speed=1000;
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo');
+  function clamp(i){return Math.max(0,Math.min(steps.length-1,i))}
+  function rStep(){
+    step=steps[idx];
+    render(step,idx);
+    fill.style.width=((idx+1)/steps.length*100)+'%';
+    info.textContent=(idx+1)+' / '+steps.length;
+    renderCode(curLang,step.codeLine||0);
+  }
+  function go(i){idx=clamp(i);rStep()}
+  function stop(){if(timer){clearInterval(timer);timer=null}
+    root.querySelector('[data-act=play]').innerHTML='<svg><use href="#i-play"></use></svg>'}
+  function play(){if(timer){stop();return}
+    root.querySelector('[data-act=play]').innerHTML='<svg><use href="#i-pause"></use></svg>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{
+    const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  if(speedSel){const ss=document.querySelector(speedSel);
+    ss.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+      speed=+b.dataset.spd;ss.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+      if(timer){stop();play()}});}
+  go(0);
+  return {go,stop,play,get idx(){return idx}};
+}
+
+/* ===== Merge demo data (L="bb" + R="ba" → P="bbba") ===== */
+const mergeSteps=[
+  {field:'',blocks:'bbba',P:{pre:'?',suf:'?',mx:'?',lc:'b',rc:'a'},mark:{},
+    desc:'左孩子 L = "bb"（整段同字符），右孩子 R = "ba"。先看两个孩子的摘要。',codeLine:16},
+  {field:'pre',blocks:'bbba',P:{pre:3,suf:'?',mx:'?',lc:'b',rc:'a'},mark:{sel:[0,1,2]},
+    desc:'合并 pre：L.pre=2；L 整段同字符 且 L.rc = b == R.lc = b ⇒ pre = 2 + R.pre(1) = 3。',codeLine:17},
+  {field:'suf',blocks:'bbba',P:{pre:3,suf:1,mx:'?',lc:'b',rc:'a'},mark:{sel:[0,1,2]},
+    desc:'合并 suf：R.suf=1；R 非整段同字符（"ba"）⇒ 不拼接 ⇒ suf = 1。',codeLine:20},
+  {field:'mx',blocks:'bbba',P:{pre:3,suf:1,mx:3,lc:'b',rc:'a'},mark:{sel:[0,1,2]},
+    desc:'合并 mx：max(L.mx=2, R.mx=1, L.rc==R.lc ⇒ L.suf+R.pre=2+1=3) = 3。',codeLine:23},
+  {field:'',blocks:'bbba',P:{pre:3,suf:1,mx:3,lc:'b',rc:'a'},mark:{sel:[0,1,2]},
+    desc:'完成：P 摘要 (pre=3, suf=1, mx=3, lc=b, rc=a)。整段 "bbba" 最长同字符子串 "bbb" 长度 3。',codeLine:24}
+];
+function renderMerge(step,idx){
+  setCharBlocks('merge-L','bb'.split(''),{});
+  setCharBlocks('merge-R','ba'.split(''),{});
+  setCharBlocks('merge-P',step.blocks.split(''),step.mark);
+  document.getElementById('merge-desc').textContent=step.desc;
+  const rows=[
+    {n:'L',seg:'"bb"',pre:2,suf:2,mx:2,lc:'b',rc:'b'},
+    {n:'R',seg:'"ba"',pre:1,suf:1,mx:1,lc:'b',rc:'a'},
+    {n:'P',seg:'"bbba"',pre:step.P.pre,suf:step.P.suf,mx:step.P.mx,lc:step.P.lc,rc:step.P.rc}
+  ];
+  const f=step.field;
+  const cell=(r,key)=>{const v=r[key];const hi=f===key&&r.n==='P'&&typeof v==='number';
+    return `<td${hi?' class="cur"':''}>${v}</td>`};
+  document.getElementById('merge-tbody').innerHTML=rows.map(r=>
+    `<tr><td><b>${r.n}</b></td><td>${r.seg}</td>${cell(r,'pre')}${cell(r,'suf')}${cell(r,'mx')}<td>${r.lc}</td><td>${r.rc}</td></tr>`).join('');
+}
+const merge=makeStepper('#merge-player',mergeSteps,renderMerge);
+
+/* ===== Algo walkthrough data (example 1) ===== */
+const algoSteps=[
+  {label:'初始',q:'—',pos:'—',ch:'—',s:'babacc',best:'"cc"',ans:'—',cur:[],sel:[4,5],
+   desc:'初始 s = "babacc"，最长重复子串 "cc"，长度 2。建树把整串信息汇总到根节点。',codeLine:48},
+  {label:'Q1',q:'1',pos:1,ch:'a→b',s:'bbbacc',best:'"bbb"',ans:3,cur:[1],sel:[0,1,2],
+   desc:'更新 s[1] = b → "bbbacc"。叶子改为 b，沿路径回溯合并，根节点 mx = 3。',codeLine:51},
+  {label:'Q2',q:'2',pos:3,ch:'a→c',s:'bbbccc',best:'"bbb"/"ccc"',ans:3,cur:[3],sel:[0,1,2,3,4,5],
+   desc:'更新 s[3] = c → "bbbccc"。最长是 "bbb" 或 "ccc"，长度 3。',codeLine:51},
+  {label:'Q3',q:'3',pos:3,ch:'c→b',s:'bbbbcc',best:'"bbbb"',ans:4,cur:[3],sel:[0,1,2,3],
+   desc:'更新 s[3] = b → "bbbbcc"。跨 run 边界合并，最长 "bbbb"，长度 4。',codeLine:51},
+  {label:'结果',q:'—',pos:'—',ch:'—',s:'bbbbcc',best:'—',ans:'[3,3,4]',cur:[],sel:[0,1,2,3],
+   desc:'lengths = [3, 3, 4]。每个查询只做一次点更新（O(log n)）再读根节点 mx。',codeLine:53}
+];
+function renderAlgo(step,idx){
+  setCharBlocks('algo-blocks',step.s.split(''),{cur:step.cur,sel:step.sel});
+  renderSegChips('algo-segs',step.s);
+  document.getElementById('algo-desc').textContent=step.desc;
+  document.getElementById('algo-tbody').innerHTML=algoSteps.map((r,i)=>`<tr class="${i===idx?'cur':''}">
+    <td>${r.label}</td><td>${r.q}</td><td>${r.pos}</td><td>${r.ch}</td><td>"${r.s}"</td><td>${r.best}</td><td>${r.ans}</td></tr>`).join('');
+}
+const algo=makeStepper('#algo-player',algoSteps,renderAlgo,'#algo-speed');
+
+/* keyboard drives the main algo stepper */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight')algo.go(algo.idx+1);
+  else if(e.key==='ArrowLeft')algo.go(algo.idx-1);
+  else if(e.key===' '){e.preventDefault();algo.play()}});
+
+/* ===== Static viz init ===== */
+setCharBlocks('viz-blocks','babacc'.split(''),{sel:[4,5]});
+buildIdx('viz-idx',6);
+renderSegChips('viz-segs','babacc');
+document.getElementById('viz-queries').innerHTML='bcb'.split('').map((ch,i)=>
+  `<span style="color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)">Q${i+1} · pos ${[1,3,3][i]} → '${ch}'</span>`).join('');
+
+/* ===== Interactive tester (real segment tree in JS) ===== */
+function runSegTree(s,qc,qi){
+  const n=s.length;
+  if(n===0)return[];
+  const N=Math.max(4*n+4,16);
+  const pre=new Array(N).fill(0),suf=new Array(N).fill(0),mx=new Array(N).fill(0),ln=new Array(N).fill(0);
+  const lc=new Array(N).fill(''),rc=new Array(N).fill('');
+  function pull(p){const a=p*2,b=p*2+1;
+    ln[p]=ln[a]+ln[b];lc[p]=lc[a];rc[p]=rc[b];
+    pre[p]=pre[a];if(pre[a]===ln[a]&&rc[a]===lc[b])pre[p]+=pre[b];
+    suf[p]=suf[b];if(suf[b]===ln[b]&&rc[a]===lc[b])suf[p]+=suf[a];
+    mx[p]=Math.max(mx[a],mx[b]);if(rc[a]===lc[b])mx[p]=Math.max(mx[p],suf[a]+pre[b]);}
+  function build(p,l,r){if(l===r){ln[p]=1;pre[p]=suf[p]=mx[p]=1;lc[p]=rc[p]=s[l-1];return;}
+    const m=(l+r)>>1;build(p*2,l,m);build(p*2+1,m+1,r);pull(p);}
+  function upd(p,l,r,idx,ch){if(l===r){lc[p]=rc[p]=ch;return;}
+    const m=(l+r)>>1;if(idx<=m)upd(p*2,l,m,idx,ch);else upd(p*2+1,m+1,r,idx,ch);pull(p);}
+  build(1,1,n);
+  const ans=[];
+  for(let i=0;i<qi.length;i++){upd(1,1,n,qi[i]+1,qc[i]);ans.push(mx[1]);}
+  return ans;
+}
+function longestSpan(a){
+  let best=0,bs=0,be=0,cur=1,cs=0;
+  for(let i=1;i<=a.length;i++){
+    if(i<a.length&&a[i]===a[i-1])cur++;
+    else{if(cur>best){best=cur;bs=cs;be=i-1;}cur=1;cs=i;}
+  }
+  return {len:best,s:bs,e:be};
+}
+function renderTester(s,qc,qi,ans){
+  const arr=s.split('');
+  const rows=[];
+  for(let i=0;i<qi.length;i++){
+    const old=arr[qi[i]];arr[qi[i]]=qc[i];
+    rows.push({pos:qi[i],old,str:arr.join(''),span:longestSpan(arr)});
+  }
+  document.getElementById('t-result').innerHTML=
+    `<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);font-weight:600">最终最长重复子串长度</div>`+
+    `<div class="big-num">${ans[ans.length-1]}</div>`+
+    `<div class="segs" style="margin-top:8px">${ans.map(a=>`<span style="color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)">${a}</span>`).join('')}</div>`;
+  document.getElementById('t-rows').innerHTML=rows.map((r,i)=>
+    `<div class="trow">
+       <div class="trow-h">
+         <span class="tq">Q${i+1}</span>
+         <span>s[${r.pos}]：'${r.old}' → '${qc[i]}'</span>
+         <span class="tans">答案 ${ans[i]}</span>
+       </div>
+       <div class="row mini">${r.str.split('').map((ch,j)=>{
+         const cls=(j===r.pos?' cur':'')+(j>=r.span.s&&j<=r.span.e?' sel':'');
+         return `<span class="mcell${cls}">${ch}</span>`;}).join('')}</div>
+     </div>`).join('');
+}
+function testerError(msg){document.getElementById('t-err').textContent=msg;}
+function testerRun(){
+  testerError('');
+  const s=document.getElementById('t-s').value.trim();
+  const qc=document.getElementById('t-qc').value.trim();
+  const qi=document.getElementById('t-qi').value.trim().split(',').map(x=>x.trim()).filter(x=>x!=='').map(Number);
+  if(!/^[a-z]+$/.test(s)){testerError('s 只能包含小写英文字母');return;}
+  if(!/^[a-z]+$/.test(qc)){testerError('queryCharacters 只能包含小写英文字母');return;}
+  if(qc.length===0){testerError('queryCharacters 不能为空');return;}
+  if(qi.length!==qc.length){testerError('queryIndices 的个数需与 queryCharacters 长度一致');return;}
+  if(qi.some(x=>!Number.isInteger(x)||x<0||x>=s.length)){testerError('queryIndices 需为 [0, s.length) 内的整数');return;}
+  if(s.length>40){testerError('演示上限：s 长度 ≤ 40');return;}
+  if(qc.length>12){testerError('演示上限：查询次数 ≤ 12');return;}
+  renderTester(s,qc,qi,runSegTree(s,qc,qi));
+}
+document.getElementById('t-run').onclick=testerRun;
+document.getElementById('t-ex1').onclick=()=>{document.getElementById('t-s').value='babacc';document.getElementById('t-qc').value='bcb';document.getElementById('t-qi').value='1,3,3';testerRun();};
+document.getElementById('t-ex2').onclick=()=>{document.getElementById('t-s').value='abyzz';document.getElementById('t-qc').value='aa';document.getElementById('t-qi').value='2,1';testerRun();};
+document.getElementById('t-reset').onclick=()=>{document.getElementById('t-s').value='babacc';document.getElementById('t-qc').value='bcb';document.getElementById('t-qi').value='1,3,3';testerError('');document.getElementById('t-result').innerHTML='';document.getElementById('t-rows').innerHTML='';};
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){
+  const id='#'+en.target.id;document.querySelectorAll('.toc a').forEach(l=>
+    l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+</script>
+</body>
+</html>

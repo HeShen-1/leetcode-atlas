@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3348. 最小可整除数位乘积 II — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.hard{color:var(--err);border-color:var(--err-line);background:var(--err-soft)}.chip.hard .dot{background:var(--err)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:16px;font-weight:600;padding:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:18px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);border:1px solid var(--border);transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s}
+.blk.on{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.blk.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.06)}
+.blk.sel{background:var(--surface);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.blk.err{background:var(--err-soft);color:var(--err);border-color:var(--err-line);text-decoration:line-through;text-decoration-thickness:2px}
+.blk.hit{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 12px rgba(5,150,105,.32);transform:scale(1.06)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* factor chips */
+.fpanel{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fpanel .flab{font-size:12px;color:var(--text-3);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.fchip{font-family:var(--font-mono);font-weight:700;font-size:15px;padding:5px 12px;border-radius:var(--r-sm);background:var(--surface);color:var(--text-3);border:1px solid var(--border)}
+.fchip sup{font-size:11px;font-weight:700}
+.fchip.act{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-line)}
+.fchip.done{color:var(--ok);background:var(--ok-soft);border-color:var(--ok-line)}
+/* digit-factor table (sec-viz) */
+.dtab{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:8px}
+.dtab th,.dtab td{padding:7px 10px;text-align:center;border-bottom:1px solid var(--border)}
+.dtab th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.dtab td.k{color:var(--accent);font-weight:700}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12.5px;margin-top:18px}
+.tbl th,.tbl td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}.tbl td.okc{color:var(--ok);font-weight:700}.tbl td.erc{color:var(--err);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.input{flex:1;min-width:120px;font-family:var(--font-mono);font-size:15px;letter-spacing:1px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent);padding:6px 12px;font-size:12px}
+.result .big-num{font-size:38px;font-weight:800;color:var(--accent);font-family:var(--font-mono);line-height:1.1;word-break:break-all}
+.result .tag{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:var(--r-pill);font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14H14z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">算法演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3348</span>
+      <h1>最小可整除数位乘积 II</h1>
+      <p class="en">Smallest Divisible Digit Product II</p>
+      <div class="chips">
+        <span class="chip hard"><i class="dot"></i>困难 · 难度分 3101</span>
+        <span class="chip"><i class="dot"></i>第 143 场双周赛 Q4</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+        <span class="chip"><i class="dot"></i>#数论</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>数位之积只含质因子 2/3/5/7。先判定 <code>t</code> 是否 7-光滑（否则 <code>-1</code>），再<b>贪心数位构造</b>：最长前缀匹配 + 转折点提升 + 最小填充，用预计算的 <code>min_digits</code> 判定后缀可行性。</div></div>
+    </header>
+
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">答案必须是<b>无零数字</b>（任一数位均非 0），且各数位之积能被 <code>t</code> 整除。数位 1–9 的质因子只有 2、3、5、7。</p>
+      <div class="stage">
+        <h3 style="font-size:14px;font-weight:600;color:var(--text-2);margin-bottom:14px;text-align:center">数位之积示例：1488 → 2⁸</h3>
+        <div class="row" id="viz-prod"></div>
+        <table class="dtab" style="margin-top:22px">
+          <thead><tr><th>数位 d</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead>
+          <tbody><tr><td class="k">质因数</td><td>∅</td><td>2</td><td>3</td><td>2²</td><td class="k">5</td><td>2·3</td><td class="k">7</td><td>2³</td><td>3²</td></tr></tbody>
+        </table>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>数位之积的质因子只能来自 <b>{2, 3, 5, 7}</b>。因此若 <code>t</code> 含其它质因子（如 11、13），答案必为 <code>-1</code>。5 与 7 各只有唯一来源数位（5、7）。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察</h2></div>
+      <p class="sec-desc">三条观察把「大数搜索」化为「线性贪心构造」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>观察一·质因子限制：</b>把 <code>t</code> 分解为 <code>2^e₂ · 3^e₃ · 5^e₅ · 7^e₇</code>，记需求 <code>R=(e₂,e₃,e₅,e₇)</code>。若除 2/3/5/7 外还有余因子 → <code>-1</code>。全程只跟踪幂次消耗，不直接算乘积（避免溢出）。</div></div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>观察二·最少覆盖位数：</b><code>min_digits(R) = e₅ + e₇ + min_23(e₂,e₃)</code>。5 与 7 各有唯一来源数位；2/3 用 {2,3,4,6,8,9} 覆盖，<code>min_23</code> 由一张 48×31 的迭代 DP 表给出（常数级）。</div></div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>观察三·贪心构造：</b>结果越小 = 匹配前缀越长。保留前缀 <code>num[0..b-1]</code>，在转折位 <code>b</code> 放更大数位 <code>d</code>，后缀用最小填充。<b>从最大 <code>b</code> 试起，第一个可行解即全局最小。</b></div></div>
+      <div class="formula">最小填充 fill(R, L)：若 min_digits(R) ≤ L，则 = '1'×(L−min_digits) + 最小覆盖串</div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div>等长无解时（如 <code>"99999", t=2</code>），答案位数 <code>k = max(n+1, min_digits)</code>：前导若干个 1 + 最小覆盖串。位数变多必大于 <code>num</code>。</div></div>
+    </section>
+
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示</h2></div>
+      <p class="sec-desc">以 <code>num = "1234", t = 256</code> 为例（<code>256 = 2⁸</code>，需求 8 个因子 2）。数位行、剩余需求、状态表、代码行<b>四方同步</b>。</p>
+      <div class="stage">
+        <div class="fpanel"><span class="flab">剩余需求</span><span id="req-panel"></span></div>
+        <h3 style="font-size:13px;font-weight:600;color:var(--text-3);margin:18px 0 12px;text-align:center;letter-spacing:.04em">构造数位行</h3>
+        <div class="row" id="algo-digits"></div>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 6</span>
+        </div>
+        <div class="speed">
+          <button data-spd="2000">0.5×</button><button class="on" data-spd="1200">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p style="text-align:center;color:var(--text-2);font-size:13px;margin-top:12px;min-height:20px" id="algo-desc"></p>
+        <table class="tbl">
+          <thead><tr><th>阶段</th><th>前缀 (提供 2)</th><th>提升 d</th><th>后缀 (需2 / 长L)</th><th>判定</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+        <div class="leg"><span><i style="background:var(--ok)"></i>保留前缀 / 命中</span><span><i style="background:var(--warn)"></i>当前提升位</span><span><i style="background:var(--surface);border:2px solid var(--accent)"></i>待填后缀</span><span><i style="background:var(--err-soft);border:1px solid var(--err-line)"></i>不可行</span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互式试算</h2></div>
+      <p class="sec-desc">输入字符串 <code>num</code> 与整数 <code>t</code>，实时返回最小的无零答案（页面内置完整算法）。</p>
+      <div class="field">
+        <div class="inrow">
+          <label style="font-size:12px;font-weight:600;color:var(--text-2)">num =</label>
+          <input class="input" id="try-num" value="1234" placeholder="如 1234">
+          <label style="font-size:12px;font-weight:600;color:var(--text-2)">t =</label>
+          <input class="input" id="try-t" value="256" inputmode="numeric" placeholder="1 ≤ t ≤ 10¹⁴">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="inrow" style="margin-top:10px;gap:6px">
+          <button class="btn ghost" onclick="setTry('1234',256)">1234, 256 → 1488</button>
+          <button class="btn ghost" onclick="setTry('12355',50)">12355, 50 → 12355</button>
+          <button class="btn ghost" onclick="setTry('11111',26)">11111, 26 → -1</button>
+          <button class="btn ghost" onclick="setTry('99999',2)">99999, 2 → 111112</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">num="11111", t=26</div><div class="out">→ "-1"</div><div class="why">26 = 2 × 13，含质因子 13 &gt; 7，任何数位积都无法提供 → 无解。</div></div>
+        <div class="card"><div class="big">num="12355", t=50</div><div class="out">→ "12355"</div><div class="why">num 本身无零且积 150 能被 50 整除，直接返回 num。</div></div>
+        <div class="card"><div class="big">num="99999", t=2</div><div class="out">→ "111112"</div><div class="why">5 位无零数最大 99999（积为奇数），等长无解 → 长度溢出为 6 位。</div></div>
+        <div class="card"><div class="big">num 含数位 0</div><div class="out">前缀不跨 0</div><div class="why">答案必须无零，转折点 b 不能越过 num 中首个 0；其后数位由最小填充重写。</div></div>
+        <div class="card"><div class="big">t = 1</div><div class="out">→ 最小无零 ≥ num</div><div class="why">R=(0,0,0,0)，min_digits=0；num 无零则返回 num，否则最小无零数（如 "10"→"11"）。</div></div>
+        <div class="card"><div class="big">超大 t = 2⁴⁶</div><div class="out">→ 长覆盖串</div><div class="why">min_digits=16（十六个 8）；num 较短时答案为 1…1 + 多个 8 的长串，仍 O(n)。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">时间 O(n)、空间 O(n)。内置高亮器自动高亮，代码面板跟随主题；算法演示推进时同步高亮 Python 当前执行行。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>7-光滑判定</h4><p>t 只含 2/3/5/7 时才有解；这是「无解 → -1」的唯一来源（如 26 含 13）。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>质因子分解表示</h4><p>用 (e₂,e₃,e₅,e₇) 幂次元组代替大数乘积，加减即可跟踪消耗，天然避免溢出。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>贪心数位构造</h4><p>「最长前缀 + 转折点提升 + 最小填充」是构造「≥ num 的最小数」的通用范式（数位 DP / 构造题常用）。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>min_digits 分解</h4><p>按质因子拆开（不相交数位集），5/7 各唯一来源，2/3 走预计算 DP 表，把可行性判定降到 O(1)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>长度溢出兜底</h4><p>等长无解时答案位数 = max(n+1, min_digits)，前导 1 撑长度、尾部覆盖串满足需求。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>与 I 的对比</h4><p>I (3345) 规模小可暴力；本题放大到 2×10⁵ 位 + 无零约束，必须贪心构造。同一「数位之积」内核。</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>基础版：3345. 最小可整除数位乘积 I</b>（简单 · 难度分 1235 · 第 143 场双周赛 Q1）<br>同一内核的入门版：<code>n ≤ 100</code>、<code>t ≤ 10</code>。由于 10 个连续整数必含一个 10 的倍数（数位积为 0），只需从 <code>n</code> 起枚举至多 10 个数。先理解 I 的暴力，再升级到 II 的贪心构造，思路衔接自然。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3348 · 第 143 场双周赛 Q4 · 难度分 3101 · 生成于 2026-08-06</footer>
+  </main>
+</div>
+
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})()
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')
+
+/* ===== Code ===== */
+const CODE={
+python:`class Solution:
+    def smallestNumber(self, num: str, t: int) -> str:
+        A2, A3 = 48, 31
+        F = {1:(0,0,0,0),2:(1,0,0,0),3:(0,1,0,0),4:(2,0,0,0),5:(0,0,1,0),
+             6:(1,1,0,0),7:(0,0,0,1),8:(3,0,0,0),9:(0,2,0,0)}
+        # 预计算 min_23：用 {2,3,4,6,8,9} 覆盖 (a2 个2, a3 个3) 的最少位数
+        min23 = [[10**9]*A3 for _ in range(A2)]; min23[0][0] = 0
+        for a2 in range(A2):
+            for a3 in range(A3):
+                if a2 == 0 and a3 == 0: continue
+                for f2, f3 in [(1,0),(0,1),(2,0),(1,1),(3,0),(0,2)]:
+                    na2, na3 = max(0, a2-f2), max(0, a3-f3)
+                    if na2 == a2 and na3 == a3: continue
+                    min23[a2][a3] = min(min23[a2][a3], min23[na2][na3] + 1)
+        def md(a2, a3, a5, a7):                      # 覆盖需求的最少无零位数
+            a2 = max(0, min(a2, A2-1)); a3 = max(0, min(a3, A3-1))
+            return max(0, a5) + max(0, a7) + min23[a2][a3]
+        def fill_core(a2, a3, a5, a7, m):            # 恰用 m 位的最小覆盖串
+            out = []
+            for pos in range(m):
+                rem = m-1-pos
+                for d in range(2, 10):
+                    na = [a2-F[d][0], a3-F[d][1], a5-F[d][2], a7-F[d][3]]
+                    if md(*na) <= rem:
+                        out.append(str(d)); a2,a3,a5,a7 = na; break
+            return ''.join(out)
+        def fill(a2, a3, a5, a7, L):                 # L 位最小填充（前导 1 + 覆盖串）
+            m = md(a2, a3, a5, a7)
+            return None if m > L else '1'*(L-m) + fill_core(a2, a3, a5, a7, m)
+        a = [0, 0, 0, 0]                              # 分解 t
+        for i, p in enumerate((2, 3, 5, 7)):
+            while t % p == 0: a[i] += 1; t //= p
+        if t != 1: return "-1"                        # 含 >7 的质因子
+        a2, a3, a5, a7 = a; n = len(num); dig = [int(c) for c in num]
+        pre = [[0,0,0,0] for _ in range(n+1)]         # 前缀幂次消耗
+        for i in range(n):
+            f = F.get(dig[i], (0,0,0,0))
+            for j in range(4): pre[i+1][j] = pre[i][j] + f[j]
+        fz = n
+        for i in range(n):
+            if dig[i] == 0: fz = i; break
+        if fz == n and all(pre[n][j] >= a[j] for j in range(4)): return num
+        for b in range(min(n-1, fz), -1, -1):         # 等长贪心：转折点 b 从大到小
+            ra = [a[j]-pre[b][j] for j in range(4)]; L = n-1-b
+            for d in range(dig[b]+1, 10):
+                na = [ra[j]-F[d][j] for j in range(4)]
+                if md(*na) <= L:
+                    suf = fill(*na, L)
+                    if suf is not None: return num[:b] + str(d) + suf
+        m = md(a2, a3, a5, a7); k = max(n+1, m)        # 长度溢出
+        return '1'*(k-m) + fill_core(a2, a3, a5, a7, m)`,
+java:`class Solution {
+    private static final int A2=48,A3=31;
+    private static final int[][] F={{0,0,0,0},{0,0,0,0},{1,0,0,0},{0,1,0,0},{2,0,0,0},
+        {0,0,1,0},{1,1,0,0},{0,0,0,1},{3,0,0,0},{0,2,0,0}};
+    private static final int[][] D23={{1,0},{0,1},{2,0},{1,1},{3,0},{0,2}};
+    private static final int[][] M=new int[A2][A3];   // 预计算 min_23
+    static {for(int[]r:M)java.util.Arrays.fill(r,1000000);M[0][0]=0;
+        for(int a2=0;a2<A2;a2++)for(int a3=0;a3<A3;a3++){if(a2==0&&a3==0)continue;int b=1000000;
+            for(int[]f:D23){int x=Math.max(0,a2-f[0]),y=Math.max(0,a3-f[1]);if(x==a2&&y==a3)continue;b=Math.min(b,M[x][y]+1);}M[a2][a3]=b;}}
+    private int md(int a2,int a3,int a5,int a7){a2=Math.max(0,Math.min(a2,A2-1));a3=Math.max(0,Math.min(a3,A3-1));return Math.max(0,a5)+Math.max(0,a7)+M[a2][a3];}
+    private String core(int a2,int a3,int a5,int a7,int m){StringBuilder s=new StringBuilder();
+        for(int p=0;p<m;p++){int r=m-1-p;for(int d=2;d<=9;d++){int[]f=F[d];int x=a2-f[0],y=a3-f[1],z=a5-f[2],w=a7-f[3];
+            if(md(x,y,z,w)<=r){s.append((char)('0'+d));a2=x;a3=y;a5=z;a7=w;break;}}}return s.toString();}
+    private String fill(int a2,int a3,int a5,int a7,int L){int m=md(a2,a3,a5,a7);if(m>L)return null;
+        char[]o=new char[L-m];java.util.Arrays.fill(o,'1');return new String(o)+core(a2,a3,a5,a7,m);}
+    public String smallestNumber(String num,long t){int[]a=new int[4];long tt=t;int[]P={2,3,5,7};
+        for(int i=0;i<4;i++)while(tt%P[i]==0){a[i]++;tt/=P[i];}
+        if(tt!=1)return "-1";int a2=a[0],a3=a[1],a5=a[2],a7=a[3],n=num.length();
+        int[][]pre=new int[n+1][4];for(int i=0;i<n;i++){int dg=num.charAt(i)-'0',f[]=(dg>=0&&dg<=9)?F[dg]:F[0];
+            for(int j=0;j<4;j++)pre[i+1][j]=pre[i][j]+f[j];}
+        int fz=n;for(int i=0;i<n;i++)if(num.charAt(i)=='0'){fz=i;break;}
+        if(fz==n&&pre[n][0]>=a2&&pre[n][1]>=a3&&pre[n][2]>=a5&&pre[n][3]>=a7)return num;
+        for(int b=Math.min(n-1,fz);b>=0;b--){int ra2=a2-pre[b][0],ra3=a3-pre[b][1],ra5=a5-pre[b][2],ra7=a7-pre[b][3],L=n-1-b;
+            for(int d=(num.charAt(b)-'0')+1;d<=9;d++){int[]f=F[d];int x=ra2-f[0],y=ra3-f[1],z=ra5-f[2],w=ra7-f[3];
+                if(md(x,y,z,w)<=L){String s=fill(x,y,z,w,L);if(s!=null)return num.substring(0,b)+d+s;}}}
+        int m=md(a2,a3,a5,a7),k=Math.max(n+1,m);char[]o=new char[k-m];java.util.Arrays.fill(o,'1');return new String(o)+core(a2,a3,a5,a7,m);}
+}`,
+cpp:`class Solution {
+    static const int A2=48,A3=31;
+    int F[10][4]={{0,0,0,0},{0,0,0,0},{1,0,0,0},{0,1,0,0},{2,0,0,0},{0,0,1,0},{1,1,0,0},{0,0,0,1},{3,0,0,0},{0,2,0,0}};
+    int D[6][2]={{1,0},{0,1},{2,0},{1,1},{3,0},{0,2}},M[A2][A3];bool ok=false;
+    void init(){if(ok)return;ok=true;for(int x=0;x<A2;x++)for(int y=0;y<A3;y++)M[x][y]=1000000;M[0][0]=0;
+        for(int a2=0;a2<A2;a2++)for(int a3=0;a3<A3;a3++){if(a2==0&&a3==0)continue;int b=1000000;
+            for(auto&f:D){int x=max(0,a2-f[0]),y=max(0,a3-f[1]);if(x==a2&&y==a3)continue;b=min(b,M[x][y]+1);}M[a2][a3]=b;}}
+    int md(int a2,int a3,int a5,int a7){a2=max(0,min(a2,A2-1));a3=max(0,min(a3,A3-1));return max(0,a5)+max(0,a7)+M[a2][a3];}
+    string core(int a2,int a3,int a5,int a7,int m){string s;for(int p=0;p<m;p++){int r=m-1-p;
+        for(int d=2;d<=9;d++){int*f=F[d];int x=a2-f[0],y=a3-f[1],z=a5-f[2],w=a7-f[3];
+            if(md(x,y,z,w)<=r){s+=char('0'+d);a2=x;a3=y;a5=z;a7=w;break;}}}return s;}
+    string fill(int a2,int a3,int a5,int a7,int L){int m=md(a2,a3,a5,a7);return string(L-m,'1')+core(a2,a3,a5,a7,m);}
+public:
+    string smallestNumber(string num,long long t){init();int a[4]={0,0,0,0};long long tt=t;int P[4]={2,3,5,7};
+        for(int i=0;i<4;i++)while(tt%P[i]==0){a[i]++;tt/=P[i];}
+        if(tt!=1)return "-1";int a2=a[0],a3=a[1],a5=a[2],a7=a[3],n=num.size();
+        vector<vector<int>>pre(n+1,vector<int>(4,0));for(int i=0;i<n;i++){int dg=num[i]-'0';int*f=(dg>=0&&dg<=9)?F[dg]:F[0];
+            for(int j=0;j<4;j++)pre[i+1][j]=pre[i][j]+f[j];}
+        int fz=n;for(int i=0;i<n;i++)if(num[i]=='0'){fz=i;break;}
+        if(fz==n&&pre[n][0]>=a2&&pre[n][1]>=a3&&pre[n][2]>=a5&&pre[n][3]>=a7)return num;
+        for(int b=min(n-1,fz);b>=0;b--){int ra2=a2-pre[b][0],ra3=a3-pre[b][1],ra5=a5-pre[b][2],ra7=a7-pre[b][3],L=n-1-b;
+            for(int d=(num[b]-'0')+1;d<=9;d++){int*f=F[d];int x=ra2-f[0],y=ra3-f[1],z=ra5-f[2],w=ra7-f[3];
+                if(md(x,y,z,w)<=L)return num.substr(0,b)+char('0'+d)+fill(x,y,z,w,L);}}
+        int m=md(a2,a3,a5,a7),k=max(n+1,m);return string(k-m,'1')+core(a2,a3,a5,a7,m);}
+};`,
+go:`func smallestNumber(num string, t int64) string {
+	A2, A3 := 48, 31
+	F := [10][4]int{{0,0,0,0},{0,0,0,0},{1,0,0,0},{0,1,0,0},{2,0,0,0},{0,0,1,0},{1,1,0,0},{0,0,0,1},{3,0,0,0},{0,2,0,0}}
+	D := [6][2]int{{1,0},{0,1},{2,0},{1,1},{3,0},{0,2}}
+	M := make([][]int, A2)
+	for i := range M { M[i] = make([]int, A3); for j := range M[i] { M[i][j] = 1000000 } }
+	M[0][0] = 0
+	for a2 := 0; a2 < A2; a2++ { for a3 := 0; a3 < A3; a3++ { if a2 == 0 && a3 == 0 { continue }
+		best := 1000000
+		for _, f := range D { x, y := max(0,a2-f[0]), max(0,a3-f[1]); if x == a2 && y == a3 { continue }; best = min(best, M[x][y]+1) }
+		M[a2][a3] = best } }
+	md := func(a2,a3,a5,a7 int) int { a2 = max(0,min(a2,A2-1)); a3 = max(0,min(a3,A3-1)); return max(0,a5)+max(0,a7)+M[a2][a3] }
+	var core func(a2,a3,a5,a7,m int) string
+	core = func(a2,a3,a5,a7,m int) string { b := make([]byte,0,m)
+		for p := 0; p < m; p++ { r := m-1-p; for d := 2; d <= 9; d++ { f := F[d]
+			x,y,z,w := a2-f[0],a3-f[1],a5-f[2],a7-f[3]; if md(x,y,z,w) <= r { b = append(b,byte('0'+d)); a2,a3,a5,a7 = x,y,z,w; break } } }
+		return string(b) }
+	fill := func(a2,a3,a5,a7,L int) string { m := md(a2,a3,a5,a7); o := make([]byte,L-m); for i := range o { o[i]='1' }; return string(o)+core(a2,a3,a5,a7,m) }
+	a := [4]int{}; tt := t; P := [4]int64{2,3,5,7}
+	for i := 0; i < 4; i++ { for tt%P[i] == 0 { a[i]++; tt /= P[i] } }
+	if tt != 1 { return "-1" }
+	a2,a3,a5,a7 := a[0],a[1],a[2],a[3]; n := len(num)
+	pre := make([][4]int, n+1)
+	for i := 0; i < n; i++ { dg := int(num[i]-'0'); var f [4]int; if dg >= 0 && dg <= 9 { f = F[dg] }; for j := 0; j < 4; j++ { pre[i+1][j] = pre[i][j]+f[j] } }
+	fz := n; for i := 0; i < n; i++ { if num[i] == '0' { fz = i; break } }
+	if fz == n && pre[n][0]>=a2 && pre[n][1]>=a3 && pre[n][2]>=a5 && pre[n][3]>=a7 { return num }
+	for b := min(n-1,fz); b >= 0; b-- { ra2,ra3,ra5,ra7 := a2-pre[b][0],a3-pre[b][1],a5-pre[b][2],a7-pre[b][3]; L := n-1-b; db := int(num[b]-'0')
+		for d := db+1; d <= 9; d++ { f := F[d]; x,y,z,w := ra2-f[0],ra3-f[1],ra5-f[2],ra7-f[3]
+			if md(x,y,z,w) <= L { return num[:b]+string(rune('0'+d))+fill(x,y,z,w,L) } } }
+	m := md(a2,a3,a5,a7); k := max(n+1,m); o := make([]byte,k-m); for i := range o { o[i]='1' }; return string(o)+core(a2,a3,a5,a7,m)
+}`,
+typescript:`function smallestNumber(num: string, t: number): string {
+    const A2=48,A3=31;
+    const F=[[0,0,0,0],[0,0,0,0],[1,0,0,0],[0,1,0,0],[2,0,0,0],[0,0,1,0],[1,1,0,0],[0,0,0,1],[3,0,0,0],[0,2,0,0]];
+    const D=[[1,0],[0,1],[2,0],[1,1],[3,0],[0,2]];
+    const M:number[][]=Array.from({length:A2},()=>new Array(A3).fill(1e9)); M[0][0]=0;
+    for(let a2=0;a2<A2;a2++)for(let a3=0;a3<A3;a3++){if(a2===0&&a3===0)continue;let best=1e9;
+        for(const[f2,f3]of D){const x=Math.max(0,a2-f2),y=Math.max(0,a3-f3);if(x===a2&&y===a3)continue;best=Math.min(best,M[x][y]+1);}M[a2][a3]=best;}
+    const md=(a2:number,a3:number,a5:number,a7:number):number=>{a2=Math.max(0,Math.min(a2,A2-1));a3=Math.max(0,Math.min(a3,A3-1));return Math.max(0,a5)+Math.max(0,a7)+M[a2][a3];};
+    const core=(a2:number,a3:number,a5:number,a7:number,m:number):string=>{let s='';for(let p=0;p<m;p++){const r=m-1-p;
+        for(let d=2;d<=9;d++){const f=F[d];const x=a2-f[0],y=a3-f[1],z=a5-f[2],w=a7-f[3];if(md(x,y,z,w)<=r){s+=d;a2=x;a3=y;a5=z;a7=w;break;}}}return s;};
+    const fill=(a2:number,a3:number,a5:number,a7:number,L:number):string=>{const m=md(a2,a3,a5,a7);return '1'.repeat(L-m)+core(a2,a3,a5,a7,m);};
+    let tt=BigInt(t);const a=[0,0,0,0];const P=[2n,3n,5n,7n];
+    for(let i=0;i<4;i++){while(tt%P[i]===0n){a[i]++;tt/=P[i];}}
+    if(tt!==1n)return "-1";
+    const a2=a[0],a3=a[1],a5=a[2],a7=a[3],n=num.length;
+    const pre:number[][]=Array.from({length:n+1},()=>[0,0,0,0]);
+    for(let i=0;i<n;i++){const dg=num.charCodeAt(i)-48;const f=(dg>=0&&dg<=9)?F[dg]:[0,0,0,0];for(let j=0;j<4;j++)pre[i+1][j]=pre[i][j]+f[j];}
+    let fz=n;for(let i=0;i<n;i++)if(num[i]==='0'){fz=i;break;}
+    if(fz===n&&pre[n][0]>=a2&&pre[n][1]>=a3&&pre[n][2]>=a5&&pre[n][3]>=a7)return num;
+    for(let b=Math.min(n-1,fz);b>=0;b--){const ra2=a2-pre[b][0],ra3=a3-pre[b][1],ra5=a5-pre[b][2],ra7=a7-pre[b][3],L=n-1-b,db=num.charCodeAt(b)-48;
+        for(let d=db+1;d<=9;d++){const f=F[d];const x=ra2-f[0],y=ra3-f[1],z=ra5-f[2],w=ra7-f[3];
+            if(md(x,y,z,w)<=L){return num.substring(0,b)+d+fill(x,y,z,w,L);}}}
+    const m=md(a2,a3,a5,a7),k=Math.max(n+1,m);return '1'.repeat(k-m)+core(a2,a3,a5,a7,m);
+}`
+};
+let curLang='python',curHl=0;
+function renderCode(lang,hlLine){
+  curLang=lang;curHl=hlLine||0;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n').map((l,i)=>
+    `<div class="ln${i+1===hlLine?' hl':''}">${(hl(l||' ',lang)||'&nbsp;')}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang,0)});
+renderCode('python',0);
+
+/* ===== Viz helpers ===== */
+function renderDigits(id,str,mark={}){
+  const c=document.getElementById(id);c.innerHTML='';
+  [...str].forEach((ch,i)=>{const b=document.createElement('div');let cls='blk';
+    if(mark.on?.includes(i))cls+=' on'; if(mark.cur?.includes(i))cls+=' cur';
+    if(mark.sel?.includes(i))cls+=' sel'; if(mark.hit?.includes(i))cls+=' hit';
+    if(mark.err?.includes(i))cls+=' err'; b.className=cls; b.textContent=ch; c.appendChild(b)});
+}
+function renderReq(id,r){
+  const c=document.getElementById(id);c.innerHTML='';
+  [['2',r[0]],['3',r[1]],['5',r[2]],['7',r[3]]].forEach(([p,e])=>{
+    const s=document.createElement('span');let cls='fchip';
+    if(e>0)cls+=' act'; else if(r[0]===0)cls+=' done';
+    s.className=cls;s.innerHTML=`${p}<sup>${e}</sup>`;c.appendChild(s)});
+}
+/* sec-viz: 1488 -> 2^8 decomp */
+(()=>{
+  const c=document.getElementById('viz-prod');c.innerHTML='';
+  const w=document.createElement('div');w.className='row';
+  ['1','4','8','8'].forEach((d,i)=>{if(i){const o=document.createElement('span');o.className='op';o.style.cssText='font-family:var(--font-mono);color:var(--text-3);font-weight:600';o.textContent='×';w.appendChild(o)}
+    const b=document.createElement('div');b.className='blk';b.textContent=d;w.appendChild(b)});
+  const eq=document.createElement('span');eq.className='op';eq.style.cssText='font-family:var(--font-mono);color:var(--text-3);font-weight:600';eq.textContent='=';w.appendChild(eq);
+  const r=document.createElement('div');r.className='blk hit';r.textContent='256';w.appendChild(r);
+  const arr=document.createElement('span');arr.className='op';arr.style.cssText='font-family:var(--font-mono);color:var(--accent);font-weight:700;margin-left:6px';arr.textContent='= 2⁸';w.appendChild(arr);
+  c.appendChild(w);
+})();
+
+/* ===== Stepper factory ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1200;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);return{go}
+}
+
+/* ===== Section: algo walkthrough (num="1234", t=256) ===== */
+const algoSteps=[
+ {digits:'1234',mark:{},r:[8,0,0,0],desc:'初始：t = 256 = 2⁸，需求 R = (8, 0, 0, 0)，需要 8 个因子 2。num = "1234"。',
+  row:['初始','—','—','—','t = 2⁸'],verdict:'',codeLine:30},
+ {digits:'1234',mark:{sel:[0,1,2,3]},r:[8,0,0,0],desc:'检查 num 本身：数位积 1·2·3·4 = 24 = 2³·3，只提供 3 个 2 ＜ 8，不满足。',
+  row:['num 本身','1234 (积 2³)','—','—','3 ＜ 8，不满足'],verdict:'erc',codeLine:42},
+ {digits:'1234',mark:{on:[0,1,2],err:[3]},r:[7,0,0,0],desc:'转折点 b = 3：前缀 "123" 保留（消耗 1 个 2），剩余需 7 个 2；后缀仅 0 位，放不下 → 不可行。',
+  row:['b = 3','123 (提供 1)','5–9','需 7 / L=0','不可行'],verdict:'erc',codeLine:47},
+ {digits:'1234',mark:{on:[0,1],err:[2],sel:[3]},r:[7,0,0,0],desc:'转折点 b = 2：前缀 "12"（消耗 1 个 2），剩余需 7；后缀 1 位即便放 8 也只多 3 个 2 → 不可行。',
+  row:['b = 2','12 (提供 1)','4–9','需 7 / L=1','不可行'],verdict:'erc',codeLine:47},
+ {digits:'1488',mark:{on:[0],hit:[1,2,3]},r:[6,0,0,0],desc:'转折点 b = 1：前缀 "1"，提升位 d = 4（消耗 2 个 2），后缀剩 6 个 2、长 2 位；min_digits = 2（两个 8）≤ 2 → 填 "88"。',
+  row:['b = 1','1 (提供 0)','4','需 6 / L=2','可行 → 1488'],verdict:'okc',codeLine:49},
+ {digits:'1488',mark:{hit:[0,1,2,3]},r:[0,0,0,0],desc:'答案 "1488"，数位积 = 1·4·8·8 = 256 = t，无零且能被 256 整除。',
+  row:['结果','1488','—','—','积 = 256 ✓'],verdict:'okc',codeLine:49},
+];
+const algoTb=document.getElementById('algo-tbody');
+makeStepper('#algo-player',algoSteps,(s,idx)=>{
+  renderDigits('algo-digits',s.digits,s.mark);
+  renderReq('req-panel',s.r);
+  document.getElementById('algo-desc').textContent=s.desc;
+  algoTb.innerHTML=algoSteps.map((r,i)=>`<tr class="${i===idx?'cur':''}">
+    <td>${r.row[0]}</td><td>${r.row[1]}</td><td class="k">${r.row[2]}</td><td>${r.row[3]}</td>
+    <td class="${r.verdict}">${r.row[4]}</td></tr>`).join('');
+  renderCode(curLang, curLang==='python'?s.codeLine:0);
+  if(window.anime)anime({targets:'#algo-digits .blk',scale:[.82,1],duration:320,easing:'easeOutBack',delay:anime.stagger(35)});
+});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();document.querySelector('#algo-player [data-act=next]').click()}});
+
+/* ===== Embedded algorithm for the interactive tester ===== */
+const _A2=48,_A3=31;
+const _F=[[0,0,0,0],[0,0,0,0],[1,0,0,0],[0,1,0,0],[2,0,0,0],[0,0,1,0],[1,1,0,0],[0,0,0,1],[3,0,0,0],[0,2,0,0]];
+const _D=[[1,0],[0,1],[2,0],[1,1],[3,0],[0,2]];
+const _M=Array.from({length:_A2},()=>new Array(_A3).fill(1e9));_M[0][0]=0;
+for(let a2=0;a2<_A2;a2++)for(let a3=0;a3<_A3;a3++){if(a2===0&&a3===0)continue;let best=1e9;
+  for(const[f2,f3]of _D){const x=Math.max(0,a2-f2),y=Math.max(0,a3-f3);if(x===a2&&y===a3)continue;best=Math.min(best,_M[x][y]+1);}_M[a2][a3]=best;}
+function _md(a2,a3,a5,a7){a2=Math.max(0,Math.min(a2,_A2-1));a3=Math.max(0,Math.min(a3,_A3-1));return Math.max(0,a5)+Math.max(0,a7)+_M[a2][a3];}
+function _core(a2,a3,a5,a7,m){let s='';for(let p=0;p<m;p++){const r=m-1-p;
+  for(let d=2;d<=9;d++){const f=_F[d];const x=a2-f[0],y=a3-f[1],z=a5-f[2],w=a7-f[3];if(_md(x,y,z,w)<=r){s+=d;a2=x;a3=y;a5=z;a7=w;break;}}}return s;}
+function _fill(a2,a3,a5,a7,L){const m=_md(a2,a3,a5,a7);if(m>L)return null;return '1'.repeat(L-m)+_core(a2,a3,a5,a7,m);}
+function solve3348(num,t){
+  let tt=BigInt(t);const a=[0,0,0,0];const P=[2n,3n,5n,7n];
+  for(let i=0;i<4;i++){while(tt%P[i]===0n){a[i]++;tt/=P[i];}}
+  if(tt!==1n)return {ans:"-1",mode:'无解'};
+  const a2=a[0],a3=a[1],a5=a[2],a7=a[3],n=num.length;
+  const pre=Array.from({length:n+1},()=>[0,0,0,0]);
+  for(let i=0;i<n;i++){const dg=num.charCodeAt(i)-48;const f=(dg>=0&&dg<=9)?_F[dg]:[0,0,0,0];for(let j=0;j<4;j++)pre[i+1][j]=pre[i][j]+f[j];}
+  let fz=n;for(let i=0;i<n;i++)if(num[i]==='0'){fz=i;break;}
+  if(fz===n&&pre[n][0]>=a2&&pre[n][1]>=a3&&pre[n][2]>=a5&&pre[n][3]>=a7)return {ans:num,mode:'num 本身已满足'};
+  for(let b=Math.min(n-1,fz);b>=0;b--){const ra2=a2-pre[b][0],ra3=a3-pre[b][1],ra5=a5-pre[b][2],ra7=a7-pre[b][3],L=n-1-b,db=num.charCodeAt(b)-48;
+    for(let d=db+1;d<=9;d++){const f=_F[d];const x=ra2-f[0],y=ra3-f[1],z=ra5-f[2],w=ra7-f[3];
+      if(_md(x,y,z,w)<=L){const suf=_fill(x,y,z,w,L);if(suf!==null)return {ans:num.substring(0,b)+d+suf,mode:'等长贪心构造'};}}}
+  const m=_md(a2,a3,a5,a7),k=Math.max(n+1,m);return {ans:'1'.repeat(k-m)+_core(a2,a3,a5,a7,m),mode:`长度溢出 (${k} 位)`};
+}
+function onTry(){
+  const num=document.getElementById('try-num').value.trim();
+  const tv=document.getElementById('try-t').value.trim();
+  const err=document.getElementById('try-err');
+  if(!/^[0-9]+$/.test(num)||num.length<1){err.style.display='block';err.textContent='num 必须是数字字符串';document.getElementById('try-result').innerHTML='';return}
+  if(!/^[0-9]+$/.test(tv)){err.style.display='block';err.textContent='t 必须是正整数';document.getElementById('try-result').innerHTML='';return}
+  err.style.display='none';
+  const t=BigInt(tv);
+  if(t<1n||t>10n**14n){err.style.display='block';err.textContent='t 范围：1 ≤ t ≤ 10¹⁴';document.getElementById('try-result').innerHTML='';return}
+  const {ans,mode}=solve3348(num,t);
+  const shown=ans.length>40?ans.slice(0,18)+'…'+ans.slice(-18):ans;
+  document.getElementById('try-result').innerHTML=`<div class="big-num">${shown}</div>
+    <div class="tag">${mode}${ans.length>40?' · 共 '+ans.length+' 位':''}</div>
+    <div style="color:var(--text-2);font-size:13px;margin-top:8px">输入 num = <b>${num}</b>，t = <b>${tv}</b> → 最小无零答案</div>`;
+}
+function setTry(num,t){document.getElementById('try-num').value=num;document.getElementById('try-t').value=t;onTry()}
+onTry();
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== entrance ===== */
+anime({targets:'.head, .sec',opacity:[0,1],translateY:[16,0],duration:500,easing:'easeOutQuad',delay:anime.stagger(55)});
+</script>
+</body>
+</html>

@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2333. 最小差值平方和 — 解题演示</title>
+<!-- 2333. Minimum Sum of Squared Difference · 单文件自包含,零外部依赖 -->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.blk.sm{width:46px;height:46px;font-size:15px}
+.blk.plain{background:var(--surface);color:var(--text)}
+.blk.cut{border-style:dashed;border-color:var(--warn)}
+.blk.cut::after{content:"✂";position:absolute;top:3px;right:5px;font-size:10px;color:var(--warn);opacity:.9}
+.pair{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+.rl{font-family:var(--font-mono);font-size:12px;color:var(--text-2);min-width:64px;text-align:right}
+.binfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);text-align:center;margin-top:14px;min-height:22px;line-height:1.9}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.result .detail{font-family:var(--font-mono);font-size:13px;color:var(--text-2);margin-top:10px;line-height:2}
+.result .detail b{color:var(--accent);font-weight:700}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo1">贪心削峰演示</a>
+    <a href="#sec-demo2">二分上限演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2333</span>
+      <h1>最小差值平方和</h1>
+      <p class="en">Minimum Sum of Squared Difference</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-10-10</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#二分查找</span>
+        <span class="chip"><i class="dot"></i>#排序</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>两边操作对"差值"完全对称，预算直接合并 k = k₁ + k₂；在 |差值| 数组上每次削当前最大（边际收益 2m−1），用<b>值域二分</b>定出最终上限即可 O(n log C) 求解。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 2 为例：每列看"竖直距离"。一次操作（对 nums1 或 nums2 的某格 ±1）＝把某一列的差值 ±1。我们要用 k₁ + k₂ = 2 次操作，让所有列高的平方和最小。</p>
+      <div class="stage">
+        <div class="pair"><span class="rl">nums1</span><div class="row" id="viz-n1"></div></div>
+        <div class="pair"><span class="rl">nums2</span><div class="row" id="viz-n2"></div></div>
+        <div class="pair"><span class="rl">|差值| a</span><div class="row" id="viz-a"></div></div>
+        <div class="leg">
+          <span><i style="background:var(--surface);border:1px solid var(--border)"></i>原数组（不可直接优化）</span>
+          <span><i style="background:var(--accent)"></i>差值列 · 偶下标（真正的优化对象）</span>
+          <span><i style="background:var(--ok)"></i>差值列 · 奇下标</span>
+        </div>
+        <div class="formula" style="margin-bottom:0">Σ aᵢ² = 4² + 4² + 4² + 3² = 57<span class="small">k = k₁ + k₂ = 2 次操作，每步把某个 aᵢ 减 1（不低于 0）</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：合并预算 + 削最大</h2></div>
+      <p class="sec-desc">题面给了"两个数组、两笔预算"，第一步先把它压成一个数组、一笔预算。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察（对称性）：</b>对 nums1[i] 做 +1 与对 nums2[i] 做 −1，对差值 d<sub>i</sub> = nums1[i] − nums2[i] 的效果完全一样。所以 k₁、k₂ 不必分开规划，直接 k = k₁ + k₂；取 a<sub>i</sub> = |d<sub>i</sub>| 后，每步操作就是"把某个 a<sub>i</sub> 减 1"。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此（贪心方向）：</b>把高度为 m 的列削 1，平方和减少 2m − 1——列越高收益越大。每次削当前最大即最优（交换论证：把任何一刀从较矮列换到当前最高列，收益不减）。但 k ≤ 2×10⁹，逐刀模拟必超时，必须整层处理。</div></div>
+      <div class="formula">needed(L) = Σ max(a<sub>i</sub> − L, 0)<span class="small">把全部列压到 ≤L 的操作数，随 L 单调递减 → 值域二分"最小可行上限"</span></div>
+    </section>
+
+    <!-- ===== 演示一：贪心削峰 ===== -->
+    <section class="sec" id="sec-demo1">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>演示一：贪心削峰（逐刀）</h2></div>
+      <p class="sec-desc">以示例 2 为例逐步执行贪心。点击 ▶ 自动播放，←/→ 单步（键盘驱动本演示）。这一路线直观但 O(k log n)，仅用于理解最优形态。</p>
+      <div class="stage">
+        <div class="pair"><span class="rl">|差值| a</span><div class="row" id="ga-row"></div></div>
+        <div class="grid" style="margin-top:18px">
+          <div class="sumcard even"><div class="lab">剩余名额 k</div><div class="val" id="ga-k">2</div><div class="det">k₁ + k₂</div></div>
+          <div class="sumcard odd"><div class="lab">当前平方和</div><div class="val" id="ga-sum">57</div><div class="det">Σ aᵢ²</div></div>
+          <div class="sumcard even"><div class="lab">上一刀收益</div><div class="val" id="ga-gain">—</div><div class="det">2m − 1</div></div>
+        </div>
+        <div class="player" id="ga-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 6</span>
+        </div>
+        <div class="speed" id="ga-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="ga-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 演示二：二分上限 ===== -->
+    <section class="sec" id="sec-demo2">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>演示二：二分最终上限（可提交）</h2></div>
+      <p class="sec-desc">同一输入换一条路线：先定"终态长什么样"再验证。二分最小的上限 L 使 needed(L) ≤ k，然后把剩余名额摊派给恰停在 L 上的列。✂ 标记 = 需要被削的列。</p>
+      <div class="stage">
+        <div class="pair"><span class="rl">排序后 a</span><div class="row" id="gb-row"></div></div>
+        <div class="binfo" id="gb-info"></div>
+        <div class="player" id="gb-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="gb-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="gb-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入自己的数据试试（算法即时计算，二分天然支持大 k）。格式：<code>nums1; nums2; k1; k2</code>，数组以逗号分隔。演示限制：n ≤ 12，元素 0~100，k ≤ 10⁹。</p>
+      <div class="field">
+        <label for="try-input">输入</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1,4,10,12; 5,8,6,9; 1; 1" placeholder="如 1,4,10,12; 5,8,6,9; 1; 1">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">k ≥ Σ|d|</div><div class="out">→ 0</div><div class="why">预算足以把全部差值清零：二分出 L = 0，直接特判返回 0，别去套 (L−1)² 的公式。</div></div>
+        <div class="card ok"><div class="big">k1 = k2 = 0</div><div class="out">→ 原 Σd²（示例 1：579）</div><div class="why">一格都不能动，原样求和。也是对拍时的 sanity check。</div></div>
+        <div class="card ok"><div class="big">差值全 0</div><div class="out">→ 0</div><div class="why">如 [2,2] vs [2,2]，k 再多也别用：把 0 动成 ±1 只会让平方和变大。预算是"至多"，不是"恰好"。</div></div>
+        <div class="card ok"><div class="big">|d|=[3,3], k=3</div><div class="out">→ 5</div><div class="why">余量摊派：L=2 时 needed=2，剩 1 个名额把一列从 2 再降到 1 → 2²+1²=5。漏掉摊派会错答 8。</div></div>
+        <div class="card ok"><div class="big">单元素 k=|d|−1</div><div class="out">→ 1</div><div class="why">|10−3|=7、k=6：削到 1 就停。rem 只能摊在"恰停在 L 上"的列，不会把任何列削穿 0。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>k₁ + k₂ 可达 2×10⁹（Java/C++ 相加必须先转 64 位），答案上界 10⁵ × (10⁵)² = 10¹⁵（int 存不下）；排序差值后记得答案与中间量全程用 long / long long / int64 / Python int。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">二分解：O(n log C)，C = max|d| ≤ 10⁵；空间 O(n)。关键行已注释。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>对称变换，合并预算</h4><p>两边操作对差值等价 ⟹ k = k₁ + k₂，问题压成"非负数组 + k 次减法"。很多双数组题第一步都是找这种对称性。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>凸目标 ⟹ 贪心削最大</h4><p>削高度 m 收益 2m−1 随 m 递增（边际收益递减的镜像），最优形态是"把预算灌给最大的若干列"。交换论证保正确性。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>值域二分答案</h4><p>needed(L) 单调 ⟹ 二分最小可行 L。与 704 的下标二分同源：mid 可能是答案时收缩到 mid，否则跨过。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>余量摊派与溢出</h4><p>rem = k − needed(L) 只能把恰停在 L 上的 cnt 列降到 L−1，take = min(rem, cnt)；L = 0 特判。k 用 64 位、答案 10¹⁵ 级。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>704. 二分查找</b><br>下标域二分 vs 值域二分：704 折半定位精确匹配，本题折半找"最小可行上限"。hi = mid / lo = mid + 1 的收缩写法两题同源。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1464. 数组中两元素的最大乘积</b><br>排序后最值在端点的贪心家族：1464 静态取最大两元素，本题动态向最大端逐层灌预算。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>628. 三个数的最大乘积</b><br>排序提供"最值次序"这一核心信息的另一用场：628 在两组候选里取 max，本题把预算全灌给最大列——手法一致。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2333 · 最小差值平方和 · 每日一题 · 贪心 / 二分答案 / 削峰</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE：五语言题解 ===== */
+const CODE={
+python:`# 2333. 最小差值平方和 — Python（二分最终上限）
+class Solution:
+    def minSumSquareDiff(self, nums1: List[int], nums2: List[int], k1: int, k2: int) -> int:
+        a = sorted(abs(x - y) for x, y in zip(nums1, nums2))
+        k = k1 + k2                                # 两笔预算合并:每次操作等价于某个 |差值| 减 1
+
+        def needed(limit: int) -> int:             # 把全部差值压到 <=limit 所需操作数
+            return sum(x - limit for x in a if x > limit)
+
+        lo, hi = 0, a[-1]
+        while lo < hi:                             # 二分最小可行上限(needed 单调递减)
+            mid = (lo + hi) // 2
+            if needed(mid) <= k:
+                hi = mid
+            else:
+                lo = mid + 1
+        limit = lo
+        if limit == 0:                             # 预算足以清零全部差值
+            return 0
+
+        rem = k - needed(limit)                    # 压到 limit 后剩余名额
+        cnt = sum(1 for x in a if x >= limit)      # 削平后恰停在 limit 上的个数
+        ans = sum(min(x, limit) ** 2 for x in a)
+        take = min(rem, cnt)                       # 其中 take 个还能从 limit 再降到 limit-1
+        return ans - take * (limit * limit - (limit - 1) * (limit - 1))`,
+java:`// 2333. 最小差值平方和 — Java（二分最终上限）
+class Solution {
+    public long minSumSquareDiff(int[] nums1, int[] nums2, int k1, int k2) {
+        int n = nums1.length;
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = Math.abs(nums1[i] - nums2[i]);
+        }
+        Arrays.sort(a);
+        long k = (long) k1 + k2;                   // 两笔预算合并,可达 2e9,必须 long
+
+        long lo = 0, hi = a[n - 1];
+        while (lo < hi) {                          // 二分最小可行上限
+            long mid = (lo + hi) >>> 1;
+            if (needed(a, mid) <= k) hi = mid;
+            else lo = mid + 1;
+        }
+        long limit = lo;
+        if (limit == 0) return 0;                  // 预算足以清零
+        long rem = k - needed(a, limit), cnt = 0, ans = 0;
+        for (int x : a) {
+            long v = Math.min(x, limit);
+            ans += v * v;
+            if (x >= limit) cnt++;                 // 削平后恰停在 limit 上的个数
+        }
+        long take = Math.min(rem, cnt);            // 其中 take 个再降 1
+        return ans - take * (limit * limit - (limit - 1) * (limit - 1));
+    }
+
+    private long needed(int[] a, long limit) {     // 压到 <=limit 的操作数(单调递减)
+        long s = 0;
+        for (int x : a) {
+            if (x > limit) s += x - limit;
+        }
+        return s;
+    }
+}`,
+cpp:`// 2333. 最小差值平方和 — C++（二分最终上限）
+class Solution {
+public:
+    long long minSumSquareDiff(vector<int>& nums1, vector<int>& nums2, int k1, int k2) {
+        int n = nums1.size();
+        vector<long long> a(n);
+        for (int i = 0; i < n; i++)
+            a[i] = abs((long long)nums1[i] - nums2[i]);
+        sort(a.begin(), a.end());
+        long long k = (long long)k1 + k2;          // 两笔预算合并
+
+        auto needed = [&](long long limit) {       // 压到 <=limit 的操作数,单调递减
+            long long s = 0;
+            for (long long x : a)
+                if (x > limit) s += x - limit;
+            return s;
+        };
+        long long lo = 0, hi = a[n - 1];
+        while (lo < hi) {                          // 二分最小可行上限
+            long long mid = (lo + hi) / 2;
+            if (needed(mid) <= k) hi = mid;
+            else lo = mid + 1;
+        }
+        long long limit = lo;
+        if (limit == 0) return 0;                  // 预算足以清零
+        long long rem = k - needed(limit), cnt = 0, ans = 0;
+        for (long long x : a) {
+            long long v = min(x, limit);
+            ans += v * v;
+            if (x >= limit) cnt++;                 // 削平后恰停在 limit 上的个数
+        }
+        long long take = min(rem, cnt);            // 其中 take 个再降 1
+        return ans - take * (limit * limit - (limit - 1) * (limit - 1));
+    }
+};`,
+go:`// 2333. 最小差值平方和 — Go（二分最终上限）
+func minSumSquareDiff(nums1, nums2 []int, k1, k2 int) int64 {
+	n := len(nums1)
+	a := make([]int64, n)
+	for i := range nums1 {
+		d := int64(nums1[i] - nums2[i]) // 差值可能为负,取绝对值
+		if d < 0 {
+			d = -d
+		}
+		a[i] = d
+	}
+	sort.Slice(a, func(i, j int) bool { return a[i] < a[j] })
+	k := int64(k1) + int64(k2) // 两笔预算合并,可达 2e9
+
+	needed := func(limit int64) int64 { // 压到 <=limit 的操作数,单调递减
+		s := int64(0)
+		for _, x := range a {
+			if x > limit {
+				s += x - limit
+			}
+		}
+		return s
+	}
+	lo, hi := int64(0), a[n-1]
+	for lo < hi { // 二分最小可行上限
+		mid := (lo + hi) / 2
+		if needed(mid) <= k {
+			hi = mid
+		} else {
+			lo = mid + 1
+		}
+	}
+	limit := lo
+	if limit == 0 { // 预算足以清零
+		return 0
+	}
+	rem, cnt, ans := k-needed(limit), int64(0), int64(0)
+	for _, x := range a {
+		v := min(x, limit)
+		ans += v * v
+		if x >= limit { // 削平后恰停在 limit 上的个数
+			cnt++
+		}
+	}
+	take := min(rem, cnt) // 其中 take 个从 limit 再降到 limit-1
+	return ans - take*(limit*limit-(limit-1)*(limit-1))
+}`,
+typescript:`// 2333. 最小差值平方和 — TypeScript（二分最终上限）
+function minSumSquareDiff(nums1: number[], nums2: number[], k1: number, k2: number): number {
+  const a = nums1.map((v, i) => Math.abs(v - nums2[i])).sort((x, y) => x - y);
+  const n = a.length;
+  const k = k1 + k2;                          // 两笔预算合并:每次操作 = 某个 |差值| 减 1
+  const needed = (limit: number): number =>   // 压到 <=limit 的操作数,单调递减
+    a.reduce((s, x) => s + Math.max(x - limit, 0), 0);
+
+  let lo = 0, hi = a[n - 1];
+  while (lo < hi) {                           // 二分最小可行上限
+    const mid = Math.floor((lo + hi) / 2);
+    if (needed(mid) <= k) hi = mid;
+    else lo = mid + 1;
+  }
+  const limit = lo;
+  if (limit === 0) return 0;                  // 预算足以清零全部差值
+  const rem = k - needed(limit);              // 压到 limit 后剩余名额
+  let cnt = 0, ans = 0;
+  for (const x of a) {
+    const v = Math.min(x, limit);
+    ans += v * v;
+    if (x >= limit) cnt++;                    // 削平后恰停在 limit 上的个数
+  }
+  const take = Math.min(rem, cnt);            // 其中 take 个从 limit 再降到 limit-1
+  return ans - take * (limit * limit - (limit - 1) * (limit - 1));
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 方块绘制工具 ===== */
+function drawBlocks(id,items){ // items: [{v, cls?, add?, txt?}] cls=底色类(缺省按奇偶), add=附加状态类
+  const c=document.getElementById(id);c.innerHTML='';
+  items.forEach((it,i)=>{
+    const b=document.createElement('div');
+    b.className='blk '+(it.cls||((i%2===0)?'even':'odd'))+(it.add?' '+it.add:'');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=it.txt!==undefined?it.txt:it.v;b.appendChild(val);
+    c.appendChild(b);
+  });
+}
+const sumSq=arr=>arr.reduce((t,x)=>t+x*x,0);
+
+/* ===== 问题可视化（静态） ===== */
+const EX_N1=[1,4,10,12], EX_N2=[5,8,6,9];
+drawBlocks('viz-n1',EX_N1.map(v=>({v,cls:'plain sm'})));
+drawBlocks('viz-n2',EX_N2.map(v=>({v,cls:'plain sm'})));
+drawBlocks('viz-a',EX_N1.map((v,i)=>({v:Math.abs(v-EX_N2[i])})));
+
+/* ===== 演示一：贪心削峰（主 stepper，键盘驱动） ===== */
+const GA=[
+  {k:2,a:[4,4,4,3],hi:-1,gain:null,
+   desc:'初始：差值 a = [4,4,4,3]，平方和 = 16+16+16+9 = 57。k₁=1、k₂=1 两笔预算——它们对差值完全对称，合并成 k = 2。'},
+  {k:2,a:[4,4,4,3],hi:-2,gain:null,
+   desc:'变换后的问题：在 a 上做至多 2 次减法（每格不低于 0），最小化 Σaᵢ²。当前最大高度 4（三格并列，高亮）。'},
+  {k:1,a:[3,4,4,3],hi:0,gain:7,
+   desc:'第 1 刀削最大（4→3）：平方和减少 2×4−1 = 7，57 → 50。剩余 k = 1。'},
+  {k:0,a:[3,3,4,3],hi:1,gain:7,
+   desc:'第 2 刀仍削最大（4→3）：又省 7，50 → 43。预算用尽。'},
+  {k:0,a:[3,3,4,3],hi:-1,gain:null,
+   desc:'终态 a = [3,3,4,3]：9+9+16+9 = 43 ✅（示例 2 期望值）。注意并列的 4 削哪两格都一样——只有"高度分布"重要。'},
+  {k:0,a:[3,3,4,3],hi:-1,gain:null,
+   desc:'为什么每次削最大最优？高度 m 削 1 收益 2m−1 随 m 递增；把任何一刀从矮列换到当前最高列收益不减（交换论证）。但 k ≤ 2×10⁹，逐刀模拟超时 → 看演示二。'}
+];
+const MAIN_STEPPER=makeStepper('#ga-player',GA,(s)=>{
+  const mx=Math.max(...s.a);
+  drawBlocks('ga-row',s.a.map((v,i)=>({v,add:(s.hi===-2&&v===mx)||(s.hi===i)?'hi':''})));
+  document.getElementById('ga-k').textContent=s.k;
+  document.getElementById('ga-sum').textContent=sumSq(s.a);
+  document.getElementById('ga-gain').textContent=s.gain==null?'—':'−'+s.gain;
+  document.getElementById('ga-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 演示二：二分最终上限 ===== */
+const GB_BASE=[3,4,4,4]; // 排序后的 a
+const GB=[
+  {phase:'init',L:null,lo:0,hi:4,
+   info:'a(升序) = [3, 4, 4, 4]　k = 2　值域 [0, 4]',
+   desc:'把差值排序成 a = [3,4,4,4]。目标：找最小的"最终上限" L，使 needed(L) = Σ max(aᵢ−L, 0) ≤ k。'},
+  {phase:'def',L:null,lo:0,hi:4,
+   info:'needed(0)=15　needed(1)=11　needed(2)=7　needed(3)=3　needed(4)=0',
+   desc:'needed(L) 随 L 增大单调递减——k=2 夹在 needed(3)=3 与 needed(4)=0 之间，最小可行上限就是 4。值域只有 [0,4]，二分 O(log C) 次即可定位，接下来逐步看。'},
+  {phase:'probe',L:2,lo:3,hi:4,
+   info:'lo=0 hi=4 → mid=2　needed(2) = 1+2+2+2 = 7 > k=2 ✗　→ lo = 3',
+   desc:'第 1 次探测：mid = 2。把每列压到 ≤2 需要 7 个名额 > 2，太紧（✂ 格 = 需要削的列）。答案在右侧：lo = 3。'},
+  {phase:'probe',L:3,lo:4,hi:4,
+   info:'lo=3 hi=4 → mid=3　needed(3) = 0+1+1+1 = 3 > k=2 ✗　→ lo = 4',
+   desc:'第 2 次探测：mid = 3。需要 3 个名额仍 > 2，还是太紧：lo = 4。'},
+  {phase:'done',L:4,lo:4,hi:4,
+   info:'lo=hi=4 → limit=4　needed(4) = 0 ≤ 2 ✓　rem = 2 − 0 = 2',
+   desc:'lo = hi = 4 → 最终上限 limit = 4：把所有列压到 ≤4 一个名额都不用花。剩余 rem = 2。'},
+  {phase:'spread',L:4,lo:4,hi:4,
+   info:'cnt = #{aᵢ ≥ 4} = 3　take = min(rem, cnt) = 2　每格再省 4²−3² = 7',
+   desc:'余量摊派：恰停在 4 上的有 cnt = 3 格，rem = 2 → 其中 2 格从 4 再降到 3（高亮）。剩下的名额无法把整层削到 3，否则 limit 就不是 4 了。'},
+  {phase:'final',L:4,lo:4,hi:4,
+   info:'终态 [3,3,3,4]　9+9+9+16 = 43 ✅',
+   desc:'终态 [3,3,3,4]：平方和 43 ✅ 与逐刀贪心殊途同归——二分是"先定终态再验证"，贪心是"逐层消费预算"，最优形态相同。'}
+];
+makeStepper('#gb-player',GB,(s)=>{
+  let items;
+  if(s.phase==='init'||s.phase==='def'){
+    items=GB_BASE.map(v=>({v}));
+  }else if(s.phase==='probe'){
+    items=GB_BASE.map(v=>v>s.L?({v:s.L,txt:v+'→'+s.L,add:'cut'}):({v}));
+  }else if(s.phase==='done'){
+    items=GB_BASE.map(v=>({v}));
+  }else if(s.phase==='spread'){
+    // 两个 4 降为 3:高亮被降的格(取后两格)
+    items=GB_BASE.map((v,i)=>i>=2?({v:3,add:'hi'}):({v}));
+  }else{
+    items=[3,3,3,4].map(v=>({v}));
+  }
+  drawBlocks('gb-row',items);
+  document.getElementById('gb-info').innerHTML=s.info;
+  document.getElementById('gb-desc').textContent=s.desc;
+});
+
+/* ===== 交互试算 ===== */
+function solve(a,k){ // a 已升序
+  const needed=L=>a.reduce((s,x)=>s+Math.max(x-L,0),0);
+  let lo=0,hi=a[a.length-1];
+  while(lo<hi){const mid=Math.floor((lo+hi)/2);if(needed(mid)<=k)hi=mid;else lo=mid+1;}
+  const L=lo;
+  if(L===0)return{ans:0,L:0,rem:0,cnt:0,take:0,fin:a.map(()=>0),k};
+  const rem=k-needed(L);
+  const cnt=a.filter(x=>x>=L).length;
+  let ans=0;a.forEach(x=>{const v=Math.min(x,L);ans+=v*v;});
+  const take=Math.min(rem,cnt);
+  ans-=take*(L*L-(L-1)*(L-1));
+  const fin=a.map(x=>Math.min(x,L));
+  let used=0;
+  for(let i=fin.length-1;i>=0&&used<take;i--){if(a[i]>=L){fin[i]=L-1;used++;}}
+  return{ans,L,rem,cnt,take,fin,k};
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  const fail=msg=>{err.style.display='block';err.textContent=msg};
+  const parts=raw.split(';').map(p=>p.trim());
+  if(parts.length!==4)return fail('格式：需要 4 段以分号分隔 —— nums1; nums2; k1; k2');
+  const parseArr=p=>{
+    if(!p)return fail('数组不能为空');
+    const xs=p.split(',').map(t=>t.trim());
+    for(const t of xs){if(!/^\d+$/.test(t))return fail('数组元素必须是逗号分隔的非负整数');}
+    return xs.map(Number);
+  };
+  const n1=parseArr(parts[0]);if(!n1)return;
+  const n2=parseArr(parts[1]);if(!n2)return;
+  if(n1.length!==n2.length)return fail('nums1 与 nums2 长度必须相等');
+  if(n1.length<1||n1.length>12)return fail('演示限制：1 ≤ n ≤ 12');
+  if(Math.max(...n1,...n2)>100)return fail('演示限制：元素取值 0 ~ 100');
+  const kk=p=>{if(!/^\d+$/.test(p))return fail('k 必须是非负整数');const v=Number(p);if(v>1e9)return fail('演示限制：k ≤ 10⁹');return v;};
+  const k1=kk(parts[2]);if(k1===undefined)return;
+  const k2=kk(parts[3]);if(k2===undefined)return;
+  const d=n1.map((v,i)=>Math.abs(v-n2[i]));
+  const a=[...d].sort((x,y)=>x-y);
+  const r=solve(a,k1+k2);
+  const finStr=r.fin.join(', ');
+  const check=sumSq(r.fin);
+  res.innerHTML=
+    '<div class="big-num">'+r.ans+'</div>'+
+    '<div class="detail">'+
+    '合并预算 k = k₁ + k₂ = <b>'+(k1+k2)+'</b>　·　|差值| = ['+d.join(', ')+'] → 排序 ['+a.join(', ')+']<br>'+
+    '二分最终上限 limit = <b>'+r.L+'</b>'+(r.L===0?'（预算足以清零，特判返回 0）':'　·　rem = '+r.rem+'，cnt = '+r.cnt+'，take = '+r.take)+
+    '<br>终态差值 = ['+finStr+']　·　Σ 终态² = '+check+(check===r.ans?' ✓':'')+
+    '</div>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

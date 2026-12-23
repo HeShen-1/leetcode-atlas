@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>395. 至少有 K 个重复字符的最长子串 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+
+/* char cells on a track */
+.track{position:relative;display:inline-flex;gap:6px;padding:6px 10px;min-width:min(100%,640px);justify-content:center;margin:0 auto;flex-wrap:nowrap}
+.cell{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:16px;border-radius:var(--r-xs);background:var(--surface);color:var(--text);border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,border-color .28s,opacity .28s}
+.cell.good{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.cell.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.1);z-index:3}
+.cell.split{background:var(--err-soft);color:var(--err);border-color:var(--err);text-decoration:line-through}
+.cell.dead{opacity:.28}
+.cell .count{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:10px;font-family:var(--font-mono);font-weight:600;color:var(--text-3);white-space:nowrap}
+.cell .count.hot{color:var(--err)}
+.cell .count.ok{color:var(--ok)}
+.splitter{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--err);background:var(--err-soft);border:1px dashed var(--err-line);border-radius:var(--r-xs);padding:2px 8px;margin-left:4px;white-space:nowrap}
+.segwrap{display:flex;flex-direction:column;gap:12px;align-items:center}
+.seglabel{font-size:12px;font-weight:600;color:var(--text-2);font-family:var(--font-mono)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:18px}
+.tbl th,.tbl td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}
+.tbl td.bad{color:var(--err);font-weight:700}
+.tbl td.gd{color:var(--ok);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:200px;font-family:var(--font-mono);font-size:15px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.small{flex:0 0 110px;min-width:110px}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result .big-num{font-size:44px;font-weight:800;color:var(--accent);font-family:var(--font-mono);line-height:1.1}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.track{overflow-x:auto;justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">分治演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 395</span>
+      <h1>至少有 K 个重复字符的最长子串</h1>
+      <p class="en">Longest Substring with At Least K Repeating Characters</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等 · 经典题</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+        <span class="chip"><i class="dot"></i>#分治</span>
+        <span class="chip"><i class="dot"></i>#滑动窗口</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>总频次 &lt; <code>k</code> 的字符是天然分隔符 —— 任何含它的子串都不合法。据此<b>分治切分</b>，对每段递归求最长合法子串。</div></div>
+    </header>
+
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">绿色 = 频次 ≥ k 的合法段，红色删除线 = 被剔除的分隔字符。以示例 2 <code>s = "ababbc", k = 2</code> 为例，最优答案 <code>"ababb"</code> 长度 5。</p>
+      <div class="stage">
+        <div class="track" id="viz-track"></div>
+        <div class="leg">
+          <span><i style="background:var(--surface);border:1px solid var(--border)"></i>待定</span>
+          <span><i style="background:var(--ok)"></i>合法（频次 ≥ k）</span>
+          <span><i style="background:var(--err-soft);border:1px solid var(--err)"></i>分隔符（总频次 &lt; k）</span>
+        </div>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>整个串里 <code>'c'</code> 只出现 1 次 &lt; k=2，必是分隔符；切掉 <code>'c'</code> 后剩 <code>"ababb"</code>，其中 <code>'a'</code>×2、<code>'b'</code>×3 均 ≥ 2，整段合法 → 答案 5。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：为什么「至少 k」要分治？</h2></div>
+      <p class="sec-desc">判据的单调性决定了算法选择。「至少 k」与对偶题 2958「至多 k」恰好相反。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>若字符 <code>c</code> 在<b>整个串</b>中出现总次数 &lt; <code>k</code>，那么<b>任何含 c 的子串都不合法</b>（c 的频次只会更少）。于是 c 是天然分隔符，答案必在某个不含 c 的段内。</div></div>
+      <div class="formula">ans(s) = max&nbsp;dfs(段) &nbsp;按「总频次 &lt; k 的字符」切分</div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>为什么不直接滑动窗口？</b>「至多 k」（2958）单调：扩张只会让频次升，由合法变非法后不回头。而「至少 k」<b>不单调</b>：某字符一开始频次不足（非法），窗口扩张后可能升高到合法 —— 你无法判断该不该收缩左端。</div></div>
+      <div class="callout key"><svg><use href="#i-key"/></svg><div><b>分治的正确性：</b>每层扫描找非法字符并切分，递归深度 ≤ 字母表大小 26。每层 O(n)，总计 <code>O(26n)</code>。</div></div>
+    </section>
+
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-scissors"/></svg><h2>分治逐帧演示</h2></div>
+      <p class="sec-desc">以 <code>s = "ababbc", k = 2</code> 为例。逐步统计频次、定位分隔符、切分、递归，最终收敛到合法段。状态表与代码行同步。</p>
+      <div class="stage">
+        <div id="algo-stage">
+          <div class="segwrap" id="algo-segs"></div>
+        </div>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed">
+          <button data-spd="1800">0.5×</button><button class="on" data-spd="1000">1×</button><button data-spd="500">2×</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>步骤</th><th>当前段</th><th>统计</th><th>分隔符</th><th>动作</th><th>ans</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div id="algo-desc"><b>第 1 步：</b>初始段为整个串 <code>"ababbc"</code>。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互式试算</h2></div>
+      <p class="sec-desc">输入小写字母字符串与 <code>k</code>，运行分治并高亮最优合法子串（绿色）与所有被剔除的分隔符（红色删除线）。</p>
+      <div class="field">
+        <label for="try-s">字符串 s（仅小写字母）</label>
+        <div class="inrow">
+          <input class="input" id="try-s" value="ababbc" maxlength="40" placeholder="如 ababbc">
+          <input class="input small" id="try-k" type="number" min="1" value="2" placeholder="k">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+      <div class="track" id="try-track" style="margin-top:8px"></div>
+    </section>
+
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">k = 1</div><div class="out">→ len(s)</div><div class="why">每个出现过的字符频次都 ≥ 1，整串合法，首层即返回。</div></div>
+        <div class="card"><div class="big">k &gt; len(s)</div><div class="out">→ 0</div><div class="why">任何字符都不可能重复 k 次，无合法子串。</div></div>
+        <div class="card"><div class="big">"aaabb", k=3</div><div class="out">→ 3</div><div class="why">'b' 只出现 2 次 &lt; 3 是分隔符，切出 "aaa" 合法段长 3。</div></div>
+        <div class="card"><div class="big">单字符重复</div><div class="out">→ n 或 0</div><div class="why">如 "aaaa", k=3 → 4；"aaa", k=4 → 0。无分隔符时整段判定。</div></div>
+        <div class="card"><div class="big">每字符均唯一</div><div class="out">→ k≤1? n : 0</div><div class="why">每个字符总频次为 1。k=1 整串合法；k≥2 全是分隔符，归 0。</div></div>
+        <div class="card"><div class="big">嵌套切分</div><div class="out">→ 逐层递归</div><div class="why">首层剔除 c 后，子段内可能还有别的非法字符，继续递归直到全段合法。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">时间 O(26n)，空间 O(n)。内置高亮器自动高亮，代码面板跟随主题；分治演示推进时同步高亮 Python 当前执行行。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>分隔符思想</h4><p>「总频次不足 k 的字符必不出现在答案中」是分治的基石 —— 它把问题切成互不干扰的子问题。</p></div>
+        <div class="card know"><h4><svg><use href="#i-scissors"/></svg>分治</h4><p>按非法字符切分、对每段递归、取最大值。递归深度 ≤ 字母表大小，每层 O(n)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>单调性陷阱</h4><p>「至少 k」不单调，普通滑动窗口失效。需分治，或固定「字符种类数」转化为单调判据。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>种类数枚举窗口</h4><p>备选解：枚举窗口允许的不同字符种类数 t∈[1,26]，判据「种类≤t 且每个≥k」单调，可滑动窗口，O(26n)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>字母表小常数</h4><p>s 仅含 26 个小写字母，频次用长 26 数组即可 O(1) 空间，无需哈希表。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>至多 vs 至少</h4><p>对偶题 2958「至多 k」单调，普通窗口；本题「至少 k」不单调，分治。一对比即记住两类套路。</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>同模板特例 k=2：3090. 每个字符最多出现两次的最长子字符串</b><br>「至多」家族成员：「每个字符最多出现 2 次」的字符串版（第 390 场周赛 Q1），滑动窗口模板一字不变。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>同模板特例 k=1：3. 无重复字符的最长子串</b><br>最经典的「每个字符最多出现 1 次」滑动窗口入门题，与本系列同源。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>对偶问题：2958. 最多 K 个重复元素的最长子数组</b><br>本题求「频率 <b>至少</b> k 的最长子串」（分治 / 枚举种类数滑动窗口），2958 求「频率 <b>至多</b> k 的最长子数组」（普通滑动窗口）。「至少」不单调需分治，「至多」单调可用窗口 —— 频率约束类问题的经典对照。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 395 · 经典分治题 · 生成于 2026-08-12</footer>
+  </main>
+</div>
+
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})()
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')
+
+/* ===== Code ===== */
+const CODE={
+python:`# 395. 至少有 K 个重复字符的最长子串
+# 分治：含「总频次 < k 的字符」的子串都不合法，按该字符切分递归
+class Solution:
+    def longestSubstring(self, s: str, k: int) -> int:
+        if len(s) < k:
+            return 0
+        for c in set(s):
+            if s.count(c) < k:
+                return max(self.longestSubstring(t, k) for t in s.split(c))
+        return len(s)`,
+java:`// 395. 至少有 K 个重复字符的最长子串
+class Solution {
+    public int longestSubstring(String s, int k) { return dfs(s, k); }
+    private int dfs(String s, int k) {
+        if (s.length() < k) return 0;
+        int[] cnt = new int[26];
+        for (int i = 0; i < s.length(); i++) cnt[s.charAt(i) - 'a']++;
+        for (int i = 0; i < 26; i++) {
+            if (cnt[i] > 0 && cnt[i] < k) {
+                char split = (char) ('a' + i);
+                int max = 0;
+                for (String t : s.split(String.valueOf(split)))
+                    max = Math.max(max, dfs(t, k));
+                return max;
+            }
+        }
+        return s.length();
+    }
+}`,
+cpp:`// 395. 至少有 K 个重复字符的最长子串
+class Solution {
+public:
+    int longestSubstring(string s, int k) { return dfs(s, 0, s.size(), k); }
+    int dfs(const string& s, int l, int r, int k) {
+        if (r - l < k) return 0;
+        int cnt[26] = {0};
+        for (int i = l; i < r; i++) cnt[s[i] - 'a']++;
+        for (int i = 0; i < 26; i++) {
+            if (cnt[i] > 0 && cnt[i] < k) {
+                char split = 'a' + i;
+                int maxLen = 0, start = l;
+                for (int i2 = l; i2 <= r; i2++) {
+                    if (i2 == r || s[i2] == split) {
+                        if (i2 > start) maxLen = max(maxLen, dfs(s, start, i2, k));
+                        start = i2 + 1;
+                    }
+                }
+                return maxLen;
+            }
+        }
+        return r - l;
+    }
+};`,
+go:`// 395. 至少有 K 个重复字符的最长子串
+func longestSubstring(s string, k int) int {
+    var dfs func(l, r int) int
+    dfs = func(l, r int) int {
+        if r-l < k { return 0 }
+        cnt := [26]int{}
+        for i := l; i < r; i++ { cnt[s[i]-'a']++ }
+        for i := 0; i < 26; i++ {
+            if cnt[i] > 0 && cnt[i] < k {
+                split := byte('a' + i)
+                maxLen, start := 0, l
+                for i2 := l; i2 <= r; i2++ {
+                    if i2 == r || s[i2] == split {
+                        if i2 > start { m := dfs(start, i2); if m > maxLen { maxLen = m } }
+                        start = i2 + 1
+                    }
+                }
+                return maxLen
+            }
+        }
+        return r - l
+    }
+    return dfs(0, len(s))
+}`,
+typescript:`// 395. 至少有 K 个重复字符的最长子串
+function longestSubstring(s: string, k: number): number {
+    if (s.length < k) return 0;
+    for (const c of new Set(s)) {
+        let count = 0;
+        for (const ch of s) if (ch === c) count++;
+        if (count < k) {
+            return Math.max(...s.split(c).map(t => longestSubstring(t, k)));
+        }
+    }
+    return s.length;
+}`
+};
+let curLang='python',curHl=0;
+function renderCode(lang,hlLine){
+  curLang=lang;curHl=hlLine||0;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n').map((l,i)=>
+    `<div class="ln${i+1===hlLine?' hl':''}">${(hl(l||' ',lang)||'&nbsp;')}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang,0)});
+renderCode('python',0);
+
+/* ===== Char-track renderer =====
+   Renders a segment: chars as cells, counts above, splitter / dead states. */
+function renderSeg(host,str,opts={}){
+  const t=document.createElement('div');t.className='track';
+  // count within THIS segment
+  const local={};for(const ch of str)local[ch]=(local[ch]||0)+1;
+  for(let i=0;i<str.length;i++){
+    const ch=str[i];
+    const c=document.createElement('div');c.className='cell';c.textContent=ch;c.dataset.ch=ch;
+    if(opts.dead?.[i])c.classList.add('dead');
+    else if(opts.goodAll)c.classList.add('good');
+    else if(opts.splitSet?.has(i))c.classList.add('split');
+    else if(opts.goodSet?.has(i))c.classList.add('good');
+    const cnt=local[ch];
+    const b=document.createElement('span');b.className='count';b.textContent='×'+cnt;
+    const k=opts.k;if(k!==undefined){b.classList.add(cnt>=k?'ok':'hot')}
+    c.appendChild(b);
+    t.appendChild(c);
+  }
+  host.appendChild(t);
+  return t;
+}
+function splitPositions(str,splitCh){
+  // which indices are the split chars, which remain alive
+  const sp=new Set();for(let i=0;i<str.length;i++)if(str[i]===splitCh)sp.add(i);return sp;
+}
+
+/* ===== Section: problem viz (static) ===== */
+(()=>{
+  const host=document.getElementById('viz-track');
+  const s="ababbc",k=2;
+  const sp=splitPositions(s,'c');
+  const good=new Set();
+  for(let i=0;i<s.length;i++)if(!sp.has(i))good.add(i);
+  renderSeg(host,s,{k,splitSet:sp,goodSet:good});
+  anime({targets:'#viz-track .cell',scale:[.8,1],duration:400,easing:'easeOutQuad',delay:anime.stagger(45)});
+})();
+
+/* ===== Stepper factory ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1000;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);return{go}
+}
+
+/* ===== Section: algo walkthrough on "ababbc", k=2 =====
+   Pre-compute the recursion trace as a flat list of steps. */
+function freq(str){const c={};for(const ch of str)c[ch]=(c[ch]||0)+1;return c}
+function trace(s,k,depth,out,depthCap){
+  if(depth>4)return;
+  out.push({type:'enter',seg:s,depth,freq:freq(s)});
+  if(s.length<k){out.push({type:'tooShort',seg:s,depth});return 0}
+  const f=freq(s);let splitCh=null;
+  for(const c of Object.keys(f).sort())if(f[c]<k){splitCh=c;break}
+  if(splitCh===null){out.push({type:'legal',seg:s,depth,freq:f});return s.length}
+  out.push({type:'split',seg:s,depth,split:splitCh,freq:f});
+  const parts=s.split(splitCh);let best=0;
+  for(const p of parts){if(p.length)best=Math.max(best,trace(p,k,depth+1,out,depthCap))}
+  out.push({type:'return',seg:s,depth,ans:best});
+  return best;
+}
+const ALGO_S="ababbc",ALGO_K=2;
+const algoEvents=[];const ALGO_ANS=trace(ALGO_S,ALGO_K,0,algoEvents,4);
+
+/* build step rows: one table row per event */
+const algoSteps=algoEvents.map((e,n)=>{
+  let seg,stat,split='—',act,ans='',codeLine;
+  if(e.type==='enter'){seg=e.seg;stat=fmtFreq(e.freq,ALGO_K);act='进入段，统计频次';codeLine=4}
+  else if(e.type==='tooShort'){seg=e.seg;stat='len<k';act='段长<k，剪枝返回 0';ans='0';codeLine=3}
+  else if(e.type==='split'){seg=e.seg;stat=fmtFreq(e.freq,ALGO_K);split=`'${e.split}'`;act=`'${e.split}' 总频次<k → 切分递归`;codeLine=6}
+  else if(e.type==='legal'){seg=e.seg;stat=fmtFreq(e.freq,ALGO_K);act='全部字符 ≥ k，整段合法';ans=String(e.seg.length);codeLine=8}
+  else if(e.type==='return'){seg=e.seg;stat='—';act=`本层返回 max=${e.ans}`;ans=String(e.ans);codeLine=7}
+  return{n:n+1,seg,stat,split,act,ans:ans||'—',ev:e,codeLine};
+});
+function fmtFreq(f,k){return Object.entries(f).map(([c,n])=>`'${c}':${n}${n<k?'!':''}`).join(' ')}
+
+/* Render the current recursion state: show all segments at depth ≤ current,
+   highlight the active one, mark splits. We replay by collecting events up to idx. */
+const algoSegs=document.getElementById('algo-segs');
+const algoTb=document.getElementById('algo-tbody');
+makeStepper('#algo-player',algoSteps,(s,idx)=>{
+  // table
+  algoTb.innerHTML=algoSteps.map((r,i)=>`<tr class="${i===idx?'cur':''}">
+    <td>${r.n}</td><td>"${r.seg||'∅'}"</td><td>${r.stat}</td>
+    <td>${r.split==='—'?'—':`<span class="bad">${r.split}</span>`}</td>
+    <td>${r.act}</td><td>${r.ans==='—'?'—':`<span class="k">${r.ans}</span>`}</td></tr>`).join('');
+  // render the visible recursion segments: union of all 'enter'/'split'/'legal' segs up to idx,
+  // plus currently-relevant. Show the original string with progressively revealed splits/dead.
+  renderRecursion(idx);
+  document.getElementById('algo-desc').innerHTML=`<b>第 ${s.n} 步：</b>${descFor(s.ev,ALGO_K)}`;
+  renderCode(curLang, curLang==='python'?s.codeLine:0);
+});
+function descFor(e,k){
+  if(e.type==='enter')return `进入段 <code>"${e.seg}"</code>（深度 ${e.depth}），统计各字符频次：${fmtFreq(e.freq,k)}。`;
+  if(e.type==='tooShort')return `段长 ${e.seg.length} &lt; k=${k}，<b>剪枝</b>，返回 0。`;
+  if(e.type==='split')return `字符 <code>'${e.split}'</code> 总频次 ${e.freq[e.split]} &lt; ${k} —— 它是<b>分隔符</b>。按它切分 <code>"${e.seg}"</code>，对每段递归。`;
+  if(e.type==='legal')return `段 <code>"${e.seg}"</code> 中每个字符频次都 ≥ ${k}，<b>整段合法</b>，返回长度 ${e.seg.length}。`;
+  if(e.type==='return')return `本层（<code>"${e.seg}"</code>）的子段递归全部完成，取最大值 <b>${e.ans}</b> 返回。`;
+  return '';
+}
+function renderRecursion(idx){
+  algoSegs.innerHTML='';
+  // Determine which characters are "dead" (eliminated as splits) by this point.
+  const deadChars=new Set();
+  for(let i=0;i<=idx;i++){const e=algoSteps[i].ev;if(e.type==='split')deadChars.add(e.split)}
+  // The original string, marking splits as 'split' and dead-region growing.
+  // We render a few key snapshots: the full original with current dead-set, plus each live segment row.
+  // Row 1: original with dead chars struck.
+  const lab1=document.createElement('div');lab1.className='seglabel';lab1.textContent='原始串（红色=已剔除的分隔符）';
+  algoSegs.appendChild(lab1);
+  const sp=new Set();for(let i=0;i<ALGO_S.length;i++)if(deadChars.has(ALGO_S[i]))sp.add(i);
+  renderSeg(algoSegs,ALGO_S,{k:ALGO_K,splitSet:sp});
+  // Row 2+: each currently-live segment after removing dead chars, highlight if it's the active event's seg.
+  const live=ALGO_S.split('').filter(ch=>!deadChars.has(ch));
+  // group into maximal runs (segments)
+  const groups=[];let cur='';
+  for(let i=0;i<ALGO_S.length;i++){const ch=ALGO_S[i];if(deadChars.has(ch)){if(cur){groups.push(cur);cur=''}}else{cur+=ch}}
+  if(cur)groups.push(cur);
+  if(groups.length){
+    const lab2=document.createElement('div');lab2.className='seglabel';lab2.style.marginTop='8px';lab2.textContent='切分后的活段（绿色=已判定合法）';
+    algoSegs.appendChild(lab2);
+    const wrap=document.createElement('div');wrap.style.display='flex';wrap.style.flexDirection='column';wrap.style.gap='6px';wrap.style.alignItems='center';
+    const activeSeg=algoSteps[idx].ev.seg;
+    for(const g of groups){
+      const fg=freq(g);const allGood=Object.values(fg).every(n=>n>=ALGO_K);
+      const isActive=g===activeSeg;
+      const segLabel=document.createElement('div');segLabel.className='seglabel';segLabel.style.fontSize='11px';
+      segLabel.textContent=`"${g}"${isActive?'  ← 当前':''}`;
+      if(isActive)segLabel.style.color='var(--warn)';
+      wrap.appendChild(segLabel);
+      const t=renderSeg(wrap,g,{k:ALGO_K,goodAll:allGood});
+      if(isActive)t.querySelectorAll('.cell').forEach(c=>{if(!c.classList.contains('good'))c.classList.add('cur')});
+    }
+    algoSegs.appendChild(wrap);
+  }
+  anime({targets:'#algo-segs .cell',scale:[.85,1],duration:300,easing:'easeOutQuad',delay:anime.stagger(12)});
+}
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();document.querySelector('#algo-player [data-act=next]').click()}});
+
+/* ===== Section: interactive ===== */
+function solve(s,k){
+  const dead=new Array(s.length).fill(false);
+  function dfs(l,r){
+    if(r-l<k)return 0;
+    const cnt={};for(let i=l;i<r;i++)cnt[s[i]]=(cnt[s[i]]||0)+1;
+    for(const c in cnt){
+      if(cnt[c]<k){
+        for(let i=l;i<r;i++)if(s[i]===c)dead[i]=true;
+        let best=0,start=l;
+        for(let i=l;i<=r;i++){if(i===r||s[i]===c){if(i>start)best=Math.max(best,dfs(start,i));start=i+1}}
+        return best;
+      }
+    }
+    return r-l;
+  }
+  const ans=dfs(0,s.length);
+  // mark which alive indices are inside SOME optimal segment (greedy: keep longest alive run of length ans)
+  const alive=[];let bestStart=-1,bestLen=0,run=0,rs=-1;
+  for(let i=0;i<=s.length;i++){if(i<s.length&&!dead[i]){if(rs<0)rs=i;run++}else{if(run>bestLen){bestLen=run;bestStart=rs}run=0;rs=-1}}
+  return{ans,dead,bestStart,bestLen};
+}
+function onTry(){
+  const raw=document.getElementById('try-s').value.trim();
+  const k=parseInt(document.getElementById('try-k').value,10);
+  const err=document.getElementById('try-err');
+  if(!raw||!/^[a-z]+$/.test(raw)){err.style.display='block';err.textContent=raw?'仅允许小写字母 a-z':'请输入字符串';
+    document.getElementById('try-result').innerHTML='';document.getElementById('try-track').innerHTML='';return}
+  if(!(k>=1)){err.style.display='block';err.textContent='k 需为 ≥1 的整数';return}
+  err.style.display='none';
+  const{ans,dead,bestStart,bestLen}=solve(raw,k);
+  document.getElementById('try-result').innerHTML=`<div class="big-num" id="try-num">0</div>
+    <div style="color:var(--text-2);font-size:14px;margin-top:4px">最长合法子串长度${bestLen>0?`（最优段 <code>[${bestStart}, ${bestStart+bestLen-1}]</code>）`:''}</div>`;
+  anime({targets:'#try-num',innerHTML:[0,ans],round:1,duration:700,easing:'easeOutExpo',
+    update:a=>{document.getElementById('try-num').textContent=Math.round(a.animations[0].currentValue)}});
+  const host=document.getElementById('try-track');host.innerHTML='';
+  const t=document.createElement('div');t.className='track';
+  for(let i=0;i<raw.length;i++){
+    const ch=raw[i];const c=document.createElement('div');c.className='cell';c.textContent=ch;
+    const inBest=bestLen>0&&i>=bestStart&&i<bestStart+bestLen;
+    if(dead[i])c.classList.add('split');else if(inBest)c.classList.add('good');else c.classList.add('dead');
+    t.appendChild(c);
+  }
+  host.appendChild(t);
+  anime({targets:'#try-track .cell',scale:[0,1],duration:300,easing:'easeOutBack',delay:anime.stagger(20)});
+}
+onTry();
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== entrance ===== */
+anime({targets:'.head, .sec',opacity:[0,1],translateY:[16,0],duration:500,easing:'easeOutQuad',delay:anime.stagger(60)});
+</script>
+</body>
+</html>

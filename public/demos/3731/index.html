@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- ============================================================
+  LeetCode 3731 · 找出缺失的元素 · 解题演示 (v2 base · string-array)
+  Cobalt accent · standard density · left TOC · code follows theme
+  ============================================================ -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3731. 找出缺失的元素 — 解题演示</title>
+<style>
+/* ===== Tokens (see references/design-system.md) ===== */
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --shadow-lg:0 10px 30px -12px rgba(15,23,42,.18);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;
+  --text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 16px 40px -16px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;
+  font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+
+/* reading progress — CSS scroll-driven */
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;
+  background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* layout: TOC + main */
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;
+  grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+
+/* header */
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);
+  background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;
+  font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.easy{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}.chip.easy .dot{background:var(--ok)}
+
+/* section */
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:8px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+
+/* callout */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+
+/* stage */
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+
+/* viz blocks — stable DOM, class swap, CSS transition */
+.row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.row.tight{gap:4px}
+.blk{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:17px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s}
+.blk.on{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.blk.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.06)}
+.blk.miss{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);box-shadow:0 2px 10px rgba(37,99,235,.30)}
+.blk.sm{width:30px;height:30px;font-size:12px;border-radius:3px}
+.vizlabel{font-size:12px;color:var(--text-3);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;text-align:center}
+.arrow{display:flex;justify-content:center;color:var(--text-3);font-size:22px;margin:10px 0;line-height:1}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);
+  color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s,background .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}
+.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2);color:var(--accent-contrast)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);
+  color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{font-size:14px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:12px 14px;margin-top:14px;min-height:24px}
+.stepdesc b{color:var(--accent)}
+
+/* state table */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:18px}
+.tbl th,.tbl td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}
+.tbl td.no{color:var(--err);font-weight:700}
+.tbl .tag{color:var(--text-3);font-weight:700}
+
+/* code tabs + code */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;
+  border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer;font-family:var(--font-sans)}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-radius:0 var(--r-md) var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .in{font-family:var(--font-mono);font-size:13px;color:var(--text-2);font-weight:600}
+.card .out{color:var(--accent);font-weight:700;font-size:15px;font-family:var(--font-mono);margin-top:6px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:8px;line-height:1.55}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+
+/* interactive field */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:200px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;
+  background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.err{border-color:var(--err);box-shadow:0 0 0 3px var(--err-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s;font-family:var(--font-sans)}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{padding:5px 11px;font-size:12px;border-radius:var(--r-sm)}
+.samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.errmsg{color:var(--err);font-size:13px;font-family:var(--font-mono);margin-top:8px;min-height:18px}
+.result .big-num{font-size:36px;font-weight:800;color:var(--accent);font-family:var(--font-mono);line-height:1.2;word-break:break-all}
+.result .big-num.empty{color:var(--text-3);font-size:24px}
+.testviz{margin-top:16px;display:flex;align-items:center;justify-content:center;min-height:50px;overflow-x:auto}
+
+/* related list */
+.rellist{display:flex;flex-direction:column;gap:10px}
+.relitem{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);transition:border-color .2s,box-shadow .2s}
+.relitem:hover{border-color:var(--accent-line);box-shadow:var(--shadow)}
+.relitem .rn{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  padding:4px 8px;border-radius:var(--r-sm);flex-shrink:0}
+.relitem .rt{font-weight:700;font-size:14px}
+.relitem .rd{color:var(--text-2);font-size:13px;margin-top:2px;line-height:1.55}
+
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);
+  background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.blk{width:38px;height:38px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}
+  .sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- ===== Icon sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">算法演示</a>
+    <a href="#sec-test">交互测试</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-know">知识小结</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3731</span>
+      <h1>找出缺失的元素</h1>
+      <p class="en">Find Missing Elements</p>
+      <div class="chips">
+        <span class="chip easy"><i class="dot"></i>简单 · 难度分 1217</span>
+        <span class="chip"><i class="dot"></i>第 474 场周赛 Q1</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+        <span class="chip"><i class="dot"></i>#排序</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>用 <code>min</code>、<code>max</code> 锁定区间 <code>[lo, hi]</code>，把数组存入哈希集合，再升序扫描区间——不在集合里的就是缺失元素，结果天然有序。</div>
+      </div>
+    </header>
+
+    <!-- ===== VIZ ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以 <code>nums = [1, 4, 2, 5]</code> 为例。数组本应覆盖某个连续范围，但可能“缺页”。先看原始数组，再看补全后的完整范围。</p>
+      <div class="stage">
+        <div class="vizlabel">原始数组 nums</div>
+        <div class="row tight" id="viz-input"></div>
+        <div class="arrow">↓ 确定 lo = min = 1，hi = max = 5</div>
+        <div class="vizlabel">完整范围 [1, 5]</div>
+        <div class="row tight" id="viz-range"></div>
+        <div class="leg">
+          <span><i style="background:var(--surface-3);border:1px solid var(--border)"></i>数组元素</span>
+          <span><i style="background:var(--ok)"></i>区间内存在</span>
+          <span><i style="background:var(--accent)"></i>缺失（答案）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== INSIGHT ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察</h2></div>
+      <p class="sec-desc">三步拆解：锁定范围 → 集合判重 → 升序扫描。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg>
+        <div><b>关键发现：</b>题目保证最小值与最大值都在数组里，所以“应有范围”就是 <code>[min, hi]</code>。把数组存进哈希集合后，每个候选 <code>x</code> 的存在性判定是 <b>O(1)</b>。</div>
+      </div>
+      <div class="formula">result = [ x&nbsp;|&nbsp;lo ≤ x ≤ hi&nbsp;,&nbsp;x ∉ nums ]</div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div><b>为何天然有序：</b>从 <code>lo</code> 到 <code>hi</code> 升序遍历，遇到缺失就追加——收集顺序即升序，<b>无需再排序</b>。</div>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div><b>空间优化：</b>因为 <code>nums[i] ∈ [1, 100]</code>，可用大小 101 的布尔数组代替哈希集合，把额外空间降到 <b>O(1)</b>（与 n 无关的常数）。两种写法时间等价。</div>
+      </div>
+    </section>
+
+    <!-- ===== ALGO ===== -->
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示</h2></div>
+      <p class="sec-desc">点击 ▶ 或步进按钮：可视化块、状态表、代码行<b>三方同步</b>。状态靠类切换 + CSS 过渡，不再每步重弹。以 <code>nums = [1, 4, 2, 5]</code> 为例。</p>
+      <div class="stage">
+        <div class="row tight" id="algo-cells"></div>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i id="algo-fill"></i></div>
+          <span class="pinfo" id="algo-info">1 / 8</span>
+        </div>
+        <div class="speed" id="algo-speed">
+          <button data-spd="1600">0.5×</button><button class="on" data-spd="900">1×</button><button data-spd="450">2×</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>步骤</th><th>阶段</th><th>x</th><th>∈ 集合</th><th>result</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+        <div class="stepdesc" id="algo-desc"></div>
+
+        <!-- synced multi-language code -->
+        <div style="margin-top:22px">
+          <div class="tabs" id="code-tabs">
+            <button class="tab active" data-lang="python">Python</button>
+            <button class="tab" data-lang="java">Java</button>
+            <button class="tab" data-lang="cpp">C++</button>
+            <button class="tab" data-lang="go">Go</button>
+            <button class="tab" data-lang="typescript">TypeScript</button>
+          </div>
+          <div class="codewrap"><pre id="code-pre"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TEST ===== -->
+    <section class="sec" id="sec-test">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互测试</h2></div>
+      <p class="sec-desc">输入逗号分隔的正整数（长度 2–100，每个 ∈ [1, 100]，互不相同），立即查看缺失元素。</p>
+      <div class="stage">
+        <div class="field">
+          <label for="test-input">nums</label>
+          <div class="inrow">
+            <input class="input" id="test-input" value="1,4,2,5" placeholder="例如：1,4,2,5" aria-label="输入数组">
+            <button class="btn" id="test-run">计算</button>
+          </div>
+          <div class="samples">
+            <button class="btn ghost sm" data-sample="1,4,2,5">示例 1：[1,4,2,5]</button>
+            <button class="btn ghost sm" data-sample="7,8,6,9">示例 2：[7,8,6,9]</button>
+            <button class="btn ghost sm" data-sample="5,1">示例 3：[5,1]</button>
+            <button class="btn ghost sm" data-sample="1,100">极差：[1,100]</button>
+          </div>
+          <div class="errmsg" id="test-err"></div>
+        </div>
+        <div class="result">
+          <div class="vizlabel">缺失元素</div>
+          <div class="big-num" id="test-res"></div>
+        </div>
+        <div class="testviz" id="test-viz"></div>
+      </div>
+    </section>
+
+    <!-- ===== EDGE ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <p class="sec-desc">四类典型输入，验证算法的完备性。</p>
+      <div class="grid">
+        <div class="card">
+          <div class="in">nums = [7, 8, 6, 9]</div>
+          <div class="out">→ []</div>
+          <div class="why">区间 [6, 9] 元素齐全，<b>无缺失</b>，返回空列表。这是最常被忽略的返回值。</div>
+        </div>
+        <div class="card">
+          <div class="in">nums = [5, 1]</div>
+          <div class="out">→ [2, 3, 4]</div>
+          <div class="why">仅两端存在，<b>中间全部缺失</b>。扫描 [1, 5] 收集 2、3、4。</div>
+        </div>
+        <div class="card">
+          <div class="in">nums = [2, 3]</div>
+          <div class="out">→ []</div>
+          <div class="why">两个相邻元素，区间 [2, 3] <b>无空隙</b>，返回空列表。</div>
+        </div>
+        <div class="card">
+          <div class="in">nums = [1, 100]</div>
+          <div class="out">→ [2, 3, …, 99]</div>
+          <div class="why">极差最大：缺失 98 个元素。约束下结果最长，但仍远小于数据规模上限。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== KNOW ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识小结</h2></div>
+      <p class="sec-desc">从这题带走的核心技巧。</p>
+      <div class="grid">
+        <div class="card know">
+          <h4><svg><use href="#i-key"/></svg>哈希集合判重</h4>
+          <p>把数组塞进 <code>HashSet</code>，存在性查询 O(1)，是“找缺失/找重复”类题的万能起手式。</p>
+        </div>
+        <div class="card know">
+          <h4><svg><use href="#i-bulb"/></svg>值域有限 → 计数数组</h4>
+          <p>当取值范围有界（本题 [1,100]），用布尔数组代替集合，空间降到 O(1)，常数更小。</p>
+        </div>
+        <div class="card know">
+          <h4><svg><use href="#i-info"/></svg>遍历顺序即排序</h4>
+          <p>按值域升序扫描天然产出有序结果，省去显式排序；这是“有序输出”题的常用技巧。</p>
+        </div>
+        <div class="card know">
+          <h4><svg><use href="#i-link"/></svg>另一条路：排序 + 找间隙</h4>
+          <p>先升序排序，再检查相邻差是否为 1，差值大于 1 的间隙即为缺失段。时间 O(n log n)，思路等价。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RELATED ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <p class="sec-desc">“找缺失 / 找重复”问题家族，均借助<b>值域</b>与<b>集合或标记位</b>的对应关系。</p>
+      <div class="rellist">
+        <div class="relitem">
+          <span class="rn">448</span>
+          <div><div class="rt">找到所有数组中消失的数字</div><div class="rd">值域 [1, n] 内找全部缺失。进阶要求 O(1) 空间，用“原数组标记”（把对应下标取负）实现，是本题布尔数组思路的极致版。</div></div>
+        </div>
+        <div class="relitem">
+          <span class="rn">268</span>
+          <div><div class="rt">丢失的数字</div><div class="rd">值域 [0, n] 内找<b>单个</b>缺失。除集合法外，还可用等差求和或异或，体会“缺失一个”的特殊性。</div></div>
+        </div>
+        <div class="relitem">
+          <span class="rn">2965</span>
+          <div><div class="rt">找出缺失和重复的数字</div><div class="rd">n × n 矩阵中同时找“一个重复 + 一个缺失”。在缺失的基础上多了“计数 > 1”的判定，思路一脉相承。</div></div>
+        </div>
+        <div class="relitem">
+          <span class="rn">3471</span>
+          <div><div class="rt">找出最大的几近缺失整数</div><div class="rd">值域哈希的另一面：本题找<b>缺失</b>值，3471 找「仅被一个大小为 k 的窗口覆盖」的<b>唯一</b>值，同为值域 ≤ 50 的计数套路。</div></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">LeetCode 3731 · 找出缺失的元素 · v2 string-array 模板 · 生成于 2026-08-04</footer>
+  </main>
+</div>
+
+<!-- Prism (core + languages) -->
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);
+  toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})()
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')
+
+/* ===== Multi-language source ===== */
+const CODE={
+python:`class Solution:
+    def findMissingElements(self, nums: List[int]) -> List[int]:
+        lo, hi = min(nums), max(nums)
+        s = set(nums)
+        res = []
+        for x in range(lo, hi + 1):
+            if x not in s:
+                res.append(x)
+        return res`,
+java:`class Solution {
+    public List<Integer> findMissingElements(int[] nums) {
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        Set<Integer> s = new HashSet<>();
+        for (int v : nums) {
+            lo = Math.min(lo, v);
+            hi = Math.max(hi, v);
+            s.add(v);
+        }
+        List<Integer> res = new ArrayList<>();
+        for (int x = lo; x <= hi; x++) {
+            if (!s.contains(x)) res.add(x);
+        }
+        return res;
+    }
+}`,
+cpp:`class Solution {
+public:
+    vector<int> findMissingElements(vector<int>& nums) {
+        int lo = INT_MAX, hi = INT_MIN;
+        unordered_set<int> s;
+        for (int v : nums) {
+            lo = min(lo, v);
+            hi = max(hi, v);
+            s.insert(v);
+        }
+        vector<int> res;
+        for (int x = lo; x <= hi; x++) {
+            if (!s.count(x)) res.push_back(x);
+        }
+        return res;
+    }
+};`,
+go:`func findMissingElements(nums []int) []int {
+    lo, hi := nums[0], nums[0]
+    s := map[int]bool{}
+    for _, v := range nums {
+        if v < lo {
+            lo = v
+        }
+        if v > hi {
+            hi = v
+        }
+        s[v] = true
+    }
+    res := []int{}
+    for x := lo; x <= hi; x++ {
+        if !s[x] {
+            res = append(res, x)
+        }
+    }
+    return res
+}`,
+typescript:`function findMissingElements(nums: number[]): number[] {
+    let lo = Infinity, hi = -Infinity;
+    const s = new Set<number>();
+    for (const v of nums) {
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+        s.add(v);
+    }
+    const res: number[] = [];
+    for (let x = lo; x <= hi; x++) {
+        if (!s.has(x)) res.push(x);
+    }
+    return res;
+}`
+};
+let curLang='python';
+function renderCode(lang,hlLine){
+  curLang=lang;
+  const lines=CODE[lang].split('\n');
+  document.getElementById('code-pre').innerHTML=lines.map((l,i)=>{
+    const h=(hl(l||' ',lang)||'&nbsp;');
+    return `<div class="ln${i+1===hlLine?' hl':''}" data-line="${i+1}">${h}</div>`;
+  }).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang,(typeof step!=='undefined'&&step)?step.cl:0)});
+
+/* ===== Cell builders (numeric range viz) ===== */
+function makeCells(id, lo, hi, present){
+  const c=document.getElementById(id); c.innerHTML='';
+  for(let x=lo;x<=hi;x++){
+    const b=document.createElement('div');
+    const on=present.has(x);
+    b.className='blk'+(on?' on':'');
+    b.dataset.base='blk'+(on?' on':'');
+    b.textContent=x;
+    c.appendChild(b);
+  }
+}
+function makeChips(id, arr){
+  const c=document.getElementById(id); c.innerHTML='';
+  arr.forEach(v=>{const b=document.createElement('div');b.className='blk';b.textContent=v;c.appendChild(b)});
+}
+function paintCells(id, mark){
+  mark=mark||{};
+  const cs=[...document.getElementById(id).children];
+  cs.forEach(b=>{
+    let cls=b.dataset.base||'blk';
+    const i=+([...cs].indexOf(b));
+    if(mark.cur&&mark.cur.includes(i))cls+=' cur';
+    if(mark.miss&&mark.miss.includes(i))cls+=' miss';
+    b.className=cls;
+  });
+}
+
+/* ===== §1 static viz ===== */
+const EX1=[1,4,2,5], EX1_SET=new Set(EX1), EX1_LO=1, EX1_HI=5;
+makeChips('viz-input', EX1);
+makeCells('viz-range', EX1_LO, EX1_HI, EX1_SET);
+// mark the missing value (3 → index 2) as the answer
+paintCells('viz-range',{miss:[3-EX1_LO]});
+
+/* ===== §3 step data (nums = [1,4,2,5]) ===== */
+const PRESENT=new Set([1,2,4,5]), LO=1, HI=5;
+makeCells('algo-cells', LO, HI, PRESENT);
+const steps=[
+ {tag:'①',name:'找最值',x:'—',mem:'—',res:'[]',cur:[0,4],miss:[],cl:3,desc:'一次遍历得到 <b>lo = min = 1</b>、<b>hi = max = 5</b>，锁定扫描区间 [1, 5]。'},
+ {tag:'②',name:'建集合',x:'—',mem:'{1,2,4,5}',res:'[]',cur:[],miss:[],cl:4,desc:'把 nums 存入哈希集合 <b>s</b>，存在性查询 O(1)。区间内已有的值标为“存在”(绿)。'},
+ {tag:'③',name:'扫描',x:'1',mem:'是',res:'[]',cur:[0],miss:[],cl:7,desc:'<b>x = 1</b> ∈ s → 存在，跳过。'},
+ {tag:'④',name:'扫描',x:'2',mem:'是',res:'[]',cur:[1],miss:[],cl:7,desc:'<b>x = 2</b> ∈ s → 存在，跳过。'},
+ {tag:'⑤',name:'扫描',x:'3',mem:'否',res:'[3]',cur:[2],miss:[2],cl:8,desc:'<b>x = 3</b> ∉ s → 缺失！加入结果 res = [3]。'},
+ {tag:'⑥',name:'扫描',x:'4',mem:'是',res:'[3]',cur:[3],miss:[2],cl:7,desc:'<b>x = 4</b> ∈ s → 存在，跳过。'},
+ {tag:'⑦',name:'扫描',x:'5',mem:'是',res:'[3]',cur:[4],miss:[2],cl:7,desc:'<b>x = 5</b> ∈ s → 存在，跳过。'},
+ {tag:'⑧',name:'完成',x:'—',mem:'—',res:'[3]',cur:[],miss:[2],cl:9,desc:'扫描结束。缺失元素 = <b>[3]</b>，升序天然有序，直接返回。'},
+];
+
+/* ===== Stepper ===== */
+let idx=0,timer=null,speed=900,step=steps[0];
+const tbody=document.getElementById('algo-tbody');
+const descEl=document.getElementById('algo-desc');
+function renderStep(){
+  step=steps[idx];
+  paintCells('algo-cells',{cur:step.cur,miss:step.miss});
+  tbody.innerHTML=steps.map((s,i)=>`<tr class="${i===idx?'cur':''}">
+    <td class="tag">${s.tag}</td>
+    <td>${s.name}</td>
+    <td>${s.x}</td>
+    <td class="${s.mem==='否'?'no':s.mem==='是'?'k':''}">${s.mem}</td>
+    <td>${s.res}</td></tr>`).join('');
+  descEl.innerHTML=step.desc;
+  document.getElementById('algo-fill').style.width=((idx+1)/steps.length*100)+'%';
+  document.getElementById('algo-info').textContent=(idx+1)+' / '+steps.length;
+  renderCode(curLang,step.cl);
+}
+function clamp(i){return Math.max(0,Math.min(steps.length-1,i))}
+function go(i){idx=clamp(i);renderStep()}
+function stop(){if(timer){clearInterval(timer);timer=null}document.querySelector('#algo-player [data-act=play] svg').innerHTML='<use href="#i-play"></use>'}
+function play(){if(timer){stop();return}document.querySelector('#algo-player [data-act=play] svg').innerHTML='<use href="#i-pause"></use>';
+  timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+document.getElementById('algo-player').addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+  if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+document.getElementById('algo-speed').addEventListener('click',e=>{
+  const b=e.target.closest('[data-spd]');if(!b)return;
+  speed=+b.dataset.spd;document.querySelectorAll('#algo-speed button').forEach(x=>x.classList.toggle('on',x===b));
+  if(timer){stop();play()}});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'){go(idx+1)}else if(e.key==='ArrowLeft'){go(idx-1)}else if(e.key===' '){e.preventDefault();play()}});
+renderStep();
+
+/* ===== §4 interactive tester ===== */
+function compute(nums){
+  let lo=Infinity,hi=-Infinity;const s=new Set();
+  for(const v of nums){if(v<lo)lo=v;if(v>hi)hi=v;s.add(v);}
+  const res=[],cells=[];
+  for(let x=lo;x<=hi;x++){const miss=!s.has(x);cells.push({v:x,miss});if(miss)res.push(x);}
+  return {lo,hi,res,cells};
+}
+function runTest(){
+  const raw=document.getElementById('test-input').value.trim();
+  const errEl=document.getElementById('test-err');
+  const inp=document.getElementById('test-input');
+  const resEl=document.getElementById('test-res');
+  const vizEl=document.getElementById('test-viz');
+  errEl.textContent='';inp.classList.remove('err');resEl.textContent='';resEl.classList.remove('empty');vizEl.innerHTML='';
+  const parts=raw.split(/[\s,，]+/).filter(x=>x.length);
+  if(parts.length===0){errEl.textContent='请输入逗号分隔的正整数';inp.classList.add('err');return;}
+  const nums=[];
+  for(const p of parts){
+    if(!/^\d+$/.test(p)){errEl.textContent='存在非数字：'+p;inp.classList.add('err');return;}
+    nums.push(+p);
+  }
+  if(nums.length<2||nums.length>100){errEl.textContent='数组长度需在 2 到 100 之间（当前 '+nums.length+'）';inp.classList.add('err');return;}
+  const seen=new Set();
+  for(const v of nums){
+    if(v<1||v>100){errEl.textContent='每个元素需在 [1, 100] 内（'+v+' 越界）';inp.classList.add('err');return;}
+    if(seen.has(v)){errEl.textContent='元素必须互不相同（'+v+' 重复）';inp.classList.add('err');return;}
+    seen.add(v);
+  }
+  const {lo,hi,res,cells}=compute(nums);
+  resEl.textContent=res.length?('['+res.join(', ')+']'):'[]';
+  if(!res.length){resEl.classList.add('empty');resEl.textContent='[]  (区间 ['+lo+', '+hi+'] 无缺失)';}
+  // mini cell viz
+  const wrap=document.createElement('div');wrap.className='row tight';
+  cells.forEach(c=>{const b=document.createElement('div');b.className='blk sm'+(c.miss?' miss':(seen.has(c.v)?' on':''));b.textContent=c.v;wrap.appendChild(b);});
+  vizEl.appendChild(wrap);
+}
+document.getElementById('test-run').onclick=runTest;
+document.getElementById('test-input').addEventListener('keydown',e=>{if(e.key==='Enter')runTest()});
+document.querySelectorAll('.samples [data-sample]').forEach(b=>b.onclick=()=>{
+  document.getElementById('test-input').value=b.dataset.sample;runTest();
+});
+runTest(); // initial render for default input
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){
+  const id='#'+en.target.id;document.querySelectorAll('.toc a').forEach(l=>
+    l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+</script>
+</body>
+</html>

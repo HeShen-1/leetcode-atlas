@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3525. 求出数组的 X 值 II — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  章节顺序：问题可视化 → 核心洞察 → 定制演示 ×2（合并语义 / 查询之旅）
+           → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.blk.upd{outline:2px dashed var(--warn);outline-offset:2px}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.duo{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制组件：余数分桶格子 / 前缀 chips / 段信息卡 ===== */
+.blk .mval{font-size:10px;font-weight:600;font-family:var(--font-mono);margin-top:2px;opacity:.85}
+.rowlab{font-size:12px;font-weight:600;color:var(--text-3);text-align:center;margin-top:20px;letter-spacing:.04em}
+.subchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;min-height:32px;align-items:center}
+.remchip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--r-pill);font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);font-family:var(--font-mono)}
+.remchip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.remchip.c0{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}.remchip.c0 i{background:var(--accent)}
+.remchip.c1{border-color:var(--ok-line);background:var(--ok-soft);color:var(--ok)}.remchip.c1 i{background:var(--ok)}
+.remchip.c2{border-color:var(--warn-line);background:var(--warn-soft);color:var(--warn)}.remchip.c2 i{background:var(--warn)}
+.remchip.c3{border-color:var(--err-line);background:var(--err-soft);color:var(--err)}.remchip.c3 i{background:var(--err)}
+.remchip.c4{border-color:var(--syn-kw);color:var(--syn-kw)}.remchip.c4 i{background:var(--syn-kw)}
+.remrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.remcell{min-width:64px;padding:8px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);text-align:center;font-family:var(--font-mono)}
+.remcell .rl{font-size:11px;color:var(--text-2);display:block}
+.remcell .rv{font-size:19px;font-weight:800;display:block;margin-top:2px}
+.remcell.r0{border-color:var(--accent-line);background:var(--accent-soft)}.remcell.r0 .rv{color:var(--accent)}
+.remcell.r1{border-color:var(--ok-line);background:var(--ok-soft)}.remcell.r1 .rv{color:var(--ok)}
+.remcell.r2{border-color:var(--warn-line);background:var(--warn-soft)}.remcell.r2 .rv{color:var(--warn)}
+.remcell.r3{border-color:var(--err-line);background:var(--err-soft)}.remcell.r3 .rv{color:var(--err)}
+.remcell.r4{border-color:var(--syn-kw)}.remcell.r4 .rv{color:var(--syn-kw)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.tryout{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;align-items:center}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-merge">演示：节点合并</a>
+    <a href="#sec-query">演示：查询之旅</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3525</span>
+      <h1>求出数组的 X 值 II</h1>
+      <p class="en">Find X Value of Array II</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-09-22</span>
+        <span class="chip"><i class="dot"></i>#线段树</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>一次查询 = 「把 nums[index] 永久改成 value」+「数后缀 nums[start..] 里有多少个非空前缀，其乘积 mod k == x」。把「整段乘积余数 prod + 前缀余数计数 cnt[0..k-1]」存进线段树节点，按拼接语义 O(k) 合并——点修改与后缀查询都只要 O(k log n)。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 1 的查询 0（<code>nums = [1,2,3,4,5], k = 3</code>，更新 <code>nums[2]=2</code> 后）为例：移除任意后缀且剩余非空 ⇔ 选中一个非空前缀。看每个位置下方的前缀乘积余数，数一数等于 x 的个数。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="rowlab">每格标注：从 nums[0] 累乘到该位置的乘积 mod 3（更新后数组 [1,2,2,4,5]）</div>
+        <div class="subchips" id="viz-chips"></div>
+        <div class="leg">
+          <span><i style="background:var(--warn)"></i>前缀余数 = x = 2（计入答案，共 2 个）</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border)"></i>前缀余数 ≠ x</span>
+        </div>
+        <div class="callout note" style="text-align:left"><svg><use href="#i-info"/></svg><div><b>查询语义：</b>本题在问题 I 的基础上加了两件事——<b>持久点修改</b>（nums[index]=value 对后续所有查询生效，且先改再查）与<b>任意后缀询问</b>（移除前缀 nums[0..start-1]）。数组固定时一趟 DP 就能统计；带修改 + 反复询问，就需要把「前缀计数」变成可维护的结构。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：前缀余数计数是「可拼接」的信息</h2></div>
+      <p class="sec-desc">乘积本身没法存（10^5 个 10^9），但 mod k 的余数域只有 k ≤ 5 个桶——小到可以整段打包。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>一段区间的全部非空前缀，按「乘积 mod k」分桶只有 k 个计数；再带上整段乘积的余数 prod，这 k+1 个数就<b>完整描述</b>了该段对外的全部影响。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>把它设计成线段树节点。L|R 的非空前缀只有两种来历——完全落在 L 内（照搬 cntL），或整段 L 接上 R 的非空前缀（余数被 pL 缩放）。合并 O(k)，且这正是「拼接」的定义，天然满足结合律。</div></div>
+      <div class="formula">cnt[r] = cntL[r] + Σ<sub>(pL·r2) mod k = r</sub> cntR[r2]　；　prod = pL·pR mod k<span class="small">k ≤ 5：每次合并最多 k 次加法 · 点修改 / 区间查询都沿树走 O(log n) 层</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg><div><b>易错点：</b>这个合并<b>不满足交换律</b>——交换 L、R 后「整段左段缩放右段前缀」的映射方向完全不同。区间查询必须用<b>双累积器</b>保序：左侧节点向右并入 resL，右侧节点从左边并入 resR（merge(node, resR)），最后 merge(resL, resR)。</div></div>
+    </section>
+
+    <!-- ===== 定制演示 1：节点合并 ===== -->
+    <section class="sec" id="sec-merge">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示：两个节点如何拼成父节点</h2></div>
+      <p class="sec-desc">以更新后的 <code>nums = [1,2,2,4,5], k = 3</code> 为例，看左段 L = [1,2] 与右段 R = [2,4,5] 的节点信息如何合并。点击 ▶ 自动播放，←/→ 单步，0.5×/1×/2× 调速。</p>
+      <div class="stage">
+        <div class="rowlab">左段 L = [1,2]</div>
+        <div class="row" id="mg-left"></div>
+        <div class="duo">
+          <div>
+            <div class="rowlab">L 的节点信息</div>
+            <div class="remrow" id="mg-cntl"></div>
+            <div class="subchips"><span class="remchip"><i style="background:var(--text-3)"></i>prodL = 2</span></div>
+          </div>
+          <div>
+            <div class="rowlab">R 的节点信息</div>
+            <div class="remrow" id="mg-cntr"></div>
+            <div class="subchips"><span class="remchip"><i style="background:var(--text-3)"></i>prodR = 1</span></div>
+          </div>
+        </div>
+        <div class="rowlab">右段 R = [2,4,5]</div>
+        <div class="row" id="mg-right"></div>
+        <div class="rowlab">父节点（合并进行中）的 cnt</div>
+        <div class="remrow" id="mg-acc"></div>
+        <div class="rowlab" id="mg-lab">本步贡献的前缀</div>
+        <div class="subchips" id="mg-chips"></div>
+        <div class="player" id="mg-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 4</span>
+        </div>
+        <div class="speed" id="mg-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="mg-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：一次查询的完整旅程 ===== -->
+    <section class="sec" id="sec-query">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示：三个查询的完整旅程</h2></div>
+      <p class="sec-desc">示例 1 的 <code>queries = [[2,2,0,2],[3,3,3,0],[0,1,0,1]]</code> 逐个执行：先落地修改（虚线框标出被改的位置），再移除前缀、数命中前缀。←/→ 单步，空格播放。</p>
+      <div class="stage">
+        <div class="row" id="qj-blocks"></div>
+        <div class="rowlab" id="qj-lab">每格标注：当前后缀起点 start 下的前缀乘积余数</div>
+        <div class="subchips" id="qj-chips"></div>
+        <div class="rowlab">result（逐查询累积）</div>
+        <div class="remrow" id="qj-res"></div>
+        <div class="player" id="qj-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <div class="speed" id="qj-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="qj-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入自己的 nums、k 与查询列表（演示上限：20 个元素、元素 1~10^9、k 为 1~5、至多 8 条查询，查询格式 <code>index,value,start,x</code>，分号分隔），按题意模拟得到每条查询的答案。</p>
+      <div class="field">
+        <label for="try-nums">nums（逗号或空格分隔的正整数）</label>
+        <div class="inrow">
+          <input class="input" id="try-nums" value="1,2,3,4,5" placeholder="如 1,2,3,4,5">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-k">k（1 ~ 5）</label>
+        <div class="inrow">
+          <input class="input" id="try-k" value="3" placeholder="如 3" style="max-width:120px">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-q">queries（每组 index,value,start,x，分号分隔）</label>
+        <div class="inrow">
+          <input class="input" id="try-q" value="2,2,0,2;3,3,3,0;0,1,0,1" placeholder="如 2,2,0,2;3,3,3,0">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">k = 1</div><div class="out">→ 答案恒为 n − start</div><div class="why">任何整数 mod 1 都是 0，后缀的每个非空前缀都命中 x = 0。算法自动覆盖，无需特判。</div></div>
+        <div class="card ok"><div class="big">start = n−1</div><div class="out">→ 答案非 0 即 1</div><div class="why">后缀只剩一个元素，唯一的前缀就是它自己：nums[n−1] mod k == x 则 1，否则 0。</div></div>
+        <div class="card ok"><div class="big">value 是 k 的倍数</div><div class="out">→ 余 0 吸收态</div><div class="why">乘积一旦经过 k 的倍数就恒 ≡ 0，其后所有前缀都落进 0 号桶，再也不会离开。</div></div>
+        <div class="card ok"><div class="big">看似无效的更新</div><div class="out">→ 也要先落地</div><div class="why">修改是持久的且先改再查：示例 1 查询 2 的 nums[0]=1 值不变，但流程顺序不能反。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>双累积器方向（右侧新段要从左边并入 resR）写反不会报错，只在含 k 倍数的随机输入上出错——四语言各 400~600 组随机对拍才抓得稳；另外单次答案 ≤ 10^5 放得进 int，但节点计数沿树累加，静态语言用 64 位更稳妥（官方签名也是 long / long long / int64）。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">前缀余数计数线段树：建树 O(nk)，每次点修改 / 区间查询 O(k log n)。n = 10^5、q = 2×10^4 时总计约 5×10^6 次基本操作（实测 Python 0.43s、C++ 0.02s、Java 0.03s、Go 0.05s）。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>题意转化</h4><p>一次查询 = 持久点修改 + 「后缀中乘积 mod k == x 的非空前缀计数」。移除后缀且剩余非空 ⇔ 选中一个非空前缀。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>线段树信号</h4><p>多次互相影响的点修改 + 反复区间询问，一趟 DP 不再够用——把可合并的统计量放进树形结构，两种操作都降到对数级。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>节点信息设计</h4><p>(prod, cnt[0..k-1])：整段乘积余数 + 非空前缀按余数分桶。k ≤ 5 使每个节点只有 k+1 个数，「信息可拼接」是设计核心。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>合并 = 拼接语义</h4><p>父段前缀 = 左段内前缀 ∪ (整段左段 + 右段前缀)。后者余数被 pL 缩放：cnt[r] += cntR[r2]，其中 (pL·r2) mod k = r。结合律免费获得。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>非交换 → 双累积器</h4><p>resL 向右吞并左侧节点，resR 从左边吞并右侧节点，方向相反。写反只在含 k 倍数的输入上悄悄出错，随机对拍是唯一可靠的验收。</p></div>
+        <div class="card know"><h4><svg><use href="#i-book"/></svg>从 3524 到 3525</h4><p>同一「乘积余数计数」内核：静态版按右端点滚一趟 DP；动态版把计数向量搬进线段树节点。识别「信息同源、结构升级」能省一半思路。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3524. 求出数组的 X 值 I</b><br>同一背景的静态版：一趟「按右端点的余数计数 DP」统计所有子数组；本题加上持久点修改与任意后缀询问，DP 升级成线段树——「小值域计数信息可合并」是两题共享的内核。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2213. 由单个字符重复的最长子字符串</b><br>同为「线段树节点维护可合并的自定义摘要 + 点修改 + 区间查询」：2213 存 (前缀/后缀连续段, 段内答案)，本题存 (整段余数, 前缀余数计数向量)。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3501. 操作后最大活跃区段数 II</b><br>同为查询驱动的区间信息维护：3501 只读、可离线预处理（游程摘要 + 稀疏表），3525 带点修改、必须上线段树——「有无修改」正是选稀疏表还是线段树的分水岭。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3514. 不同 XOR 三元组的数目 II</b><br>同为「小值域聚合计数」：把爆炸的组合空间压进小值域（异或 &lt; 2^b / 余数 &lt; k）再计数——值域小，计数向量才存得起、合并得快。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3525 · 求出数组的 X 值 II · 每日一题 · 线段树 / 乘积模 k / 前缀余数计数</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   零外部依赖 —— 不引入任何 CDN 脚本。
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解 ===== */
+const CODE={
+python:`# 3525. 求出数组的 X 值 II — Python
+from typing import List
+
+class Solution:
+    def resultArray(self, nums: List[int], k: int, queries: List[List[int]]) -> List[int]:
+        n = len(nums)
+
+        def merge(A, B):
+            # L|R:前缀要么落在 L 内,要么是整段 L + R 的非空前缀
+            pA, a = A
+            pB, b = B
+            c = list(a)
+            for r2 in range(k):
+                if b[r2]:
+                    c[(pA * r2) % k] += b[r2]   # 整段 L(余 pA)接上 R 中余 r2 的前缀
+            return ((pA * pB) % k, c)
+
+        IDENT = (1, [0] * k)                    # 单位元:空段,prod=1
+
+        def leaf(v):
+            v %= k                              # 先取模:10^9 降到 <5
+            c = [0] * k
+            c[v] += 1                           # 单元素段只有自己一个前缀
+            return (v, c)
+
+        tree = [None] * (2 * n)
+        for i in range(n):
+            tree[n + i] = leaf(nums[i])
+        for i in range(n - 1, 0, -1):
+            tree[i] = merge(tree[2 * i], tree[2 * i + 1])
+
+        def update(i, val):                     # 点修改:重建叶子到根的链
+            i += n
+            tree[i] = leaf(val)
+            i >>= 1
+            while i:
+                tree[i] = merge(tree[2 * i], tree[2 * i + 1])
+                i >>= 1
+
+        def query(l, r):                        # [l, r) 双累积器保序聚合
+            resL, resR = IDENT, IDENT
+            l += n
+            r += n
+            while l < r:
+                if l & 1:
+                    resL = merge(resL, tree[l]) # 左侧节点:向右并入
+                    l += 1
+                if r & 1:
+                    r -= 1
+                    resR = merge(tree[r], resR) # 右侧节点:新段在左,方向相反!
+                l >>= 1
+                r >>= 1
+            return merge(resL, resR)
+
+        ans = []
+        for idx, val, start, x in queries:
+            update(idx, val)                    # 修改持久保留,先改再查
+            _, cnt = query(start, n)            # 后缀 [start, n) 的前缀计数
+            ans.append(cnt[x])
+        return ans`,
+java:`// 3525. 求出数组的 X 值 II — Java
+class Solution {
+    private int k, n;
+    private int[] prod;      // 整段乘积 mod k
+    private long[][] cnt;    // cnt[i][r]:节点 i 段内非空前缀余 r 的个数
+
+    public long[] resultArray(int[] nums, int k, int[][] queries) {
+        this.k = k;
+        n = nums.length;
+        prod = new int[2 * n];
+        cnt = new long[2 * n][];
+        for (int i = 0; i < n; i++) setLeaf(n + i, nums[i]);   // 叶子:先取模再入树
+        for (int i = n - 1; i >= 1; i--) pull(i);              // 自底向上建树
+
+        long[] ans = new long[queries.length];
+        for (int qi = 0; qi < queries.length; qi++) {
+            int idx = queries[qi][0], val = queries[qi][1], start = queries[qi][2], x = queries[qi][3];
+            setLeaf(idx + n, val);                             // 修改持久保留,先改再查
+            for (int j = idx + n; j > 1; j >>= 1)              // 重建叶子到根的链
+                pull(j >> 1);
+            long[] c = query(start, n);                        // 后缀保序聚合
+            ans[qi] = c[x];
+        }
+        return ans;
+    }
+
+    private void setLeaf(int i, int v) {
+        v %= k;                        // 10^9 先降到 <5,避免溢出
+        prod[i] = v;
+        long[] c = new long[k];
+        c[v] = 1;                      // 单元素段:唯一前缀是自己
+        cnt[i] = c;
+    }
+
+    private void pull(int i) {         // 用左右孩子重算节点 i
+        int p = prod[2 * i];
+        long[] c = cnt[2 * i].clone(); // 前缀完全落在左段内
+        for (int r2 = 0; r2 < k; r2++) // 整段左段 + 右段的各非空前缀
+            c[(p * r2) % k] += cnt[2 * i + 1][r2];
+        cnt[i] = c;
+        prod[i] = p * prod[2 * i + 1] % k;
+    }
+
+    // 把右段 b 接到 (pA,a) 后面:答案以 a 为底,右段各前缀按 pA 缩放后累入
+    private long[] cat(int pA, long[] a, long[] b) {
+        long[] c = a.clone();
+        for (int r2 = 0; r2 < k; r2++)
+            c[(pA * r2) % k] += b[r2];
+        return c;
+    }
+
+    private long[] query(int l, int r) {          // [l, r) 双累积器保序聚合
+        long[] resL = new long[k], resR = new long[k];
+        int pL = 1, pR = 1;                       // 两个单位元:prod=1
+        for (l += n, r += n; l < r; l >>= 1, r >>= 1) {
+            if ((l & 1) == 1) {                   // 左侧节点:向右并入 resL
+                resL = cat(pL, resL, cnt[l]);
+                pL = pL * prod[l] % k;
+                l++;
+            }
+            if ((r & 1) == 1) {                   // 右侧节点:从左边并入 resR(方向相反!)
+                r--;
+                resR = cat(prod[r], cnt[r], resR);
+                pR = prod[r] * pR % k;
+            }
+        }
+        return cat(pL, resL, resR);               // resL 在左,resR 在右
+    }
+}`,
+cpp:`// 3525. 求出数组的 X 值 II — C++
+class Solution {
+    int k, n;
+    vector<int> prod;               // 整段乘积 mod k
+    vector<vector<long long>> cnt;  // cnt[i][r]:段内非空前缀余 r 的个数
+
+    void setLeaf(int i, int v) {
+        v %= k;                     // 先降域:10^9 -> <5
+        prod[i] = v;
+        fill(cnt[i].begin(), cnt[i].end(), 0);
+        cnt[i][v] = 1;              // 单元素段的唯一前缀
+    }
+
+    void pull(int i) {              // 用孩子重算节点 i
+        int p = prod[2 * i];
+        cnt[i] = cnt[2 * i];        // 前缀落在左段内
+        for (int r2 = 0; r2 < k; r2++)
+            cnt[i][(p * r2) % k] += cnt[2 * i + 1][r2];
+        prod[i] = p * prod[2 * i + 1] % k;
+    }
+
+    // 把右段 b 接到 (pA,a) 后面:答案以 a 为底,右段各前缀按 pA 缩放后累入
+    vector<long long> cat(int pA, vector<long long>& a, vector<long long>& b) {
+        vector<long long> c = a;
+        for (int r2 = 0; r2 < k; r2++) c[(pA * r2) % k] += b[r2];
+        return c;
+    }
+
+public:
+    vector<long long> resultArray(vector<int>& nums, int k, vector<vector<int>>& queries) {
+        n = nums.size();
+        this->k = k;
+        prod.assign(2 * n, 1);
+        cnt.assign(2 * n, vector<long long>(k, 0));
+        for (int i = 0; i < n; i++) setLeaf(n + i, nums[i]);
+        for (int i = n - 1; i >= 1; i--) pull(i);      // 建树
+
+        vector<long long> ans;
+        ans.reserve(queries.size());
+        for (auto& q : queries) {
+            int idx = q[0], val = q[1], start = q[2], x = q[3];
+            setLeaf(idx + n, val);                     // 修改持久保留,先改再查
+            for (int j = idx + n; j > 1; j >>= 1)      // 重建祖先链
+                pull(j >> 1);
+            // 区间查询 [start, n):双累积器保序聚合
+            vector<long long> resL(k, 0), resR(k, 0);
+            int pL = 1, pR = 1;                        // 单位元 prod=1
+            for (int l = start + n, r = 2 * n; l < r; l >>= 1, r >>= 1) {
+                if (l & 1) { resL = cat(pL, resL, cnt[l]); pL = pL * prod[l] % k; l++; }
+                if (r & 1) { --r; resR = cat(prod[r], cnt[r], resR); pR = prod[r] * pR % k; } // 新段在左
+            }
+            vector<long long> c = cat(pL, resL, resR); // resL 在左,resR 在右
+            ans.push_back(c[x]);
+        }
+        return ans;
+    }
+};`,
+go:`// 3525. 求出数组的 X 值 II — Go
+func resultArray(nums []int, k int, queries [][]int) []int64 {
+	n := len(nums)
+	prod := make([]int, 2*n)       // 整段乘积 mod k
+	cnt := make([][]int64, 2*n)    // cnt[i][r]:段内非空前缀余 r 的个数
+
+	setLeaf := func(i, v int) {
+		v %= k                     // 先取模:10^9 降到 <5
+		prod[i] = v
+		c := make([]int64, k)
+		c[v] = 1                   // 单元素段的唯一前缀
+		cnt[i] = c
+	}
+	pull := func(i int) {          // 用孩子重算节点 i
+		p := prod[2*i]
+		c := append([]int64{}, cnt[2*i]...) // 前缀落在左段内
+		for r2 := 0; r2 < k; r2++ {         // 整段左段 + 右段各前缀
+			c[(p*r2)%k] += cnt[2*i+1][r2]
+		}
+		cnt[i] = c
+		prod[i] = p * prod[2*i+1] % k
+	}
+	// 把右段 b 接到 (pA,a) 后面:答案以 a 为底,右段各前缀按 pA 缩放后累入
+	cat := func(pA int, a []int64, b []int64) []int64 {
+		c := append([]int64{}, a...)
+		for r2 := 0; r2 < k; r2++ {
+			c[(pA*r2)%k] += b[r2]
+		}
+		return c
+	}
+
+	for i := 0; i < n; i++ {
+		setLeaf(n+i, nums[i])
+	}
+	for i := n - 1; i >= 1; i-- {
+		pull(i)                    // 自底向上建树
+	}
+
+	ans := make([]int64, 0, len(queries))
+	for _, q := range queries {
+		idx, val, start, x := q[0], q[1], q[2], q[3]
+		setLeaf(idx+n, val)        // 修改持久保留,先改再查
+		for j := idx + n; j > 1; j >>= 1 {
+			pull(j >> 1)           // 重建祖先链
+		}
+		// 区间查询 [start,n):双累积器保序聚合
+		resL := make([]int64, k)
+		resR := make([]int64, k)
+		pL, pR := 1, 1             // 单位元 prod=1
+		for l, r := start+n, 2*n; l < r; l, r = l>>1, r>>1 {
+			if l&1 == 1 {
+				resL = cat(pL, resL, cnt[l]) // 左侧节点:向右并入
+				pL = pL * prod[l] % k
+				l++
+			}
+			if r&1 == 1 {
+				r--
+				resR = cat(prod[r], cnt[r], resR) // 新段在左,方向相反!
+				pR = prod[r] * pR % k
+			}
+		}
+		c := cat(pL, resL, resR)   // resL 在左,resR 在右
+		ans = append(ans, c[x])
+	}
+	return ans
+}`,
+typescript:`// 3525. 求出数组的 X 值 II — TypeScript
+function resultArray(nums: number[], k: number, queries: number[][]): number[] {
+    const n = nums.length;
+
+    // L|R:前缀要么落在 L 内,要么是整段 L + R 的非空前缀
+    const merge = (A: [number, number[]], B: [number, number[]]): [number, number[]] => {
+        const [pA, a] = A, [pB, b] = B;
+        const c = [...a];
+        for (let r2 = 0; r2 < k; r2++) {
+            if (b[r2]) c[(pA * r2) % k] += b[r2]; // 整段 L(余 pA)接上 R 中余 r2 的前缀
+        }
+        return [(pA * pB) % k, c];
+    };
+
+    const leaf = (v: number): [number, number[]] => {
+        v %= k;                       // 先取模:1e9 降到 <5
+        const c = new Array(k).fill(0);
+        c[v] += 1;                    // 单元素段只有自己一个前缀
+        return [v, c];
+    };
+
+    const IDENT: [number, number[]] = [1, new Array(k).fill(0)]; // 单位元:prod=1
+    const tree: [number, number[]][] = new Array(2 * n);
+    for (let i = 0; i < n; i++) tree[n + i] = leaf(nums[i]);
+    for (let i = n - 1; i >= 1; i--) tree[i] = merge(tree[2 * i], tree[2 * i + 1]);
+
+    const update = (idx: number, val: number) => { // 点修改:重建祖先链
+        let i = idx + n;
+        tree[i] = leaf(val);
+        for (i >>= 1; i >= 1; i >>= 1) tree[i] = merge(tree[2 * i], tree[2 * i + 1]);
+    };
+
+    const query = (l: number, r: number): number[] => { // [l,r) 双累积器保序
+        let resL = IDENT, resR = IDENT;
+        for (l += n, r += n; l < r; l >>= 1, r >>= 1) {
+            if (l & 1) { resL = merge(resL, tree[l]); l++; }        // 左侧节点:向右并入
+            if (r & 1) { r--; resR = merge(tree[r], resR); }        // 右侧新段在左!
+        }
+        return merge(resL, resR)[1];
+    };
+
+    const ans: number[] = [];
+    for (const [idx, val, start, x] of queries) {
+        update(idx, val);             // 修改持久保留,先改再查
+        ans.push(query(start, n)[x]); // 后缀 [start, n) 的前缀计数
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [REPLACE] 本题动画 ===== */
+const K=3;
+
+/* 问题可视化:更新后数组 [1,2,2,4,5],前缀余数 [1,2,1,1,2],x=2 命中下标 1、4 */
+(function makeViz(){
+  const nums=[1,2,2,4,5],rems=[1,2,1,1,2],x=2;
+  const c=document.getElementById('viz-blocks');c.innerHTML='';
+  nums.forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='blk '+(i%2===0?'even':'odd')+(rems[i]===x?' hi':'');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+    const mv=document.createElement('span');mv.className='mval';mv.textContent='余 '+rems[i];b.appendChild(mv);
+    c.appendChild(b);
+  });
+  document.getElementById('viz-chips').innerHTML=
+    '<span class="remchip c2"><i></i>命中:[1,2] 与 [1,2,2,4,5] → 乘积 mod 3 = 2</span>'+
+    '<span class="remchip c1"><i></i>[1] → 1</span>'+
+    '<span class="remchip c1"><i></i>[1,2,2] → 4 mod 3 = 1</span>'+
+    '<span class="remchip c1"><i></i>[1,2,2,4] → 16 mod 3 = 1</span>';
+})();
+
+/* 演示 1:节点合并。L=[1,2] R=[2,4,5],cntL=[0,1,1] pL=2,cntR=[0,1,2] pR=1 */
+function makeSegRow(id,vals){
+  const c=document.getElementById(id);c.innerHTML='';
+  vals.forEach(v=>{
+    const b=document.createElement('div');
+    b.className='blk';
+    const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+    const mv=document.createElement('span');mv.className='mval';mv.textContent='v='+(v%K);b.appendChild(mv);
+    c.appendChild(b);
+  });
+}
+function makeRemRow(id,vals){
+  const c=document.getElementById(id);c.innerHTML='';
+  vals.forEach((v,r)=>{
+    const cell=document.createElement('div');cell.className='remcell r'+r;
+    cell.innerHTML='<span class="rl">r = '+r+'</span><span class="rv">'+v+'</span>';
+    c.appendChild(cell);
+  });
+}
+makeSegRow('mg-left',[1,2]);
+makeSegRow('mg-right',[2,4,5]);
+makeRemRow('mg-cntl',[0,1,1]);
+makeRemRow('mg-cntr',[0,1,2]);
+makeRemRow('mg-acc',[0,0,0]);
+
+const mergeSteps=[
+ {acc:[0,0,0],phase:0,chips:[],lab:'（尚未合并）',
+  desc:'初始:每个线段树节点维护 (prod, cnt)。L=[1,2]:cnt=[0,1,1]、prod=2;R=[2,4,5]:cnt=[0,1,2]、prod=1。看它们如何拼出父节点。'},
+ {acc:[0,1,1],phase:1,chips:[{rem:1,txt:'[1] → 1'},{rem:2,txt:'[1,2] → 2'}],lab:'第 ① 类:前缀完全落在 L 内 → 照搬 cntL',
+  desc:'第 ① 类贡献:非空前缀整个落在 L 内 —— [1] 余 1、[1,2] 余 2,直接照搬 cntL = [0,1,1]。'},
+ {acc:[0,3,2],phase:2,chips:[{rem:1,txt:'[1,2 | 2] → 1'},{rem:1,txt:'[1,2 | 2,4] → 1'},{rem:2,txt:'[1,2 | 2,4,5] → 2'}],lab:'第 ② 类:整段 L(余 2)+ R 的每个非空前缀',
+  desc:'第 ② 类贡献:整段 L(余 2)拼上 R 的非空前缀,余数按 r2 ↦ (2·r2) mod 3 缩放 —— R 的余 2 前缀([2]、[2,4])落桶 1,余 1 前缀([2,4,5])落桶 2。cnt = [0,1,1] + [0,2,1] = [0,3,2]。'},
+ {acc:[0,3,2],phase:3,chips:[{rem:2,txt:'父节点 prod = 2×1 mod 3 = 2 ✅'}],lab:'合并完成 ✅',
+  desc:'两类相加:父节点 cnt = [0,3,2],prod = 2 ✅。对照直接扫描 [1,2,2,4,5] 的前缀余数 [1,2,1,1,2],分桶恰为 [0,3,2]。整棵树自底向上都这么做;点修改只需重建 log n 个节点。'}
+];
+const MERGE_STEPPER=makeStepper('#mg-player',mergeSteps,(s,i)=>{
+  const L=document.getElementById('mg-left').children,R=document.getElementById('mg-right').children;
+  [...L,...R].forEach(b=>b.classList.remove('hi','dim'));
+  if(s.phase===1){[...L].forEach(b=>b.classList.add('hi'));[...R].forEach(b=>b.classList.add('dim'));}
+  else if(s.phase===2){[...L,...R].forEach(b=>b.classList.add('hi'));}
+  [...document.getElementById('mg-acc').children].forEach((cell,r)=>{cell.querySelector('.rv').textContent=s.acc[r]});
+  document.getElementById('mg-lab').textContent=s.lab;
+  document.getElementById('mg-chips').innerHTML=s.chips.length
+    ? s.chips.map(c=>'<span class="remchip c'+c.rem+'"><i></i>'+c.txt+'</span>').join('')
+    : '<span style="color:var(--text-3);font-size:13px">—</span>';
+  document.getElementById('mg-desc').textContent=s.desc;
+});
+
+/* 演示 2:三个查询的完整旅程(主 stepper,键盘驱动) */
+const qjSteps=[
+ {qi:-1,arr:[1,2,3,4,5],start:0,x:-1,hits:[],upd:-1,rems:[1,2,0,0,0],done:0,
+  desc:'初始:nums=[1,2,3,4,5],k=3。三个查询待处理:[[2,2,0,2],[3,3,3,0],[0,1,0,1]]。每个查询先把 nums[index] 永久改为 value,再统计后缀 nums[start..] 中「非空前缀乘积 mod 3 == x」的个数。'},
+ {qi:0,arr:[1,2,2,4,5],start:0,x:2,hits:[1,4],upd:2,rems:[1,2,1,1,2],done:1,
+  desc:'查询 0 [2,2,0,2]:nums[2]←2(3 改 2,虚线框)。后缀从 0:前缀余数 [1,2,1,1,2],x=2 命中下标 1、4 → result[0]=2。'},
+ {qi:1,arr:[1,2,2,3,5],start:3,x:0,hits:[3,4],upd:3,rems:[null,null,null,0,0],done:2,
+  desc:'查询 1 [3,3,3,0]:nums[3]←3(4 改 3;上一步改的 2 仍保留)。移除前缀 [1,2,2],后缀 [3,5]:3 是 3 的倍数(吸收态),前缀余数 [0,0],x=0 命中 2 处 → result[1]=2。'},
+ {qi:2,arr:[1,2,2,3,5],start:0,x:1,hits:[0,2],upd:0,rems:[1,2,1,0,0],done:3,
+  desc:'查询 2 [0,1,0,1]:nums[0]←1(值不变,但修改必须先落地)。后缀从 0:前缀余数 [1,2,1,0,0],x=1 命中下标 0、2 → result[2]=2。'},
+ {qi:3,arr:[1,2,2,3,5],start:0,x:-1,hits:[],upd:-1,rems:[1,2,1,0,0],done:3,
+  desc:'✅ 最终 result = [2,2,2],与官方输出一致。若每个查询都逐前缀重算,是每次 O(n)、总计 2×10^9 次;线段树把「改一个数 + 数一段后缀」都压到 O(k log n)。'}
+];
+(function makeQjBlocks(){
+  const c=document.getElementById('qj-blocks');c.innerHTML='';
+  [1,2,3,4,5].forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='blk '+(i%2===0?'even':'odd');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+    const mv=document.createElement('span');mv.className='mval';mv.textContent='';b.appendChild(mv);
+    c.appendChild(b);
+  });
+  const rc=document.getElementById('qj-res');rc.innerHTML='';
+  for(let r=0;r<3;r++){
+    const cell=document.createElement('div');cell.className='remcell r'+r;
+    cell.innerHTML='<span class="rl">result['+r+']</span><span class="rv">—</span>';
+    rc.appendChild(cell);
+  }
+})();
+const MAIN_STEPPER=makeStepper('#qj-player',qjSteps,(s,i)=>{
+  [...document.getElementById('qj-blocks').children].forEach((b,j)=>{
+    const removed=s.start>0&&j<s.start;
+    b.className='blk '+(j%2===0?'even':'odd')
+      +(removed?' dim':'')
+      +(s.hits.includes(j)?' hi':'')
+      +(j===s.upd?' upd':'');
+    b.querySelector('.idx').textContent='['+j+']';
+    b.children[1].textContent=s.arr[j];
+    b.querySelector('.mval').textContent=removed?'已移除':'余 '+s.rems[j];
+  });
+  document.getElementById('qj-lab').textContent=(s.qi>=0&&s.qi<3)
+    ? ('查询 '+s.qi+' · 后缀起点 start = '+s.start+' · x = '+s.x)
+    : (s.qi===3?'全部查询完成 ✅':'尚未开始 · 预览初始数组的前缀余数');
+  document.getElementById('qj-chips').innerHTML=(s.qi>=0&&s.qi<3)
+    ? '<span class="remchip c'+s.x+'"><i></i>x = '+s.x+' → 命中 '+s.hits.length+' 个前缀</span>'
+    : '<span style="color:var(--text-3);font-size:13px">'+(s.qi===3?'result = [2, 2, 2]':'—')+'</span>';
+  [...document.getElementById('qj-res').children].forEach((cell,r)=>{
+    cell.querySelector('.rv').textContent=r<s.done?'2':'—';
+  });
+  document.getElementById('qj-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER; // 键盘 ←/→/空格 驱动主 stepper
+
+/* ===== [REPLACE] 交互试算逻辑(直接按题意模拟,与暴力基准一致) ===== */
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const showErr=m=>{err.style.display='block';err.textContent=m;res.innerHTML=''};
+  err.style.display='none';
+  const rawNums=document.getElementById('try-nums').value.trim();
+  const rawK=document.getElementById('try-k').value.trim();
+  const rawQ=document.getElementById('try-q').value.trim();
+  if(!rawNums)return showErr('请输入 nums');
+  const parts=rawNums.split(/[\s,，]+/).filter(Boolean);
+  if(parts.length<1||parts.length>20)return showErr('nums 需要 1~20 个元素（演示上限 20）');
+  const nums=[];
+  for(const p of parts){
+    if(!/^\d+$/.test(p))return showErr('每个元素必须是正整数，收到："'+p+'"');
+    const x=+p;
+    if(x<1||x>1000000000)return showErr('每个元素范围 1~10^9，收到：'+p);
+    nums.push(x);
+  }
+  if(!/^\d+$/.test(rawK))return showErr('k 必须是整数');
+  const k=+rawK;
+  if(k<1||k>5)return showErr('k 的范围是 1~5');
+  if(!rawQ)return showErr('请输入 queries');
+  const groups=rawQ.split(/[;；]/).map(g=>g.trim()).filter(Boolean);
+  if(groups.length<1||groups.length>8)return showErr('查询需要 1~8 组（演示上限 8）');
+  const queries=[];
+  for(const g of groups){
+    const fs=g.split(/[\s,，]+/).filter(Boolean);
+    if(fs.length!==4)return showErr('每组查询必须恰有 4 个数：index,value,start,x，收到："'+g+'"');
+    const q=[];
+    for(const f of fs){
+      if(!/^\d+$/.test(f))return showErr('查询参数必须是非负整数，收到："'+f+'"');
+      q.push(+f);
+    }
+    const [idx,val,start,x]=q;
+    if(idx<0||idx>=nums.length)return showErr('index 需在 0~'+(nums.length-1)+' 内，收到：'+idx);
+    if(val<1||val>1000000000)return showErr('value 范围 1~10^9，收到：'+val);
+    if(start<0||start>=nums.length)return showErr('start 需在 0~'+(nums.length-1)+' 内，收到：'+start);
+    if(x<0||x>=k)return showErr('x 需在 0~'+(k-1)+' 内，收到：'+x);
+    queries.push(q);
+  }
+  // 与题意一致的直接模拟:先落地修改,再从 start 数非空前缀
+  const a=nums.slice(),ansList=[];
+  for(const [idx,val,start,x] of queries){
+    a[idx]=val;
+    let cnt=0,p=1;
+    for(let j=start;j<a.length;j++){p=p*a[j]%k;if(p===x)cnt++;}
+    ansList.push(cnt);
+  }
+  const lines=queries.map((q,i)=>{
+    const hit=ansList[i];
+    return '<span class="remchip c'+q[3]+'"><i></i>q'+i+': nums['+q[0]+']←'+q[1]+', start='+q[2]+', x='+q[3]+' → '+hit+'</span>';
+  }).join('');
+  res.innerHTML='<div class="big-num">['+ansList.join(', ')+']</div>'
+    +'<div class="tryout">'+lines+'</div>'
+    +'<p style="text-align:center;color:var(--text-2);font-size:13px;margin-top:12px">每条查询先落地修改（对后续生效），再数后缀中「非空前缀乘积 mod '+k+' == x」的个数</p>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

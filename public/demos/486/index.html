@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>486. 预测赢家 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:16px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* viz blocks */
+.row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.blk{width:60px;height:60px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:18px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s}
+.blk.p1{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.blk.p2{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.blk.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.06)}
+.blk.sel{background:var(--surface);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.blk.gone{opacity:.25;background:var(--surface-3);color:var(--text-3);text-decoration:line-through}
+.blk .tag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;font-family:var(--font-sans);white-space:nowrap;padding:1px 6px;border-radius:var(--r-pill)}
+.blk.p1 .tag{background:var(--accent);color:var(--accent-contrast)}
+.blk.p2 .tag{background:var(--ok);color:#fff}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:12px;min-height:22px}
+/* DP table */
+.dp-wrap{overflow-x:auto;display:flex;justify-content:center;padding:4px 0}
+.dp-table{border-collapse:separate;border-spacing:4px;font-family:var(--font-mono);font-size:14px}
+.dp-table th{background:var(--surface-2);color:var(--text-3);font-size:11px;font-weight:600;text-transform:uppercase;min-width:54px;height:40px;border-radius:var(--r-xs);text-align:center;padding:0 6px}
+.dp-table th.idx{color:var(--accent)}
+.dp-table .dp-cell{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xs);min-width:54px;height:40px;text-align:center;transition:background .28s,color .28s,box-shadow .28s,transform .28s,border-color .28s;color:var(--text-2)}
+.dp-table .dp-base{background:var(--surface-2);color:var(--text-3)}
+.dp-table .dp-current{background:var(--warn);color:#fff;font-weight:700;transform:scale(1.08);box-shadow:0 2px 10px rgba(180,83,9,.35);border-color:var(--warn)}
+.dp-table .dp-dep{background:var(--accent-soft);color:var(--accent);border:1px dashed var(--accent)}
+.dp-table .dp-done{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.dp-table .dp-empty{background:transparent;border:1px dashed var(--border);color:var(--text-3);font-style:italic}
+.dp-table .dp-na{background:transparent;border:none;color:var(--text-3);opacity:.35}
+.calc{font-family:var(--font-mono);font-size:14px;text-align:center;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);margin:14px auto 0;max-width:90%;color:var(--text);line-height:1.8;overflow-x:auto}
+.calc .v{color:var(--accent)}.calc .n{color:var(--ok);font-weight:700}.calc .o{color:var(--syn-type)}.calc .r{color:var(--warn);font-weight:700}
+/* state table */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:8px}
+.tbl th,.tbl td{padding:7px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.err .out{color:var(--err)}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive field */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1}
+.result .big-num.win{color:var(--ok)}
+.result .big-num.lose{color:var(--err)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">DP 填表演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 486</span>
+      <h1>预测赢家</h1>
+      <p class="en">Predict the Winner</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-08-03</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+        <span class="chip"><i class="dot"></i>#博弈</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#递归</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>把「双方分数」转化为「当前先手比对手多拿的最大分数差」<code>f(i,j)</code>，递推 <code>f(i,j)=max(nums[i]−f(i+1,j), nums[j]−f(i,j−1))</code>。玩家 1 获胜当且仅当 <code>f(0,n−1) ≥ 0</code>。</div></div>
+    </header>
+
+    <!-- ===== VIZ: optimal play on [1,5,233,7] ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">双方轮流从数组<b>两端</b>取一个数。蓝色 = 玩家 1，绿色 = 玩家 2。以示例 2 <code>[1,5,233,7]</code> 为例，演示最优博弈过程：玩家 1 故意先取小值 1，把 <code>233</code> 留给自己下一轮。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>玩家 1 取走</span><span><i style="background:var(--ok)"></i>玩家 2 取走</span><span><i style="background:var(--warn)"></i>当前出手</span><span><i style="background:var(--surface-3);opacity:.4"></i>已取走</span></div>
+        <div class="player" id="viz-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <p class="stepdesc" id="viz-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== INSIGHT ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：分数差 + 极小化极大</h2></div>
+      <p class="sec-desc">直接维护两个玩家的分数很麻烦。关键转化：只关心<b>当前先手能比对手多拿多少</b>，于是双方最优博弈自然写成 minimax 递推。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键发现：</b>定义 <code>f(i,j)</code> 为子数组 <code>nums[i..j]</code> 上「当前先手」能比对手<b>多拿的最大分数</b>。先手有两种取法 —— 取左端 <code>nums[i]</code> 或右端 <code>nums[j]</code>，取完后<b>对手</b>在剩余区间上成为新的先手，会拿到 <code>f(…)</code> 的优势，于是本方净优势为「本回合得分 − 对手在剩余区间的优势」。</div></div>
+      <div class="formula">f(i, j) = max( nums[i] − f(i+1, j), &nbsp; nums[j] − f(i, j−1) )
+        <span class="small">边界 f(i, i) = nums[i]（只剩一个，先手直接取走）</span>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>为什么是「减号」？</b> 每递归一层就<b>交换攻守</b>：<code>f(i+1,j)</code> 站在对手视角，是对手能多拿的分；从本方视角看就是「<b>负</b>」优势。取 max 模拟本方挑最有利的一端，取 − 模拟对手也做最优决策 —— 这正是极小化极大（minimax）。</div></div>
+      <div class="callout key"><svg><use href="#i-key"/></svg><div><b>判定：</b>玩家 1（先手）获胜 <code>⇔ f(0, n−1) ≥ 0</code>。题目规定平局也算玩家 1 赢，所以用 <code>≥ 0</code> 而非 <code>&gt; 0</code>。</div></div>
+    </section>
+
+    <!-- ===== ALGO: DP table fill ===== -->
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>DP 填表逐帧演示</h2></div>
+      <p class="sec-desc">以 <code>nums = [1, 5, 233, 7]</code> 为例。DP 表 <code>dp[i][j]</code> 只在 <code>i ≤ j</code> 时有定义（上三角）。按<b>子区间长度</b>从短到长填：每填一格高亮它依赖的两格（蓝色虚框）。表格、公式、代码行三方同步。</p>
+      <div class="stage">
+        <div class="dp-wrap"><div id="dp-table"></div></div>
+        <div class="calc" id="dp-calc">准备填表…</div>
+        <div class="player" id="dp-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="dp-speed">
+          <button data-spd="1600">0.5×</button><button class="on" data-spd="1000">1×</button><button data-spd="500">2×</button>
+        </div>
+        <table class="tbl" style="margin-top:18px">
+          <thead><tr><th>步</th><th>区间</th><th>取左端</th><th>取右端</th><th>dp[i][j]</th></tr></thead>
+          <tbody id="dp-tbody"></tbody>
+        </table>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div><b>读表方向：</b>沿对角线（长度 1）出发，逐条对角线向右上推进（长度 2、3、…、n）。计算 <code>dp[i][j]</code> 只用到<b>正下方</b> <code>dp[i+1][j]</code> 和<b>正左方</b> <code>dp[i][j−1]</code>，因此可把二维压缩成一维滚动数组。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== INTERACTIVE ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互式试算</h2></div>
+      <p class="sec-desc">输入一组非负整数（逗号分隔，长度 1–12），实时计算 <code>f(0,n−1)</code> 与胜负。<code>n ≤ 20</code> 时即便暴力枚举也 AC，但下方统一用 O(n²) 区间 DP。</p>
+      <div class="field">
+        <label for="try-input">整数数组（逗号分隔）</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1,5,233,7" placeholder="如 1,5,233,7">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== EDGE ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[5]</div><div class="out">→ true</div><div class="why">n=1：玩家 1 直接取走唯一元素，必然获胜（元素 ≥ 0）。</div></div>
+        <div class="card ok"><div class="big">[1, 5]</div><div class="out">→ true</div><div class="why">先手取较大的 5，对手拿 1。f(0,1)=max(1−5,5−1)=4 ≥ 0。</div></div>
+        <div class="card err"><div class="big">[1, 5, 2]</div><div class="out">→ false</div><div class="why">无论取 1 还是 2，对手都能拿到 5。f(0,2)=max(1−3,2−4)=−2 &lt; 0。</div></div>
+        <div class="card ok"><div class="big">[1, 5, 233, 7]</div><div class="out">→ true</div><div class="why">先手取 1，对手取 5 或 7 都挡不住玩家 1 拿 233。f=222。</div></div>
+        <div class="card ok"><div class="big">[0, 0, 0]</div><div class="out">→ true</div><div class="why">全 0：任意取法得分都为 0，f(0,n−1)=0，平局算玩家 1 赢。</div></div>
+        <div class="card ok"><div class="big">[2, 4, 6, 8]</div><div class="out">→ true</div><div class="why">长度为偶数时先手恒不亏（可控制只取奇/偶位置），这里 f=2 ≥ 0。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== CODE ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">时间 O(n²)，空间 O(n²)（可压缩到 O(n)）。内置高亮器自动高亮，代码面板跟随主题；DP 演示推进时同步高亮 Python 当前执行行。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== KNOW ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>极小化极大（minimax）</h4><p>双方轮流、目标相反的博弈模型：本方取 max，递归一层后对手取 max，用「减号」翻转视角模拟对手也最优。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>分数差转化</h4><p>把「两人分数」合并为「先手 − 后手的分数差」，状态维度减半，递推天然对称、无需区分先/后手。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>区间 DP</h4><p>状态是子区间 [i,j]，按长度递增填表。每格只依赖更短的子区间（下方 + 左方），是区间 DP 的标准模板。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>滚动数组优化</h4><p>dp[i][j] 只依赖第 i+1 行，逆序枚举 j 即可把二维压成一维，空间 O(n²)→O(n)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>记忆化递归</h4><p>同样的 f(i,j) 可用递归 + 备忘录实现，逻辑与迭代 DP 完全等价，写法更贴近状态方程本身。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>边界与平局</h4><p>n=1 必胜；全 0 等价平局；判定条件用 ≥ 0 而非 &gt; 0，因为题目规定平局也算玩家 1 赢。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== RELATED ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>姊妹题：877. 石子游戏（Stone Game）</b><br>同一套「两端取数博弈」模型，但 <code>n</code> 为偶数且石子总数为奇数，存在「先手必胜」的数学结论（恒返回 <code>true</code>）。先掌握 486 的区间 DP，再看 877 的数学证明（奇偶位置求和）会非常自然。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>同系列：1140. 石子游戏 II</b><br>每回合可取前 $1 \sim 2M$ 堆（$M$ 随取数动态更新），状态多一维 $M$，二维记忆化 DP。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>同系列：1406. 石子游戏 III</b><br>每回合固定取前 1–3 堆，分数可正可负，一维后缀 minimax DP。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>同系列：1510. 石子游戏 IV</b><br>「拿平方数」版本，布尔胜负（不计分），一维 DP：dp[i] = ∃ k²≤i 使 dp[i−k²]=false，O(n√n)。同属 minimax 家族，但状态是布尔胜负而非分数差。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>同系列：1563. 石子游戏 V</b><br>切两半、丢大留小：Bob 行为由规则完全确定（无决策自由），Alice 独占切分 ⇒ 不需要 minimax / 减号翻转攻守，直接区间 DP 三分支（L&lt;R 保左、L&gt;R 保右、L=R 任选 max），O(n³)。与 minimax 家族互为镜像范式。</div></div>
+      
+    </section>
+
+    <footer class="foot">LeetCode 486 · 预测赢家 · 每日一题 2026-08-03 · 区间 DP / minimax</footer>
+  </main>
+</div>
+
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Code ===== */
+const CODE={
+python:`# 486. 预测赢家
+# dp[i][j] = 子区间 [i,j] 上先手比后手多的最大分数
+class Solution:
+    def predictTheWinner(self, nums: List[int]) -> bool:
+        n = len(nums)
+        dp = [[0] * n for _ in range(n)]
+        for i in range(n):
+            dp[i][i] = nums[i]                 # 长度 1：先手直接取走
+        for length in range(2, n + 1):         # 按子区间长度递增
+            for i in range(n - length + 1):
+                j = i + length - 1
+                # 取左端后对手在 [i+1,j] 先手；取右端后对手在 [i,j-1] 先手
+                dp[i][j] = max(nums[i] - dp[i + 1][j],
+                               nums[j] - dp[i][j - 1])
+        return dp[0][n - 1] >= 0               # 平局也算玩家1赢`,
+java:`// 486. 预测赢家
+class Solution {
+    public boolean predictTheWinner(int[] nums) {
+        int n = nums.length;
+        int[][] dp = new int[n][n];
+        for (int i = 0; i < n; i++) dp[i][i] = nums[i];
+        for (int length = 2; length <= n; length++) {       // 子区间长度
+            for (int i = 0; i + length <= n; i++) {
+                int j = i + length - 1;
+                dp[i][j] = Math.max(nums[i] - dp[i + 1][j],
+                                    nums[j] - dp[i][j - 1]);
+            }
+        }
+        return dp[0][n - 1] >= 0;
+    }
+}`,
+cpp:`// 486. 预测赢家
+class Solution {
+public:
+    bool predictTheWinner(vector<int>& nums) {
+        int n = nums.size();
+        vector<vector<int>> dp(n, vector<int>(n, 0));
+        for (int i = 0; i < n; i++) dp[i][i] = nums[i];
+        for (int length = 2; length <= n; length++) {        // 子区间长度
+            for (int i = 0; i + length <= n; i++) {
+                int j = i + length - 1;
+                dp[i][j] = max(nums[i] - dp[i + 1][j],
+                               nums[j] - dp[i][j - 1]);
+            }
+        }
+        return dp[0][n - 1] >= 0;
+    }
+};`,
+go:`// 486. 预测赢家
+func predictTheWinner(nums []int) bool {
+    n := len(nums)
+    dp := make([][]int, n)
+    for i := range dp {
+        dp[i] = make([]int, n)
+        dp[i][i] = nums[i]
+    }
+    for length := 2; length <= n; length++ { // 子区间长度
+        for i := 0; i+length <= n; i++ {
+            j := i + length - 1
+            dp[i][j] = max(nums[i]-dp[i+1][j], nums[j]-dp[i][j-1])
+        }
+    }
+    return dp[0][n-1] >= 0
+}
+
+func max(a, b int) int { if a > b { return a }; return b }`,
+typescript:`// 486. 预测赢家
+function predictTheWinner(nums: number[]): boolean {
+    const n = nums.length;
+    const dp: number[][] = Array.from({length:n},()=>new Array(n).fill(0));
+    for (let i = 0; i < n; i++) dp[i][i] = nums[i];
+    for (let length = 2; length <= n; length++) {       // 子区间长度
+        for (let i = 0; i + length <= n; i++) {
+            const j = i + length - 1;
+            dp[i][j] = Math.max(nums[i] - dp[i + 1][j],
+                                nums[j] - dp[i][j - 1]);
+        }
+    }
+    return dp[0][n - 1] >= 0;
+}`
+};
+let curLang='python',curHl=0;
+function renderCode(lang,hlLine){
+  curLang=lang;curHl=hlLine||0;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n').map((l,i)=>
+    `<div class="ln${i+1===hlLine?' hl':''}">${(hl(l||' ',lang)||'&nbsp;')}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang,0)});
+renderCode('python',0);
+
+/* ===== Block helpers ===== */
+function makeBlocks(id,values){
+  const c=document.getElementById(id);c.innerHTML='';
+  values.forEach(v=>{const b=document.createElement('div');b.className='blk';b.dataset.v=v;b.textContent=v;c.appendChild(b)});
+}
+function paintBlocks(id,mark={}){
+  let n=0;const cs=[...document.getElementById(id).children];
+  cs.forEach(b=>{
+    let cls='blk';
+    if(mark.gone?.includes(n))cls+=' gone';
+    else if(mark.p1?.includes(n))cls+=' p1';
+    else if(mark.p2?.includes(n))cls+=' p2';
+    if(mark.cur?.includes(n))cls+=' cur';
+    if(mark.sel?.includes(n))cls+=' sel';
+    // attach player tag
+    const old=b.querySelector('.tag');if(old)old.remove();
+    b.className=cls;n++;
+  });
+  // re-attach tags by index after class set
+  if(mark.p1||mark.p2){
+    const order=[];
+    // determine order of picks via separate arrays already in mark
+  }
+}
+function tagPick(id,indices,label,cls){
+  const cs=[...document.getElementById(id).children];
+  indices.forEach(i=>{const b=cs[i];if(!b)return;let t=b.querySelector('.tag');if(!t){t=document.createElement('span');t.className='tag';b.appendChild(t)}t.textContent=label;t.className='tag '+cls;});
+}
+
+/* ===== Stepper factory ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1000;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);return{go,play}
+}
+
+/* ===== Section: problem viz (optimal play on [1,5,233,7]) ===== */
+const VIZ=[1,5,233,7];
+makeBlocks('viz-blocks',VIZ);
+const vizSteps=[
+ {desc:'初始数组 [1, 5, 233, 7]，玩家 1 先手。每轮只能从两端取一个数。',gone:[],p1:[],p2:[],cur:[0,3]},
+ {desc:'玩家 1 取左端 1（看似吃亏，实则把 233 留给自己）。剩 [5, 233, 7]。',gone:[],p1:[0],p2:[],cur:[1,3],pick:'p1',pickIdx:[0],label:'P1:1'},
+ {desc:'玩家 2 取右端 7（取 5 也一样）。剩 [5, 233]。',gone:[0],p1:[0],p2:[3],cur:[1,2],pick:'p2',pickIdx:[3],label:'P2:7'},
+ {desc:'玩家 1 取 233（全场最大）。剩 [5]。',gone:[0,3],p1:[0,2],p2:[3],cur:[1],pick:'p1',pickIdx:[2],label:'P1:233'},
+ {desc:'玩家 2 取走最后的 5。玩家 1 合计 1+233=234，玩家 2 合计 7+5=12。玩家 1 获胜 ✅',gone:[0,2,3],p1:[0,2],p2:[1,3],cur:[],pick:'p2',pickIdx:[1],label:'P2:5'},
+];
+makeStepper('#viz-player',vizSteps,(s)=>{
+  paintBlocks('viz-blocks',{gone:s.gone,p1:s.p1,p2:s.p2,cur:s.cur});
+  document.getElementById('viz-desc').textContent=s.desc;
+  // rebuild tags cleanly
+  const cs=[...document.querySelectorAll('#viz-blocks .blk')];
+  cs.forEach(b=>{const t=b.querySelector('.tag');if(t)t.remove()});
+  (s.p1||[]).forEach(i=>{const t=document.createElement('span');t.className='tag';t.textContent='P1';cs[i]?.appendChild(t);cs[i]?.classList.add('p1')});
+  (s.p2||[]).forEach(i=>{const t=document.createElement('span');t.className='tag';t.textContent='P2';cs[i]?.appendChild(t);cs[i]?.classList.add('p2')});
+});
+
+/* ===== Section: DP table fill ===== */
+const NUMS=[1,5,233,7];const N=NUMS.length;
+const dp0=Array.from({length:N},()=>Array(N).fill(null));
+for(let i=0;i<N;i++)dp0[i][i]=NUMS[i];
+
+// build steps mirroring the algorithm
+const dpSteps=[];
+{
+  const dp=Array.from({length:N},()=>Array(N).fill(null));
+  for(let i=0;i<N;i++)dp[i][i]=NUMS[i];
+  const computed=new Set();for(let i=0;i<N;i++)computed.add(i+','+i);
+  const snap=()=>dp.map(r=>r.map(x=>x===null?null:x));
+  dpSteps.push({label:'初始',desc:'初始化 base case：dp[i][i] = nums[i]（长度 1，先手直接取走）',
+    current:null,deps:[],computed:new Set(computed),dp:snap(),
+    left:null,right:null,result:null,
+    calc:'<span class="o">对角线</span> = <span class="v">[1, 5, 233, 7]</span>',codeLine:7});
+  for(let len=2;len<=N;len++){
+    for(let i=0;i+len<=N;i++){
+      const j=i+len-1;
+      const left=NUMS[i]-dp[i+1][j];
+      const right=NUMS[j]-dp[i][j-1];
+      dp[i][j]=Math.max(left,right);
+      const deps=[[i+1,j],[i,j-1]];
+      computed.add(i+','+j);
+      dpSteps.push({label:`dp[${i}][${j}]`,desc:`计算 dp[${i}][${j}]（区间 [${i}, ${j}] = [${NUMS.slice(i,j+1).join(', ')}]）`,
+        current:[i,j],deps,computed:new Set(computed),dp:snap(),
+        left,right,result:dp[i][j],
+        calc:`<span class="v">dp[${i}][${j}]</span> = max( nums[${i}] − dp[${i+1}][${j}], nums[${j}] − dp[${i}][${j-1}] ) = max( <span class="o">${NUMS[i]} − ${dp[i+1][j]}</span>, <span class="o">${NUMS[j]} − ${dp[i][j-1]}</span> ) = max( ${left}, ${right} ) = <span class="r">${dp[i][j]}</span>`,
+        codeLine:12});
+    }
+  }
+  dpSteps.push({label:'结果',desc:`✅ 答案 = dp[0][${N-1}] = ${dp[0][N-1]} ≥ 0 → 玩家 1 获胜，返回 true`,
+    current:[0,N-1],deps:[],computed:new Set(computed),dp:snap(),
+    left:null,right:null,result:dp[0][N-1],
+    calc:`<span class="v">dp[0][${N-1}]</span> = <span class="r">${dp[0][N-1]}</span> ≥ 0 &nbsp;→&nbsp; <span class="n">true</span>`,codeLine:14});
+}
+
+function renderDPTable(s){
+  const rows=N,cols=N;
+  const pset=new Set((s.deps||[]).map(d=>d.join(',')));
+  let h='<table class="dp-table"><tr><th></th>';
+  for(let c=0;c<cols;c++)h+=`<th class="idx">j=${c}</th>`;
+  h+='</tr>';
+  for(let r=0;r<rows;r++){
+    h+=`<tr><th class="idx">i=${r}</th>`;
+    for(let c=0;c<cols;c++){
+      if(r>c){h+='<td class="dp-na">·</td>';continue}
+      let cls='dp-cell';const k=r+','+c;
+      const isCur=s.current&&s.current[0]===r&&s.current[1]===c;
+      const isDep=pset.has(k);
+      const isBase=r===c;
+      const isDone=s.computed.has(k)&&!isCur;
+      if(isDep)cls+=' dp-dep';
+      else if(isCur)cls+=' dp-current';
+      else if(isDone)cls+=' dp-done';
+      else if(isBase)cls+=' dp-base';
+      const v=s.dp[r][c];
+      const empty=v===null||v===undefined;
+      h+=`<td class="${cls}">${empty?'·':v}</td>`;
+    }
+    h+='</tr>';
+  }
+  document.getElementById('dp-table').innerHTML=h+'</table>';
+}
+
+makeStepper('#dp-player',dpSteps,(s,idx)=>{
+  renderDPTable(s);
+  document.getElementById('dp-calc').innerHTML=s.calc;
+  // state table
+  document.getElementById('dp-tbody').innerHTML=dpSteps.map((r,i)=>{
+    const cur=r.current;
+    const rng=cur?`[${cur[0]},${cur[1]}]`:'—';
+    const L=r.left===null||r.left===undefined?'—':r.left;
+    const R=r.right===null||r.right===undefined?'—':r.right;
+    const res=r.result===null||r.result===undefined?'—':r.result;
+    return `<tr class="${i===idx?'cur':''}"><td>${r.label}</td><td>${rng}</td><td>${L}</td><td>${R}</td><td class="k">${res}</td></tr>`;
+  }).join('');
+  renderCode(curLang, s.codeLine||0);
+});
+
+/* ===== Interactive tester ===== */
+function solve(nums){
+  const n=nums.length;
+  const dp=Array.from({length:n},()=>Array(n).fill(0));
+  for(let i=0;i<n;i++)dp[i][i]=nums[i];
+  for(let len=2;len<=n;len++)for(let i=0;i+len<=n;i++){
+    const j=i+len-1;dp[i][j]=Math.max(nums[i]-dp[i+1][j],nums[j]-dp[i][j-1]);
+  }
+  return {diff:dp[0][n-1],win:dp[0][n-1]>=0};
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err');
+  const res=document.getElementById('try-result');
+  if(!raw){err.style.display='block';err.textContent='请输入整数数组';res.innerHTML='';return}
+  const parts=raw.split(/[,\s]+/).filter(x=>x.length);
+  const nums=[];
+  for(const p of parts){const x=Number(p);if(!Number.isFinite(x)){err.style.display='block';err.textContent=`"${p}" 不是合法数字`;res.innerHTML='';return}if(x<0){err.style.display='block';err.textContent='题目约束 nums[i] ≥ 0，请输入非负整数';res.innerHTML='';return}nums.push(x)}
+  if(nums.length<1){err.style.display='block';err.textContent='至少需要 1 个数字';res.innerHTML='';return}
+  if(nums.length>12){err.style.display='block';err.textContent='演示上限 12 个数字';res.innerHTML='';return}
+  err.style.display='none';
+  const {diff,win}=solve(nums);
+  res.innerHTML=`<div class="big-num ${win?'win':'lose'}">${win?'true':'false'}</div>
+    <div style="color:var(--text-2);font-size:14px;margin-top:6px">f(0, n−1) = <b style="color:var(--accent)">${diff}</b> &nbsp;·&nbsp; 数组长度 n = ${nums.length} &nbsp;·&nbsp; ${win?'玩家 1 获胜或平局':'玩家 1 必败'}</div>`;
+}
+onTry();
+
+/* ===== keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'){document.querySelector('#dp-player [data-act=next]').click()}
+  else if(e.key==='ArrowLeft'){document.querySelector('#dp-player [data-act=prev]').click()}
+  else if(e.key===' '){e.preventDefault();document.querySelector('#dp-player [data-act=play]').click()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== entrance ===== */
+anime({targets:'.head, .sec',opacity:[0,1],translateY:[16,0],duration:500,easing:'easeOutQuad',delay:anime.stagger(60)});
+</script>
+</body>
+</html>

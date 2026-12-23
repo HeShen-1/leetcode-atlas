@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3619. 总价值可以被 K 整除的岛屿数目 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  [KEEP]    保持原样：设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画
+  [REPLACE] 每题定制：标题、chips、核心结论 callout、各章节内容、帧数据、CODE 五语言代码
+  章节顺序固定：问题可视化 → 核心洞察 → 1~2 个定制演示章节（逐帧算法/证明/规则）
+               → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目(可省略) → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== [本题定制] 矩阵格子 / 状态面板 / 对照表 ===== */
+.demo-flex{display:flex;gap:32px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mat{display:grid;gap:6px;justify-content:center}
+.gcell{width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:19px;border-radius:var(--r-xs);border:1px solid var(--border);background:var(--surface);
+  color:var(--text);transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,border-color .28s,opacity .28s}
+.gcell.sm{width:44px;height:44px;font-size:15px}
+.gcell.water{background:var(--surface-3);color:var(--text-3)}
+.gcell.land{background:var(--accent-soft);border-color:var(--accent-line);color:var(--text)}
+.gcell.visited{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.gcell.frontier{background:var(--accent-2);border-color:var(--accent-2);color:var(--accent-contrast);box-shadow:0 0 0 3px var(--accent-soft)}
+.gcell.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.gcell.bad{background:var(--surface-3);border-color:var(--border-strong);color:var(--text-3);opacity:.8}
+.gcell.scan{outline:3px dashed var(--warn);outline-offset:2px}
+.statusbar{display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--text-2);min-width:180px}
+.statusbar .item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px;text-align:center}
+.statusbar .item b{display:block;font-family:var(--font-mono);font-size:22px;font-weight:800;color:var(--text);margin-top:2px}
+.statusbar .item.v-ok b{color:var(--ok)}.statusbar .item.v-bad b{color:var(--err)}
+.isle-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.isle-chips span{font-family:var(--font-mono);font-size:12px;padding:3px 10px;border-radius:var(--r-pill);border:1px solid var(--border);color:var(--text-2)}
+.isle-chips span.yes{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}
+table.cmp{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+table.cmp th,table.cmp td{padding:9px 12px;border:1px solid var(--border);text-align:left}
+table.cmp th{background:var(--surface-2);font-size:12.5px}
+table.cmp code{font-size:.92em}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <!-- TOC 条目与下方章节一一对应 -->
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">洪泛逐帧演示</a>
+    <a href="#sec-rule">三题语义对照</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <!-- 头部：题号徽章 / 标题 / 英文题名 / 难度与标签 chips / 核心结论 -->
+    <header class="head">
+      <span class="num">LeetCode · 3619</span>
+      <h1>总价值可以被 K 整除的岛屿数目</h1>
+      <p class="en">Count Islands With Total Value Divisible by K</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-10-26</span>
+        <span class="chip"><i class="dot"></i>#深度优先搜索</span>
+        <span class="chip"><i class="dot"></i>#广度优先搜索</span>
+        <span class="chip"><i class="dot"></i>#并查集</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>岛屿 = 正数的四连通块（<b>0 是水</b>），一遍洪泛对每块求和，块尾判 <code>sum % k == 0</code>。整体 O(mn)，难点全在细节：0/1 语义、块和 64 位、迭代防爆栈。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化：示例 1 的矩阵结构 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">示例 1 的 5×5 矩阵：<code>0</code> 是水（灰），正数是陆地格。看两点——块与块之间只靠四方向相连（对角不算），以及每块各自的「总价值」。</p>
+      <div class="stage">
+        <div class="mat" id="viz-mat"></div>
+        <div class="leg"><span><i style="background:var(--accent-soft);border:1px solid var(--accent-line)"></i>陆地（正数）</span><span><i style="background:var(--surface-3)"></i>水（0）</span></div>
+        <div class="isle-chips" id="viz-chips"></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：整除条件不改遍历，只加一次求和</h2></div>
+      <p class="sec-desc">「数岛屿」是 Flood Fill 的标准场景；本题只是在洪泛时顺手多算一个加法。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>整除性是<b>块的属性</b>，不是格子的属性——判定不必发生在块内，整块累加完后模一次 k 即可。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>行优先扫描，遇「正数且未访问」开块，BFS/DFS 洪泛整块累加；队列空时 <code>total % k == 0</code> 则计数。每个格子至多入队一次，O(mn) 收工。</div></div>
+      <div class="formula">答案 = #{ 连通块 C ： (Σ<sub>v∈C</sub> v) mod k = 0 }<span class="small">块和最大 10⁵ × 10⁶ = 10¹¹ —— 超出 32 位整数，Java 用 long、C++ 用 long long（或每步增量取模压回 int 范围）</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg><div><b>另一个陷阱：</b>m·n ≤ 10⁵，蛇形整块的递归深度可达 10⁵——Python 默认递归上限 1000 必炸，Java 默认栈也别赌。<b>用显式栈 / 队列的迭代写法</b>。</div></div>
+    </section>
+
+    <!-- ===== 定制演示 1：洪泛逐帧（主播放器） ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>BFS 洪泛逐帧演示</h2></div>
+      <p class="sec-desc">以示例 1（k = 5）逐步执行：扫描指针（虚线框）行优先推进，蓝色格子是当前队列（frontier），深蓝是本块已出队累加的格子，整块判定后绿=整除 ✓、灰=不整除 ✗。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="demo-flex">
+          <div class="mat" id="demo-mat"></div>
+          <div class="statusbar">
+            <div class="item">当前块和<b id="d-total">—</b></div>
+            <div class="item" id="d-verdict-item">判定 (k = 5)<b id="d-verdict">—</b></div>
+            <div class="item">已计数（整除 ✓）<b id="d-count" style="color:var(--ok)">0</b></div>
+          </div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：三题语义对照（静态规则章节） ===== -->
+    <section class="sec" id="sec-rule">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>规则对照：0 到底是谁？</h2></div>
+      <p class="sec-desc">「岛屿」家族题最大的坑不是算法，而是每题的 0/1 语义都不一样——开写前先对表，别按惯性判陆地。</p>
+      <div class="stage">
+        <table class="cmp">
+          <tr><th>题目</th><th>陆地</th><th>水</th><th>判陆地写法</th><th>块级附加动作</th></tr>
+          <tr><td>200. 岛屿数量</td><td><code>1</code></td><td><code>0</code></td><td><code>grid[i][j] == 1</code></td><td>数块个数</td></tr>
+          <tr><td>1254. 统计封闭岛屿的数目</td><td><code>0</code></td><td><code>1</code></td><td><code>grid[i][j] == 0</code></td><td>数「不贴边」的块</td></tr>
+          <tr><td><b>3619. 本题</b></td><td><b>正数</b></td><td><code>0</code></td><td><code>grid[i][j] &gt; 0</code></td><td>块求和，判 <code>sum % k == 0</code></td></tr>
+        </table>
+        <div class="callout note" style="margin-top:16px"><svg><use href="#i-info"/></svg><div><b>示例 2 的警示：</b>3 与 0 棋盘交错——若误把 0 当陆地，六个单格岛会连通成一块。判陆地条件写错，整组用例全灭。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算：playground ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">自己造网格试试：每行若干个 0~999999 的整数（空格或逗号分隔），行与行用分号 <code>;</code> 分隔；k 取 1~9999。行数 ≤ 8、列数 ≤ 10。算法即时计算，绿块 = 整除 ✓。</p>
+      <div class="field">
+        <label for="try-input">grid</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="0 2 1 0 0; 0 5 0 0 5; 0 0 1 0 0; 0 1 4 7 0; 0 2 0 0 8" placeholder="行内空格分隔,行间分号分隔,如:1 2; 0 3">
+          <input class="input" id="try-k" value="5" style="flex:0 0 90px;min-width:90px" aria-label="k 值">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[[0,0],[0,0]], k=5</div><div class="out">→ 0</div><div class="why">全是水:没有岛,洪泛一次都不触发,答案自然是 0。</div></div>
+        <div class="card ok"><div class="big">[[3,0,3],[0,3,0]], k=1</div><div class="out">→ 3</div><div class="why">任何整数都被 1 整除,答案退化为「岛屿总数」。</div></div>
+        <div class="card ok"><div class="big">[[7]], k=7</div><div class="out">→ 1</div><div class="why">单格自成一块,块和 7 整除 7。最小规模的完整流程。</div></div>
+        <div class="card ok"><div class="big">[[1,0],[0,1]], k=2</div><div class="out">→ 0</div><div class="why">四连通不含对角线:两个单格岛,各和为 1,均不整除。</div></div>
+        <div class="card"><div class="big">10⁵ 格蛇形整块</div><div class="out">→ 递归深度 10⁵</div><div class="why">Python 默认递归上限 1000 直接爆栈;Java/C++ 递归也在赌栈大小。迭代写法一劳永逸。</div></div>
+        <div class="card"><div class="big">10⁵ 格 × 10⁶ 值</div><div class="out">→ 块和 10¹¹</div><div class="why">超出 32 位上限(约 2.1×10⁹):Java 记 long、C++ 记 long long;或每步 (s+v)%k 增量取模。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 代码章节：五语言 Tab 固定 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">主推解法一(BFS 洪泛求和),全部迭代式实现:时间 O(mn),空间 O(mn)。Python 为显式栈 DFS,其余为 BFS 队列。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>Flood Fill 求连通块</h4><p>矩阵四连通块的标准解:visited 标记 + 队列/栈扩散,每格至多入队一次,O(mn)。「先标记再入队」防重复入队。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>块的属性在块尾判定</h4><p>整除、平均、最值这类「块级聚合量」都在整块遍历完后判定一次;遍历途中只做累加(或增量取模)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>0/1 语义题题不同</h4><p>岛屿家族三题(200 / 1254 / 3619)的陆地判定分别是 ==1、==0、&gt;0。读题先定判式,是这类题的第一道关。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>规模换算成工程约束</h4><p>m·n ≤ 10⁵ → 递归深度上限;值 ≤ 10⁶ × 格数 → 块和位数。把数据范围翻译成「栈深/位宽」检查清单再动手。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1254. 统计封闭岛屿的数目</b><br>同一套洪泛基本功、完全相同的标签组合:那题数「不贴边的 0 连通块」,本题给「正数连通块」求和判整除;两题 0/1 语义正好相反,对照记忆最防混淆。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2265. 统计值等于子树平均值的节点数</b><br>同为「遍历中聚合求和再计数」:那题在树上自底向上聚合 (子树和, 节点数) 判平均,本题在图连通块上求和判整除——聚合载体从子树换成连通块,套路不变。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3568. 清理教室的最少移动</b><br>同为矩阵 BFS:那题必须把 (收集进度 × 剩余能量) 编进状态才可解,本题连通块只关心坐标,是状态设计退化到最简的情形。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3310. 移除可疑的方法</b><br>同为 DFS/BFS 可达性标记:那题从可疑方法出发标记能传播到的方法,本题洪泛标记整块陆地,「标记即答案」一脉相承。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3619 · 总价值可以被 K 整除的岛屿数目 · 每日一题 · Flood Fill / 连通块求和 / 整除判定 / 64 位求和</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 以下运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   除标注 [REPLACE] 的数据区外不要修改。零外部依赖 —— 不引入任何 CDN 脚本。
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解（注释关键行）===== */
+const CODE={
+python:`# 3619. 总价值可以被 K 整除的岛屿数目 — Python(显式栈 DFS,防 1e5 深度爆栈)
+class Solution:
+    def countIslands(self, grid: List[List[int]], k: int) -> int:
+        m, n = len(grid), len(grid[0])
+        seen = [[False] * n for _ in range(m)]
+
+        def flood(i: int, j: int) -> int:
+            """显式栈 DFS:返回 (i, j) 所在岛屿的总价值"""
+            total = 0
+            seen[i][j] = True                  # 先标记再入栈,防重复入栈
+            st = [(i, j)]
+            while st:
+                x, y = st.pop()
+                total += grid[x][y]            # 出栈累加,块和最大 1e11(Python 无溢出)
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < m and 0 <= ny < n and grid[nx][ny] > 0 and not seen[nx][ny]:
+                        seen[nx][ny] = True    # 同样:先标记再入栈
+                        st.append((nx, ny))
+            return total
+
+        return sum(1 for i in range(m) for j in range(n)   # 行优先扫描,遇正数开块
+                   if grid[i][j] > 0 and not seen[i][j]    # 0 是水:正数才属于岛
+                   and flood(i, j) % k == 0)               # 整块求和后判定一次`,
+java:`// 3619. 总价值可以被 K 整除的岛屿数目 — Java(BFS 队列)
+class Solution {
+    public int countIslands(int[][] grid, int k) {
+        int m = grid.length, n = grid[0].length;
+        boolean[][] seen = new boolean[m][n];
+        int ans = 0;
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] > 0 && !seen[i][j]) {   // 0 是水:正数才属于岛
+                    long total = 0;                    // 块和最大 1e11,必须 long
+                    Deque<int[]> q = new ArrayDeque<>();
+                    seen[i][j] = true;                 // 入队前先标记,防重复入队
+                    q.offer(new int[]{i, j});
+                    while (!q.isEmpty()) {
+                        int[] c = q.poll();
+                        total += grid[c[0]][c[1]];     // 岛屿价值累加
+                        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                            int nx = c[0] + d[0], ny = c[1] + d[1];
+                            if (0 <= nx && nx < m && 0 <= ny && ny < n
+                                    && grid[nx][ny] > 0 && !seen[nx][ny]) {
+                                seen[nx][ny] = true;
+                                q.offer(new int[]{nx, ny});
+                            }
+                        }
+                    }
+                    if (total % k == 0) ans++;         // 整块遍历完,判定一次
+                }
+            }
+        }
+        return ans;
+    }
+}`,
+cpp:`// 3619. 总价值可以被 K 整除的岛屿数目 — C++(BFS 队列)
+class Solution {
+public:
+    int countIslands(vector<vector<int>>& grid, int k) {
+        int m = grid.size(), n = grid[0].size();
+        vector<vector<char>> seen(m, vector<char>(n, 0));
+        int ans = 0, dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int i = 0; i < m; ++i)
+            for (int j = 0; j < n; ++j)
+                if (grid[i][j] > 0 && !seen[i][j]) {   // 0 是水:正数才属于岛
+                    long long total = 0;               // 块和最大 1e11,必须 long long
+                    queue<pair<int, int>> q;
+                    seen[i][j] = 1;                    // 入队前先标记,防重复入队
+                    q.emplace(i, j);
+                    while (!q.empty()) {
+                        auto [x, y] = q.front(); q.pop();
+                        total += grid[x][y];           // 岛屿价值累加
+                        for (auto& d : dirs) {
+                            int nx = x + d[0], ny = y + d[1];
+                            if (nx >= 0 && nx < m && ny >= 0 && ny < n
+                                    && grid[nx][ny] > 0 && !seen[nx][ny]) {
+                                seen[nx][ny] = 1;
+                                q.emplace(nx, ny);
+                            }
+                        }
+                    }
+                    if (total % k == 0) ++ans;         // 整块遍历完,判定一次
+                }
+        return ans;
+    }
+};`,
+go:`// 3619. 总价值可以被 K 整除的岛屿数目 — Go(BFS 切片队列)
+func countIslands(grid [][]int, k int) int {
+	m, n := len(grid), len(grid[0])
+	seen := make([][]bool, m)
+	for i := range seen {
+		seen[i] = make([]bool, n)
+	}
+	type cell struct{ x, y int }
+	ans := 0
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] > 0 && !seen[i][j] { // 0 是水:正数才属于岛
+				total := int64(0)             // 块和最大 1e11,显式 int64 最稳
+				q := []cell{{i, j}}
+				seen[i][j] = true             // 入队前先标记,防重复入队
+				for len(q) > 0 {
+					c := q[0]
+					q = q[1:]
+					total += int64(grid[c.x][c.y]) // 岛屿价值累加
+					for _, d := range [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+						nx, ny := c.x+d[0], c.y+d[1]
+						if 0 <= nx && nx < m && 0 <= ny && ny < n &&
+							grid[nx][ny] > 0 && !seen[nx][ny] {
+							seen[nx][ny] = true
+							q = append(q, cell{nx, ny})
+						}
+					}
+				}
+				if total%int64(k) == 0 { // 整块遍历完,判定一次
+					ans++
+				}
+			}
+		}
+	}
+	return ans
+}`,
+typescript:`// 3619. 总价值可以被 K 整除的岛屿数目 — TypeScript(BFS,数组 + head 指针当队列)
+function countIslands(grid: number[][], k: number): number {
+    const m = grid.length, n = grid[0].length;
+    const seen = Array.from({ length: m }, () => new Array<boolean>(n).fill(false));
+    let ans = 0;
+    for (let i = 0; i < m; i++) {
+        for (let j = 0; j < n; j++) {
+            if (grid[i][j] > 0 && !seen[i][j]) {   // 0 是水:正数才属于岛
+                let total = 0;                      // number 为双精度,1e11 无精度问题
+                const q: Array<[number, number]> = [[i, j]];
+                seen[i][j] = true;                  // 入队前先标记,防重复入队
+                for (let head = 0; head < q.length; head++) {  // head 指针前进,免 shift O(n)
+                    const [x, y] = q[head];
+                    total += grid[x][y];            // 岛屿价值累加
+                    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+                        const nx = x + dx, ny = y + dy;
+                        if (0 <= nx && nx < m && 0 <= ny && ny < n
+                                && grid[nx][ny] > 0 && !seen[nx][ny]) {
+                            seen[nx][ny] = true;
+                            q.push([nx, ny]);
+                        }
+                    }
+                }
+                if (total % k === 0) ans++;         // 整块遍历完,判定一次
+            }
+        }
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂（所有逐帧动画共用；HTML 结构见 .player 模板）===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [REPLACE] 本题动画:矩阵洪泛逐帧 ===== */
+const GRID1=[[0,2,1,0,0],[0,5,0,0,5],[0,0,1,0,0],[0,1,4,7,0],[0,2,0,0,8]];
+const K1=5;
+const ISLE_A=['0,1','0,2','1,1'], ISLE_B=['1,4'], ISLE_C=['2,2','3,1','3,2','3,3','4,1'], ISLE_D=['4,4'];
+const ISLE_SUM={A:8,B:5,C:15,D:8};
+
+/* 静态问题可视化:示例 1 网格 + 四个岛的和值 chips */
+function buildMat(id,g,sm){
+  const el=document.getElementById(id);
+  el.innerHTML='';
+  el.style.gridTemplateColumns='repeat('+g[0].length+',auto)';
+  g.forEach(row=>row.forEach(v=>{
+    const c=document.createElement('div');
+    c.className='gcell'+(sm?' sm':'')+(v>0?' land':' water');
+    c.textContent=v;
+    el.appendChild(c);
+  }));
+}
+buildMat('viz-mat',GRID1,false);
+(function(){
+  const chips=document.getElementById('viz-chips');
+  [['岛 A',ISLE_SUM.A,8%5===0],['岛 B',ISLE_SUM.B,5%5===0],['岛 C',ISLE_SUM.C,15%5===0],['岛 D',ISLE_SUM.D,8%5===0]]
+    .forEach(([n,s,ok])=>{
+      const sp=document.createElement('span');
+      if(ok)sp.className='yes';
+      sp.textContent=n+' 和 '+s+(ok?' ✓':' ✗');
+      chips.appendChild(sp);
+    });
+})();
+
+/* 逐帧数据:每帧自洽快照(先标记再入队的 BFS,扫描指针行优先) */
+const FRAMES=[
+{desc:'初始状态:行优先扫描网格,遇到「正数且未访问」的格子才开新岛;0 是水,直接跳过。',
+ scan:null,frontier:[],visited:[],done:[],total:null,verdict:'—',vcls:'',count:0},
+{desc:'扫描指针(虚线框)走到 (0,1)=2 —— 未访问的正数,发现岛 A:块和清零,该格先标记再入队。',
+ scan:'0,1',frontier:['0,1'],visited:[],done:[],total:0,verdict:'遍历中…',vcls:'',count:0},
+{desc:'(0,1) 出队,块和 +2 = 2;四邻居中 (0,2)=1、(1,1)=5 是正数,先标记再入队。',
+ scan:null,frontier:['0,2','1,1'],visited:['0,1'],done:[],total:2,verdict:'遍历中…',vcls:'',count:0},
+{desc:'岛 A 队列清空,块和 = 2+1+5 = 8。8 mod 5 = 3 ≠ 0 → 不整除,不计数 ✗',
+ scan:null,frontier:[],visited:[],done:[{c:ISLE_A,ok:false}],total:8,verdict:'✗ 8 mod 5 = 3',vcls:'v-bad',count:0},
+{desc:'扫描继续(途中 0 全部跳过),走到 (1,4)=5:发现岛 B。',
+ scan:'1,4',frontier:['1,4'],visited:[],done:[{c:ISLE_A,ok:false}],total:0,verdict:'遍历中…',vcls:'',count:0},
+{desc:'岛 B 是单格:块和 = 5。5 mod 5 = 0 → 整除 ✓ 计数 +1!',
+ scan:null,frontier:[],visited:[],done:[{c:ISLE_A,ok:false},{c:ISLE_B,ok:true}],total:5,verdict:'✓ 5 mod 5 = 0',vcls:'v-ok',count:1},
+{desc:'扫描到 (2,2)=1:发现岛 C。(2,2)、(3,2)、(3,1) 已依次出队(块和 = 6),(3,3)、(4,1) 还在队列里。',
+ scan:null,frontier:['3,3','4,1'],visited:['2,2','3,2','3,1'],done:[{c:ISLE_A,ok:false},{c:ISLE_B,ok:true}],total:6,verdict:'遍历中…',vcls:'',count:1},
+{desc:'岛 C 队列清空,块和 = 1+4+1+7+2 = 15。15 mod 5 = 0 → 整除 ✓ 计数 +1!',
+ scan:null,frontier:[],visited:[],done:[{c:ISLE_A,ok:false},{c:ISLE_B,ok:true},{c:ISLE_C,ok:true}],total:15,verdict:'✓ 15 mod 5 = 0',vcls:'v-ok',count:2},
+{desc:'最后扫描到 (4,4)=8:岛 D 单格,8 mod 5 = 3 ≠ 0 ✗。全图扫描结束,答案 = 2 ✅',
+ scan:null,frontier:[],visited:[],done:[{c:ISLE_A,ok:false},{c:ISLE_B,ok:true},{c:ISLE_C,ok:true},{c:ISLE_D,ok:false}],total:8,verdict:'✗ 8 mod 5 = 3',vcls:'v-bad',count:2},
+];
+
+/* 渲染:状态优先级 done > frontier > visited > 水/未访问;scan 叠加虚线框 */
+function renderFrame(s){
+  const cls={};
+  s.done.forEach(d=>d.c.forEach(k=>cls[k]=d.ok?'ok':'bad'));
+  s.frontier.forEach(k=>cls[k]='frontier');
+  s.visited.forEach(k=>cls[k]='visited');
+  const mat=document.getElementById('demo-mat');
+  mat.innerHTML='';
+  mat.style.gridTemplateColumns='repeat(5,auto)';
+  GRID1.forEach((row,i)=>row.forEach((v,j)=>{
+    const key=i+','+j;
+    const c=document.createElement('div');
+    let cl=cls[key]||(v>0?'land':'water');
+    if(s.scan===key)cl+=' scan';
+    c.className='gcell '+cl;
+    c.textContent=v;
+    mat.appendChild(c);
+  }));
+  document.getElementById('d-total').textContent=s.total===null?'—':s.total;
+  const vd=document.getElementById('d-verdict');
+  vd.textContent=s.verdict;
+  document.getElementById('d-verdict-item').className='item '+(s.vcls||'');
+  document.getElementById('d-count').textContent=s.count;
+}
+const MAIN_STEPPER=makeStepper('#demo-player',FRAMES,(s,i)=>{
+  renderFrame(s);
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER; // 键盘 ←/→/空格 驱动主 stepper
+
+/* ===== [REPLACE] 交互试算:playground(BFS 与题解同构,含输入校验) ===== */
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  const rowsRaw=document.getElementById('try-input').value.trim();
+  const kRaw=document.getElementById('try-k').value.trim();
+  const fail=msg=>{err.style.display='block';err.textContent=msg};
+  if(!rowsRaw)return fail('请输入网格');
+  const rows=rowsRaw.split(';').map(r=>r.trim()).filter(r=>r.length);
+  if(rows.length<1||rows.length>8)return fail('行数须在 1~8 之间');
+  const g=rows.map(r=>r.split(/[\s,]+/).filter(x=>x.length));
+  const n0=g[0].length;
+  if(n0<1||n0>10)return fail('每列格数须在 1~10 之间');
+  for(const row of g){
+    if(row.length!==n0)return fail('每行格数必须相同(现在是 '+row.length+' ≠ '+n0+')');
+    for(const x of row)if(!/^\d+$/.test(x)||+x>999999)return fail('格子值须为 0~999999 的整数:'+x);
+  }
+  if(!/^\d+$/.test(kRaw)||+kRaw<1||+kRaw>9999)return fail('k 须为 1~9999 的整数');
+  const k=+kRaw, m=g.length, n=n0, grid=g.map(r=>r.map(Number));
+
+  /* BFS 求所有连通块(与题解同构) */
+  const seen=Array.from({length:m},()=>new Array(n).fill(false));
+  const tag=Array.from({length:m},()=>new Array(n).fill(-1));
+  const isles=[];
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    if(grid[i][j]>0&&!seen[i][j]){
+      const id=isles.length;
+      let total=0;
+      const q=[[i,j]];seen[i][j]=true;   // 先标记再入队
+      for(let h=0;h<q.length;h++){
+        const [x,y]=q[h];
+        total+=grid[x][y];tag[x][y]=id;
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          const nx=x+dx,ny=y+dy;
+          if(nx>=0&&nx<m&&ny>=0&&ny<n&&grid[nx][ny]>0&&!seen[nx][ny]){
+            seen[nx][ny]=true;q.push([nx,ny]);
+          }
+        }
+      }
+      isles.push({total,ok:total%k===0});
+    }
+  }
+  const good=isles.filter(x=>x.ok).length;
+
+  /* 渲染:绿 = 整除 ✓,蓝 = 不整除,灰 = 水 */
+  let html='<div class="stage"><div class="mat">';
+  grid.forEach((row,i)=>row.forEach((v,j)=>{
+    let cl='water';
+    if(v>0)cl=tag[i][j]>=0&&isles[tag[i][j]].ok?'ok':'land';
+    html+='<div class="gcell sm '+cl+'">'+v+'</div>';
+  }));
+  html+='</div><div class="leg"><span><i style="background:var(--ok)"></i>整除 ✓ 的岛</span><span><i style="background:var(--accent-soft);border:1px solid var(--accent-line)"></i>不整除的岛</span><span><i style="background:var(--surface-3)"></i>水(0)</span></div>';
+  html+='<div class="isle-chips">';
+  isles.forEach((x,i)=>{html+='<span'+(x.ok?' class="yes"':'')+'>'+(i+1)+' 号岛 和 '+x.total+(x.ok?' ✓':'')+'</span>'});
+  html+='</div></div>';
+  html+='<div class="big-num" style="margin-top:14px">'+good+' / '+isles.length+'</div>';
+  html+='<p style="color:var(--text-2);font-size:13px;margin-top:4px">共 '+isles.length+' 个岛屿,其中 '+good+' 个的总价值可被 '+k+' 整除。</p>';
+  res.innerHTML=html;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance（替代 anime.js；尊重 reduced-motion）===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

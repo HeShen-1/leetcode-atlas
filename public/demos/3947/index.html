@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3947. 购买最多物品数目 II — 解题演示</title>
+<!--
+  LeetCode 3947. 购买最多物品数目 II — 单文件自包含,零外部依赖
+  解法:调和级数倍数筛 + 排序批量贪心 O(n log n)
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制:物品卡 / 记账条 / 试算输出 ===== */
+.itemcard{width:118px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface);
+  padding:10px 8px;text-align:center;font-family:var(--font-mono);position:relative;
+  transition:all .28s cubic-bezier(.16,1,.3,1)}
+.itemcard .ic-head{font-size:11.5px;color:var(--text-2);font-weight:600}
+.itemcard .ic-price{font-size:19px;font-weight:800;color:var(--text);margin:2px 0}
+.itemcard .ic-gain{font-size:11px;color:var(--text-3)}
+.itemcard .ic-badge{display:block;margin-top:6px;font-size:10.5px;font-weight:700;border-radius:var(--r-pill);
+  padding:2px 6px;font-family:var(--font-sans)}
+.itemcard.st-act{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),0 6px 16px rgba(37,99,235,.25);transform:translateY(-5px)}
+.itemcard.st-act .ic-badge{background:var(--accent);color:var(--accent-contrast)}
+.itemcard.st-done{border-color:var(--ok-line);background:var(--ok-soft)}
+.itemcard.st-done .ic-badge{background:var(--ok);color:#fff}
+.itemcard.st-g0{border-color:var(--warn-line);background:var(--warn-soft)}
+.itemcard.st-g0 .ic-badge{background:var(--warn);color:#fff}
+.itemcard.st-block{border-color:var(--err-line);background:var(--err-soft)}
+.itemcard.st-block .ic-badge{background:var(--err);color:#fff}
+.itemcard.st-later{opacity:.38;filter:saturate(.4)}
+.itemcard.st-pend .ic-badge{background:var(--surface-3);color:var(--text-3)}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.ledger .lcard{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:12px;text-align:center}
+.ledger .lcard .lab{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--text-3);text-transform:uppercase}
+.ledger .lcard .val{font-family:var(--font-mono);font-size:24px;font-weight:800;margin-top:2px}
+.ledger .lcard .det{font-size:11px;color:var(--text-3);font-family:var(--font-mono);margin-top:2px}
+.ledger .lcard.c2 .val{color:var(--accent)}.ledger .lcard.cr .val{color:var(--warn)}.ledger .lcard.ca .val{color:var(--ok)}
+.tryout{margin-top:16px}
+.tryout table{width:100%;border-collapse:collapse;font-size:13px}
+.tryout th,.tryout td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;font-family:var(--font-mono)}
+.tryout th{color:var(--text-3);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;font-family:var(--font-sans)}
+.tryout tr.okrow td{color:var(--ok)}
+.tryout tr.dimrow td{color:var(--text-3)}
+@media (max-width:900px){.ledger{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">贪心逐帧演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3947 · 每日一题 2026-11-28</span>
+      <h1>购买最多物品数目 II</h1>
+      <p class="en">Maximum Number of Items From Sale II</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#排序</span>
+        <span class="chip"><i class="dot"></i>#堆(优先队列)</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论:</b>把每份购买记账成「双倍件」(前 gain 份,买 1 得 2)和「单倍件」(全场最低价 ¥p<sub>min</sub>/件);双倍件按价格升序,只有 <b>price &lt; 2·p<sub>min</sub></b> 的才值得买,剩余预算全押最低价。倍数筛 + 排序 + 批量除法,O(n log n)。</div>
+      </div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 2 为例:<code>items = [[2,8],[1,10],[6,6],[4,12],[5,20],[5,17]]</code>,<code>budget = 35</code>。每件物品由 <b>factor</b>(因子,决定能送谁)和 <b>price</b>(单价)描述;「gain」= 它能免费送出的对象数 = 因子能被 factor<sub>i</sub> 整除的<b>其他</b>物品数。</p>
+      <div class="stage">
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+          <div class="card"><div class="big">物品 0 · f=2 · ¥8</div><div class="out">gain = 2 → 可送物品 2(6)、3(4)</div><div class="why">2 整除 6 和 4;双倍件 ×2,单价 ¥8</div></div>
+          <div class="card"><div class="big">物品 1 · f=1 · ¥10</div><div class="out">gain = 5 → 可送 0、2、3、4、5</div><div class="why">1 整除一切;双倍件 ×5,单价 ¥10</div></div>
+          <div class="card"><div class="big">物品 2 · f=6 · ¥6</div><div class="out">gain = 0 → 无人可送</div><div class="why">6 不整除 2/1/4/5;但它是全场最低价!</div></div>
+          <div class="card"><div class="big">物品 3 · f=4 · ¥12</div><div class="out">gain = 0 → 无人可送</div><div class="why">4 不整除 2/1/6/5;只有 4 的倍数才行</div></div>
+          <div class="card"><div class="big">物品 4 · f=5 · ¥20</div><div class="out">gain = 1 → 可送物品 5(5)</div><div class="why">5 整除 5(另一个同因子物品)</div></div>
+          <div class="card"><div class="big">物品 5 · f=5 · ¥17</div><div class="out">gain = 1 → 可送物品 4(5)</div><div class="why">同因子互送:j ≠ i 只排除下标,不排除同值</div></div>
+        </div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>有双倍件(前 gain 份买 1 得 2)</span><span><i style="background:var(--text-3)"></i>gain = 0(件件都是单倍件)</span><span><i style="background:var(--ok)"></i>¥6 = 全场最低价 p<sub>min</sub></span></div>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>gain 怎么算:</b>factor<sub>i</sub> ≤ n 保证值域只有 10<sup>5</sup>——对每个因子值 f 枚举倍数 m = f, 2f, 3f, … 累加计数,调和级数 O(F log F) 一次筛完全部 gain,<b>不需要两两判整除</b>(那是 O(n²) = 10<sup>10</sup>)。</div></div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:边际记账 + 双倍件门槛</h2></div>
+      <p class="sec-desc">与系列前作 3946 I(「买过一类就全送」)不同,II 的免费规则是<b>每一份</b>购买至多配一份免费、每个有序对 (i, j) 至多一次——买 c 份物品 i 的产出是 <code>c + min(c, gain_i)</code>。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察(边际记账):</b>每种物品的购买序列,边际价值是「先 2 后 1」——前 gain<sub>i</sub> 份每份花 price<sub>i</sub> 得 <b>2 件</b>(双倍件),之后每份只得 1 件(单倍件)。总件数 = 2×双倍件数 + 1×单倍件数,免费件不需要任何匹配:gain<sub>i</sub> 就是物品 i 全部购买力的封顶。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此(两个贪心结论):</b>① 单倍件收益与种类无关 → <b>只认全场最低价 p<sub>min</sub></b>(交换论证);② 双倍件花 p 得 2 件、代价是少买 ⌈p/p<sub>min</sub>⌉ 件单倍件——<b>p &lt; 2·p<sub>min</sub> 时代价 ≤ 2,能买就买永不亏;p ≥ 2·p<sub>min</sub> 时永不买</b>(同样买 2 件单倍件不劣)。整除舍入误差被 ⌈·⌉ 精确计入,这是门槛写成 2·p<sub>min</sub> 而不是"性价比"的原因。</div></div>
+      <div class="formula">ans = 2·x + ⌊rem / p<sub>min</sub>⌋<span class="small">x = 按价格升序、门槛内"能买就买"的双倍件数;rem = 买完双倍件剩余的预算。f(x) 在前缀上单调不减 → 贪心即最优。</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg><div><b>不能逐件展开:</b>单类 gain ≤ n−1,全体双倍件总数最坏 ≈ 10<sup>10</sup>,逐件入堆必超时。同物品的双倍件同价,一次除法整块拿:<code>take = min(gain, rem ÷ price)</code>——官方标签里的「堆」对应逐件版,批量除法让它变得多余。</div></div>
+    </section>
+
+    <!-- ===== 贪心逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>贪心逐帧演示</h2></div>
+      <p class="sec-desc">以示例 2(budget = 35)逐步执行。物品已按价格升序排列;点击 ▶ 自动播放,←/→ 单步,空格播放/暂停。</p>
+      <div class="stage">
+        <div class="row" id="demo-items"></div>
+        <div class="ledger" id="demo-ledger"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入你自己的 items 与 budget,即时看到贪心的每一步决策与总账。限制:物品 ≤ 8 件、factor ≤ 20、price ≤ 99、budget ≤ 500(演示用小数据,算法本身支持 10<sup>5</sup>/10<sup>9</sup>)。</p>
+      <div class="field">
+        <label for="try-items">items(格式 [[factor,price], …])</label>
+        <div class="inrow">
+          <input class="input" id="try-items" value="[[2,8],[1,10],[6,6],[4,12],[5,20],[5,17]]" placeholder="如 [[2,8],[1,10],[6,6]]">
+          <input class="input" id="try-budget" value="35" placeholder="budget" style="max-width:140px;flex:0 0 140px">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[[3,5]], B=100</div><div class="out">→ 20</div><div class="why">单物品 gain=0 无免费,纯刷量 ⌊100/5⌋ = 20 件</div></div>
+        <div class="card ok"><div class="big">[[1,5],[1,3]], B=8</div><div class="out">→ 4</div><div class="why">同因子互送:各买一件(¥5+¥3),互为免费 → 2 买 + 2 送</div></div>
+        <div class="card ok"><div class="big">[[1,10],[1,1]], B=10</div><div class="out">→ 11</div><div class="why">¥10 ≥ 2×¥1 双倍件被门槛拦截;先 ¥1 买一件送 ¥10 货,再刷 9 件单倍</div></div>
+        <div class="card ok"><div class="big">[[5,3]], B=2</div><div class="out">→ 0</div><div class="why">预算 2 &lt; 最低价 3,一件都买不起;⌊rem/p<sub>min</sub>⌋ = 0 自然兜底</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>实现头号坑:</b><code>take = min(gain, rem ÷ price)</code> 在 gain ≤ 0 时会取到 <b>负数</b>(如 gain = −1 时 take = −1,凭空给预算加钱)!必须先判 <code>gain ≤ 0 → continue</code>。其次:门槛判断是 <code>break</code> 不是 <code>continue</code>——价格已升序,碰到 ≥ 2·p<sub>min</sub> 的后面只会更贵。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">调和级数筛 gain → 排序 → 批量贪心,时间 O(F log F + n log n)、空间 O(F)。四语言 + TypeScript 均已通过对拍验证。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>规则 → 边际价值</h4><p>「每份购买配一份免费、按对去重」意味着产出 c + min(c, gain):把购买序列翻译成边际价值「先 2 后 1」,规则题立刻变算术题——这是 3946/3947 系列共同的破题手法。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>交换论证定门槛</h4><p>双倍件 vs 2 件单倍件比价,把整除舍入(⌊r/m⌋ − ⌊(r−p)/m⌋ ∈ {⌊p/m⌋, ⌈p/m⌉})算进净变化,得出干净的分界 price &lt; 2·p<sub>min</sub>;f(x) 单调不减把"能买就买"升级为最优性证明。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>批量除法代替逐件</h4><p>Σgain 最坏 ≈ n² = 10¹⁰,逐件循环/入堆必超时;同价块用 take = min(gain, rem ÷ price) 一步拿完——「同质单位整块决策」是范围放大后的标准应对。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>调和级数倍数筛</h4><p>factor ≤ n 暗示值域筛:cnt[f] = Σ exact[f 的倍数],总代价 F(1/1 + 1/2 + … + 1/F) ≈ F ln F。凡是「整数域整除关系计数」,先看值域再决定筛法还是逐对。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3946. 购买最多物品数目 I(昨日的它)</b><br>同题面、规则只差一处:免费从「每类触发一次」变「每份触发一次」——首购价值 cnt[f] 退化为恒定 2。数据范围 1500 → 10⁹,解法从 0/1 背包跳到排序贪心,「范围决定算法层级」的教科书案例。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2897. 对数组执行操作使平方和最大</b><br>同款「边际收益递减 + 资源堆向高收益」贪心:2897 把位堆给最大的数,本题把预算先灌便宜的双倍件、再灌单倍件。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2333. 最小差值平方和</b><br>预算分配的对偶面:2333 削峰<b>最小化</b>凸代价,3947 逐件买<b>最大化</b>凹收益——一削一堆方向相反,按单位成本决策是共同武器。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3789. 采购的最小花费</b><br>采购题的「最小化」兄弟:3789 给每单位需求取最便宜的满足方式,3947 给每份购买定边际价值再按价排序。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3947 · 购买最多物品数目 II · 每日一题 2026-11-28 · 贪心 / 排序 / 边际记账 / 调和级数筛</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML='<svg><use href="#'+(v==='dark'?'i-sun':'i-moon')+'"/></svg>';localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== 五语言题解 ===== */
+const CODE={
+python:`# 3947. 购买最多物品数目 II — Python
+class Solution:
+    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
+        max_f = max(f for f, _ in items)
+        exact = [0] * (max_f + 1)
+        for f, _ in items:
+            exact[f] += 1
+        cnt = [0] * (max_f + 1)                # cnt[f]:factor 能被 f 整除的物品种类数
+        for f in range(1, max_f + 1):
+            for m in range(f, max_f + 1, f):   # 调和级数倍数筛
+                cnt[f] += exact[m]
+        p_min = min(p for _, p in items)
+        rem, dbl = budget, 0
+        for f, p in sorted(items, key=lambda x: x[1]):  # 双倍件按价格升序扫
+            if p >= 2 * p_min:                 # 门槛:不优于 2 件单倍件,后面只会更贵
+                break
+            gain = cnt[f] - 1
+            if gain <= 0:                      # 没有可赠送对象,该物品没有双倍件
+                continue                       # (缺这句 take 会取负数,凭空加钱!)
+            take = min(gain, rem // p)         # 批量买下,不逐件展开
+            dbl += take
+            rem -= take * p
+        return 2 * dbl + rem // p_min          # 剩余预算按最低价折单倍件`,
+java:`// 3947. 购买最多物品数目 II — Java
+class Solution {
+    public int maximumSaleItems(int[][] items, int budget) {
+        int maxF = 0;
+        for (int[] it : items) maxF = Math.max(maxF, it[0]);
+        int[] exact = new int[maxF + 1];
+        for (int[] it : items) exact[it[0]]++;
+        int[] cnt = new int[maxF + 1];               // cnt[f]:factor 能被 f 整除的物品种类数
+        for (int f = 1; f <= maxF; f++)
+            for (int m = f; m <= maxF; m += f) cnt[f] += exact[m]; // 调和级数倍数筛
+
+        int pMin = Integer.MAX_VALUE;
+        for (int[] it : items) pMin = Math.min(pMin, it[1]);
+        int[][] sorted = items.clone();
+        Arrays.sort(sorted, (a, b) -> Integer.compare(a[1], b[1])); // 双倍件按价格升序扫
+        int rem = budget, dbl = 0;
+        for (int[] it : sorted) {
+            if (it[1] - pMin >= pMin) break;         // price >= 2*pMin:减法写法避免乘法贴溢出
+            int gain = cnt[it[0]] - 1;
+            if (gain <= 0) continue;                 // 没有双倍件;缺这句 take 会取负数
+            int take = Math.min(gain, rem / it[1]);  // 批量买下,不逐件展开
+            dbl += take;
+            rem -= take * it[1];
+        }
+        return 2 * dbl + rem / pMin;                 // 剩余预算按最低价折单倍件
+    }
+}`,
+cpp:`// 3947. 购买最多物品数目 II — C++
+class Solution {
+public:
+    int maximumSaleItems(vector<vector<int>>& items, int budget) {
+        int maxF = 0;
+        for (auto& it : items) maxF = max(maxF, it[0]);
+        vector<int> exact(maxF + 1, 0), cnt(maxF + 1, 0);
+        for (auto& it : items) exact[it[0]]++;
+        for (int f = 1; f <= maxF; f++)               // 调和级数倍数筛
+            for (int m = f; m <= maxF; m += f) cnt[f] += exact[m];
+
+        int pMin = INT_MAX;
+        for (auto& it : items) pMin = min(pMin, it[1]);
+        vector<pair<int, int>> byPrice;               // 双倍件按价格升序扫(不改动原数组)
+        for (auto& it : items) byPrice.push_back({it[1], it[0]});
+        sort(byPrice.begin(), byPrice.end());
+        long long rem = budget, dbl = 0;
+        for (auto& [p, f] : byPrice) {
+            if (p - pMin >= pMin) break;              // price >= 2*pMin:不值得买,后面更贵
+            long long gain = cnt[f] - 1;
+            if (gain <= 0) continue;                  // 没有双倍件;缺这句 take 会取负数
+            long long take = min(gain, rem / p);      // 批量买下,不逐件展开
+            dbl += take;
+            rem -= take * p;
+        }
+        return (int)(2 * dbl + rem / pMin);           // 剩余预算按最低价折单倍件
+    }
+};`,
+go:`// 3947. 购买最多物品数目 II — Go
+func maximumSaleItems(items [][]int, budget int) int {
+	maxF := 0
+	for _, it := range items {
+		if it[0] > maxF {
+			maxF = it[0]
+		}
+	}
+	exact := make([]int, maxF+1)
+	for _, it := range items {
+		exact[it[0]]++
+	}
+	cnt := make([]int, maxF+1) // cnt[f]:factor 能被 f 整除的物品种类数
+	for f := 1; f <= maxF; f++ {
+		for m := f; m <= maxF; m += f { // 调和级数倍数筛
+			cnt[f] += exact[m]
+		}
+	}
+	pMin := items[0][1]
+	for _, it := range items {
+		if it[1] < pMin {
+			pMin = it[1]
+		}
+	}
+	sort.Slice(items, func(a, b int) bool { return items[a][1] < items[b][1] }) // 按价升序
+	rem, dbl := budget, 0
+	for _, it := range items {
+		if it[1]-pMin >= pMin { // price >= 2*pMin:不值得买,后面只会更贵
+			break
+		}
+		gain := cnt[it[0]] - 1
+		if gain <= 0 { // 没有双倍件;缺这句 take 会取负数
+			continue
+		}
+		take := min(gain, rem/it[1]) // 批量买下,不逐件展开
+		dbl += take
+		rem -= take * it[1]
+	}
+	return 2*dbl + rem/pMin // 剩余预算按最低价折单倍件
+}`,
+typescript:`// 3947. 购买最多物品数目 II — TypeScript
+function maximumSaleItems(items: number[][], budget: number): number {
+    const maxF = Math.max(...items.map(x => x[0]));
+    const exact = new Array(maxF + 1).fill(0);
+    for (const it of items) exact[it[0]]++;          // 因子计数
+    const cnt = new Array(maxF + 1).fill(0);         // cnt[f]:factor 能被 f 整除的物品种类数
+    for (let f = 1; f <= maxF; f++)
+        for (let m = f; m <= maxF; m += f) cnt[f] += exact[m]; // 调和级数倍数筛
+    const pMin = Math.min(...items.map(x => x[1]));
+    const sorted = [...items].sort((a, b) => a[1] - b[1]); // 双倍件按价格升序扫
+    let rem = budget, dbl = 0;
+    for (const [f, p] of sorted) {
+        if (p >= 2 * pMin) break;                    // 门槛:不优于 2 件单倍件
+        const gain = cnt[f] - 1;
+        if (gain <= 0) continue;                     // 没有双倍件;缺这句 take 会取负数
+        const take = Math.min(gain, Math.floor(rem / p)); // 批量买下,不逐件展开
+        dbl += take;
+        rem -= take * p;
+    }
+    return 2 * dbl + Math.floor(rem / pMin);         // 剩余预算按最低价折单倍件
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>'<div class="ln">'+(hl(l||' ',lang)||'&nbsp;')+'</div>').join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 逐帧演示:示例 2 ===== */
+const ORDER=[ // 按价格升序(i=原下标, f=factor, p=price, g=gain)
+  {i:2,f:6, p:6, g:0},
+  {i:0,f:2, p:8, g:2},
+  {i:1,f:1, p:10,g:5},
+  {i:3,f:4, p:12,g:0},
+  {i:5,f:5, p:17,g:1},
+  {i:4,f:5, p:20,g:1}
+];
+const BADGE={pend:'待处理',act:'决策中…',g0:'gain=0 跳过',block:'≥ 门槛 拦截',later:'更贵,不看'};
+const demoSteps=[
+  {st:['pend','pend','pend','pend','pend','pend'],x:0,c:0,rem:35,y:null,ans:5,
+   desc:'预处理:倍数筛求出每件的 gain,按价格升序排队。全场最低价 p_min = ¥6(物品 2),双倍件门槛 = 2 × 6 = ¥12。初始预算 ¥35,一件双倍件不买也有保底 ⌊35/6⌋ = 5 件。'},
+  {st:['act','pend','pend','pend','pend','pend'],x:0,c:0,rem:35,y:null,ans:5,
+   desc:'物品 2(¥6):gain = 0——factor 6 整除不了任何其他 factor,它没有双倍件,跳过。注意它正是全场最低价:收尾时专职当「单倍件供货商」(¥6/件)。'},
+  {st:['g0','act','pend','pend','pend','pend'],x:0,c:0,rem:35,y:null,ans:5,
+   desc:'物品 0(¥8 < ¥12 门槛):有 2 个双倍件,take = min(2, ⌊35/8⌋=4) = 2,一次除法批量花 ¥16。剩余 ¥19。若就此收手:2×2 + ⌊19/6⌋ = 7 件。'},
+  {st:['g0','done','act','pend','pend','pend'],x:3,c:26,rem:9,y:null,ans:7,
+   desc:'物品 1(¥10 < ¥12):有 5 个双倍件,但 ⌊19/10⌋ = 1 只够买 1 个,花 ¥10。剩余 ¥9。当前 2×3 + ⌊9/6⌋ = 7——f(x) 单调不减,每买一件双倍件都不会让答案变差。'},
+  {st:['g0','done','done','act','pend','pend'],x:3,c:26,rem:9,y:null,ans:7,
+   desc:'物品 3(¥12 ≥ 门槛 12):同样 ¥12 能买 2 件单倍件(¥6×2),双倍件毫无优势——交换论证判定它永远不该买。价格已升序,后面 ¥17、¥20 只会更贵,直接 break。'},
+  {st:['g0','done','done','block','later','later'],x:3,c:26,rem:9,y:1,ans:7,
+   desc:'收尾:剩余 ¥9 全押最低价的物品 2:⌊9/6⌋ = 1 件单倍件,零钱 ¥3 不退。单倍件永远只认全场最低价(交换论证,与 3946 I 完全相同)。'},
+  {st:['g0','done','done','block','later','later'],x:3,c:26,rem:9,y:1,ans:7,final:true,
+   desc:'总账:双倍件 3 件 → 3 买 + 3 送 = 6 件;单倍件 1 件;合计 7 件 ✅。官方解释的方案是「4 买 + 3 送」:多买一件 ¥6 货顶替一件 ¥10 双倍件,花费同为 ¥32,殊途同归。'}
+];
+function renderDemo(s){
+  const box=document.getElementById('demo-items');
+  box.innerHTML=ORDER.map((o,k)=>{
+    const st=s.st[k];
+    let badge=BADGE[st];
+    if(st==='done') badge='+'+o.g+' 已买'+(o.g>1?' ×2 双倍':' 双倍');
+    if(st==='done'&&k===2) badge='+1 已买(钱不够只买 1)';
+    return '<div class="itemcard st-'+st+'">'
+      +'<div class="ic-head">物品 '+o.i+' · f='+o.f+'</div>'
+      +'<div class="ic-price">¥'+o.p+'</div>'
+      +'<div class="ic-gain">gain '+o.g+'</div>'
+      +'<span class="ic-badge">'+badge+'</span></div>';
+  }).join('');
+  const ansDet=(s.y===null)?('2×'+s.x+' + ⌊'+s.rem+'/6⌋'):(s.x+' 对买+送 + '+s.y+' 单倍');
+  document.getElementById('demo-ledger').innerHTML=
+    '<div class="lcard c2"><div class="lab">双倍件</div><div class="val">'+s.x+' 件</div><div class="det">花费 ¥'+s.c+'</div></div>'
+   +'<div class="lcard cr"><div class="lab">剩余预算</div><div class="val">¥'+s.rem+'</div><div class="det">'+(s.y===null?'还没收尾':'→ 单倍件 '+s.y+' 件')+'</div></div>'
+   +'<div class="lcard ca"><div class="lab">'+(s.final?'最终答案':'当前答案')+'</div><div class="val">'+(s.final?s.ans+' 件 ✅':s.ans+' 件')+'</div><div class="det">'+ansDet+'</div></div>';
+  document.getElementById('demo-desc').textContent=s.desc;
+}
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,renderDemo);
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 交互试算 ===== */
+function solveDetail(items,budget){
+  const maxF=Math.max(...items.map(x=>x[0]));
+  const exact=new Array(maxF+1).fill(0);
+  for(const it of items) exact[it[0]]++;
+  const cnt=new Array(maxF+1).fill(0);
+  for(let f=1;f<=maxF;f++) for(let m=f;m<=maxF;m+=f) cnt[f]+=exact[m];
+  const pMin=Math.min(...items.map(x=>x[1]));
+  const sorted=[...items].sort((a,b)=>a[1]-b[1]);
+  let rem=budget,dbl=0,cost2=0;const rows=[];
+  for(const [f,p] of sorted){
+    if(p>=2*pMin){rows.push({f,p,g:cnt[f]-1,act:'stop',take:0});break}
+    const gain=cnt[f]-1;
+    if(gain<=0){rows.push({f,p,g:gain,act:'g0',take:0});continue}
+    const take=Math.min(gain,Math.floor(rem/p));
+    rows.push({f,p,g:gain,act:take<gain?'part':'full',take});
+    dbl+=take;rem-=take*p;cost2+=take*p;
+  }
+  const y=Math.floor(rem/pMin),waste=rem-y*pMin;
+  return {pMin,cnt,rows,dbl,cost2,rem,y,waste,ans:2*dbl+y};
+}
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  let items;
+  try{
+    items=JSON.parse(document.getElementById('try-items').value.trim());
+    if(!Array.isArray(items)||items.length===0||items.length>8) throw 'items 需为 1~8 对的数组';
+    for(const it of items){
+      if(!Array.isArray(it)||it.length!==2||!Number.isInteger(it[0])||!Number.isInteger(it[1])) throw '每件物品需为 [factor, price] 整数对';
+      if(it[0]<1||it[0]>20) throw 'factor 需在 1~20 之间';
+      if(it[1]<1||it[1]>99) throw 'price 需在 1~99 之间';
+    }
+  }catch(e){ if(typeof e==='string'){err.textContent='输入格式:'+e}else{err.textContent='items 无法解析,示例:[[2,8],[1,10],[6,6]]'}
+    err.style.display='block';return }
+  const bRaw=document.getElementById('try-budget').value.trim();
+  const budget=Number(bRaw);
+  if(!Number.isInteger(budget)||budget<1||budget>500){err.textContent='budget 需为 1~500 的整数';err.style.display='block';return}
+  const d=solveDetail(items,budget);
+  const actTxt={g0:'gain=0,无件可买',full:r=>'买满 '+r.take+' 件双倍(¥'+r.p+'×'+r.take+')',
+    part:r=>'钱不够,只买 '+r.take+'/'+r.g+' 件双倍',stop:'价格 ≥ 2×p_min,门槛拦截 ⛔'};
+  let html='<div class="big-num">'+d.ans+' 件</div>'
+   +'<div class="tryout"><table><tr><th>物品(factor, ¥price)</th><th>gain</th><th>贪心决策</th></tr>';
+  for(const r of d.rows){
+    const cls=r.act==='stop'?'dimrow':(r.act==='g0'?'dimrow':'okrow');
+    const txt=typeof actTxt[r.act]==='function'?actTxt[r.act](r):actTxt[r.act];
+    html+='<tr class="'+cls+'"><td>f='+r.f+' · ¥'+r.p+'</td><td>'+r.g+'</td><td>'+txt+'</td></tr>';
+  }
+  html+='<tr class="dimrow"><td>收尾</td><td>—</td><td>剩余 ¥'+d.rem+' → 按 ¥'+d.pMin+' 折 '+d.y+' 件单倍,浪费 ¥'+d.waste+'</td></tr>';
+  html+='</table>'
+   +'<p style="margin-top:10px;font-size:13px;color:var(--text-2)">p<sub>min</sub> = ¥'+d.pMin+' · 门槛 = ¥'+(2*d.pMin)+' · 双倍件 '+d.dbl+' 件(¥'+d.cost2+') → <b>2×'+d.dbl+' + '+d.y+' = '+d.ans+' 件</b></p></div>';
+  res.innerHTML=html;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1357. 每隔 n 个顾客打折 — 解题演示</title>
+<!-- 1357. Apply Discount Every n Orders · 依 leetcode-daily html-template 生成 · 单文件自包含零外部依赖 -->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (货架/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk .sub{font-size:11px;font-weight:600;font-family:var(--font-sans);color:var(--ok);height:14px;margin-top:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even .sub{color:var(--accent-soft)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd .sub{color:var(--ok-soft)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.mini{flex:0 0 110px;min-width:110px;letter-spacing:0}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+/* ===== 本题定制:计数器圆点 / 账单小票 ===== */
+.cntwrap{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.cntlab{font-size:13px;font-weight:600;color:var(--text-2)}
+.cntdots{display:inline-flex;gap:7px;align-items:center}
+.cntdots i{width:15px;height:15px;border-radius:50%;background:var(--surface-3);border:1.5px solid var(--border-strong);transition:background .25s,border-color .25s,box-shadow .25s}
+.cntdots i.on{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.bill{max-width:400px;margin:20px auto 0;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-md);padding:16px 20px 14px;font-family:var(--font-mono);font-size:13.5px;box-shadow:var(--shadow)}
+.bill .bhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--border-strong);padding-bottom:8px;margin-bottom:8px;font-family:var(--font-sans)}
+.bill .bhead .t{font-weight:700;font-size:14px}
+.bill .bhead .k{font-size:11px;font-weight:600;color:var(--text-3)}
+.bill .brow{display:flex;justify-content:space-between;color:var(--text-2);padding:2px 0}
+.bill .brow.tot{border-top:1px dashed var(--border-strong);margin-top:8px;padding-top:8px;color:var(--text);font-weight:700}
+.bill .brow .neg{color:var(--ok);font-weight:700}
+.bill .brow.pay{color:var(--accent);font-weight:800;font-size:16px}
+.bill .brow.pay .neg{color:var(--ok)}
+.bill .empty{color:var(--text-3);text-align:center;padding:10px 0}
+.tagchip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:var(--r-pill);font-size:11px;font-weight:700}
+.tagchip.disc{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-line)}
+.tagchip.full{background:var(--surface-2);color:var(--text-3);border:1px solid var(--border)}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">一张账单的一生</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 1357</span>
+      <h1>每隔 n 个顾客打折</h1>
+      <p class="en">Apply Discount Every n Orders</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-11-30</span>
+        <span class="chip"><i class="dot"></i>#设计</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>全部状态就是「一张编号→单价的映射 + 一个顾客计数器」。每张账单 O(L) 直译结算;第 n、2n、3n… 位顾客本人享折扣,实付 = x·(100−discount)/100,注意浮点除法与先乘后除的溢出。</div>
+      </div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">示例 1 的货架与计数器:7 种商品(编号 1~7,单价 100~400),每 3 位顾客打 5 折。看两样东西——<b>冻结的价目表</b>和<b>会走动的计数器</b>,它们就是 Cashier 类需要记住的全部。</p>
+      <div class="stage">
+        <div class="row" id="viz-shelf"></div>
+        <div class="cntwrap">
+          <span class="cntlab">顾客计数器(n = 3)</span>
+          <span class="cntdots" id="viz-cnt"><i></i><i></i><i></i></span>
+          <span class="cntlab" id="viz-cnt-lab">0 / 3</span>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>商品编号 · 上标单价</span>
+          <span><i style="background:var(--ok);border-radius:50%"></i>计数器已接待</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border-strong);border-radius:50%"></i>计数器空位</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:状态最少化</h2></div>
+      <p class="sec-desc">设计题先问「什么信息不能由当次输入推导」——那就是必须存的状态。账单金额由输入完全给出,唯一跨调用要记的只有价目和人数。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察:</b>没有改价、没有下架、没有历史查询——堆、平衡树、前缀结构统统不需要。<b>价目表建好即冻结,唯一在动的状态是一个计数器。</b></div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此:</b>构造函数 O(P) 建表;每次 getBill 求和 O(L),再按计数器决定打折与否。编号值域只有 1~200,连哈希表都可以换成长度 201 的数组直接寻址。</div></div>
+      <div class="formula">实付 = x × (100 − discount) / 100<span class="small">仅当计数器走到 n 时适用,且打折与清零发生在同一次调用里;必须浮点除法</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg><div><b>两个坑:</b>① 整数除法截断——3 元打 7 折,`3 - 3*7/100` 整数算得 3,正确值 2.79;② 先乘后除溢出——账单上界 2×10⁸,先乘 (100−discount) 冲到 2×10¹⁰ 爆 int,要用 double/long 承载。</div></div>
+    </section>
+
+    <!-- ===== 定制演示:一张账单的一生 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>一张账单的一生:示例 1 逐帧结算</h2></div>
+      <p class="sec-desc">以示例 1 的 7 位顾客为例逐步结账(n=3,discount=50)。货架上浮起的是本单购买的商品(下标 ×数量),右侧小票显示明细、总额与实付。点击 ▶ 自动播放,←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="demo-shelf"></div>
+        <div class="cntwrap">
+          <span class="cntlab">顾客计数器</span>
+          <span class="cntdots" id="demo-cnt"><i></i><i></i><i></i></span>
+          <span class="cntlab" id="demo-cnt-lab">0 / 3</span>
+        </div>
+        <div class="bill" id="demo-bill"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算:开一家自己的超市</h2></div>
+      <p class="sec-desc">货架固定为示例 1 的 7 种商品;你可以改打折频率 n、折扣 discount,再排一队顾客(每位顾客用分号分隔,品项用「编号x数量」加号连接,数量省略默认 1,最多 12 位)。</p>
+      <div class="field">
+        <label for="try-n">打折频率 n(1 ~ 10000)</label>
+        <div class="inrow">
+          <input class="input mini" id="try-n" value="3">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-disc">折扣 discount(0 ~ 100,%)</label>
+        <div class="inrow">
+          <input class="input mini" id="try-disc" value="50">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-input">顾客队列,如:1x1+2x2; 3x10+7x10; 1+2+3+4+5+6+7</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1x1+2x2; 3x10+7x10; 1+2+3+4+5+6+7" placeholder="1x1+2x2; 3x10+7x10">
+          <button class="btn" onclick="onTry()">结算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">n=1, discount=100</div><div class="out">→ 每位顾客实付 0.0</div><div class="why">周期为 1 且折扣 100%,「永远免单」由公式直接给出——x·0/100 = 0,无需任何特判。</div></div>
+        <div class="card ok"><div class="big">discount=0</div><div class="out">→ 实付 = 原价</div><div class="why">公式自然退化:x·(100−0)/100 = x。好代码靠公式吞边界,不靠 if 堆边界;discount=100 同理。</div></div>
+        <div class="card ok"><div class="big">满配账单 2×10⁸</div><div class="out">→ 折后 1.34×10⁸</div><div class="why">200 种 × 1000 件 × 1000 元。先乘 (100−discount) 冲到 2×10¹⁰ 溢出 int;double 在 2⁵³ 内精确,稳。</div></div>
+        <div class="card ok"><div class="big">3 元 × 7% 折扣</div><div class="out">→ 2.79,整数除法得 3</div><div class="why">3 − 3*7/100 用整数除法 = 3 − 0 = 3,丢掉全部折扣;先转浮点再除才对。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意:</b>「每隔 n 个顾客」打折的是第 n 位顾客<b>本人</b>,打折与计数器清零发生在同一次 getBill 里。写成「先清零再判断」或「下一位才清零」都会让周期错位一位。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">数组直接寻址 + 计数器:构造 O(P) 建表,单次 getBill O(L),空间 O(201)。把 price 数组换成 dict/HashMap 即得哈希表版本,逻辑不变。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>设计题 = 先定状态</h4><p>状态是「不能由当次输入推导的信息」。本题只需价目表 + 计数器;没有改价/下架/历史查询,就不需要更重的结构。状态最少化 = 出错机会最少。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>值域小 → 数组代替哈希</h4><p>编号 1~200 开 int[201] 直接寻址,省掉哈希常数与 Java 装箱;和计数排序、桶计数是同一反射:值域小而稠密时,数组就是最朴素的哈希表。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>计数器两种等价写法</h4><p>清零式:++cnt == n → 打折并清零;取模式:总数 t 满足 t % n == 0 → 打折。语义相同,选一种写到底,别在同一个类里混用。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>折扣公式的精度与溢出</h4><p>实付 = x·(100−discount)/100.0。整数除法会截断(3 元 7 折算成 3 元);先乘后除的中间值 2×10¹⁰ 爆 int——用 double 或 long 中转,double 在 2⁵³ 内精确。</p></div>
+        <div class="card know"><h4><svg><use href="#i-book"/></svg>复杂度账本</h4><p>构造 O(P) 一次付费,每次 getBill O(L) 与账单品项数线性相关;至多 1000 次调用 × 200 品项 = 2×10⁵ 次基本运算,毫秒级。「构造建表、查询查表」是设计题的标准节奏。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1352. 最后 K 个数的乘积</b><br>同为设计类每日一题:1352 的前缀积状态随每次 add 进化(还要处理 0 的不可逆),本题的价目表建好即冻结——「状态会不会被查询改写」决定结构选多重。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1. 两数之和</b><br>哈希「值 → 信息」映射的入门经典:1 号题把数值映射到下标,本题把商品编号映射到单价。建一次表、查到底,就是哈希最朴素的用法。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3946. 购买最多物品数目 I</b><br>同一片超市货架的两种考法:本题按固定规则结算(直译即可),3946 要在预算下优化购买方案(背包 + 贪心证明)。规则直译是地板,方案优化是天花板。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3789. 采购的最小花费</b><br>同为超市计价语境:3789 要把优惠规则翻译成单位成本再贪心证明,本题的折扣公式直译成代码就是答案——规则的复杂度决定一道计价题是数学题还是工程题。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1606. 找到处理最多请求的服务器</b><br>同为「请求按序到达 + 周期性状态」的在线模拟:1606 的资源池被持续占用/释放,必须有序集合 + 堆;本题一个计数器就够——状态被谁修改,决定数据结构的档次。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 1357 · 每隔 n 个顾客打折 · 每日一题 · 设计 / 数组 / 哈希表 · 状态最少化 + 值域寻址 + 浮点折扣</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时(主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画)
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE:五语言题解 ===== */
+const CODE={
+python:`# 1357. 每隔 n 个顾客打折 — Python
+class Cashier:
+    def __init__(self, n: int, discount: int, products: List[int], prices: List[int]):
+        self.n = n
+        self.discount = discount
+        self.price = [0] * 201                 # 值域 1~200:数组代替哈希表
+        for p, v in zip(products, prices):
+            self.price[p] = v                  # 一次建表,终身查询
+        self.cnt = 0                           # 距上次打折已接待的顾客数
+
+    def getBill(self, product: List[int], amount: List[int]) -> float:
+        total = sum(self.price[p] * a for p, a in zip(product, amount))
+        self.cnt += 1
+        if self.cnt == self.n:                 # 恰好第 n 位:打折并清零
+            self.cnt = 0
+            return total * (100 - self.discount) / 100  # 浮点除,防截断
+        return float(total)`,
+java:`// 1357. 每隔 n 个顾客打折 — Java
+class Cashier {
+    private final int n, discount;
+    private final int[] price = new int[201];   // 值域 1~200:数组代替 HashMap
+    private int cnt = 0;                        // 距上次打折已接待的顾客数
+
+    public Cashier(int n, int discount, int[] products, int[] prices) {
+        this.n = n;
+        this.discount = discount;
+        for (int i = 0; i < products.length; i++)
+            price[products[i]] = prices[i];     // 一次建表,终身查询
+    }
+
+    public double getBill(int[] product, int[] amount) {
+        long total = 0;                         // 上界 2e8,int 够用,long 更稳
+        for (int i = 0; i < product.length; i++)
+            total += (long) price[product[i]] * amount[i];
+        if (++cnt == n) {                       // 第 n 位顾客:打折并清零
+            cnt = 0;
+            return total * (100 - discount) / 100.0;  // 浮点除,防截断与溢出
+        }
+        return total;
+    }
+}`,
+cpp:`// 1357. 每隔 n 个顾客打折 — C++
+class Cashier {
+    int n, discount, cnt = 0;
+    array<int, 201> price{};                    // 值域 1~200:数组代替哈希表
+
+public:
+    Cashier(int n, int discount, vector<int>& products, vector<int>& prices)
+        : n(n), discount(discount) {
+        for (int i = 0; i < (int)products.size(); ++i)
+            price[products[i]] = prices[i];     // 编号 -> 单价,一次建表
+    }
+
+    double getBill(vector<int>& product, vector<int>& amount) {
+        long long total = 0;                    // 上界 2e8,防患于未然
+        for (int i = 0; i < (int)product.size(); ++i)
+            total += 1LL * price[product[i]] * amount[i];
+        if (++cnt == n) {                       // 第 n 位顾客:打折并清零
+            cnt = 0;
+            return total * (100 - discount) / 100.0;  // 浮点除,防截断与溢出
+        }
+        return (double)total;
+    }
+};`,
+go:`// 1357. 每隔 n 个顾客打折 — Go
+type Cashier struct {
+	n, discount, cnt int
+	price            [201]int // 值域 1~200:数组代替哈希表
+}
+
+func Constructor(n int, discount int, products []int, prices []int) Cashier {
+	c := Cashier{n: n, discount: discount}
+	for i, p := range products {
+		c.price[p] = prices[i] // 编号 -> 单价,一次建表
+	}
+	return c
+}
+
+func (c *Cashier) GetBill(product []int, amount []int) float64 {
+	total := 0
+	for i, p := range product {
+		total += c.price[p] * amount[i]
+	}
+	c.cnt++
+	if c.cnt == c.n { // 恰好第 n 位:打折并清零
+		c.cnt = 0
+		return float64(total) * float64(100-c.discount) / 100 // 浮点防截断
+	}
+	return float64(total)
+}`,
+typescript:`// 1357. 每隔 n 个顾客打折 — TypeScript
+class Cashier {
+    private n: number;
+    private discount: number;
+    private price: number[] = new Array(201).fill(0); // 值域 1~200
+    private cnt = 0;                                  // 已接待顾客数
+
+    constructor(n: number, discount: number,
+                products: number[], prices: number[]) {
+        this.n = n;
+        this.discount = discount;
+        products.forEach((p, i) => (this.price[p] = prices[i]));
+    }
+
+    getBill(product: number[], amount: number[]): number {
+        let total = 0;
+        for (let i = 0; i < product.length; i++)
+            total += this.price[product[i]] * amount[i];
+        if (++this.cnt === this.n) {          // 第 n 位顾客:打折并清零
+            this.cnt = 0;
+            return (total * (100 - this.discount)) / 100;
+        }
+        return total;
+    }
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [REPLACE] 本题定制:货架 / 计数器 / 小票 / 帧数据 ===== */
+const N=3, DISCOUNT=50;
+const PRICES=[0,100,200,300,400,300,200,100];      // 下标=商品编号 1~7
+const fmt=v=>(v%1===0?v.toFixed(1):v.toFixed(2));   // 与官方输出一致的显示
+
+/* 货架:id=容器, hiSet=本单购买的商品编号集合, qty=编号→数量 */
+function renderShelf(id,hiSet,qty){
+  const c=document.getElementById(id);c.innerHTML='';
+  for(let p=1;p<PRICES.length;p++){
+    const b=document.createElement('div');
+    b.className='blk '+(p%2===1?'even':'odd');
+    if(hiSet&&hiSet.size>0)b.classList.add(hiSet.has(p)?'hi':'dim');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='商品 '+p;b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=PRICES[p];b.appendChild(val);
+    const sub=document.createElement('span');sub.className='sub';sub.textContent=qty&&qty.has(p)?'×'+qty.get(p):'';b.appendChild(sub);
+    c.appendChild(b);
+  }
+}
+/* 计数器圆点 */
+function renderCnt(id,labId,cnt){
+  const dots=document.getElementById(id).children;
+  [...dots].forEach((d,i)=>d.classList.toggle('on',i<cnt));
+  document.getElementById(labId).textContent=cnt+' / '+N;
+}
+/* 账单小票:s=null 显示空态 */
+function renderBill(id,s){
+  const c=document.getElementById(id);
+  if(!s){c.innerHTML='<div class="bhead"><span class="t">🧾 收银小票</span><span class="k">等待顾客…</span></div><div class="empty">— 尚无账单 —</div>';return}
+  let h='<div class="bhead"><span class="t">🧾 收银小票</span>'
+       +'<span class="tagchip '+(s.disc?'disc':'full')+'">'+(s.disc?'折扣 -'+DISCOUNT+'%':'原价')+'</span></div>';
+  s.items.forEach(([p,a])=>{h+='<div class="brow"><span>商品 '+p+' × '+a+' @'+PRICES[p]+'</span><span>'+(PRICES[p]*a)+'</span></div>'});
+  h+='<div class="brow tot"><span>原价合计</span><span>'+s.total+'</span></div>';
+  if(s.disc)h+='<div class="brow"><span>折扣 −'+DISCOUNT+'%</span><span class="neg">−'+(s.total-s.pay)+'</span></div>';
+  h+='<div class="brow pay"><span>实付</span><span class="'+(s.disc?'neg':'')+'">'+fmt(s.pay)+'</span></div>';
+  c.innerHTML=h;
+}
+
+/* 静态问题可视化 */
+renderShelf('viz-shelf',null,null);
+renderCnt('viz-cnt','viz-cnt-lab',0);
+
+/* 示例 1 的 7 位顾客(官方数据) */
+const CUSTS=[
+  [[1,1],[2,2]],
+  [[3,10],[7,10]],
+  [[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1]],
+  [[4,10]],
+  [[7,10],[3,10]],
+  [[7,10],[5,10],[3,10],[1,9],[6,9],[4,9],[2,7]],
+  [[2,5],[3,3],[5,2]],
+];
+/* 预计算每位的结算快照(帧 = 自洽快照,⏮/↺ 随机跳转安全) */
+let cnt=0;const SNAP=[];
+CUSTS.forEach((items,k)=>{
+  const total=items.reduce((s,[p,a])=>s+PRICES[p]*a,0);
+  cnt++;
+  const disc=cnt===N; if(disc)cnt=0;
+  SNAP.push({k:k+1,items,total,disc,pay:disc?total*(100-DISCOUNT)/100:total,cntAfter:cnt});
+});
+const demoSteps=[
+  {desc:'初始状态:构造函数已把 7 种商品的单价存进一张映射表(此后不再变化);计数器 0/3,等待第 1 位顾客。',snap:null},
+  ...SNAP.map(s=>({desc:s.disc
+    ?'第 '+s.k+' 位顾客:原价 '+s.total+',计数器走到 '+N+'/'+N+' —— 逢三打折!实付 '+s.total+'×'+(100-DISCOUNT)/100+' = '+fmt(s.pay)+',计数器当场清零。'
+    :'第 '+s.k+' 位顾客:原价 '+s.total+';计数 '+s.cntAfter+'/'+N+(s.k>N?'(新一轮周期)':'')+',未满 '+N+' 不打折,实付 '+fmt(s.pay)+'。',
+    snap:s})),
+  {desc:'结论 ✅:第 3、6 位顾客各享一次 5 折,两轮周期各自清零。整个系统只有「冻结的价目表 + 一个计数器」两种状态,每张账单 O(L) 结算完毕。',snap:SNAP[SNAP.length-1],final:true},
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s)=>{
+  const snap=s.snap;
+  const hiSet=snap?new Set(snap.items.map(([p])=>p)):null;
+  const qty=snap?new Map(snap.items):null;
+  renderShelf('demo-shelf',hiSet,qty);
+  renderCnt('demo-cnt','demo-cnt-lab',snap?snap.cntAfter:0);
+  renderBill('demo-bill',snap);
+  document.getElementById('demo-desc').textContent=s.desc;
+  /* 末帧去掉货架高亮,只留结论全景 */
+  if(s.final){renderShelf('demo-shelf',null,null);renderCnt('demo-cnt','demo-cnt-lab',0)}
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== [REPLACE] 交互试算 ===== */
+function parseCustomers(raw){
+  const parts=raw.split(';').map(x=>x.trim()).filter(Boolean);
+  if(parts.length===0)throw '顾客队列不能为空';
+  if(parts.length>12)throw '演示上限 12 位顾客,请缩短队列';
+  return parts.map((seg,ci)=>{
+    const items=seg.split('+').map(x=>x.trim().toLowerCase()).filter(Boolean).map(tok=>{
+      const m=/^(\d+)(?:x(\d+))?$/.exec(tok);
+      if(!m)throw '第 '+(ci+1)+' 位顾客的品项「'+tok+'」格式不对,应为 编号x数量(如 3x10)或纯编号';
+      const p=+m[1],a=m[2]?+m[2]:1;
+      if(p<1||p>7)throw '商品编号 '+p+' 不在货架 1~7 内';
+      if(a<1||a>1000)throw '数量必须在 1~1000 之间:'+'商品 '+p;
+      return [p,a];
+    });
+    if(items.length===0)throw '第 '+(ci+1)+' 位顾客没有购买任何商品';
+    return items;
+  });
+}
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  const nv=document.getElementById('try-n').value.trim();
+  const dv=document.getElementById('try-disc').value.trim();
+  if(!/^\d+$/.test(nv)||+nv<1||+nv>10000){err.style.display='block';err.textContent='n 必须是 1~10000 的整数';return}
+  if(!/^\d+$/.test(dv)||+dv<0||+dv>100){err.style.display='block';err.textContent='discount 必须是 0~100 的整数(百分比)';return}
+  let custs;
+  try{custs=parseCustomers(document.getElementById('try-input').value)}
+  catch(e){err.style.display='block';err.textContent=e;return}
+  const n=+nv,disc=+dv;
+  let cnt=0,collected=0,discTimes=0,cards='';
+  custs.forEach((items,i)=>{
+    const total=items.reduce((s,[p,a])=>s+PRICES[p]*a,0);
+    cnt++;
+    const hit=cnt===n; if(hit){cnt=0;discTimes++}
+    const pay=hit?total*(100-disc)/100:total;
+    collected+=pay;
+    cards+='<div class="card'+(hit?' ok':'')+'">'
+      +'<div class="big">第 '+(i+1)+' 位</div>'
+      +'<div class="out">'+(hit?'🏷 打折!实付 '+fmt(pay):'实付 '+fmt(pay))+'</div>'
+      +'<div class="why">'+items.map(([p,a])=>p+'×'+a).join(' + ')+';原价 '+total
+      +(hit?',享 '+disc+'% 折扣':';计数 '+cnt+'/'+n+' 未满')+'</div></div>';
+  });
+  res.innerHTML='<div class="grid">'+cards+'</div>'
+    +'<div class="callout key" style="margin-top:16px"><svg><use href="#i-key"/></svg><div><b>本场合结算完毕:</b>共 '+custs.length+' 位顾客,其中 <b>'+discTimes+'</b> 位享受 '+disc+'% 折扣,超市共计收款 <b>'+fmt(collected)+'</b>。</div></div>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

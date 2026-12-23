@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1477. 找两个和为目标值且不重叠的子数组 — 解题演示</title>
+<!--
+  单文件自包含,零外部依赖(无 CDN / 无网络字体 / 无远程图片)。
+  章节顺序:问题可视化 → 核心洞察 → 逐帧演示 → 贪心反例 → 交互试算
+           → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.25;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 1477 题目定制组件(其余全部沿用模板) ===== */
+.blk.win{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.blk.hitA{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.blk.hitB{background:var(--ok);border-color:var(--ok);color:#fff}
+.blk.hitA.hi,.blk.hitB.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.out{opacity:.35}
+.ptr{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;font-family:var(--font-mono);padding:1px 5px;border-radius:var(--r-xs);white-space:nowrap}
+.ptr.L{background:var(--warn);color:#fff}
+.ptr.R{background:var(--accent);color:var(--accent-contrast)}
+.dprow{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:24px;align-items:flex-start}
+.dplabel{font-size:12px;color:var(--text-3);font-family:var(--font-mono);margin-right:4px;align-self:center}
+.dpcell{min-width:44px;padding:6px 4px;border-radius:var(--r-xs);background:var(--surface-3);border:1px solid var(--border);text-align:center;font-family:var(--font-mono);transition:background .28s,border-color .28s}
+.dpcell .v{font-size:14px;font-weight:700;display:block}
+.dpcell .k{font-size:9.5px;color:var(--text-3);display:block;margin-top:2px}
+.dpcell.upd{background:var(--accent-soft);border-color:var(--accent)}
+.dpcell.upd .v{color:var(--accent)}
+.dpcell.pair{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.dpcell.pair .v{color:var(--ok)}
+.sbar{font-family:var(--font-mono);font-size:13px;color:var(--text-2);text-align:center;margin-top:16px}
+.sbar b{color:var(--accent)}
+.ansbar{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+.ansbadge{font-family:var(--font-mono);font-size:14px;font-weight:600;padding:6px 14px;border-radius:var(--r-pill);background:var(--surface-3);border:1px solid var(--border)}
+.ansbadge b{color:var(--accent)}
+.ansbadge.fin{background:var(--ok-soft);border-color:var(--ok-line)}.ansbadge.fin b{color:var(--ok)}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示:一趟扫描</a>
+    <a href="#sec-greedy">贪心反例</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 1477 · 每日一题 2026-09-17</span>
+      <h1>找两个和为目标值且不重叠的子数组</h1>
+      <p class="en">Find Two Non-overlapping Sub-arrays Each With Target Sum</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#滑动窗口</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论:</b>元素全正 ⇒ 滑动窗口每个右端点至多一个「和恰为 target」的最短窗口;再令 dp[i] = 前 i 个元素内最短命中长度,窗口命中时用 <b>dp[left] + 当前窗口长</b> 配对——一趟扫描 O(n) 求出两个不重叠子数组的最小长度和。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">示例 1:arr = [3,2,2,4,3],target = 3。要挑出<b>两段互不重叠、和都等于 target</b> 的子数组,使长度和最小——这里只能选首尾两个 [3],长度和 1+1=2。中间的 [2,2,4] 怎么组合都凑不出 3。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>第一段:[3](下标 0,长 1)</span>
+          <span><i style="background:var(--ok)"></i>第二段:[3](下标 4,长 1)</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border)"></i>未选用</span>
+          <span>target = 3 · 答案 = 2</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:全正性 + 分割点</h2></div>
+      <p class="sec-desc">两个题眼把 O(n²) 的暴力压成 O(n):一个关于「怎么找命中窗口」,一个关于「怎么保证不重叠」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察(找窗口):</b>arr[i] ≥ 1 全为正 ⇒ 固定右端点 right,窗口和随 left 增大<b>严格递减</b> ⇒ 和恰好等于 target 的窗口<b>至多一个</b>。滑动窗口「超标才收缩」,均摊 O(1) 就能枚举出所有「以 i 结尾的最短命中」。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此(保证不重叠):</b>一对不重叠的子数组 (P₁ 在前, P₂ 在后),必然存在<b>分割点</b> i 把它们分开。所以答案 = 所有分割点上「左侧最短命中 + 右侧最短命中」的最小值——不需要贪心,枚举分割点就不重不漏。</div></div>
+      <div class="formula">ans = min<sub>i</sub>( prefix[i] + suffix[i+1] )<span class="small">prefix[i]:arr[0..i] 内最短命中长度;一趟扫描版:窗口 [l, r] 命中时,用 dp[l](左侧最优) + (r − l + 1) 直接配对</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg><div><b>贪心为什么不行:</b>「先锁定全局最短的一段,再找不重叠搭配」会翻车——最短的一段可能恰好<b>堵死两侧</b>更优的搭配(见下方反例),必须让每个分割点都有机会成为分界。</div></div>
+    </section>
+
+    <!-- ===== 定制演示 1:逐帧算法 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示:一趟扫描(dp 配对)</h2></div>
+      <p class="sec-desc">以示例 5:arr = [3,1,1,1,5,1,2,1],target = 3 为例。点击 ▶ 自动播放,←/→ 单步;L/R 是窗口双指针,下方是 dp 数组(绿色描边 = 配对时读取的格子)。</div>
+      <div class="stage">
+        <div class="row" id="demo-blocks"></div>
+        <div class="sbar" id="demo-sum"></div>
+        <div class="dprow" id="demo-dp"></div>
+        <div class="ansbar"><span class="ansbadge" id="demo-ans"></span></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2:贪心反例 ===== -->
+    <section class="sec" id="sec-greedy">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>贪心反例:全局最短会堵死两侧</h2></div>
+      <p class="sec-desc">arr = [1,1,2,2,1,1],target = 4。和为 4 的子数组有 3 个,「先取最短」的策略在这里给出错误答案。←/→ 或 ▶ 逐步看它怎么翻车。</p>
+      <div class="stage">
+        <div class="row" id="greedy-blocks"></div>
+        <div class="player" id="greedy-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 4</span>
+        </div>
+        <div class="speed" id="greedy-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="greedy-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入自己的数组与 target(演示上限:长度 1~20,元素 1~50,target 1~1000),用同一趟扫描算法即时算出最小长度和,并标出选中的两段。</p>
+      <div class="field">
+        <label for="try-arr">数组 arr(逗号或空格分隔的正整数)</label>
+        <div class="inrow">
+          <input class="input" id="try-arr" value="3,1,1,1,5,1,2,1" placeholder="如:3,1,1,1,5,1,2,1">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-target">目标值 target</label>
+        <div class="inrow">
+          <input class="input" id="try-target" value="3" placeholder="如:3">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">[4,3,2,6,2,3,4] · t=6</div><div class="out">→ -1</div><div class="why">只有 [6] 一个命中子数组,凑不出两段(示例 3)。</div></div>
+        <div class="card"><div class="big">[5,5,4,4,5] · t=3</div><div class="out">→ -1</div><div class="why">元素全正且最小为 4,不存在和为 3 的子数组(示例 4)。</div></div>
+        <div class="card"><div class="big">[1] · t=1</div><div class="out">→ -1</div><div class="why">n=1 时全部子数组只有 [1] 自己,不可能有两段。</div></div>
+        <div class="card ok"><div class="big">[1,1,2,2,1,1] · t=4</div><div class="out">→ 6</div><div class="why">贪心反例:最短命中 [2,2] 与其余命中全重叠;正解 [1,1,2]+[2,1,1]=3+3。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>易错点:</b>① 配对必须读 <code>dp[left]</code>(窗口左侧的最优),读成 <code>dp[right+1]</code> 会把当前窗口自己算进去;② ∞ 哨兵取 <code>INT_MAX / 2</code>,避免「∞ + 长度」溢出;③ 返回前判断 ans 是否仍为 ∞(命中段不足两个)。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">一趟扫描版:滑动窗口找命中,O(n) 时间 / O(n) 空间。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>全正性是钥匙</h4><p>arr[i] ≥ 1 ⇒ 窗口和随扩张严格增、随收缩严格减,滑窗单调性成立。若元素可能为 0 或负数,要改用「前缀和 + 哈希表记录最近下标」。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>命中窗口唯一</h4><p>固定右端点,和关于左端点严格递减 ⇒ == target 的左端点至多一个。一趟扫描不重不漏地得到所有「以 i 结尾的最短命中」。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>不重叠 = 分割点</h4><p>(P₁, P₂) 不重叠 ⇔ 存在 i 使 P₁ 在 arr[:i+1]、P₂ 在 arr[i+1:]。ans = min(prefix[i] + suffix[i+1]),枚举所有分割点保证不漏。</p></div>
+        <div class="card know"><h4><svg><use href="#i-book"/></svg>dp[i] 的定义</h4><p>dp[i] = 前 i 个元素内最短命中长度。转移:dp[right+1] = min(dp[right], 当前命中窗长);配对只读 dp[left],天然不重叠且是左侧最优。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>∞ 哨兵防溢出</h4><p>Java/C++ 用 INT_MAX / 2 当无穷大,保证「∞ + 窗口长」不越界;返回前用「ans 是否仍为 ∞」判断无解,输出 -1。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>贪心为何翻车</h4><p>[1,1,2,2,1,1], target=4:全局最短 [2,2] 与另外两个命中全重叠,锁定它只剩 -1;正解是放弃它取两侧,共 6。「选不重叠区间」类问题要给每个分割点机会。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>209. 长度最小的子数组</b><br>单窗口「和 ≥ target 求最短」入门版;1477 升级为「恰好 = target + 两段不重叠」,收缩判据同族,多一层 dp 配对。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2904. 最短且字典序最小的美丽子字符串</b><br>计数版最短命中窗口(1 的个数恰为 k,等长比字典序);与 1477 合看「单窗口取最短 → 多窗口组合最优」的升级路径。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2472. 不重叠回文子字符串的最大数目</b><br>同为「选不重叠子数组」:2472 按右端点贪心跳跃选<b>最多</b>个,1477 按 dp 配对选<b>两个总长最短</b>——数量最优 vs 代价最优。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3. 无重复字符的最长子串 · 2958. 最多 K 个重复元素的最长子数组</b><br>滑窗家族「破坏才收缩求最长」的对照支;与 209 / 2904 / 1477 合看「收缩时机 × 求长求短」的完整决策矩阵。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 1477 · 找两个和为目标值且不重叠的子数组 · 每日一题 2026-09-17 · 滑动窗口 / 动态规划 / 前后缀分解</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE:五语言题解(一趟扫描版)===== */
+const CODE={
+python:`# 1477. 找两个和为目标值且不重叠的子数组 — Python
+class Solution:
+    def minSumOfLengths(self, arr: List[int], target: int) -> int:
+        n = len(arr)
+        INF = float('inf')
+        dp = [INF] * (n + 1)          # dp[i]: arr[:i] 内和为 target 的最短长度
+        ans = INF
+        left = s = 0
+        for right in range(n):
+            s += arr[right]
+            while s > target:          # 元素全正:和超标才收缩左端
+                s -= arr[left]
+                left += 1
+            dp[right + 1] = dp[right]  # 继承:不以 right 结尾的前缀最优
+            if s == target:            # 窗口 [left, right] 恰好命中
+                cur = right - left + 1
+                dp[right + 1] = min(dp[right + 1], cur)
+                if dp[left] < INF:     # 窗口左侧已有命中,天然不重叠
+                    ans = min(ans, dp[left] + cur)
+        return ans if ans < INF else -1`,
+java:`// 1477. 找两个和为目标值且不重叠的子数组 — Java
+class Solution {
+    public int minSumOfLengths(int[] arr, int target) {
+        int n = arr.length, INF = Integer.MAX_VALUE / 2;  // /2 防「无穷 + 长度」溢出
+        int[] dp = new int[n + 1];          // dp[i]: arr[:i] 内最短命中长度
+        Arrays.fill(dp, INF);
+        int ans = INF, left = 0;
+        long s = 0;
+        for (int right = 0; right < n; right++) {
+            s += arr[right];
+            while (s > target) {             // 元素全正:超标才收缩
+                s -= arr[left++];
+            }
+            dp[right + 1] = dp[right];       // 继承前缀最优
+            if (s == target) {
+                int cur = right - left + 1;
+                dp[right + 1] = Math.min(dp[right + 1], cur);
+                if (dp[left] < INF) {        // 窗口左侧的命中不与当前窗口重叠
+                    ans = Math.min(ans, dp[left] + cur);
+                }
+            }
+        }
+        return ans >= INF ? -1 : ans;
+    }
+}`,
+cpp:`// 1477. 找两个和为目标值且不重叠的子数组 — C++
+class Solution {
+public:
+    int minSumOfLengths(vector<int>& arr, int target) {
+        int n = arr.size();
+        const int INF = INT_MAX / 2;        // /2 防「无穷 + 长度」溢出
+        vector<int> dp(n + 1, INF);         // dp[i]: arr[:i] 内最短命中长度
+        int ans = INF, left = 0;
+        long long s = 0;
+        for (int right = 0; right < n; right++) {
+            s += arr[right];
+            while (s > target) {            // 元素全正:超标才收缩
+                s -= arr[left++];
+            }
+            dp[right + 1] = dp[right];      // 继承前缀最优
+            if (s == target) {
+                int cur = right - left + 1;
+                dp[right + 1] = min(dp[right + 1], cur);
+                if (dp[left] < INF) {       // 窗口左侧的命中不与当前窗口重叠
+                    ans = min(ans, dp[left] + cur);
+                }
+            }
+        }
+        return ans >= INF ? -1 : ans;
+    }
+};`,
+go:`// 1477. 找两个和为目标值且不重叠的子数组 — Go
+func minSumOfLengths(arr []int, target int) int {
+	n := len(arr)
+	const INF = 1 << 30 // 防溢出的无穷大哨兵
+	dp := make([]int, n+1) // dp[i]: arr[:i] 内最短命中长度
+	for i := range dp {
+		dp[i] = INF
+	}
+	ans, left, s := INF, 0, 0
+	for right := 0; right < n; right++ {
+		s += arr[right]
+		for s > target { // 元素全正:超标才收缩
+			s -= arr[left]
+			left++
+		}
+		dp[right+1] = dp[right] // 继承前缀最优
+		if s == target {
+			cur := right - left + 1
+			dp[right+1] = min(dp[right+1], cur)
+			if dp[left] < INF { // 窗口左侧的命中不与当前窗口重叠
+				ans = min(ans, dp[left]+cur)
+			}
+		}
+	}
+	if ans >= INF {
+		return -1
+	}
+	return ans
+}`,
+typescript:`// 1477. 找两个和为目标值且不重叠的子数组 — TypeScript
+function minSumOfLengths(arr: number[], target: number): number {
+  const n = arr.length, INF = Infinity;
+  const dp: number[] = new Array(n + 1).fill(INF); // dp[i]: arr[:i] 内最短命中长度
+  let ans = INF, left = 0, s = 0;
+  for (let right = 0; right < n; right++) {
+    s += arr[right];
+    while (s > target) { // 元素全正:超标才收缩
+      s -= arr[left]; left++;
+    }
+    dp[right + 1] = dp[right]; // 继承前缀最优
+    if (s === target) {
+      const cur = right - left + 1;
+      dp[right + 1] = Math.min(dp[right + 1], cur);
+      if (dp[left] < INF) { // 窗口左侧的命中不与当前窗口重叠
+        ans = Math.min(ans, dp[left] + cur);
+      }
+    }
+  }
+  return ans === INF ? -1 : ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 问题可视化(静态)===== */
+(function(){
+  const arr=[3,2,2,4,3],hitA=[0,0],hitB=[4,4],c=document.getElementById('viz-blocks');
+  arr.forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='blk '+((i>=hitA[0]&&i<=hitA[1])?'hitA hi':(i>=hitB[0]&&i<=hitB[1])?'hitB hi':'');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+    c.appendChild(b);
+  });
+})();
+
+/* ===== 通用画块函数 ===== */
+function drawBlocks(id,arr,f){
+  const c=document.getElementById(id);c.innerHTML='';
+  const li=f.win?f.win[0]:(f.lp===undefined?null:f.lp),ri=f.win?f.win[1]:null;
+  arr.forEach((v,i)=>{
+    const b=document.createElement('div');
+    let cls='blk';
+    if(f.mode==='end'){
+      cls+=(i>=f.p1[0]&&i<=f.p1[1])?' hitA hi':(i>=f.p2[0]&&i<=f.p2[1])?' hitB hi':' out';
+    }else if(f.win){
+      if(f.hit&&i>=f.win[0]&&i<=f.win[1])cls+=' hitA hi';
+      else if(i>=f.win[0]&&i<=f.win[1])cls+=' win';
+      else cls+=' out';
+    }else if(f.sets&&f.sets.length){
+      const k=f.sets.findIndex(x=>i>=x[0]&&i<=x[1]);
+      if(k===0)cls+=' hitA hi';
+      else if(k===1)cls+=' hitB hi';
+      else if(k>=2)cls+=' win';
+      else if(f.dead&&f.dead.some(x=>x[0]<=i&&i<=x[1]))cls+=' taken';
+      else cls+=' out';
+    }
+    b.className=cls;
+    const both=(li!==null&&ri!==null&&li===ri&&i===li);
+    if(li!==null&&i===li){const p=document.createElement('span');p.className='ptr L';p.textContent=both?'L·R':'L';b.appendChild(p);}
+    else if(ri!==null&&i===ri){const p=document.createElement('span');p.className='ptr R';p.textContent='R';b.appendChild(p);}
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+    c.appendChild(b);
+  });
+}
+
+/* ===== 逐帧演示:一趟扫描(示例 5)===== */
+const INF=Infinity;
+const ARR=[3,1,1,1,5,1,2,1];
+const demoSteps=[
+ {desc:'初始:target=3。right 吸入 arr[0]=3,窗口 [0,0] 的和恰好等于 3——命中!长度 1。dp[1]=min(∞,1)=1。但 dp[left]=dp[0]=∞,左侧还没有命中,无法配对。',
+  win:[0,0],hit:true,s:3,dp:[INF,1,INF,INF,INF,INF,INF,INF,INF],upd:1,pair:null,ans:INF},
+ {desc:'right=1 吸入 1,s=4 超过 target → 收缩:吐出 arr[0]=3,s=1,窗口 [1,1]。dp[2] 继承 dp[1]=1。',
+  win:[1,1],hit:false,s:1,dp:[INF,1,1,INF,INF,INF,INF,INF,INF],upd:2,pair:null,ans:INF},
+ {desc:'right=2 吸入 1,s=2 < 3:不收缩也不命中。dp[3] 继续继承 1——「以 i 结尾的命中」不存在时,前缀最优原样传递。',
+  win:[1,2],hit:false,s:2,dp:[INF,1,1,1,INF,INF,INF,INF,INF],upd:3,pair:null,ans:INF},
+ {desc:'right=3 吸入 1,s=3 再次命中!窗口 [1,3]=[1,1,1] 长 3,dp[4]=min(1,3)=1(更短者胜,仍记 [3])。配对:dp[left]=dp[1]=1(下标 0 的 [3])→ ans=1+3=4。',
+  win:[1,3],hit:true,s:3,dp:[INF,1,1,1,1,INF,INF,INF,INF],upd:4,pair:1,ans:4},
+ {desc:'right=4 吸入 5,s=8 大幅超标,连续吐出 [1,1,1,5],s=0,左端一路跳到 5(窗口收缩为空)。dp[5] 继承 1。元素全正保证收缩不会过头——和一旦 ≤ target 立即停。',
+  win:null,lp:5,s:0,dp:[INF,1,1,1,1,1,INF,INF,INF],upd:5,pair:null,ans:4},
+ {desc:'right=5 吸入 1,s=1。dp[6] 继承 1。真正的机会在下一格。',
+  win:[5,5],hit:false,s:1,dp:[INF,1,1,1,1,1,1,INF,INF],upd:6,pair:null,ans:4},
+ {desc:'right=6 吸入 2,s=3 命中!窗口 [5,6]=[1,2] 长 2,dp[7]=1。配对:dp[left]=dp[5]=1(左侧最短命中是下标 0 的 [3],与 [5,6] 不重叠)→ ans=min(4, 1+2)=3 ✅',
+  win:[5,6],hit:true,s:3,dp:[INF,1,1,1,1,1,1,1,INF],upd:7,pair:5,ans:3},
+ {desc:'right=7 吸入 1,s=4 超标 → 吐出 arr[5]=1,s=3,窗口 [6,7]=[2,1] 长 2 命中。它与 [5,6] 重叠——但没关系:配对读的是 dp[left]=dp[6]=1(下标 0 的 [3]),跨分割点进行 → ans=min(3, 1+2)=3,保持。',
+  win:[6,7],hit:true,s:3,dp:[INF,1,1,1,1,1,1,1,1],upd:8,pair:6,ans:3},
+ {desc:'扫描结束 ✅ 最终 ans=3:第一段取下标 0 的 [3](长 1),第二段取下标 5–6 的 [1,2](长 2)。重叠的 [2,1] 被自然排除——配对永远跨分割点进行,重叠方案根本没有机会进入比较。',
+  mode:'end',p1:[0,0],p2:[5,6],dp:[INF,1,1,1,1,1,1,1,1],upd:8,pair:null,ans:3,s:undefined},
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,f=>{
+  drawBlocks('demo-blocks',ARR,f);
+  const d=document.getElementById('demo-dp');d.innerHTML='';
+  const lab=document.createElement('span');lab.className='dplabel';lab.textContent='dp[i] =';d.appendChild(lab);
+  f.dp.forEach((v,i)=>{
+    const cell=document.createElement('div');
+    cell.className='dpcell'+(i===f.upd?' upd':'')+(f.pair===i?' pair':'');
+    cell.innerHTML='<span class="v">'+(v===INF?'∞':v)+'</span><span class="k">dp['+i+']</span>';
+    d.appendChild(cell);
+  });
+  const ab=document.getElementById('demo-ans');
+  ab.className='ansbadge'+(f.ans===3?' fin':'');
+  ab.innerHTML='ans = <b>'+(f.ans===INF?'∞':f.ans)+'</b>';
+  const sb=document.getElementById('demo-sum');
+  if(f.s!==undefined){
+    sb.innerHTML='窗口和 s = <b>'+f.s+'</b>'+(f.win?('　窗口 ['+f.win[0]+','+f.win[1]+']'+(f.hit?'(命中 ✓)':'')):'　窗口已收缩为空(left 跳到 '+f.lp+')');
+  }else{
+    sb.innerHTML='扫描完成 · 答案 <b>'+f.ans+'</b> = 第一段(长 1)+ 第二段(长 2)';
+  }
+  document.getElementById('demo-desc').textContent=f.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 贪心反例 ===== */
+const GARR=[1,1,2,2,1,1];
+const greedySteps=[
+ {desc:'arr=[1,1,2,2,1,1],target=4。和为 4 的子数组共 3 个:[1,1,2](下标 0–2,长 3)、[2,2](下标 2–3,长 2)、[2,1,1](下标 3–5,长 3)。',
+  sets:[[0,2],[2,3],[3,5]]},
+ {desc:'贪心「先取全局最短」锁定 [2,2](长 2)——但 [1,1,2] 与它共用下标 2,[2,1,1] 与它共用下标 3,其余候选全都与它重叠!于是误判无解,返回 -1。',
+  sets:[[2,3]],dead:[[0,2],[3,5]]},
+ {desc:'正解:放弃 [2,2],选 [1,1,2](下标 0–2)+ [2,1,1](下标 3–5)——两段互不重叠,长度和 3+3=6。',
+  sets:[[0,2],[3,5]]},
+ {desc:'教训:局部最短可能同时堵死两侧更优的搭配。「不重叠」的结构必须靠枚举分割点(dp[left] 配对)保证,不能锁定单个候选。',
+  sets:[]},
+];
+makeStepper('#greedy-player',greedySteps,f=>{
+  const g={win:null,sets:f.sets,dead:f.dead};
+  // 用 sets 的第一/第二个区间着色
+  drawBlocks('greedy-blocks',GARR,g);
+  document.getElementById('greedy-desc').textContent=f.desc;
+});
+
+/* ===== 交互试算 ===== */
+function solvePair(arr,target){
+  const n=arr.length;
+  const dp=new Array(n+1).fill(INF),pos=new Array(n+1).fill(null);
+  let ans=INF,pair=null,hits=0,left=0,s=0;
+  for(let right=0;right<n;right++){
+    s+=arr[right];
+    while(s>target){s-=arr[left];left++;}
+    dp[right+1]=dp[right];pos[right+1]=pos[right];
+    if(s===target){
+      hits++;
+      const cur=right-left+1;
+      if(cur<dp[right+1]){dp[right+1]=cur;pos[right+1]=[left,right];}
+      if(dp[left]<INF&&dp[left]+cur<ans){ans=dp[left]+cur;pair=[pos[left],[left,right]];}
+    }
+  }
+  return{ans:ans===INF?-1:ans,pair,hits};
+}
+function onTry(){
+  const arrRaw=document.getElementById('try-arr').value.trim();
+  const tRaw=document.getElementById('try-target').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  const showErr=m=>{err.style.display='block';err.textContent=m};
+  const toks=arrRaw.split(/[\s,，、]+/).filter(Boolean);
+  if(!toks.length){showErr('请输入数组(逗号或空格分隔的正整数)');return}
+  const arr=[];
+  for(const t of toks){
+    if(!/^\d+$/.test(t)){showErr('「'+t+'」不是正整数');return}
+    const v=+t;
+    if(v<1||v>50){showErr('元素需在 1~50 之间(演示上限)');return}
+    arr.push(v);
+  }
+  if(arr.length>20){showErr('数组长度至多 20(演示上限)');return}
+  if(!/^\d+$/.test(tRaw)){showErr('target 需为正整数');return}
+  const target=+tRaw;
+  if(target<1||target>1000){showErr('target 需在 1~1000 之间(演示上限)');return}
+  const {ans,pair,hits}=solvePair(arr,target);
+  let html='';
+  const c=document.createElement('div');
+  if(ans===-1){
+    html+='<div class="big-num" style="color:var(--err)">-1</div>';
+    html+='<p style="color:var(--text-2);font-size:13px">'+(hits===0?'没有任何和为 '+target+' 的子数组。':hits===1?'只有一个和为 '+target+' 的子数组,凑不出两段。':'命中子数组共 '+hits+' 个,但任何两个都重叠,凑不出不重叠的一对。')+'</p>';
+  }else{
+    const p1=pair[0],p2=pair[1];
+    html+='<div class="big-num">'+ans+'</div>';
+    html+='<p style="color:var(--text-2);font-size:13px">第一段 ['+p1[0]+'-'+p1[1]+'](长 '+(p1[1]-p1[0]+1)+') + 第二段 ['+p2[0]+'-'+p2[1]+'](长 '+(p2[1]-p2[0]+1)+') · 命中窗口共 '+hits+' 个</p>';
+    const row=document.createElement('div');row.className='row';row.style.marginTop='14px';
+    arr.forEach((v,i)=>{
+      const b=document.createElement('div');
+      b.className='blk '+((i>=p1[0]&&i<=p1[1])?'hitA hi':(i>=p2[0]&&i<=p2[1])?'hitB hi':'');
+      const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+      const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+      row.appendChild(b);
+    });
+    res.innerHTML=html;res.appendChild(row);return;
+  }
+  res.innerHTML=html;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

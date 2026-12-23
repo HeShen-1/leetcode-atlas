@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1992. 找到所有的农场组 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+/* ===== 本题定制:矩阵格子 ===== */
+.fgridwrap{position:relative;display:flex;justify-content:center;padding:10px}
+.fgrid{display:grid;gap:4px;position:relative}
+.fcell{width:46px;height:46px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-weight:700;font-size:16px;
+  background:var(--surface-3);color:var(--text-3);border:1.5px solid var(--border);position:relative;
+  transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,border-color .28s}
+.fcell.one{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.fcell.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.fcell.corner{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.fcell.path{box-shadow:0 0 0 3px var(--accent-line);border-color:var(--accent);color:var(--accent)}
+.fcell.scan{transform:translateY(-5px);border-color:var(--accent);color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft),0 6px 14px rgba(37,99,235,.28);z-index:2}
+.fcell .mark{position:absolute;top:2px;left:5px;font-size:10px;font-family:var(--font-sans);opacity:.85}
+.fcell .coord{position:absolute;bottom:-18px;font-size:9.5px;font-family:var(--font-sans);color:var(--text-3);white-space:nowrap}
+.fgrid.rowhead .fcell .coord{display:block}
+.bbox{position:absolute;border:2.5px dashed var(--accent);border-radius:8px;pointer-events:none;
+  transition:all .32s cubic-bezier(.16,1,.3,1);z-index:3}
+.stmt-img{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:6px}
+.stmt-img img{max-width:280px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface)}
+.try-grid{display:flex;justify-content:center;margin-top:18px}
+.try-out{font-family:var(--font-mono);font-size:14px;color:var(--ok);font-weight:600;text-align:center;margin-top:14px}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示:扫描扩边界</a>
+    <a href="#sec-demo2">对照:洪泛填充</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 1992</span>
+      <h1>找到所有的农场组</h1>
+      <p class="en">Find All Groups of Farmland</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#深度优先搜索</span>
+        <span class="chip"><i class="dot"></i>#广度优先搜索</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#矩阵</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论:</b>题面保证每个农场组都是<b>矩形</b>且<b>互不相邻</b>——一个组由它的左上角唯一确定。扫描全矩阵,「自己是农场、上方和左方都不是」的格子就是左上角,沿左边界列向下、上边界行向右扩到头即得整组:$O(mn)$ 时间、$O(1)$ 额外空间。</div></div>
+    </header>
+
+    <!-- 问题可视化 -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">矩阵里 <code>1</code> 是农场、<code>0</code> 是森林。农场天生成块:每块都是矩形,且块与块之间隔着森林、四方向互不相邻。要输出的不是整块,而是每块的「左上角 + 右下角」两个坐标。</p>
+      <div class="stage">
+        <div class="stmt-img">
+          <img src="assets/ex1-grid.png" alt="官方示例 1 配图:3×3 矩阵,(0,0) 是单格农场组,右下角 2×2 是第二个农场组">
+        </div>
+        <div class="fgridwrap" style="padding-top:6px">
+          <div class="fgrid" id="viz-grid"></div>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--ok)"></i>农场 1(绿)</span>
+          <span><i style="background:var(--surface-3)"></i>森林 0(灰)</span>
+          <span><i style="border:2px dashed var(--accent);background:transparent"></i>输出 = 虚线框两角 [r1,c1,r2,c2]</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心洞察 -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:左上角判定</h2></div>
+      <p class="sec-desc">这题看起来是「矩阵连通块」题(洪泛一把梭),但约束里的两句话值得先读三遍:组是<b>矩形</b>、组与组<b>互不相邻</b>。它们合起来给出一个更省的判定。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg>
+        <div><b>关键观察:</b>$(i,j)$ 是某组左上角 $\iff$ <code>land[i][j]==1</code>,且 $(i{-}1,j)$ 不是农场,且 $(i,j{-}1)$ 不是农场(越界视同不是)。<br>
+        必要性:左上角的上方/左方若属于本组,与「最小行列」矛盾;若属于别的组,违反「互不相邻」。充分性:反证 $i&gt;r_1$ 则 $(i{-}1,j)$ 在同一矩形内,必是农场,矛盾。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div><b>因此:</b>行主序扫一遍,命中左上角后<b>沿第 $c_1$ 列向下</b>走到第一个非 1 得 $r_2$,<b>沿第 $r_1$ 行向右</b>走到第一个非 1 得 $c_2$——矩形性质保证组内每行每列都是完整的连续 1,两条边一扫,整组确定。不需要 visited、不改输入、不递归。</div></div>
+      <div class="formula">左上角: land[i][j]=1 且 land[i−1][j]≠1 且 land[i][j−1]≠1<span class="small">两条题面保证(矩形 + 不相邻)缺一不可;没有它们就只能回到通用洪泛</span></div>
+    </section>
+
+    <!-- 定制演示 1:扫描 + 扩边界 -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示:扫描 + 扩边界</h2></div>
+      <p class="sec-desc">以示例 1 <code>land = [[1,0,0],[0,1,1],[0,1,1]]</code> 为例执行解法一。点击 ▶ 自动播放,←/→ 单步,注意第 12 帧:非左上角的 1 直接跳过,无需 visited。</p>
+      <div class="stage">
+        <div class="fgridwrap" id="demo1-wrap">
+          <div class="fgrid" id="demo1-grid"></div>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>判定为左上角</span>
+          <span><i style="background:var(--ok)"></i>已确认的组</span>
+          <span><i style="border:2px solid var(--accent);background:var(--surface)"></i>当前扫描格</span>
+        </div>
+        <div class="player" id="demo1-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 13</span>
+        </div>
+        <div class="speed" id="demo1-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo1-desc"></p>
+      </div>
+    </section>
+
+    <!-- 定制演示 2:洪泛对照 -->
+    <section class="sec" id="sec-demo2">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>对照:通用洪泛填充</h2></div>
+      <p class="sec-desc">同一输入跑解法二(显式栈洪泛,不依赖矩形性质):从每个未访问的农场格出发染整块,途中维护 $(\min r, \min c, \max r, \max c)$ 包围盒。通用性换来 $O(mn)$ 的 visited 与栈。</p>
+      <div class="stage">
+        <div class="fgridwrap" id="demo2-wrap">
+          <div class="fgrid" id="demo2-grid"></div>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>当前访问</span>
+          <span><i style="background:var(--ok)"></i>已访问(块内)</span>
+          <span><i style="border:2px dashed var(--accent);background:transparent"></i>维护中的包围盒</span>
+        </div>
+        <div class="player" id="demo2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="demo2-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo2-desc"></p>
+      </div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg>
+        <div><b>注意:</b>洪泛请用显式栈或 BFS 队列。$300\times300$ 全 1 时一块就有 9 万格,Python 默认递归深度只有 1000,裸递归 DFS 直接 <code>RecursionError</code>;Java 深递归同样有 <code>StackOverflowError</code> 风险。</div></div>
+    </section>
+
+    <!-- 交互试算 -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入一个 0/1 矩阵(不超过 12×12),立即用解法一找出所有农场组:分号分行、逗号分列。组内染绿、左上角标 ◤、虚线框即输出范围。</p>
+      <div class="field">
+        <label for="try-input">land 矩阵(分号分行,逗号分列,元素 0/1)</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1,0,0;0,1,1;0,1,1" placeholder="如:1,0,0;0,1,1;0,1,1">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- 边界情况 -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[[0]]</div><div class="out">→ []</div><div class="why">全森林返回空数组——是 <code>[]</code> 不是 <code>[[]]</code>。</div></div>
+        <div class="card ok"><div class="big">[[1]]</div><div class="out">→ [[0,0,0,0]]</div><div class="why">单格组:四个坐标相同,左上角就是右下角。</div></div>
+        <div class="card ok"><div class="big">[[1,1],[1,1]]</div><div class="out">→ [[0,0,1,1]]</div><div class="why">整块全 1 只有一组;同时是洪泛法最坏栈深用例。</div></div>
+        <div class="card ok"><div class="big">300×300 全 1</div><div class="out">→ [[0,0,299,299]]</div><div class="why">解法一两条边扫 600 格即出答案;递归洪泛会爆栈。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg>
+        <div><b>易错点:</b>① 输出顺序任意,但每组必须恰好覆盖一个矩形;② 「互不相邻」保证不可忽略——若允许两组贴边(拼成 L 形),左上角判定失效,只能洪泛;③ $r_2, c_2$ 的扩展是「走到第一个非 1 停」,别写成固定步数。</div></div>
+    </section>
+
+    <!-- 代码 -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">解法一(找左上角扩边界):$O(mn)$ 时间、$O(1)$ 额外空间;Python 附解法二(显式栈洪泛)完整版。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- 知识点总结 -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>左上角判定</h4><p>自己是 1、上方和左方都不是 1 ⟺ 组的左上角。正确性靠两条题面保证:组是矩形 + 组间互不相邻,缺一不可。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>结构性质 &gt; 通用搜索</h4><p>矩形性质让「定位整块」退化成「定位一个角 + 两条边界扫描」,省掉 visited 与递归。先读约束再选解法。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>通用洪泛求包围盒</h4><p>任意形状连通块都能用「洪泛 + 维护 min/max 行列」得到包围盒,是 1254 / 3619 同款基本功。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>递归深度陷阱</h4><p>网格题 $m,n\le300$ 意味着最坏 9 万层递归。Python 默认递归 1000 层,洪泛永远写显式栈或 BFS。</p></div>
+      </div>
+    </section>
+
+    <!-- 相关题目 -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>1254. 统计封闭岛屿的数目</h4><p>同一套矩阵洪泛基本功:数「不贴边的岛」必须遍历完整块判触边;本题靠矩形性质只判角再扩边——通用 vs 特化的对照。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>3619. 总价值可以被 K 整除的岛屿数目</h4><p>同为连通块定位 + 聚合:那题必须洪泛整块求和,本题的保证把聚合退化成 O(1) 空间扩界。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>2088. 统计农场中肥沃金字塔的数目</h4><p>同一张「农场」矩阵的另一面:数规则形状用逐格 DP,找矩形区域用扫描定位——都是利用结构性质省掉通用搜索。</p></div>
+      </div>
+    </section>
+
+    <footer class="foot">LeetCode 1992 · 找到所有的农场组 · 每日一题 · 矩阵扫描 / 洪泛填充 / 左上角判定</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self List',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t vector',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE:五语言题解 ===== */
+const CODE={
+python:`# 1992. 找到所有的农场组 — Python(解法一:找左上角 + 扩边界)
+class Solution:
+    def findFarmland(self, land: List[List[int]]) -> List[List[int]]:
+        m, n = len(land), len(land[0])
+        ans = []
+        for i in range(m):
+            for j in range(n):
+                # 左上角判定:自己是农场,上方和左方都不是(越界视同不是)
+                if land[i][j] == 1 and (i == 0 or land[i-1][j] == 0) \\
+                                  and (j == 0 or land[i][j-1] == 0):
+                    r2, c2 = i, j
+                    while r2 + 1 < m and land[r2 + 1][j] == 1:  # 沿左边界列向下扩
+                        r2 += 1
+                    while c2 + 1 < n and land[i][c2 + 1] == 1:  # 沿上边界行向右扩
+                        c2 += 1
+                    ans.append([i, j, r2, c2])
+        return ans
+
+
+# 解法二:显式栈洪泛(通用,不依赖矩形性质)
+class Solution2:
+    def findFarmland(self, land: List[List[int]]) -> List[List[int]]:
+        m, n = len(land), len(land[0])
+        seen = [[False] * n for _ in range(m)]
+        ans = []
+        for si in range(m):
+            for sj in range(n):
+                if land[si][sj] != 1 or seen[si][sj]:
+                    continue
+                stack = [(si, sj)]  # 300x300 全 1 会爆递归,必须显式栈
+                box = [si, sj, si, sj]  # minr, minc, maxr, maxc
+                while stack:
+                    i, j = stack.pop()
+                    if not (0 <= i < m and 0 <= j < n) or seen[i][j] or land[i][j] != 1:
+                        continue
+                    seen[i][j] = True
+                    box[0] = min(box[0], i); box[1] = min(box[1], j)
+                    box[2] = max(box[2], i); box[3] = max(box[3], j)
+                    stack += [(i+1, j), (i-1, j), (i, j+1), (i, j-1)]
+                ans.append(box)
+        return ans`,
+java:`// 1992. 找到所有的农场组 — Java(解法一:找左上角 + 扩边界)
+class Solution {
+    public int[][] findFarmland(int[][] land) {
+        int m = land.length, n = land[0].length;
+        List<int[]> ans = new ArrayList<>();
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                // 左上角判定:上方和左方都不是农场(越界视同不是)
+                if (land[i][j] == 1 && (i == 0 || land[i - 1][j] == 0)
+                                   && (j == 0 || land[i][j - 1] == 0)) {
+                    int r2 = i, c2 = j;
+                    while (r2 + 1 < m && land[r2 + 1][j] == 1) r2++; // 沿左边界列向下扩
+                    while (c2 + 1 < n && land[i][c2 + 1] == 1) c2++; // 沿上边界行向右扩
+                    ans.add(new int[]{i, j, r2, c2});
+                }
+            }
+        }
+        return ans.toArray(new int[0][]);
+    }
+}`,
+cpp:`// 1992. 找到所有的农场组 — C++(解法一:找左上角 + 扩边界)
+class Solution {
+public:
+    vector<vector<int>> findFarmland(vector<vector<int>>& land) {
+        int m = land.size(), n = land[0].size();
+        vector<vector<int>> ans;
+        for (int i = 0; i < m; ++i) {
+            for (int j = 0; j < n; ++j) {
+                // 左上角判定:上方和左方都不是农场(越界视同不是)
+                if (land[i][j] == 1 && (i == 0 || land[i - 1][j] == 0)
+                                   && (j == 0 || land[i][j - 1] == 0)) {
+                    int r2 = i, c2 = j;
+                    while (r2 + 1 < m && land[r2 + 1][j] == 1) ++r2; // 沿左边界列向下扩
+                    while (c2 + 1 < n && land[i][c2 + 1] == 1) ++c2; // 沿上边界行向右扩
+                    ans.push_back({i, j, r2, c2});
+                }
+            }
+        }
+        return ans;
+    }
+};`,
+go:`// 1992. 找到所有的农场组 — Go(解法一:找左上角 + 扩边界)
+func findFarmland(land [][]int) [][]int {
+	m, n := len(land), len(land[0])
+	ans := [][]int{}
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			// 左上角判定:上方和左方都不是农场(越界视同不是)
+			up := i == 0 || land[i-1][j] == 0
+			left := j == 0 || land[i][j-1] == 0
+			if land[i][j] == 1 && up && left {
+				r2, c2 := i, j
+				for r2+1 < m && land[r2+1][j] == 1 { // 沿左边界列向下扩
+					r2++
+				}
+				for c2+1 < n && land[i][c2+1] == 1 { // 沿上边界行向右扩
+					c2++
+				}
+				ans = append(ans, []int{i, j, r2, c2})
+			}
+		}
+	}
+	return ans
+}`,
+typescript:`// 1992. 找到所有的农场组 — TypeScript(解法一:找左上角 + 扩边界)
+function findFarmland(land: number[][]): number[][] {
+  const m = land.length, n = land[0].length;
+  const ans: number[][] = [];
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < n; j++) {
+      // 左上角判定:上方和左方都不是农场(越界视同不是)
+      const up = i === 0 || land[i - 1][j] === 0;
+      const left = j === 0 || land[i][j - 1] === 0;
+      if (land[i][j] === 1 && up && left) {
+        let r2 = i, c2 = j;
+        while (r2 + 1 < m && land[r2 + 1][j] === 1) r2++; // 沿左边界列向下扩
+        while (c2 + 1 < n && land[i][c2 + 1] === 1) c2++; // 沿上边界行向右扩
+        ans.push([i, j, r2, c2]);
+      }
+    }
+  }
+  return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 本题演示数据与渲染 ===== */
+const LAND=[[1,0,0],[0,1,1],[0,1,1]];
+const CS=46, GAP=4, PITCH=CS+GAP;
+
+function buildGrid(id,land){
+  const g=document.getElementById(id);
+  g.innerHTML='';g.style.gridTemplateColumns=`repeat(${land[0].length},${CS}px)`;
+  land.forEach((row,i)=>row.forEach((v,j)=>{
+    const c=document.createElement('div');
+    c.className='fcell'+(v?' one':'');c.textContent=v;
+    c.dataset.i=i;c.dataset.j=j;
+    g.appendChild(c);
+  }));
+}
+function drawBoxes(wrapId,gridId,boxes){
+  const wrap=document.getElementById(wrapId);
+  wrap.querySelectorAll('.bbox').forEach(b=>b.remove());
+  const grid=document.getElementById(gridId);
+  const gl=grid.offsetLeft, gt=grid.offsetTop;
+  boxes.forEach(b=>{
+    const [r1,c1,r2,c2]=b;
+    const d=document.createElement('div');d.className='bbox';
+    d.style.left=(gl+c1*PITCH-5)+'px';d.style.top=(gt+r1*PITCH-5)+'px';
+    d.style.width=((c2-c1+1)*CS+(c2-c1)*GAP+10)+'px';
+    d.style.height=((r2-r1+1)*CS+(r2-r1)*GAP+10)+'px';
+    wrap.appendChild(d);
+  });
+}
+function inBox(boxes,i,j){return boxes.some(([r1,c1,r2,c2])=>i>=r1&&i<=r2&&j>=c1&&j<=c2)}
+
+/* --- 问题可视化(静态) --- */
+buildGrid('viz-grid',LAND);
+(()=>{ // 给静态图加两个结果框
+  const wrap=document.getElementById('viz-grid').parentElement;
+  [[0,0,0,0],[1,1,2,2]].forEach(b=>{
+    const [r1,c1,r2,c2]=b, grid=document.getElementById('viz-grid');
+    const d=document.createElement('div');d.className='bbox';
+    d.style.left=(grid.offsetLeft+c1*PITCH-5)+'px';d.style.top=(grid.offsetTop+r1*PITCH-5)+'px';
+    d.style.width=((c2-c1+1)*CS+(c2-c1)*GAP+10)+'px';
+    d.style.height=((r2-r1+1)*CS+(r2-r1)*GAP+10)+'px';
+    wrap.appendChild(d);
+  });
+})();
+
+/* --- 演示 1:扫描 + 扩边界(主播放器) --- */
+buildGrid('demo1-grid',LAND);
+const steps1=[
+ {cur:null,found:[],desc:'输入 land = [[1,0,0],[0,1,1],[0,1,1]],行主序扫描开始。灰=森林,绿=农场。'},
+ {cur:[0,0],phase:'check',found:[],desc:'扫描 (0,0):值 1;上方越界、左方越界 → 都不是农场,判定为左上角 (r1,c1)=(0,0)。'},
+ {cur:[0,0],phase:'col',path:[[0,0]],found:[],desc:'沿第 0 列向下扩:land[1][0]=0 → 立即停,r2=0。'},
+ {cur:[0,0],phase:'row',path:[[0,0]],found:[],desc:'沿第 0 行向右扩:land[0][1]=0 → 立即停,c2=0。'},
+ {cur:null,phase:'done',found:[[0,0,0,0]],desc:'确认第 1 组:[0,0,0,0] —— 单格组,四个坐标相同。'},
+ {cur:[0,1],found:[[0,0,0,0]],desc:'继续扫描 (0,1)、(0,2):都是森林,直接跳过。'},
+ {cur:[1,0],found:[[0,0,0,0]],desc:'扫描 (1,0):森林,跳过。'},
+ {cur:[1,1],phase:'check',found:[[0,0,0,0]],desc:'扫描 (1,1):值 1;上方 land[0][1]=0、左方 land[1][0]=0 → 判定为左上角 (1,1)。'},
+ {cur:[1,1],phase:'col',path:[[1,1],[2,1]],found:[[0,0,0,0]],desc:'沿第 1 列向下扩:land[2][1]=1,再往下越界 → r2=2。'},
+ {cur:[1,1],phase:'row',path:[[1,1],[1,2]],found:[[0,0,0,0]],desc:'沿第 1 行向右扩:land[1][2]=1,再往右越界 → c2=2。'},
+ {cur:null,phase:'done',found:[[0,0,0,0],[1,1,2,2]],desc:'确认第 2 组:[1,1,2,2] —— 2×2 矩形,两条边扫完即整组。'},
+ {cur:[2,1],found:[[0,0,0,0],[1,1,2,2]],desc:'扫描 (2,1)、(2,2):值 1,但上方是 1 → 不是左上角,跳过。不需要 visited!'},
+ {cur:null,phase:'final',found:[[0,0,0,0],[1,1,2,2]],desc:'扫描完毕,答案 [[0,0,0,0],[1,1,2,2]] ✅ 每格只看一次,零额外空间。'}
+];
+const MAIN_STEPPER=makeStepper('#demo1-player',steps1,(s)=>{
+  const n=LAND[0].length;
+  [...document.getElementById('demo1-grid').children].forEach(b=>{
+    const i=+b.dataset.i,j=+b.dataset.j;
+    let cls='fcell'+(LAND[i][j]?' one':'');
+    if(inBox(s.found,i,j))cls='fcell done';
+    if(s.phase==='check'&&s.cur&&s.cur[0]===i&&s.cur[1]===j)cls='fcell corner';
+    if(s.path&&s.path.some(([pi,pj])=>pi===i&&pj===j)&&!(s.phase==='check'))cls='fcell path';
+    if(s.cur&&s.cur[0]===i&&s.cur[1]===j&&s.phase!=='check')cls=LAND[i][j]?'fcell one scan':'fcell scan';
+    b.className=cls;
+  });
+  drawBoxes('demo1-wrap','demo1-grid',s.found);
+  document.getElementById('demo1-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* --- 演示 2:洪泛对照 --- */
+buildGrid('demo2-grid',LAND);
+const steps2=[
+ {vis:[],cur:null,box:null,desc:'同一输入跑通用洪泛:不利用矩形性质。扫描到 (0,0) 是未访问的农场 → 从它出发。'},
+ {vis:[[0,0]],cur:[0,0],box:[0,0,0,0],desc:'访问 (0,0):包围盒初始化 [0,0,0,0];四个邻居都不是农场,栈空,块结束 → 输出 [0,0,0,0]。'},
+ {vis:[[0,0]],cur:null,box:null,desc:'继续扫描,(1,1) 是未访问的农场,新的一块开始。'},
+ {vis:[[0,0],[1,1]],cur:[1,1],box:[1,1,1,1],desc:'访问 (1,1):盒 [1,1,1,1];邻居 (2,1)、(1,2) 是农场,依次入栈。'},
+ {vis:[[0,0],[1,1],[2,1]],cur:[2,1],box:[1,1,2,1],desc:'弹出 (2,1):maxr 更新为 2,盒 [1,1,2,1];邻居 (2,2) 入栈。'},
+ {vis:[[0,0],[1,1],[2,1],[1,2]],cur:[1,2],box:[1,1,2,2],desc:'弹出 (1,2):maxc 更新为 2,盒 [1,1,2,2]。'},
+ {vis:[[0,0],[1,1],[2,1],[1,2],[2,2]],cur:[2,2],box:[1,1,2,2],desc:'弹出 (2,2):坐标已在盒内,盒不变;栈空,块结束 → 输出 [1,1,2,2]。'},
+ {vis:[[0,0],[1,1],[2,1],[1,2],[2,2]],cur:null,box:[1,1,2,2],desc:'答案 [[0,0,0,0],[1,1,2,2]]。每个农场格都要走一遍 + visited 标记:O(mn) 空间,这是通用性的代价。'}
+];
+makeStepper('#demo2-player',steps2,(s)=>{
+  [...document.getElementById('demo2-grid').children].forEach(b=>{
+    const i=+b.dataset.i,j=+b.dataset.j;
+    const key=i+','+j;
+    let cls='fcell'+(LAND[i][j]?' one':'');
+    if(s.vis.some(([vi,vj])=>vi===i&&vj===j))cls='fcell done';
+    if(s.cur&&s.cur[0]===i&&s.cur[1]===j)cls='fcell corner';
+    b.className=cls;
+  });
+  drawBoxes('demo2-wrap','demo2-grid',s.box?[s.box]:[]);
+  document.getElementById('demo2-desc').textContent=s.desc;
+});
+
+/* ===== 交互试算 ===== */
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  const rows=raw.split(';').map(r=>r.trim()).filter(Boolean);
+  const m=rows.length;
+  if(m===0||m>12){err.style.display='block';err.textContent='行数需在 1~12 之间(分号分隔)';return}
+  let n=-1,land;
+  try{land=rows.map(r=>{
+    const cs=r.split(',').map(c=>c.trim());
+    if(n===-1)n=cs.length;else if(cs.length!==n)throw new Error('每行长度必须一致');
+    return cs.map(c=>{if(c!=='0'&&c!=='1')throw new Error('元素只能是 0 或 1');return +c});
+  })}catch(e){err.style.display='block';err.textContent=e.message;return}
+  if(n>12){err.style.display='block';err.textContent='列数需在 1~12 之间';return}
+  // 解法一 TS 版
+  const groups=[];
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    if(land[i][j]===1&&(i===0||land[i-1][j]===0)&&(j===0||land[i][j-1]===0)){
+      let r2=i,c2=j;
+      while(r2+1<m&&land[r2+1][j]===1)r2++;
+      while(c2+1<n&&land[i][c2+1]===1)c2++;
+      groups.push([i,j,r2,c2]);
+    }
+  }
+  // 渲染
+  const wrap=document.createElement('div');wrap.className='try-grid';
+  const gw=document.createElement('div');gw.className='fgridwrap';gw.style.padding='10px';
+  const g=document.createElement('div');g.className='fgrid';g.id='try-grid';
+  gw.appendChild(g);wrap.appendChild(gw);res.appendChild(wrap);
+  g.style.gridTemplateColumns=`repeat(${n},${CS}px)`;
+  land.forEach((row,i)=>row.forEach((v,j)=>{
+    const c=document.createElement('div');
+    const isIn=inBox(groups,i,j);
+    c.className='fcell'+(isIn?' done':(v?' one':''));c.textContent=v;
+    const grp=groups.find(([r1,c1,r2,c2])=>i===r1&&j===c1);
+    if(grp){const mk=document.createElement('span');mk.className='mark';mk.textContent='◤';c.appendChild(mk)}
+    g.appendChild(c);
+  }));
+  requestAnimationFrame(()=>{
+    groups.forEach(b=>{
+      const [r1,c1,r2,c2]=b;
+      const d=document.createElement('div');d.className='bbox';
+      d.style.left=(g.offsetLeft+c1*PITCH-5)+'px';d.style.top=(g.offsetTop+r1*PITCH-5)+'px';
+      d.style.width=((c2-c1+1)*CS+(c2-c1)*GAP+10)+'px';
+      d.style.height=((r2-r1+1)*CS+(r2-r1)*GAP+10)+'px';
+      gw.appendChild(d);
+    });
+  });
+  const out=document.createElement('div');out.className='try-out';
+  out.textContent=groups.length?`输出:${JSON.stringify(groups)}`.replace(/"/g,''):'输出:[](没有任何农场组)';
+  res.appendChild(out);
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

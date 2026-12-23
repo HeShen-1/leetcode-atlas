@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2295. 替换数组中的元素 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  题目：2295. 替换数组中的元素（中等 · 数组/哈希表/模拟 · 每日一题 2026-12-10）
+  章节顺序：问题可视化 → 核心洞察 → 逐帧演示（哈希表模拟）→ 链的视角（定制）
+           → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制组件（哈希表条目 / 操作徽章 / 链节点 / 演变日志）===== */
+.hashwrap{margin-top:22px;text-align:center}
+.hashwrap .hlab{font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.hashrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hcell{font-family:var(--font-mono);font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:var(--r-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);transition:all .28s}
+.hcell b{color:var(--accent);font-weight:700}
+.hcell.new{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.hcell.new b{color:var(--ok)}
+.opbadge{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:14px;font-weight:700;padding:7px 16px;border-radius:var(--r-pill);background:var(--surface);border:1px dashed var(--border-strong);color:var(--text-2);margin-bottom:18px;transition:all .28s}
+.opbadge.live{border-color:var(--warn);border-style:solid;background:var(--warn-soft);color:var(--warn)}
+.opbadge .arrow{color:var(--err)}
+.chainrow{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.chainlab{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text-2);background:var(--surface-3);padding:4px 10px;border-radius:var(--r-sm);flex-shrink:0}
+.cnode{min-width:48px;height:48px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:17px;font-weight:700;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);border:1px solid var(--border);transition:all .28s}
+.cnode.head{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.cnode.tail{background:var(--ok);color:#fff;border-color:var(--ok)}
+.cnode.new{box-shadow:0 0 0 3px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-3px)}
+.carrow{color:var(--text-3);font-family:var(--font-mono);font-weight:700;font-size:15px}
+.evolog{margin-top:16px;text-align:left;max-width:640px;margin-left:auto;margin-right:auto}
+.evolog .evo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);padding:6px 12px;border-left:2px solid var(--border);margin:4px 0;background:var(--surface);border-radius:0 var(--r-sm) var(--r-sm) 0;line-height:1.6}
+.evolog .evo em{color:var(--warn);font-style:normal;font-weight:700}
+.evolog .evo.final{border-left-color:var(--ok);color:var(--text)}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">哈希表演示</a>
+    <a href="#sec-chain">链的视角</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2295</span>
+      <h1>替换数组中的元素</h1>
+      <p class="en">Replace Elements in an Array</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-12-10</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+        <span class="chip"><i class="dot"></i>#模拟</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>值互不相同 → 建「值 → 下标」哈希表，把每次操作的「按值找位置」从 O(n) 降到 O(1)，在线维护映射，总复杂度 O(n + m)。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">示例 1：数组里每个值都是唯一的，操作序列逐条把「旧值」改成「新值」。注意看操作的对象是<b>值</b>，不是下标——这正是难点所在。</p>
+      <div class="stage">
+        <div class="opbadge">operations = [[1,3], [4,7], [6,1]]</div>
+        <div class="row" id="viz-blocks"></div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>偶数下标</span><span><i style="background:var(--ok)"></i>奇数下标</span><span><i style="background:var(--surface-3);border:1px solid var(--border-strong)"></i>待改写</span></div>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>看什么：</b>要执行操作 [1,3]，你必须先知道「1 在哪个下标」。直接翻译题意就是每次线性扫一遍数组——问题被归结为<b>「按值找下标」的查询效率</b>。</div></div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：把「找」变成 O(1)</h2></div>
+      <p class="sec-desc">暴力模拟的瓶颈不在「换」（一次赋值），而在每次都要「找」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>题目保证 <b>nums 中所有值互不相同</b>——值与下标是一一对应的双射，于是可以建一张无冲突的「值 → 下标」反向索引。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>每个操作三步完成且全是 O(1)：① <code>i = pos[old]</code>（题目保证 old 必在，查询必命中）；② <code>nums[i] = new</code> 原地改写；③ 更新映射——新值接管下标，旧值键删除。</div></div>
+      <div class="formula">pos : 值 ↦ 下标&nbsp;&nbsp;⇒&nbsp;&nbsp;总时间 O(n) 建表 + O(m) 操作 = O(n + m)<span class="small">暴力 O(n·m) ≤ 10⁵ × 10⁵ = 10¹⁰，必然超时；两条在线保证（old 必在 / new 必不在）让索引的每步维护都无歧义</span></div>
+    </section>
+
+    <!-- ===== 逐帧演示：哈希表模拟 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>哈希表逐帧演示</h2></div>
+      <p class="sec-desc">以示例 1 <code>nums = [1,2,4,6]</code> 为例。上方数组块高亮被改写的槽位，下方实时显示哈希表 <code>pos</code> 的内容（新增键绿色高亮）。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="opbadge" id="demo-op">待执行</div>
+        <div class="row" id="demo-blocks"></div>
+        <div class="hashwrap">
+          <div class="hlab">哈希表 pos（值 → 下标）</div>
+          <div class="hashrow" id="demo-pos"></div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 6</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制章节：链的视角 ===== -->
+    <section class="sec" id="sec-chain">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>链的视角：值会去而复返</h2></div>
+      <p class="sec-desc">把每个操作看成一次「重命名」，每个槽位的值沿一条链演化。用示例 2 <code>nums = [1,2]</code> 看：蓝色是链头（初始值），绿色是链尾（当前值）。此处播放器独立，鼠标点击控制。</p>
+      <div class="stage">
+        <div class="opbadge" id="chain-op">待执行</div>
+        <div class="chainrow" id="chain-rows"></div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>链头（初始值）</span><span><i style="background:var(--ok)"></i>链尾（当前值）</span></div>
+        <div class="player" id="chain-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <div class="speed" id="chain-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="chain-desc"></p>
+      </div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg><div><b>为什么不能离线折叠：</b>值会「去而复返」（1 被换走又回来），同一个 old 甚至能再次作为源——所以 <code>operations</code> 折不成静态的 {旧值 → 终值} 映射，必须<b>按时序在线处理</b>；而在线哈希表每次只改链尾，天然消化链式演化。</div></div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">自己造一组数据跑一遍：第一行输入数组（空格分隔，至多 12 个互不相同的正整数，1 ≤ 值 ≤ 999999）；第二行输入操作（逗号分隔，每条格式 <code>旧值-新值</code>，至多 40 条）。非法输入会给中文提示。</p>
+      <div class="field">
+        <label for="try-nums">数组 nums</label>
+        <div class="inrow">
+          <input class="input" id="try-nums" value="1 2 4 6" placeholder="如：1 2 4 6">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-ops">操作 operations</label>
+        <div class="inrow">
+          <input class="input" id="try-ops" value="1-3,4-7,6-1" placeholder="如：1-3,4-7,6-1">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[1,2] + 1→3,2→1,3→2</div><div class="out">→ [2,1]</div><div class="why">值去而复返：1 被换走后又回到数组（在新位置）。「出现过」≠「现在在」，判据必须基于当前状态。</div></div>
+        <div class="card ok"><div class="big">[1,3] + 1→2,3→1,1→5</div><div class="out">→ [2,5]</div><div class="why">同一 old 两次作为源：1 换出、被放回、再换出。old→new 不是单值函数，静态折叠必错。</div></div>
+        <div class="card ok"><div class="big">[5] + 5→1,1→5</div><div class="out">→ [5]</div><div class="why">n = 1 单元素：值绕一圈回到起点，链闭合成环；在线模拟无特殊分支。</div></div>
+        <div class="card ok"><div class="big">值域 1 ~ 10⁶</div><div class="out">→ 直接寻址要开 10⁶+1</div><div class="why">解法二用数组代替哈希表时，容量按值域上界开，按 n = 10⁵ 开会下标越界。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>Python 的 <code>list.index</code> 就是「每次线性找」的暴力语法糖，O(n·m) 一样超时；也别忘了这题的哈希表要<b>即查即删</b>——让映射内容与数组内容始终严格一致，正确性一目了然。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">哈希表「值 → 下标」解法：建表 O(n)，每个操作 O(1) 定位改写并同步维护映射，总计 O(n + m) 时间、O(n) 空间。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>反向索引</h4><p>「值互不相同」是建「值 → 下标」表的前提（双射无冲突）。两数之和（1）查它、本题还要在线维护它——哈希表是可增删改的账本，不只是查询加速器。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>在线维护纪律</h4><p>每次替换后：新值写入映射、旧值键删除。映射与数组严格同步，正确性不依赖「残留键会被覆盖」这类隐式论证，内存也不随 m 膨胀。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>值域小 → 直接寻址</h4><p>值域上界 10⁶ 时，用长度 10⁶+1 的数组代替哈希表，省掉哈希常数（实测约快一倍）。容量按值域开，别按 n 开。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>链式演化的时序性</h4><p>重命名操作构成链：值去而复返、同一 old 可多次作为源，所以不能离线折叠；按时序逐条处理最稳。判「值在不在」永远看当前状态。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1. 两数之和</b><br>「值 → 下标」哈希的同款起手式：那题一边扫描一边查，本题先建全量索引再逐条更新——从静态查询到动态账本，同一张表多了一层维护纪律。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1202. 交换字符串中的元素</b><br>同为数组 + 哈希 + 模拟：那题交换可任意传递，要并查集取连通闭包；本题替换互不传递，一条反向索引就够——「变换是否可传递」决定工具重量。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>349. 两个数组的交集</b><br>哈希集合只记「在不在」，本题的映射还要记「在哪」并随操作增删——从 set 到 map，value 从布尔升维成下标。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2295 · 替换数组中的元素 · 每日一题 2026-12-10 · 哈希表 / 反向索引 / 在线维护</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解 ===== */
+const CODE={
+python:`# 2295. 替换数组中的元素 — Python（哈希表「值 → 下标」）
+class Solution:
+    def arrayChange(self, nums: List[int], operations: List[List[int]]) -> List[int]:
+        pos = {v: i for i, v in enumerate(nums)}   # 值互不相同 → 反向索引无冲突
+        for old, new in operations:
+            i = pos.pop(old)     # old 必在表中：取下标 + 删旧键一步完成
+            nums[i] = new        # 原地改写数组
+            pos[new] = i         # 新值接管该下标
+        return nums
+
+# 变体：直接寻址数组（值域 1~10^6，省哈希常数，实测约快一倍）
+#   pos = [-1] * (10**6 + 1)   # 容量按值域开，别按 n 开！
+#   ... i = pos[old]; pos[old] = -1; nums[i] = new; pos[new] = i`,
+java:`// 2295. 替换数组中的元素 — Java（哈希表「值 → 下标」）
+class Solution {
+    public int[] arrayChange(int[] nums, int[][] operations) {
+        Map<Integer, Integer> pos = new HashMap<>(nums.length * 2); // 预留容量避免扩容
+        for (int i = 0; i < nums.length; i++) pos.put(nums[i], i);
+        for (int[] op : operations) {
+            int i = pos.remove(op[0]);   // remove 返回旧值(下标)：查 + 删一步完成
+            nums[i] = op[1];             // 原地改写数组
+            pos.put(op[1], i);           // 新值接管该下标
+        }
+        return nums;
+    }
+}`,
+cpp:`// 2295. 替换数组中的元素 — C++（哈希表「值 → 下标」）
+class Solution {
+public:
+    vector<int> arrayChange(vector<int>& nums, vector<vector<int>>& operations) {
+        unordered_map<int, int> pos;
+        pos.reserve(nums.size() * 2);              // 预留桶，减少 rehash
+        for (int i = 0; i < (int)nums.size(); i++) pos[nums[i]] = i;
+        for (auto& op : operations) {
+            int i = pos[op[0]];                    // old 必命中
+            pos.erase(op[0]);                      // 撤销旧值映射
+            nums[i] = op[1];                       // 原地改写
+            pos[op[1]] = i;                        // 新值接管下标
+        }
+        return nums;
+    }
+};
+
+// 变体：直接寻址——值域 1~10^6，用数组当哈希
+//   vector<int> pos(1000001, -1);  替换 unordered_map，逻辑不变`,
+go:`// 2295. 替换数组中的元素 — Go（哈希表「值 → 下标」）
+func arrayChange(nums []int, operations [][]int) []int {
+	pos := make(map[int]int, len(nums)) // 值 -> 下标
+	for i, v := range nums {
+		pos[v] = i
+	}
+	for _, op := range operations {
+		i := pos[op[0]]    // old 必命中
+		delete(pos, op[0]) // 撤销旧值映射
+		nums[i] = op[1]    // 原地改写
+		pos[op[1]] = i     // 新值接管下标
+	}
+	return nums
+}`,
+typescript:`// 2295. 替换数组中的元素 — TypeScript（哈希表「值 → 下标」）
+function arrayChange(nums: number[], operations: number[][]): number[] {
+    const pos = new Map<number, number>(); // 值 -> 下标
+    nums.forEach((v, i) => pos.set(v, i));
+    for (const [oldV, newV] of operations) {
+        const i = pos.get(oldV)!; // 题目保证 old 必在（非空断言）
+        pos.delete(oldV);         // 撤销旧值映射
+        nums[i] = newV;           // 原地改写
+        pos.set(newV, i);         // 新值接管下标
+    }
+    return nums;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 问题可视化（静态）===== */
+function makeBlocks(id,values,hi){
+  const c=document.getElementById(id);c.innerHTML='';
+  values.forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='blk '+(i%2===0?'even':'odd');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=v;b.appendChild(val);
+    c.appendChild(b);
+  });
+}
+makeBlocks('viz-blocks',[1,2,4,6]);
+
+/* ===== 主演示：哈希表模拟（示例 1）===== */
+const demoSteps=[
+  {desc:'初始状态：nums = [1,2,4,6]，即将执行 3 个操作。暴力法每次操作都要线性扫描找 old，O(n·m) 超时——先建反向索引。',
+   nums:[1,2,4,6],hi:-1,pos:[[1,0],[2,1],[4,2],[6,3]],added:[],op:'operations = [[1,3],[4,7],[6,1]]',live:false},
+  {desc:'建立哈希表 pos：值 → 下标。值互不相同，映射是双射、无冲突；此后每个操作都能 O(1) 定位。',
+   nums:[1,2,4,6],hi:-1,pos:[[1,0],[2,1],[4,2],[6,3]],added:[1,2,4,6],op:'建表：O(n)',live:true},
+  {desc:'操作 [1,3]：pos[1] = 0 命中，nums[0] 由 1 改写为 3；映射删除 1、写入 3 → 0。数组变为 [3,2,4,6]。',
+   nums:[3,2,4,6],hi:0,pos:[[2,1],[3,0],[4,2],[6,3]],added:[3],op:'operations[0] = [1 → 3]',live:true},
+  {desc:'操作 [4,7]：pos[4] = 2 命中，nums[2] 由 4 改写为 7；映射删除 4、写入 7 → 2。数组变为 [3,2,7,6]。',
+   nums:[3,2,7,6],hi:2,pos:[[2,1],[3,0],[6,3],[7,2]],added:[7],op:'operations[1] = [4 → 7]',live:true},
+  {desc:'操作 [6,1]：pos[6] = 3 命中，nums[3] 由 6 改写为 1。注意——1 在第 1 步被换走，现在又回到了数组（槽 3）：值去而复返，映射照样正确。',
+   nums:[3,2,7,1],hi:3,pos:[[1,3],[2,1],[3,0],[7,2]],added:[1],op:'operations[2] = [6 → 1]',live:true},
+  {desc:'结论：返回 [3,2,7,1] ✅ 建表 O(n) + 每个操作 O(1)，总计 O(n + m)。',
+   nums:[3,2,7,1],hi:-1,pos:[[1,3],[2,1],[3,0],[7,2]],added:[],op:'完成，返回 [3,2,7,1]',live:false},
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s,i)=>{
+  makeBlocks('demo-blocks',s.nums,s.hi);
+  [...document.getElementById('demo-blocks').children].forEach((b,j)=>{
+    b.className='blk '+(j%2===0?'even':'odd')+(j===s.hi?' hi':'');
+  });
+  const ph=document.getElementById('demo-pos');
+  ph.innerHTML=s.pos.map(([k,v])=>`<span class="hcell${s.added.includes(k)?' new':''}">${k} → <b>${v}</b></span>`).join('');
+  document.getElementById('demo-op').textContent=s.op;
+  document.getElementById('demo-op').className='opbadge'+(s.live?' live':'');
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 链的视角（示例 2）===== */
+const chainSteps=[
+  {desc:'初始：槽 0 装着 1，槽 1 装着 2。把每个操作看成「重命名」，槽位的值将沿链演化。',chains:[[1],[2]],newV:-1,op:'operations = [[1,3],[2,1],[3,2]]',live:false},
+  {desc:'操作 [1,3]：槽 0 的 1 改名为 3，链延长为 1 → 3。数组变为 [3,2]。',chains:[[1,3],[2]],newV:3,op:'operations[0] = [1 → 3]',live:true},
+  {desc:'操作 [2,1]：槽 1 的 2 改名为 1。注意——1 刚在第 1 步离开数组，现在又回来了（在槽 1）！「值出现过」不等于「值还在」。',chains:[[1,3],[2,1]],newV:1,op:'operations[1] = [2 → 1]',live:true},
+  {desc:'操作 [3,2]：槽 0 的 3 改名为 2。现在 2 也回来了（在槽 0）。值在槽间流转、去而复返，甚至同一个 old 可以再次作为源。',chains:[[1,3,2],[2,1]],newV:2,op:'operations[2] = [3 → 2]',live:true},
+  {desc:'结论：最终 [2,1] ✅ 链式演化有时序性——operations 折不成静态 {旧值 → 终值} 映射，必须按时序在线处理。',
+   chains:[[1,3,2],[2,1]],newV:-1,op:'完成，返回 [2,1]',live:false},
+];
+makeStepper('#chain-player',chainSteps,(s,i)=>{
+  const c=document.getElementById('chain-rows');c.innerHTML='';
+  s.chains.forEach((chain,slot)=>{
+    const row=document.createElement('div');row.className='chainrow';
+    const lab=document.createElement('span');lab.className='chainlab';lab.textContent='槽 '+slot;row.appendChild(lab);
+    chain.forEach((v,j)=>{
+      if(j>0){const a=document.createElement('span');a.className='carrow';a.textContent='→';row.appendChild(a)}
+      const n=document.createElement('span');
+      n.className='cnode'+(j===0?' head':' tail')+(v===s.newV&&j===chain.length-1?' new':'');
+      n.textContent=v;row.appendChild(n);
+    });
+    const cur=document.createElement('span');
+    cur.className='chainlab';cur.textContent='当前值 '+chain[chain.length-1];
+    row.appendChild(cur);
+    c.appendChild(row);
+  });
+  document.getElementById('chain-op').textContent=s.op;
+  document.getElementById('chain-op').className='opbadge'+(s.live?' live':'');
+  document.getElementById('chain-desc').textContent=s.desc;
+});
+
+/* ===== 交互试算 ===== */
+function onTry(){
+  const rawN=document.getElementById('try-nums').value.trim();
+  const rawO=document.getElementById('try-ops').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const fail=msg=>{err.style.display='block';err.textContent=msg;res.innerHTML=''};
+  err.style.display='none';
+  if(!rawN)return fail('请输入数组（空格分隔的正整数）');
+  if(!rawO)return fail('请输入操作（逗号分隔，每条格式 旧值-新值）');
+  const nums=rawN.split(/\s+/).map(Number);
+  if(nums.length>12)return fail('演示上限：数组至多 12 个元素');
+  if(nums.some(v=>!Number.isInteger(v)||v<1||v>999999))return fail('数组元素必须是 1 ~ 999999 的整数');
+  if(new Set(nums).size!==nums.length)return fail('数组元素必须互不相同（题面前提）');
+  const ops=[];
+  for(const part of rawO.split(/[,，]/)){
+    const m=part.trim().match(/^(\d+)-(\d+)$/);
+    if(!m)return fail('操作格式不对：每条应为 旧值-新值，如 1-3（收到「'+part.trim()+'」）');
+    ops.push([+m[1],+m[2]]);
+  }
+  if(ops.length>40)return fail('演示上限：至多 40 条操作');
+  // 模拟：与题解完全一致的「值 → 下标」在线哈希
+  const pos=new Map();nums.forEach((v,i)=>pos.set(v,i));
+  const arr=nums.slice();
+  const log=[];
+  for(let k=0;k<ops.length;k++){
+    const [oldV,newV]=ops[k];
+    if(!pos.has(oldV))return fail('操作 '+(k+1)+' 非法：旧值 '+oldV+' 不在当前数组中（题目保证 old 必在）');
+    if(pos.has(newV))return fail('操作 '+(k+1)+' 非法：新值 '+newV+' 已在当前数组中（题目保证 new 必不在）');
+    const i=pos.get(oldV);
+    pos.delete(oldV);arr[i]=newV;pos.set(newV,i);
+    log.push('<div class="evo">操作 '+(k+1)+'：<em>'+oldV+' → '+newV+'</em>　nums['+i+'] 改写，数组变为 ['+arr.join(', ')+']</div>');
+  }
+  log.push('<div class="evo final">最终数组：['+arr.join(', ')+']</div>');
+  res.innerHTML='<div class="big-num">['+arr.join(', ')+']</div><div class="evolog">'+log.join('')+'</div>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3872. 替换最多一个元素后的最长等差子数组 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-cases">桥接三情形</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3872</span>
+      <h1>替换最多一个元素后的最长等差子数组</h1>
+      <p class="en">Longest Arithmetic Sequence After Changing At Most One Element</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#枚举</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>预处理「以 i 结尾 / 开头」的前后缀等差 run 数组 L、R，被替换元素按「段外 / 端点 / 内部」三分类各 O(1) 评估。内部替换（桥接）的新值被两侧邻居唯一钉死为 (nums[i−1]+nums[i+1])/2——仅当邻居差为<b>偶数</b>、且两侧 run 公差<b>恰好等于 d</b> 时才能拼出 left+1+right。整体 O(n)。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">等差子数组 = 相邻差全相等的连续段。看示例 1：先看数值，再看相邻差——差值序列里「相等的一段」就是现成的等差段。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:10px">↓ 相邻差值</div>
+        <div class="row" id="viz-diffs" style="margin-top:8px"></div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>现有等差段 [9,7,5]（公差 −2）</span><span><i style="background:var(--surface-3);border:1px solid var(--border-strong)"></i>段外元素</span><span><i style="background:var(--warn);border-radius:3px"></i>被替换元素（下文演示）</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：替换位只有三种，两种免费、一种要判定</h2></div>
+      <p class="sec-desc">把「替换哪个元素」换成「被替换元素在选中子数组里的位置」，三类位置各有固定的评估公式。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>① 段外 = 等价于不替换，取 max L[i]；② 端点 = 新值任取、<b>永远可行</b>，得 L[i−1]+1 或 R[i+1]+1；③ 内部 = 新值 v 要同时满足 v−nums[i−1] = nums[i+1]−v，被<b>唯一钉死</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>内部替换（桥接）要过两关——<b>奇偶关</b>：nums[i+1]−nums[i−1] 必须是偶数，居中值 v 才是整数；<b>公差传导关</b>：左侧紧邻差 nums[i−1]−nums[i−2] 必须恰为 d，否则左侧只能贡献 1 个元素（不能用 L[i−1]）。</div></div>
+      <div class="formula">桥接长度 = left + 1 + right<span class="small">2d = nums[i+1] − nums[i−1]（须为偶数）；left = L[i−1] 当 nums[i−1]−nums[i−2] = d，否则 1；right 对称</span></div>
+    </section>
+
+    <!-- ===== 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示</h2></div>
+      <p class="sec-desc">以示例 1 的 nums = [9,7,5,10,1] 为例：两遍扫描求 L/R，再枚举替换位取三类候选的最大值。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="demo-blocks"></div>
+        <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:10px">↓ 相邻差值</div>
+        <div class="row" id="demo-diffs" style="margin-top:8px"></div>
+        <div id="demo-info" style="text-align:center;font-family:var(--font-mono);font-size:13px;color:var(--text-2);margin-top:14px;min-height:20px"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+        <div class="leg"><span><i style="background:var(--accent)"></i>等差段成员（左 run）</span><span><i style="background:var(--ok)"></i>桥接锚点 / 右侧贡献</span><span><i style="background:var(--warn);border-radius:3px"></i>被替换位置</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 桥接三情形 ===== -->
+    <section class="sec" id="sec-cases">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>桥接三情形：可行、不可行、白给</h2></div>
+      <p class="sec-desc">替换位在子数组内部时，三种结局由「邻居差的奇偶」决定；端点替换则完全不需要判定。三个小例子一眼看全。</p>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:12px">① 端点延伸 — 永远可行</div>
+          <div class="row" id="case-a"></div>
+          <p class="why">把 nums[0]=1 换成 2 接在 [4,6,8] 头部：新值任取，无需任何判定 → 长度 4 = R[1]+1。</p>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:12px">② 奇差 — 无法桥接</div>
+          <div class="row" id="case-b"></div>
+          <p class="why">桥 i=1：邻居 1 和 6 的差是 5（奇数），居中值 3.5 不是整数 → 放弃，只能退回端点延伸，答案 3。</p>
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:12px">③ 偶差 — 桥接成功</div>
+          <div class="row" id="case-c"></div>
+          <p class="why">桥 i=3：邻居差 −4 是偶数，d=−2，v=(5+1)/2=3；左侧公差恰为 −2 接整段 → 3+1+1 = 5。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入自己的数组（逗号或空格分隔，长度 4~40，|值| ≤ 10<sup>9</sup>；演示限制，原题 n ≤ 10<sup>5</sup>），算法即时给出答案与一个具体方案。</p>
+      <div class="field">
+        <label for="try-input">nums =</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="9,7,5,10,1" placeholder="如：9,7,5,10,1 或 1 2 6 7">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[3,3,3,3]</div><div class="out">→ 4</div><div class="why">全相等：公差 0，本身就是等差段，无需替换（max L = 4）。</div></div>
+        <div class="card ok"><div class="big">[1,2,4,7]</div><div class="out">→ 3</div><div class="why">两个桥位邻居差 3、5 都是奇数，居中值非整数；端点延伸也只能到 3。</div></div>
+        <div class="card ok"><div class="big">[1,4,6,8]</div><div class="out">→ 4</div><div class="why">桥 i=1 邻居差 5 是奇数，但端点替换可行：1→2 接上 [4,6,8]。</div></div>
+        <div class="card ok"><div class="big">[10,1,1,1,1]</div><div class="out">→ 5</div><div class="why">替换头部 10→1：整段公差 0。替换值可越出原值域，甚至为负（示例 2 的 −2）。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>桥接的两重条件——邻居差为偶数、两侧紧邻差恰为 d——缺一不可。不检查公差直接拿 L[i−1] 当 left，或漏掉奇偶判定，都会把答案算大。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">前后缀 run + 替换位三分类：时间 O(n)，空间 O(n)。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>前后缀 run 数组</h4><p>L[i] / R[i] =「以 i 结尾 / 开头的最长等差段」：当前差与前一差相等就 +1，否则重开为 2。两遍线性扫描，O(1) 查询。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>替换位三分类</h4><p>段外 = 不替换（max L）；端点 = 新值任取、永远可行（L[i−1]+1 / R[i+1]+1）；内部 = 新值被钉死，需要奇偶 + 公差双重判定。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>桥接的整数条件</h4><p>v−nums[i−1] = nums[i+1]−v = d ⟹ 2d = nums[i+1]−nums[i−1]：差为偶数才有整数 v；且两侧 run 公差必须恰为 d，否则该侧退化为 1。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>对比 3738（非递减版）</h4><p>非递减的桥接值是一个区间（nums[i−1] ≤ v ≤ nums[i+1]）总能取到；等差的桥接值是唯一点，才多出这两重检查。骨架都是前后缀拼桥。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3738. 替换至多一个元素后最长非递减子数组</b><br>同题面前作（昨日每日一题）：非递减桥接值是区间，总能取到整数；等差桥接值被唯一钉死，多出奇偶与公差传导判定。一个线性 DP、一个前后缀 run，套路同源。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2213. 由单个字符重复的最长子字符串</b><br>同为「相邻关系相等的极长段（游程）」：2213 要支持多次单点修改后动态查询，用线段树合并区间摘要；本题只允许一次替换，静态两遍扫描的 L/R 就够。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2567. 修改两个元素的最小分数</b><br>同属「允许修改元素值优化数组指标」家族：2567 免费瞬移两个值压缩极差（排序贪心只看端点）；本题买一次桥接延长合格段（线性扫描看游程）。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3872 · 替换最多一个元素后的最长等差子数组 · 每日一题 · 数组 / 枚举 / 前后缀游程</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 以下运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   除标注 [REPLACE] 的数据区外不要修改。零外部依赖 —— 不引入任何 CDN 脚本。
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解 ===== */
+const CODE={
+python:`# 3872. 替换最多一个元素后的最长等差子数组 — Python
+class Solution:
+    def longestArithmetic(self, nums: List[int]) -> int:
+        n = len(nums)
+        if n <= 2:                          # 防御式:两个数必等差
+            return n
+        # L[i]:以 i 结尾的最长等差子数组长度(相邻差相等)
+        L = [0] * n
+        L[0], L[1] = 1, 2
+        for i in range(2, n):
+            L[i] = L[i - 1] + 1 if nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2] else 2
+        # R[i]:以 i 开头的最长等差子数组长度
+        R = [0] * n
+        R[n - 1], R[n - 2] = 1, 2
+        for i in range(n - 3, -1, -1):
+            R[i] = R[i + 1] + 1 if nums[i + 1] - nums[i] == nums[i + 2] - nums[i + 1] else 2
+
+        ans = max(L)                        # 候选一:不替换
+        for i in range(n):
+            if i >= 1:                      # 候选二:替换 nums[i],子数组以 i 结尾
+                ans = max(ans, L[i - 1] + 1)
+            if i + 1 < n:                   # 候选二:替换 nums[i],子数组从 i 开始
+                ans = max(ans, R[i + 1] + 1)
+            if 1 <= i <= n - 2:             # 候选三:替换 nums[i],i 在子数组内部(桥接)
+                diff = nums[i + 1] - nums[i - 1]
+                if diff % 2 == 0:           # 新值须居中,邻居差必须是偶数
+                    d = diff // 2
+                    # 公差传导:只有紧邻差恰为 d 时,才能接上整段 run
+                    left = L[i - 1] if i >= 2 and nums[i - 1] - nums[i - 2] == d else 1
+                    right = R[i + 1] if i + 2 < n and nums[i + 2] - nums[i + 1] == d else 1
+                    ans = max(ans, left + 1 + right)
+        return ans`,
+java:`// 3872. 替换最多一个元素后的最长等差子数组 — Java
+class Solution {
+    public int longestArithmetic(int[] nums) {
+        int n = nums.length;
+        if (n <= 2) return n;                       // 防御式处理
+        int[] L = new int[n], R = new int[n];
+        L[0] = 1; L[1] = 2;
+        for (int i = 2; i < n; i++)                 // 以 i 结尾的最长等差段
+            L[i] = (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) ? L[i - 1] + 1 : 2;
+        R[n - 1] = 1; R[n - 2] = 2;
+        for (int i = n - 3; i >= 0; i--)            // 以 i 开头的最长等差段
+            R[i] = (nums[i + 1] - nums[i] == nums[i + 2] - nums[i + 1]) ? R[i + 1] + 1 : 2;
+
+        int ans = 0;
+        for (int x : L) ans = Math.max(ans, x);     // 候选一:不替换
+        for (int i = 0; i < n; i++) {
+            if (i >= 1) ans = Math.max(ans, L[i - 1] + 1);       // i 作右端点
+            if (i + 1 < n) ans = Math.max(ans, R[i + 1] + 1);    // i 作左端点
+            if (1 <= i && i <= n - 2) {                          // i 在内部:桥接
+                int diff = nums[i + 1] - nums[i - 1];
+                if (diff % 2 == 0) {                 // 偶数差才有居中的整数新值
+                    int d = diff / 2;
+                    int left = (i >= 2 && nums[i - 1] - nums[i - 2] == d) ? L[i - 1] : 1;
+                    int right = (i + 2 < n && nums[i + 2] - nums[i + 1] == d) ? R[i + 1] : 1;
+                    ans = Math.max(ans, left + 1 + right);
+                }
+            }
+        }
+        return ans;
+    }
+}`,
+cpp:`// 3872. 替换最多一个元素后的最长等差子数组 — C++
+class Solution {
+public:
+    int longestArithmetic(vector<int>& nums) {
+        int n = nums.size();
+        if (n <= 2) return n;                       // 防御式处理
+        vector<int> L(n), R(n);
+        L[0] = 1; L[1] = 2;
+        for (int i = 2; i < n; i++)                 // 以 i 结尾的最长等差段
+            L[i] = (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) ? L[i - 1] + 1 : 2;
+        R[n - 1] = 1; R[n - 2] = 2;
+        for (int i = n - 3; i >= 0; i--)            // 以 i 开头的最长等差段
+            R[i] = (nums[i + 1] - nums[i] == nums[i + 2] - nums[i + 1]) ? R[i + 1] + 1 : 2;
+
+        int ans = *max_element(L.begin(), L.end()); // 候选一:不替换
+        for (int i = 0; i < n; i++) {
+            if (i >= 1) ans = max(ans, L[i - 1] + 1);       // i 作右端点
+            if (i + 1 < n) ans = max(ans, R[i + 1] + 1);    // i 作左端点
+            if (1 <= i && i <= n - 2) {                          // i 在内部:桥接
+                int diff = nums[i + 1] - nums[i - 1];
+                if (diff % 2 == 0) {                 // 偶数差才有居中的整数新值
+                    int d = diff / 2;
+                    int left = (i >= 2 && nums[i - 1] - nums[i - 2] == d) ? L[i - 1] : 1;
+                    int right = (i + 2 < n && nums[i + 2] - nums[i + 1] == d) ? R[i + 1] : 1;
+                    ans = max(ans, left + 1 + right);
+                }
+            }
+        }
+        return ans;
+    }
+};`,
+go:`// 3872. 替换最多一个元素后的最长等差子数组 — Go
+func longestArithmetic(nums []int) int {
+	n := len(nums)
+	if n <= 2 { // 防御式处理
+		return n
+	}
+	L, R := make([]int, n), make([]int, n)
+	L[0], L[1] = 1, 2
+	for i := 2; i < n; i++ { // 以 i 结尾的最长等差段
+		if nums[i]-nums[i-1] == nums[i-1]-nums[i-2] {
+			L[i] = L[i-1] + 1
+		} else {
+			L[i] = 2
+		}
+	}
+	R[n-1], R[n-2] = 1, 2
+	for i := n - 3; i >= 0; i-- { // 以 i 开头的最长等差段
+		if nums[i+1]-nums[i] == nums[i+2]-nums[i+1] {
+			R[i] = R[i+1] + 1
+		} else {
+			R[i] = 2
+		}
+	}
+
+	ans := slices.Max(L) // 候选一:不替换
+	for i := 0; i < n; i++ {
+		if i >= 1 && L[i-1]+1 > ans { // i 作右端点
+			ans = L[i-1] + 1
+		}
+		if i+1 < n && R[i+1]+1 > ans { // i 作左端点
+			ans = R[i+1] + 1
+		}
+		if 1 <= i && i <= n-2 { // i 在内部:桥接
+			diff := nums[i+1] - nums[i-1]
+			if diff%2 == 0 { // 偶数差才有居中的整数新值
+				d := diff / 2
+				left, right := 1, 1
+				if i >= 2 && nums[i-1]-nums[i-2] == d {
+					left = L[i-1] // 公差传导:紧邻差恰为 d 才能接整段
+				}
+				if i+2 < n && nums[i+2]-nums[i+1] == d {
+					right = R[i+1]
+				}
+				if left+1+right > ans {
+					ans = left + 1 + right
+				}
+			}
+		}
+	}
+	return ans
+}`,
+typescript:`// 3872. 替换最多一个元素后的最长等差子数组 — TypeScript
+function longestArithmetic(nums: number[]): number {
+    const n = nums.length;
+    if (n <= 2) return n;                          // 防御式:两个数必等差
+    // L[i]:以 i 结尾的最长等差段长度
+    const L = new Array<number>(n).fill(0);
+    const R = new Array<number>(n).fill(0);
+    L[0] = 1; L[1] = 2;
+    for (let i = 2; i < n; i++) {
+        L[i] = (nums[i] - nums[i - 1] === nums[i - 1] - nums[i - 2]) ? L[i - 1] + 1 : 2;
+    }
+    R[n - 1] = 1; R[n - 2] = 2;
+    for (let i = n - 3; i >= 0; i--) {             // 以 i 开头的最长等差段
+        R[i] = (nums[i + 1] - nums[i] === nums[i + 2] - nums[i + 1]) ? R[i + 1] + 1 : 2;
+    }
+
+    let ans = Math.max(...L);                      // 候选一:不替换
+    for (let i = 0; i < n; i++) {
+        if (i >= 1) ans = Math.max(ans, L[i - 1] + 1);        // i 作右端点
+        if (i + 1 < n) ans = Math.max(ans, R[i + 1] + 1);     // i 作左端点
+        if (1 <= i && i <= n - 2) {                           // i 在内部:桥接
+            const diff = nums[i + 1] - nums[i - 1];
+            if (diff % 2 === 0) {                  // 偶数差才有居中的整数新值
+                const d = diff / 2;
+                const left = (i >= 2 && nums[i - 1] - nums[i - 2] === d) ? L[i - 1] : 1;
+                const right = (i + 2 < n && nums[i + 2] - nums[i + 1] === d) ? R[i + 1] : 1;
+                ans = Math.max(ans, left + 1 + right);
+            }
+        }
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [REPLACE] 本题定制：块渲染 + 帧数据 ===== */
+const EX1=[9,7,5,10,1], EX1D=[-2,-2,5,-9];
+function block(container,v,idxLabel,opt){
+  opt=opt||{};
+  const b=document.createElement('div');
+  let cls='blk';
+  if(opt.state==='sel')cls+=' even';
+  else if(opt.state==='anchor')cls+=' odd';
+  b.className=cls;
+  if(opt.small){b.style.width='48px';b.style.height='48px';b.style.fontSize='16px'}
+  if(opt.repl){b.style.background='var(--warn-soft)';b.style.borderColor='var(--warn)';b.style.color='var(--warn)'}
+  const i=document.createElement('span');i.className='idx';i.textContent=idxLabel;b.appendChild(i);
+  const val=document.createElement('span');val.textContent=opt.replText!=null?opt.replText:v;
+  if(opt.replText!=null||String(v).length>3)val.style.fontSize=opt.small?'12px':'14px';
+  b.appendChild(val);
+  if(opt.badge){b.style.height='auto';b.style.minHeight=opt.small?'48px':'64px';b.style.padding='3px 2px';
+    const g=document.createElement('span');g.style.cssText='font-size:10px;opacity:.8;margin-top:2px';g.textContent=opt.badge;b.appendChild(g)}
+  container.appendChild(b);
+  return b;
+}
+function renderPair(valId,diffId,vals,diffs,st){
+  const vc=document.getElementById(valId);vc.innerHTML='';
+  vals.forEach((v,i)=>{
+    const o=st.blocks[i]||{};
+    block(vc,v,'['+i+']',{state:o.state,repl:!!o.repl,replText:o.replText,badge:o.badge,hi:o.hi});
+  });
+  if(diffId){
+    const dc=document.getElementById(diffId);dc.innerHTML='';
+    diffs.forEach((d,i)=>{
+      const o=(st.diffs&&st.diffs[i])||{};
+      block(dc,d,'d'+i,{small:true,state:o.state||null});
+    });
+  }
+}
+/* 问题可视化(静态):现有等差段 [0..2] */
+renderPair('viz-blocks','viz-diffs',EX1,EX1D,{blocks:[{state:'sel'},{state:'sel'},{state:'sel'},{},{}],diffs:[{state:'sel'},{state:'sel'},{},{}]});
+
+/* 逐帧演示数据 */
+const LB=[1,2,3,2,2], RB=[3,2,2,2,1];
+const demoSteps=[
+{desc:'输入 nums = [9,7,5,10,1]。等差子数组 = 相邻差全相等的连续段。差值序列 [-2,-2,5,-9]：前两项相等 → [9,7,5] 已是长度 3 的等差段。',
+ info:'diff = [-2, -2, 5, -9]    diff[0] = diff[1] → 现成等差段 [0..2]',
+ blocks:[{state:'sel'},{state:'sel'},{state:'sel'},{},{}],diffs:[{state:'sel'},{state:'sel'},{},{}]},
+{desc:'从左到右求 L[i] = 以 i 结尾的最长等差段：当前差与前一差相等就接上（L[i−1]+1），否则重开为 2。得到 L = [1,2,3,2,2]。',
+ info:'L[0]=1  L[1]=2  L[2]=L[1]+1=3  L[3]:5≠-2→2  L[4]:-9≠5→2',
+ blocks:[0,1,2,3,4].map(i=>({state:i<=2?'sel':null,badge:'L='+LB[i]})),diffs:[{state:'sel'},{state:'sel'},{},{}]},
+{desc:'对称地从右到左求 R[i] = 以 i 开头的最长等差段：R = [3,2,2,2,1]。候选一（不替换）：答案 = max L = 3，选中 [9,7,5]。',
+ info:'R[4]=1  R[3]=2  R[2]:5≠-9→2  R[1]:-2≠5→2  R[0]=-2=-2→R[1]+1=3    当前答案 3',
+ blocks:[0,1,2,3,4].map(i=>({state:i<=2?'sel':null,badge:'R='+RB[i]})),diffs:[{state:'sel'},{state:'sel'},{},{}]},
+{desc:'候选二（替换端点，永远可行）：新值任取。把 nums[3] 换成 3 接在 [9,7,5] 尾部 → L[2]+1 = 4；对称的 R[i+1]+1 本例最多到 3。当前答案 4。',
+ info:'L[2]+1 = 4 ✓    max(R[i+1]+1) = 3    当前答案 4',
+ blocks:[{state:'sel'},{state:'sel'},{state:'sel'},{repl:true,replText:'10→3'},{state:'anchor'}],diffs:[{state:'sel'},{state:'sel'},{},{}]},
+{desc:'候选三（i 放段内部）：桥 i=3，邻居 nums[2]=5、nums[4]=1，差 1−5 = −4 是偶数 → 公差 d = −2，居中新值 v = (5+1)/2 = 3 是整数 ✓（差为奇数则直接放弃）。',
+ info:'2d = nums[4] − nums[2] = −4    d = −2    v = (5+1)/2 = 3 ✓',
+ blocks:[{},{},{state:'anchor'},{repl:true,replText:'10→3'},{state:'anchor'}],diffs:[{},{},{},{}]},
+{desc:'公差传导：左侧紧邻差 nums[2]−nums[1] = −2 恰为 d → 接上整段，left = L[2] = 3；右侧 i+1=4 已是末尾 → right = 1。候选 = 3+1+1 = 5。',
+ info:'left = L[2] = 3（-2 = d ✓）    right = 1（无右侧）    3 + 1 + 1 = 5',
+ blocks:[{state:'sel'},{state:'sel'},{state:'sel',hi:true},{repl:true,replText:'10→3'},{state:'anchor'}],diffs:[{state:'sel'},{state:'sel'},{state:'sel'},{},{}]},
+{desc:'替换 nums[3]=10 → 3，整段 [9,7,5,3,1] 公差 −2 等差，答案 = 5 ✅ 三类候选取最大：两遍预处理 + 一遍枚举，O(n)。',
+ info:'答案 = max(3, 4, 5) = 5 ✅',
+ blocks:[{state:'sel'},{state:'sel'},{state:'sel'},{state:'sel',repl:true,replText:'10→3'},{state:'sel'}],diffs:[{state:'sel'},{state:'sel'},{state:'sel'},{state:'sel'}]}
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s)=>{
+  renderPair('demo-blocks','demo-diffs',EX1,EX1D,s);
+  document.getElementById('demo-info').textContent=s.info||'';
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* 桥接三情形(静态) */
+(function(){
+  const a=document.getElementById('case-a');
+  [2,4,6,8].forEach((v,i)=>block(a,v,'['+i+']',{small:true,state:'sel',repl:i===0,replText:i===0?'1→2':null}));
+  const b=document.getElementById('case-b');
+  [1,2,6,7].forEach((v,i)=>{
+    const o={small:true};
+    if(i===0||i===2)o.state='anchor';
+    if(i===1){o.repl=true;o.replText='2→3.5✗';}
+    block(b,v,'['+i+']',o);
+  });
+  const c=document.getElementById('case-c');
+  [9,7,5,10,1].forEach((v,i)=>{
+    const o={small:true};
+    if(i<=2)o.state='sel';
+    if(i===4)o.state='anchor';
+    if(i===3){o.repl=true;o.replText='10→3';}
+    block(c,v,'['+i+']',o);
+  });
+})();
+
+/* ===== [REPLACE] 交互试算 ===== */
+function solvePlan(nums){
+  const n=nums.length;
+  if(n<=2)return{ans:n,plan:null,L:[],R:[]};
+  const L=new Array(n).fill(0),R=new Array(n).fill(0);
+  L[0]=1;L[1]=2;
+  for(let i=2;i<n;i++)L[i]=(nums[i]-nums[i-1]===nums[i-1]-nums[i-2])?L[i-1]+1:2;
+  R[n-1]=1;R[n-2]=2;
+  for(let i=n-3;i>=0;i--)R[i]=(nums[i+1]-nums[i]===nums[i+2]-nums[i+1])?R[i+1]+1:2;
+  let ans=-1,plan=null;
+  for(let i=0;i<n;i++)if(L[i]>ans){ans=L[i];plan={type:'none',l:i-L[i]+1,r:i}}
+  for(let i=0;i<n;i++){
+    if(i>=1&&L[i-1]+1>ans){ans=L[i-1]+1;plan={type:'endR',l:i-L[i-1],r:i,p:i}}
+    if(i+1<n&&R[i+1]+1>ans){ans=R[i+1]+1;plan={type:'endL',l:i,r:i+R[i+1]-1,p:i}}
+    if(1<=i&&i<=n-2){
+      const diff=nums[i+1]-nums[i-1];
+      if(diff%2===0){
+        const d=diff/2;
+        const left=(i>=2&&nums[i-1]-nums[i-2]===d)?L[i-1]:1;
+        const right=(i+2<n&&nums[i+2]-nums[i+1]===d)?R[i+1]:1;
+        if(left+1+right>ans){ans=left+1+right;plan={type:'bridge',l:i-left,r:i+right-1,p:i,d:d}}
+      }
+    }
+  }
+  return{ans:ans,plan:plan,L:L,R:R};
+}
+function planText(nums,sol){
+  const p=sol.plan;
+  if(!p)return '任意两个数都成等差，答案就是 '+sol.ans+'。';
+  const seg=nums.slice(p.l,p.r+1),rng='下标 '+p.l+'–'+p.r;
+  if(p.type==='none'){
+    const d=(p.r>p.l)?(nums[p.r]-nums[p.l])/(p.r-p.l):0;
+    return '无需替换：选中 '+rng+' 的 ['+seg.join(', ')+']，公差 '+d+'，长度 '+sol.ans+'。';
+  }
+  if(p.type==='bridge'){
+    const v=(nums[p.p-1]+nums[p.p+1])/2;
+    return '桥接：把 nums['+p.p+'] = '+nums[p.p]+' 替换为 '+v+'（两侧邻居的平均值），选中 '+rng+' 的 ['+seg.join(', ')+']，公差 '+p.d+'，长度 '+sol.ans+'。';
+  }
+  const fixed=p.r-p.l;let d,v;
+  if(fixed>=2){d=(nums[p.r-1]-nums[p.l])/fixed;v=nums[p.l]+d*(p.r-p.l)}
+  else{d=1;v=nums[p.l]+1}
+  return '端点延伸：把 nums['+p.p+'] = '+nums[p.p]+' 替换为 '+v+'，选中 '+rng+' 的 ['+seg.join(', ')+']，公差 '+d+'，长度 '+sol.ans+'。';
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  const parts=raw.replace(/[\[\]]/g,'').trim().split(/[,，\s]+/).filter(Boolean);
+  const nums=[];
+  for(const q of parts){
+    if(!/^-?\d+$/.test(q)){err.style.display='block';err.textContent='格式错误：请输入逗号或空格分隔的整数（如 9,7,5,10,1）';return}
+    nums.push(parseInt(q,10));
+  }
+  if(nums.length<4||nums.length>40){err.style.display='block';err.textContent='长度需在 4~40 之间（演示限制；原题上限 10^5）';return}
+  if(nums.some(x=>Math.abs(x)>1e9)){err.style.display='block';err.textContent='数值需在 ±10^9 以内';return}
+  const sol=solvePlan(nums);
+  let html='<div class="big-num">'+sol.ans+'</div>';
+  html+='<p style="color:var(--text-2);font-size:13.5px;margin-top:6px">'+planText(nums,sol)+'</p>';
+  html+='<p style="font-family:var(--font-mono);font-size:12px;color:var(--text-3);margin-top:4px">L = ['+sol.L.join(', ')+']&nbsp;&nbsp;R = ['+sol.R.join(', ')+']</p>';
+  html+='<div class="row" id="try-blocks" style="margin-top:12px"></div>';
+  res.innerHTML=html;
+  const c=document.getElementById('try-blocks'),p=sol.plan;
+  nums.forEach((v,i)=>{
+    const o={small:true};
+    if(p&&i>=p.l&&i<=p.r)o.state='sel';
+    else o.dim=true;
+    if(p&&i===p.p){
+      o.repl=true;
+      o.replText=String(v)+'→'+newVal(nums,p);
+    }
+    block(c,v,'['+i+']',o);
+  });
+}
+function newVal(nums,p){
+  if(p.type==='bridge')return (nums[p.p-1]+nums[p.p+1])/2;
+  const fixed=p.r-p.l;
+  if(fixed>=2){const d=(nums[p.r-1]-nums[p.l])/fixed;return nums[p.l]+d*(p.r-p.l)}
+  return nums[p.l]+1;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

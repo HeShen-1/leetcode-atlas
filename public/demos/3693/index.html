@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3693. 爬楼梯 II — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含,零外部依赖(无 CDN / 无网络字体 / 无远程图片)
+  题目:3693. 爬楼梯 II(每日一题 2026-11-10)
+  模式:数组/DP 逐帧(模式1+2)+ 贪心反例对比(模式3 变体)+ playground 交互试算
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 3693 定制:台阶块上的 dp 值小字、候选卡网格、跳跃弧线 ===== */
+.blk .dpv{font-size:10px;font-weight:600;font-family:var(--font-mono);opacity:.85;margin-top:2px}
+.blk.src{box-shadow:0 0 0 3px var(--warn-line);border-color:var(--warn)}
+.candgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
+.arc{width:100%;max-width:400px;height:auto;display:block;margin:6px auto 0}
+.dpline{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px;font-family:var(--font-mono);font-size:12.5px;color:var(--text-2)}
+.dpline span{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 8px}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">DP 逐帧推演</a>
+    <a href="#sec-greed">贪心为什么错</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3693</span>
+      <h1>爬楼梯 II</h1>
+      <p class="en">Climbing Stairs II</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-11-10</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>线性 DP 一遍扫过：<code>dp[j] = costs[j] + min(dp[j−1]+1, dp[j−2]+4, dp[j−3]+9)</code>。转移只依赖前 3 个状态 ⇒ 三个滚动变量即可，时间 O(n)、空间 O(1)。</div>
+      </div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">台阶编号 <code>0 ~ n</code>，从每级只能向前跳 1、2 或 3 步；一跳的成本 = <b>落点台阶成本 <code>costs[j]</code></b> + <b>跨步平方惩罚 <code>(j−i)²</code></b>。下图以示例 1（<code>costs = [1,2,3,4]</code>）画出从第 0 级出发的三种跳法。</p>
+      <div class="stage">
+        <div class="row" id="viz-stairs"></div>
+        <svg class="arc" viewBox="0 0 352 108" aria-label="从第 0 级台阶出发的三条跳跃弧线">
+          <defs>
+            <marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+            <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+            <marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+          </defs>
+          <path d="M32,98 Q68,56 100,96" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ah1)"/>
+          <text x="68" y="72" text-anchor="middle" font-size="11" fill="var(--accent)" font-weight="600">跳1步 +1²</text>
+          <path d="M32,98 Q104,26 172,96" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#ah2)"/>
+          <text x="104" y="56" text-anchor="middle" font-size="11" fill="var(--ok)" font-weight="600">跳2步 +2²</text>
+          <path d="M32,98 Q140,2 244,96" fill="none" stroke="var(--warn)" stroke-width="2" marker-end="url(#ah3)"/>
+          <text x="140" y="40" text-anchor="middle" font-size="11" fill="var(--warn)" font-weight="600">跳3步 +3²</text>
+        </svg>
+        <div class="leg"><span><i style="background:var(--accent)"></i>第 0 级：起点，免费</span><span><i style="background:var(--ok)"></i>台阶 j：落点付 costs[j]</span><span><i style="background:var(--warn)"></i>跨得越远，平方惩罚越贵</span></div>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>读图要点：</b>成本完全由「落在哪」(<code>costs[j]</code>) 和「跨多远」(<code>(j−i)²</code> = 1 / 4 / 9) 两部分组成。落点成本只与落点有关、与出发地无关——这个可分离性正是转移方程能写成 <code>costs[j] + min(…)</code> 的原因。</div></div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：无后效性 + 固定窗口</h2></div>
+      <p class="sec-desc">为什么贪心不行、暴力不行，而一遍线性 DP 就够？</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>不管之前怎么跳，只要站在第 <code>j</code> 级，未来就完全一样——只取决于「已花的总成本」。<b>怎么来的不重要，来了多少才重要</b>（无后效性）。把每级台阶看成节点、每种跳法看成一条带权边，这就是一张分层 DAG 上的最短路问题，按下标从小到大递推即拓扑序。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>定义 <code>dp[j]</code> = 到达第 <code>j</code> 级的最小总成本。来源只有三个：从前 1、2、3 级跳过来。每个状态<b>固定只依赖前 3 个状态</b>——既不需要贪心（局部最优无法预付未来成本，见下一节反例），也不需要 Dijkstra（图无环）。</div></div>
+      <div class="formula">dp[j] = costs[j] + min( dp[j−1] + 1², dp[j−2] + 2², dp[j−3] + 3² )<span class="small">dp[0] = 0；不存在的来源视为 +∞；答案 = dp[n]。窗口固定为 3 ⇒ 三个滚动变量即可，空间 O(1)。</span></div>
+    </section>
+
+    <!-- ===== 定制演示 1:DP 逐帧推演 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>DP 逐帧推演</h2></div>
+      <p class="sec-desc">以示例 1（<code>n = 4, costs = [1,2,3,4]</code>）为例，逐个台阶填 dp 表。点击 ▶ 自动播放，← / → 单步。块内是台阶编号与落点成本，块下小字是 dp 值。</p>
+      <div class="stage">
+        <div class="row" id="demo-stairs"></div>
+        <div class="dpline" id="demo-dp"></div>
+        <div class="candgrid" id="demo-cands"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 6</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2:贪心为什么错 ===== -->
+    <section class="sec" id="sec-greed">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>贪心为什么错：短视的第一跳</h2></div>
+      <p class="sec-desc">反例 <code>n = 4, costs = [5,1,100,100]</code>。贪心策略「每步选眼前最便宜的落点」先占了便宜，随后被困在贵的中继里。右侧对比卡实时累计两种策略的总成本。</p>
+      <div class="stage">
+        <div class="row" id="greed-stairs"></div>
+        <div class="candgrid" id="greed-cands"></div>
+        <div class="sumpair" id="greed-sum"></div>
+        <div class="player" id="greed-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <div class="speed" id="greed-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="greed-desc"></p>
+      </div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>本质：</b>贪心的每一步只看「眼前一跳的成本」，而当前落点决定了后续所有可选跳法的集合——<b>局部决策会改变未来的决策空间，却无法把未来成本折算进来</b>。这正是「需要 DP 而非贪心」的经典信号：最优子结构 + 重叠子问题。</div></div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入你自己的 <code>costs</code> 数组（1 ~ 30 个正整数，每个 1 ~ 10⁴，逗号或空格分隔），即时算出最小总成本、完整 dp 表与最优路径。</p>
+      <div class="field">
+        <label for="try-input">costs（第 i 个数 = 第 i 级台阶的落点成本，1-based）</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1,2,3,4" placeholder="例如: 5,1,6,2">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">n = 1, costs = [7]</div><div class="out">→ 8</div><div class="why">唯一路径 0→1：成本 7 + 1² = 8。j−2 / j−3 来源越界，转移时必须跳过（视为 +∞）。</div></div>
+        <div class="card ok"><div class="big">n = 2, costs = [10,1]</div><div class="out">→ 5</div><div class="why">直达 0→2（1 + 2² = 5）完胜小步 0→1→2（10+1 + 1+1 = 13）：贵中继宁可一跃而过。</div></div>
+        <div class="card ok"><div class="big">n = 4, costs = [5,1,100,100]</div><div class="out">→ 109(DP) vs 207(贪心)</div><div class="why">上一节的贪心反例：最便宜的第一跳把人带进双 100 的死胡同。</div></div>
+        <div class="card ok"><div class="big">n = 10⁵, 全 10⁴</div><div class="out">→ 上界 ≈ 1.0 × 10⁹</div><div class="why">答案 ≤ 全跳 1 步 = sum(costs) + n ≈ 1.0e9，贴着 int32 上限 2.1e9——不会溢出但零余量，取 64 位整数更稳。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>两个最容易 WA 的点：</b>① 题面 <code>costs</code> 是 <b>1-based</b>（长度 n），代码里第 j 级成本是 <code>costs[j−1]</code>；② 跳跃惩罚是 <b>平方</b> (j−i)² = 1/4/9，不是 |j−i|。另外起点第 0 级不付成本（<code>costs</code> 长度是 n 不是 n+1，正是这个语义）。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">滚动三变量版：时间 O(n)，空间 O(1)。哨兵 +∞ 自动屏蔽越界来源，无需特判 j &lt; 3。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>无后效性 ⇒ DAG 最短路</h4><p>「怎么来的不影响未来」是线性 DP 的准入证。把跳法看成边，本题等价于分层 DAG 上按拓扑序（下标递增）一遍递推的最短路，无需 Dijkstra。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>窗口 = 常数 ⇒ 滚动优化</h4><p>dp[j] 只依赖前 3 个状态，三个变量即可滚动，空间 O(1)。「依赖常数个前驱 ⇒ 可滚动」是通用套路（对比 940 的按结尾字符压缩）。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>成本可分离</h4><p>跳跃成本 = 落点成本 + 跨步惩罚，前者只与落点有关。于是转移式能把 costs[j] 提到 min 外面，每步只需比较三个加数。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>值域先算，类型再选</h4><p>答案上界 = sum(costs) + n ≈ 1.0×10⁹，贴 int32 上限。约束给到 10⁵ × 10⁴ 时先估上界再定类型，是避免隐蔽溢出的基本功。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1510. 石子游戏 IV</b><br>同一张「跳跃 DAG」上的博弈版：从 i 跳任意 k² 步判先手胜负；3693 固定跳 1~3 步求最小成本，无对手 ⇒ min 取代 OR/minimax。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1406. 石子游戏 III</b><br>转移结构与本题完全同构：每步依赖且仅依赖前 3 个状态（取前 1~3 堆），minimax 版的「爬楼梯」，滚动三变量手法一致。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1140. 石子游戏 II</b><br>跳跃窗口从本题的固定 3 步推广为动态的 1~2M，状态随之多一维 M——窗口形态决定 DP 维度的最佳对照。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>940. 不同的子序列 II</b><br>「依赖近邻状态 ⇒ 滚动压缩空间」的同源手法：940 滚动 26 个结尾字符计数，3693 滚动 3 个标量。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>32. 最长有效括号</b><br>同为一维 DP + 常数个近邻依赖：32 回看 i−1 再经匹配左括号跳向更远前驱，3693 固定回看前 3 级。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3693 · 爬楼梯 II · 每日一题 2026-11-10 · 线性 DP / 滚动变量 / DAG 最短路</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时:主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [3693] CODE:五语言题解(滚动三变量) ===== */
+const CODE={
+python:`# 3693. 爬楼梯 II — Python(滚动三变量,O(1) 空间)
+class Solution:
+    def minCost(self, n: int, costs: List[int]) -> int:
+        INF = float('inf')
+        a, b, c = INF, INF, 0            # a/b/c = dp[j-3]/dp[j-2]/dp[j-1]
+        for j in range(1, n + 1):
+            # 三个来源 + 平方惩罚 1/4/9;哨兵 INF 自动屏蔽越界来源
+            cur = min(a + 9, b + 4, c + 1) + costs[j - 1]  # costs 1-based
+            a, b, c = b, c, cur          # 窗口整体右移一格
+        return c                         # c 最终持有 dp[n]`,
+java:`// 3693. 爬楼梯 II — Java(滚动三变量)
+class Solution {
+    public long minCost(int n, int[] costs) {
+        // 答案上界约 1.0e9,贴 int32 上限,取 long 更稳
+        final long INF = Long.MAX_VALUE / 4;   // 安全无穷大,+9 后不溢出
+        long a = INF, b = INF, c = 0;          // dp[j-3], dp[j-2], dp[j-1]
+        for (int j = 1; j <= n; j++) {
+            long cur = Math.min(a + 9, Math.min(b + 4, c + 1)) + costs[j - 1];
+            a = b; b = c; c = cur;             // 窗口右移
+        }
+        return c;                              // dp[n]
+    }
+}`,
+cpp:`// 3693. 爬楼梯 II — C++(滚动三变量)
+class Solution {
+public:
+    long long minCost(int n, vector<int>& costs) {
+        const long long INF = LLONG_MAX / 4;    // 安全无穷大
+        long long a = INF, b = INF, c = 0;      // dp[j-3], dp[j-2], dp[j-1]
+        for (int j = 1; j <= n; ++j) {
+            // min({...}) 一次比较三个来源 + 1/4/9 惩罚
+            long long cur = min({a + 9, b + 4, c + 1}) + costs[j - 1];
+            tie(a, b, c) = make_tuple(b, c, cur);   // 窗口右移一格
+        }
+        return c;    // dp[n]
+    }
+};`,
+go:`// 3693. 爬楼梯 II — Go(滚动三变量)
+func minCost(n int, costs []int) int64 {
+	const INF = math.MaxInt64 / 4 // 安全无穷大
+	a, b, c := INF, INF, int64(0) // dp[j-3], dp[j-2], dp[j-1]
+	for j := 1; j <= n; j++ {
+		best := a + 9
+		if b+4 < best {
+			best = b + 4
+		}
+		if c+1 < best {
+			best = c + 1
+		}
+		cur := best + int64(costs[j-1]) // costs 1-based:第 j 级成本
+		a, b, c = b, c, cur             // 窗口右移
+	}
+	return c // dp[n]
+}`,
+typescript:`// 3693. 爬楼梯 II — TypeScript(滚动三变量)
+function minCost(n: number, costs: number[]): number {
+    let a = Infinity, b = Infinity, c = 0;   // dp[j-3], dp[j-2], dp[j-1]
+    for (let j = 1; j <= n; j++) {
+        // Infinity + 9 仍是 Infinity,越界来源自动落选
+        const cur = Math.min(a + 9, b + 4, c + 1) + costs[j - 1];
+        a = b; b = c; c = cur;               // 窗口右移一格
+    }
+    return c;                                 // dp[n]
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [3693] 台阶渲染工具 =====
+   costsJS: 0-based 数组(costsJS[j-1] = 第 j 级成本);snap = {j, dp[], src[], hi[], dim[], path[]} */
+function renderStairs(id,n,costsJS,snap){
+  const c=document.getElementById(id);c.innerHTML='';
+  for(let i=0;i<=n;i++){
+    const b=document.createElement('div');
+    let cls='blk '+(i===0?'even':'odd');
+    if(snap.hi&&snap.hi.includes(i))cls+=' hi';
+    if(snap.src&&snap.src.includes(i))cls+=' src';
+    if(snap.dim&&snap.dim.includes(i))cls+=' dim';
+    b.className=cls;
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='台阶 '+i;b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=i===0?'起点':String(costsJS[i-1]);b.appendChild(val);
+    const dpv=document.createElement('span');dpv.className='dpv';dpv.textContent='dp='+snap.dp[i];b.appendChild(dpv);
+    c.appendChild(b);
+  }
+}
+function renderDpline(id,dp){
+  document.getElementById(id).innerHTML=dp.map((v,i)=>`<span>dp[${i}] = ${v}</span>`).join('');
+}
+function renderCands(id,cands){
+  const box=document.getElementById(id);
+  if(!cands){box.innerHTML='';return}
+  box.innerHTML=cands.map(cd=>`
+    <div class="sumcard ${cd.ok?'odd win':'even'}" style="${cd.ok?'':'opacity:.75'}">
+      <div class="lab">${cd.lab}</div>
+      <div class="val">${cd.val}</div>
+      <div class="det">${cd.det||''}</div>
+    </div>`).join('');
+}
+
+/* ===== [3693] 问题可视化:静态台阶(示例 1) ===== */
+const VIZ_COSTS=[1,2,3,4];
+(function(){
+  const c=document.getElementById('viz-stairs');c.innerHTML='';
+  for(let i=0;i<=4;i++){
+    const b=document.createElement('div');
+    b.className='blk '+(i===0?'even hi':'odd');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='台阶 '+i;b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=i===0?'起点':String(VIZ_COSTS[i-1]);b.appendChild(val);
+    const dpv=document.createElement('span');dpv.className='dpv';dpv.textContent=i===0?'免费':'落点 '+VIZ_COSTS[i-1];b.appendChild(dpv);
+    c.appendChild(b);
+  }
+})();
+
+/* ===== [3693] 主演示:DP 逐帧(示例 1:n=4, costs=[1,2,3,4]) ===== */
+const INF='∞';
+const demoSteps=[
+ {j:-1,dp:['0',INF,INF,INF,INF],hi:[0],cands:null,
+  desc:'初始:dp[0] = 0(起点免费),其余视为 +∞。dp[j] = 到达第 j 级的最小总成本,成本都在「落点」支付。'},
+ {j:1,dp:['0','2',INF,INF,INF],hi:[1],src:[0],
+  cands:[{lab:'来自 j−1 = 0 · +1²',val:'0+1 = 1',det:'dp[1] = costs[1] + 1 = 2',ok:true}],
+  desc:'j = 1:唯一合法来源是 j−1 = 0(其余越界)。dp[1] = 1 + (0+1²) = 2。'},
+ {j:2,dp:['0','2','5',INF,INF],hi:[2],src:[0,1],
+  cands:[{lab:'来自 j−1 = 1 · +1²',val:'2+1 = 3',det:'✓ 更优',ok:true},{lab:'来自 j−2 = 0 · +2²',val:'0+4 = 4',det:'一步到位反而贵'}],
+  desc:'j = 2:两个来源比较——dp[1]+1 = 3 胜过 dp[0]+4 = 4。dp[2] = costs[2] + 3 = 5。'},
+ {j:3,dp:['0','2','5','9',INF],hi:[3],src:[0,1,2],
+  cands:[{lab:'来自 j−1 = 2 · +1²',val:'5+1 = 6',det:'✓ 并列最优,任取其一',ok:true},{lab:'来自 j−2 = 1 · +2²',val:'2+4 = 6',det:'并列最优(不影响 dp 值)'},{lab:'来自 j−3 = 0 · +3²',val:'0+9 = 9',det:'跨 3 步惩罚太重'}],
+  desc:'j = 3:三个来源 6、6、9 并列比较。dp[3] = costs[3] + 6 = 9。并列时任取,不影响最小值。'},
+ {j:4,dp:['0','2','5','9','13'],hi:[4],src:[1,2,3],
+  cands:[{lab:'来自 j−1 = 3 · +1²',val:'9+1 = 10',det:''},{lab:'来自 j−2 = 2 · +2²',val:'5+4 = 9',det:'✓ 全局最优来源',ok:true},{lab:'来自 j−3 = 1 · +3²',val:'2+9 = 11',det:''}],
+  desc:'j = 4(终点):dp[2] + 4 = 9 最优。dp[4] = costs[4] + 9 = 13 —— 答案。'},
+ {j:4,dp:['0','2','5','9','13'],hi:[0,1,2,4],path:[0,1,2,4],dim:[3],
+  cands:[{lab:'回溯:4 ← 2',val:'+4²',det:'dp[4] 取自 dp[2]',ok:true},{lab:'回溯:2 ← 1',val:'+1²',det:'dp[2] 取自 dp[1]',ok:true},{lab:'回溯:1 ← 0',val:'+1²',det:'dp[1] 取自 dp[0]',ok:true}],
+  desc:'沿最优来源回溯:4←2←1←0,最优路径 0→1→2→4,三跳成本 2+3+8 = 13 ✅'}
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s)=>{
+  renderStairs('demo-stairs',4,VIZ_COSTS,s);
+  renderDpline('demo-dp',s.dp);
+  renderCands('demo-cands',s.cands);
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== [3693] 贪心反例逐帧(n=4, costs=[5,1,100,100]) ===== */
+const GR_COSTS=[5,1,100,100];
+const greedSteps=[
+ {mode:'init',dp:['0',INF,INF,INF,INF],hi:[0],cands:null,g:0,d:0,
+  desc:'同一输入:贪心(每步选眼前最便宜的落点)与 DP 从同一起点出发。先看贪心怎么走。'},
+ {mode:'greedy',dp:['0',INF,'5',INF,INF],hi:[2],src:[0],g:5,d:0,
+  cands:[{lab:'→1(5+1)',val:'6',det:''},{lab:'→2(1+4)',val:'5',det:'✓ 眼前最便宜',ok:true},{lab:'→3(100+9)',val:'109',det:''}],
+  desc:'贪心第 1 步:三个落点成本 6、5、109,选 →2,累计 5——占了便宜,但也把自己送进了双 100 的地带边缘。'},
+ {mode:'greedy',dp:['0',INF,'5','106',INF],hi:[3],src:[2],g:106,d:0,
+  cands:[{lab:'→3(100+1)',val:'101',det:'✓ 眼前更便宜',ok:true},{lab:'→4(100+4)',val:'104',det:'贵 3 块,但这是关键一跳'}],
+  desc:'贪心第 2 步:只看眼前,→3(101)比 →4(104)便宜,累计 106——灾难就此铸成。'},
+ {mode:'greedy',dp:['0',INF,'5','106','207'],hi:[4],src:[3],g:207,d:0,
+  cands:[{lab:'→4(100+1)',val:'101',det:'被迫',ok:true}],
+  desc:'从 3 出发只剩 →4 一条路,再付 101。贪心总计 5 + 101 + 101 = 207。'},
+ {mode:'dp',dp:['0','6','5','106','109'],hi:[0,2,4],path:[0,2,4],dim:[1,3],g:207,d:109,
+  cands:[{lab:'dp[2] = 5',val:'0→2',det:'同一条第一跳,本身没错',ok:true},{lab:'dp[4] = 5+100+4',val:'109',det:'✓ 在 2 上直接一跃到 4',ok:true},{lab:'贪心多付',val:'207−109 = 98',det:'省下的都是中继台阶的钱'}],
+  desc:'DP 视角:同样经过 2,但从 2 直接 2→4(104)越过双 100,总计 109。贪心 207 vs DP 109 ✅'}
+];
+makeStepper('#greed-player',greedSteps,(s)=>{
+  renderStairs('greed-stairs',4,GR_COSTS,s);
+  renderCands('greed-cands',s.cands);
+  const sum=document.getElementById('greed-sum');
+  const gw=s.g>s.d&&s.d>0, dw=s.d>0&&s.d<=s.g;
+  sum.innerHTML=`
+    <div class="sumcard even ${gw?'win':''}">
+      <div class="lab">贪心累计(每步眼前最优)</div>
+      <div class="val">${s.g===0?'—':s.g}</div>
+      <div class="det">${s.g===0?'未出发':(s.mode==='dp'?'路径 0→2→3→4':'累计 '+s.g)}</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="sumcard odd ${dw?'win':''}">
+      <div class="lab">DP 全局最优</div>
+      <div class="val">${s.d===0?'—':s.d}</div>
+      <div class="det">${s.d===0?'未计算':'路径 0→2→4'}</div>
+    </div>`;
+  document.getElementById('greed-desc').textContent=s.desc;
+});
+
+/* ===== [3693] 交互试算 ===== */
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const showErr=m=>{err.style.display='block';err.textContent=m;res.innerHTML=''};
+  if(!raw)return showErr('请输入 costs 数组');
+  const toks=raw.split(/[\s,，]+/).filter(Boolean);
+  if(toks.length<1)return showErr('至少需要 1 个成本值');
+  if(toks.length>30)return showErr('演示最多支持 30 级台阶(n ≤ 30)');
+  const costs=[];
+  for(const t of toks){
+    if(!/^\d+$/.test(t))return showErr('「'+t+'」不是正整数(只允许数字,逗号或空格分隔)');
+    const v=+t;
+    if(v<1||v>10000)return showErr('成本值需在 1 ~ 10⁴ 之间:「'+t+'」');
+    costs.push(v);
+  }
+  err.style.display='none';
+  const n=costs.length;
+  // 与题解一致的 DP + 来源记录,用于回溯最优路径
+  const INFN=Infinity,dp=[0],frm=[-1];
+  for(let j=1;j<=n;j++){
+    let best=INFN,bi=-1;
+    for(const st of [1,2,3]){
+      const i=j-st;
+      if(i>=0&&dp[i]+st*st<best){best=dp[i]+st*st;bi=i}
+    }
+    dp[j]=best+costs[j-1];frm[j]=bi;
+  }
+  const path=[];for(let j=n;j!==-1;j=frm[j])path.push(j);
+  path.reverse();
+  const jump=path.slice(1).map((to,k)=>path[k]+'→'+to).join('、');
+  res.innerHTML=`
+    <div class="big-num">${dp[n]}</div>
+    <p style="margin-top:10px;font-size:14px;color:var(--text-2)">n = ${n} 时的最小总成本;最优路径 <code>${path.join(' → ')}</code>(共 ${path.length-1} 跳:${jump})。</p>
+    <div class="dpline">${dp.map((v,i)=>`<span>dp[${i}] = ${v}</span>`).join('')}</div>`;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

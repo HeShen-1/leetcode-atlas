@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- ============================================================
+  LeetCode 3310. 移除可疑的方法 — 解题演示
+  有向图 DFS + 外部入边判定。v2 base + D3 node-link 图。
+  ============================================================ -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3310. 移除可疑的方法 — 解题演示</title>
+<style>
+/* =====Tokens ===== */
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --shadow-lg:0 10px 30px -12px rgba(15,23,42,.18);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;
+  --text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 16px 40px -16px rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;
+  font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;
+  background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;
+  grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);
+  background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;
+  font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.easy{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}.chip.easy .dot{background:var(--ok)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.chip.hard{color:var(--err);border-color:var(--err-line);background:var(--err-soft)}.chip.hard .dot{background:var(--err)}
+
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:8px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:15px;font-weight:600;padding:16px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0;line-height:1.8}
+
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+
+/* ===== graph node-link ===== */
+.graph-wrap{display:flex;justify-content:center;overflow-x:auto;padding:4px 0}
+.graph-wrap svg{max-width:100%;height:auto}
+.gnode circle{fill:var(--surface);stroke:var(--border-strong);stroke-width:2;transition:fill .28s,stroke .28s}
+.gnode.suspect circle{fill:var(--ok-soft);stroke:var(--ok)}
+.gnode.current circle{fill:var(--warn);stroke:var(--warn)}
+.gnode.external circle{fill:var(--err-soft);stroke:var(--err);stroke-width:2.5}
+.gnode.removed circle{fill:var(--surface-3);stroke:var(--border-strong);stroke-dasharray:3 3;opacity:.7}
+.gnode text{font-family:var(--font-mono);font-weight:700;font-size:14px;fill:var(--text);transition:fill .28s;text-anchor:middle;dominant-baseline:central}
+.gnode.current text{fill:#fff}
+.gedge{stroke:var(--border-strong);stroke-width:1.5;fill:none;transition:stroke .28s,stroke-width .28s}
+.gedge.traversed{stroke:var(--ok);stroke-width:2.5}
+.gedge.external{stroke:var(--err);stroke-width:2.5}
+.gedge.dim{opacity:.35}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--border-strong)}
+.step-desc{text-align:center;font-size:14px;color:var(--text);min-height:44px;display:flex;align-items:center;justify-content:center;padding:8px 12px;margin-top:6px}
+.step-desc b{color:var(--accent);font-weight:700}
+
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);
+  color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s,background .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}
+.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2);color:var(--accent-contrast)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);
+  color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+
+/* state table */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:8px}
+.tbl th,.tbl td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}
+.tbl td.sus{color:var(--ok);font-weight:700}.tbl td.ext{color:var(--err);font-weight:700}
+
+/* code tabs + code (follows theme) */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;
+  border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-radius:0 var(--r-md) var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card h4{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card h4 .badge{font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:var(--r-pill);font-weight:700}
+.card h4 .badge.ok{background:var(--ok-soft);color:var(--ok)}.card h4 .badge.err{background:var(--err-soft);color:var(--err)}
+.card h4 .badge.warn{background:var(--warn-soft);color:var(--warn)}
+.card .why{color:var(--text-2);font-size:12.5px;line-height:1.55}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:6px;font-family:var(--font-mono)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+
+/* interactive field */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.input{flex:1;min-width:160px;font-family:var(--font-mono);font-size:14px;padding:10px 12px;
+  background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:10px 20px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.sample{padding:6px 12px;font-size:12px;border:1px solid var(--border-strong);border-radius:var(--r-pill);background:var(--surface);
+  color:var(--text-2);cursor:pointer;font-family:var(--font-mono)}
+.sample:hover{color:var(--accent);border-color:var(--accent)}
+.result .big-num{font-size:32px;font-weight:800;color:var(--accent);font-family:var(--font-mono);line-height:1.2;word-break:break-all}
+.result .verdict{font-size:13px;font-weight:600;margin-top:4px}
+.result .verdict.rm{color:var(--ok)}.result .verdict.keep{color:var(--err)}
+
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);
+  background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}
+  .sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14H14z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">算法演示</a>
+    <a href="#sec-test">交互测试</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">多语言代码</a>
+    <a href="#sec-know">知识总结</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3310</span>
+      <h1>移除可疑的方法</h1>
+      <p class="en">Remove Methods From Project</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等 · 难度分 1710</span>
+        <span class="chip"><i class="dot"></i>第 418 场周赛 Q2</span>
+        <span class="chip"><i class="dot"></i>#深度优先搜索</span>
+        <span class="chip"><i class="dot"></i>#图</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>从 bug 方法 <code>k</code> 出发 DFS 得到可疑集合 <code>S</code>；若存在调用 <code>[a,b]</code> 满足 <code>b∈S</code> 但 <code>a∉S</code>（外部引用），则<b>一个都不能删</b>，否则删除 <code>S</code>。</div></div>
+    </header>
+
+    <!-- ===== VIZ ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">把 <code>invocations</code> 视为<b>有向图</b>：<code>a → b</code> 表示方法 <code>a</code> 调用了方法 <code>b</code>。以示例 1 为例：<code>n=4, k=1</code>。</p>
+      <div class="stage">
+        <div class="graph-wrap" id="viz-graph"></div>
+        <div class="leg"><span><i style="background:var(--surface);border-color:var(--border-strong)"></i>普通方法</span><span><i style="background:var(--ok-soft);border-color:var(--ok)"></i>可疑方法（k 可达）</span><span><i style="background:var(--err-soft);border-color:var(--err)"></i>外部调用者</span></div>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>方法 <code>1</code>（红框，bug 源）沿出边可到达 <code>2</code>，故可疑集合 <code>S = {1, 2}</code>。但 <code>0 → 1</code> 与 <code>3 → 2</code> 都来自 <code>S</code> 之外 —— <b>外部引用</b>让这组方法无法被整体删除。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== INSIGHT ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察</h2></div>
+      <p class="sec-desc">问题拆成两步独立的判定 —— 可达性 + 外部入边。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键发现：</b>"直接或间接调用"就是有向图上的<b>可达性</b>。从 <code>k</code> 出发沿出边 DFS/BFS，访问到的所有节点构成可疑集合 <code>S</code>。</div></div>
+      <div class="formula">answer = [0..n-1]，若 ∃ [a,b] 满足 b∈S 且 a∉S<br>answer = { i | i∉S }，否则</div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>为什么"一个都不能删"：</b>若只删部分可疑方法，剩余可疑方法仍带 bug，但它们的调用者已不存在，程序结构断裂。题目因此规定：要么全删，要么不删。</div></div>
+    </section>
+
+    <!-- ===== ALGO ===== -->
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示</h2></div>
+      <p class="sec-desc">在示例 1 上点击 ▶ 或步进：有向图、状态表、代码行<b>三方同步</b>。状态靠类切换 + CSS 过渡。</p>
+      <div class="stage">
+        <div class="graph-wrap" id="algo-graph"></div>
+        <div class="step-desc" id="algo-desc"></div>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i id="algo-fill"></i></div>
+          <span class="pinfo" id="algo-info">1 / 6</span>
+        </div>
+        <div class="speed" id="algo-speed">
+          <button data-spd="2000">0.5×</button><button class="on" data-spd="1200">1×</button><button data-spd="600">2×</button>
+        </div>
+        <table class="tbl" style="margin-top:22px">
+          <thead><tr><th>阶段</th><th>可疑集合 S</th><th>扫描边</th><th>判定</th><th>当前代码行</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== INTERACTIVE TEST ===== -->
+    <section class="sec" id="sec-test">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互测试</h2></div>
+      <p class="sec-desc">输入方法数 <code>n</code>、bug 源 <code>k</code> 与调用关系（格式：<code>a,b;c,d;...</code>），观察可疑集合与最终答案。</p>
+      <div class="stage">
+        <div class="inrow" style="margin-bottom:10px;gap:8px">
+          <button class="sample" data-n="4" data-k="1" data-inv="1,2;0,1;3,2">示例1 n=4 k=1</button>
+          <button class="sample" data-n="5" data-k="0" data-inv="1,2;0,2;0,1;3,4">示例2 n=5 k=0</button>
+          <button class="sample" data-n="3" data-k="2" data-inv="1,2;0,1;2,0">示例3 n=3 k=2</button>
+        </div>
+        <div class="inrow">
+          <div class="field" style="flex:0 0 90px"><label>n 方法数</label><input class="input" id="t-n" value="4" type="number" min="1" max="30"></div>
+          <div class="field" style="flex:0 0 90px"><label>k bug 源</label><input class="input" id="t-k" value="1" type="number" min="0"></div>
+          <div class="field" style="flex:1;min-width:240px"><label>invocations（a,b 对，分号分隔）</label><input class="input" id="t-inv" value="1,2;0,1;3,2"></div>
+          <button class="btn" id="t-run">运行</button>
+        </div>
+        <div class="graph-wrap" id="t-graph" style="margin-top:18px"></div>
+        <div class="result" id="t-result" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- ===== EDGE CASES ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <p class="sec-desc">四种代表性场景，覆盖全部判定分支。</p>
+      <div class="grid">
+        <div class="card"><h4><span class="badge ok">可删</span> k 无任何出边</h4><p class="why"><code>k</code> 不调用任何人，<code>S={k}</code>。若无外部调用者，直接删 <code>k</code>。</p><p class="out">n=3 k=1, [] → [0,2]</p></div>
+        <div class="card"><h4><span class="badge ok">可删</span> 全部方法可疑</h4><p class="why">DFS 从 <code>k</code> 可达所有节点，<code>S</code> 即全集，无外部引用。</p><p class="out">示例3 → []</p></div>
+        <div class="card"><h4><span class="badge err">不可删</span> 存在外部调用者</h4><p class="why">某条 <code>[a,b]</code> 中 <code>b∈S</code> 但 <code>a∉S</code> —— 必须保留全部。</p><p class="out">示例1 → [0,1,2,3]</p></div>
+        <div class="card"><h4><span class="badge warn">退化</span> invocations 为空</h4><p class="why">无调用关系，<code>S={k}</code> 必可删，返回 <code>[0..n-1]\{k}</code>。</p><p class="out">n=3 k=1, [] → [0,2]</p></div>
+      </div>
+    </section>
+
+    <!-- ===== CODE ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言代码</h2></div>
+      <p class="sec-desc">内置高亮器自动高亮（代码面板跟随主题）；步进推进时同步高亮当前行（演示见上方算法区）。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== KNOWLEDGE ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识总结</h2></div>
+      <div class="grid know">
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>DFS / BFS 可达性</h4><p>有向图上从单源出发标记所有可达节点，是图论的原子操作。O(n+m) 时间，O(n) 访问数组。</p></div>
+        <div class="card know"><h4><svg><use href="#i-share"/></svg>入边 / 出边方向</h4><p>找"被调用者"用<b>出边</b>邻接表（本题）；找"调用者"需反向图（入边）。判定外部引用本质是扫描入边。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>整体删除条件</h4><p>一组节点能被整体删除 ⟺ 没有外部节点指向其中任一节点。即该集合的<b>入边全来自内部</b>。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>复杂度最优</h4><p>每条边至多扫描两次（DFS 一次 + 判定一次），O(n+m) 已是下界，无法更快。</p></div>
+      </div>
+    </section>
+
+    <footer class="foot">LeetCode 3310 · 有向图 DFS · 生成于 2026-08-05</footer>
+  </main>
+</div>
+
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== mini-d3（替代 d3.v7 CDN；实现本页用到的子集）===== */
+window.d3=(function(){
+  const NS='http://www.w3.org/2000/svg';
+  function sel(nodes,parents){
+    const arr=[...nodes];const P=parents||arr;
+    const api={
+      append(tag){return sel(arr.map(p=>{const e=document.createElementNS(NS,tag);if(p.__data__!==undefined)e.__data__=p.__data__;p.appendChild(e);return e}),arr)},
+      attr(k,v){arr.forEach((e,i)=>e.setAttribute(k,typeof v==='function'?v(e.__data__,i):v));return api},
+      text(v){arr.forEach((e,i)=>e.textContent=typeof v==='function'?v(e.__data__,i):v);return api},
+      selectAll(css){return sel(arr.flatMap(p=>[...p.querySelectorAll(css)]),arr)},
+      data(d){api.__d=d;return api},
+      join(tag){const d=api.__d||[];const parent=P[0];return sel(d.map(x=>{const e=document.createElementNS(NS,tag);e.__data__=x;parent.appendChild(e);return e}),P)},
+    };
+    return api;
+  }
+  return {select:css=>sel([document.querySelector(css)])};
+})();
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);
+  toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})()
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')
+
+/* ===== Code ===== */
+const CODE={
+python:`def remainingMethods(n, k, invocations):
+    g = [[] for _ in range(n)]
+    for a, b in invocations:
+        g[a].append(b)
+    susp = [False] * n
+    susp[k] = True
+    stk = [k]
+    while stk:
+        u = stk.pop()
+        for v in g[u]:
+            if not susp[v]:
+                susp[v] = True
+                stk.append(v)
+    for a, b in invocations:
+        if susp[b] and not susp[a]:
+            return list(range(n))
+    return [i for i in range(n) if not susp[i]]`,
+java:`public List<Integer> remainingMethods(int n, int k, int[][] inv) {
+    List<List<Integer>> g = new ArrayList<>();
+    for (int i = 0; i < n; i++) g.add(new ArrayList<>());
+    for (int[] e : inv) g.get(e[0]).add(e[1]);
+    boolean[] susp = new boolean[n];
+    Deque<Integer> stk = new ArrayDeque<>();
+    susp[k] = true; stk.push(k);
+    while (!stk.isEmpty()) {
+        int u = stk.pop();
+        for (int v : g.get(u)) if (!susp[v]) { susp[v] = true; stk.push(v); }
+    }
+    for (int[] e : inv) {
+        if (susp[e[1]] && !susp[e[0]]) {
+            List<Integer> all = new ArrayList<>();
+            for (int i = 0; i < n; i++) all.add(i);
+            return all;
+        }
+    }
+    List<Integer> res = new ArrayList<>();
+    for (int i = 0; i < n; i++) if (!susp[i]) res.add(i);
+    return res;
+}`,
+cpp:`vector<int> remainingMethods(int n, int k, vector<vector<int>>& inv) {
+    vector<vector<int>> g(n);
+    for (auto& e : inv) g[e[0]].push_back(e[1]);
+    vector<char> susp(n, 0);
+    vector<int> stk{k}; susp[k] = 1;
+    while (!stk.empty()) {
+        int u = stk.back(); stk.pop_back();
+        for (int v : g[u]) if (!susp[v]) { susp[v] = 1; stk.push_back(v); }
+    }
+    for (auto& e : inv) {
+        if (susp[e[1]] && !susp[e[0]]) {
+            vector<int> all(n); iota(all.begin(), all.end(), 0);
+            return all;
+        }
+    }
+    vector<int> res;
+    for (int i = 0; i < n; i++) if (!susp[i]) res.push_back(i);
+    return res;
+}`,
+go:`func remainingMethods(n, k int, inv [][]int) []int {
+    g := make([][]int, n)
+    for _, e := range inv { g[e[0]] = append(g[e[0]], e[1]) }
+    susp := make([]bool, n)
+    stk := []int{k}; susp[k] = true
+    for len(stk) > 0 {
+        u := stk[len(stk)-1]; stk = stk[:len(stk)-1]
+        for _, v := range g[u] {
+            if !susp[v] { susp[v] = true; stk = append(stk, v) }
+        }
+    }
+    for _, e := range inv {
+        if susp[e[1]] && !susp[e[0]] {
+            all := make([]int, n)
+            for i := range all { all[i] = i }
+            return all
+        }
+    }
+    res := []int{}
+    for i := 0; i < n; i++ { if !susp[i] { res = append(res, i) } }
+    return res
+}`,
+typescript:`function remainingMethods(n: number, k: number, inv: number[][]): number[] {
+    const g: number[][] = Array.from({ length: n }, () => []);
+    for (const [a, b] of inv) g[a].push(b);
+    const susp: boolean[] = new Array(n).fill(false);
+    const stk: number[] = [k]; susp[k] = true;
+    while (stk.length) {
+        const u = stk.pop()!;
+        for (const v of g[u]) if (!susp[v]) { susp[v] = true; stk.push(v); }
+    }
+    for (const [a, b] of inv) {
+        if (susp[b] && !susp[a]) return Array.from({ length: n }, (_, i) => i);
+    }
+    const res: number[] = [];
+    for (let i = 0; i < n; i++) if (!susp[i]) res.push(i);
+    return res;
+}`
+};
+let curLang='python';
+function renderCode(lang,hlLine){
+  curLang=lang;
+  const lines=CODE[lang].split('\n');
+  document.getElementById('code-pre').innerHTML=lines.map((l,i)=>{
+    const h=(hl(l||' ',lang)||'&nbsp;');
+    return `<div class="ln${i+1===hlLine?' hl':''}" data-line="${i+1}">${h}</div>`;
+  }).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang,(typeof step!=='undefined'&&step?.codeLine)||0)});
+renderCode('python',0);
+
+/* ===== Graph renderer (D3, fixed positions, stable DOM per render) ===== */
+/* viewBox 720x360. nodes carry id/label/fx/fy. edges {s,t}. states via class. */
+function renderGraph(id, nodes, edges, opts={}){
+  const {nodeStates={}, edgeStates={}, directed=true, vw=720, vh=360}=opts;
+  const c=document.getElementById(id); c.innerHTML='';
+  const svg=d3.select('#'+id).append('svg').attr('viewBox',[0,0,vw,vh]).attr('width',vw).attr('height',vh).attr('style','max-width:100%');
+  const defs=svg.append('defs');
+  // arrow markers — one per state color so the head matches the line
+  [['ah-def','var(--border-strong)'],['ah-ok','var(--ok)'],['ah-err','var(--err)']].forEach(([mid,col])=>{
+    const m=defs.append('marker').attr('id',mid).attr('viewBox','0 -5 10 10').attr('refX',26).attr('refY',0)
+      .attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto');
+    m.append('path').attr('d','M0,-5L10,0L0,5').attr('fill',col);
+  });
+  const g=svg.append('g');
+  // edges first (under nodes)
+  const sel=g.selectAll('path').data(edges).join('path')
+    .attr('class',e=>'gedge '+(edgeStates[e.s+'-'+e.t]||''))
+    .attr('marker-end',e=>{
+      const st=edgeStates[e.s+'-'+e.t];
+      return st==='traversed'?'url(#ah-ok)':st==='external'?'url(#ah-err)':'url(#ah-def)';
+    });
+  // curved/straight path between fixed node coords
+  sel.attr('d',e=>{
+    const a=nodes.find(n=>n.id===e.s), b=nodes.find(n=>n.id===e.t);
+    const dx=b.fx-a.fx, dy=b.fy-a.fy, len=Math.hypot(dx,dy)||1;
+    // shorten end so arrowhead doesn't sit under the node circle (radius ~22)
+    const ex=b.fx-dx/len*24, ey=b.fy-dy/len*24;
+    return `M${a.fx},${a.fy} L${ex},${ey}`;
+  });
+  // nodes
+  const ng=g.selectAll('g.gnode').data(nodes).join('g').attr('class',d=>'gnode '+(nodeStates[d.id]||''))
+    .attr('transform',d=>`translate(${d.fx},${d.fy})`);
+  ng.append('circle').attr('r',22);
+  ng.append('text').text(d=>d.label);
+}
+
+/* ===== Example 1 graph (fixed positions, deterministic) ===== */
+const EX1_NODES=[{id:0,fx:150,fy:90,label:'0'},{id:1,fx:360,fy:90,label:'1'},
+  {id:2,fx:570,fy:90,label:'2'},{id:3,fx:360,fy:280,label:'3'}];
+const EX1_EDGES=[{s:1,t:2},{s:0,t:1},{s:3,t:2}];
+
+/* static viz: show 0,3 as external, 1,2 as suspect */
+renderGraph('viz-graph', EX1_NODES, EX1_EDGES, {
+  nodeStates:{0:'external',3:'external',1:'suspect',2:'suspect'},
+  edgeStates:{'0-1':'external','3-2':'external','1-2':'traversed'}
+});
+
+/* ===== Step data for Example 1 walkthrough ===== */
+const steps=[
+  {phase:'建图',S:'∅',edge:'—',verdict:'—',cls:'',
+   desc:'构建有向调用图：<code>a → b</code> 表示 a 调用 b。bug 源 <code>k = 1</code>。',
+   nodeStates:{1:'current'},edgeStates:{},codeLine:3},
+  {phase:'DFS',S:'{1}',edge:'—',cls:'',
+   desc:'从 <code>k=1</code> 开始 DFS：标记 <b>1</b> 为可疑，入栈。',
+   nodeStates:{1:'current'},edgeStates:{},codeLine:6},
+  {phase:'DFS',S:'{1,2}',edge:'1→2',cls:'sus',
+   desc:'弹出 1，沿出边 <code>1→2</code> 访问：标记 <b>2</b> 为可疑。',
+   nodeStates:{1:'suspect',2:'current'},edgeStates:{'1-2':'traversed'},codeLine:10},
+  {phase:'DFS',S:'{1,2}',edge:'（2 无出边）',cls:'sus',
+   desc:'节点 2 没有出边，DFS 结束。可疑集合 <b>S = {1, 2}</b> 完全确定。',
+   nodeStates:{1:'suspect',2:'suspect'},edgeStates:{'1-2':'traversed'},codeLine:7},
+  {phase:'判定',S:'{1,2}',edge:'0→1',cls:'ext',
+   desc:'扫描 invocations：<code>0→1</code> 中 1∈S 但 0∉S —— 发现<b>外部调用者</b>！',
+   nodeStates:{1:'suspect',2:'suspect',0:'external'},edgeStates:{'1-2':'traversed','0-1':'external'},codeLine:13},
+  {phase:'结论',S:'{1,2}',edge:'—',cls:'ext',
+   desc:'✅ 存在外部引用，<b>无法整体移除</b>，返回全部方法 <code>[0,1,2,3]</code>。',
+   nodeStates:{0:'safe',1:'safe',2:'safe',3:'safe'},edgeStates:{},codeLine:13},
+];
+
+/* ===== Stepper ===== */
+let idx=0,timer=null,speed=1200,step=steps[0];
+const tbody=document.getElementById('algo-tbody');
+function renderStep(){
+  step=steps[idx];
+  renderGraph('algo-graph', EX1_NODES, EX1_EDGES, {nodeStates:step.nodeStates,edgeStates:step.edgeStates});
+  document.getElementById('algo-desc').innerHTML=step.desc;
+  tbody.innerHTML=steps.map((s,i)=>`<tr class="${i===idx?'cur':''}">
+    <td>${s.phase}</td>
+    <td class="${s.cls==='sus'?'k':s.cls==='ext'?'ext':''}">${s.S}</td>
+    <td>${s.edge}</td>
+    <td class="${s.cls==='ext'?'ext':s.cls==='sus'?'sus':''}">${s.verdict}</td>
+    <td>第 ${s.codeLine} 行</td></tr>`).join('');
+  document.getElementById('algo-fill').style.width=((idx+1)/steps.length*100)+'%';
+  document.getElementById('algo-info').textContent=(idx+1)+' / '+steps.length;
+  renderCode(curLang,step.codeLine);
+}
+function clamp(i){return Math.max(0,Math.min(steps.length-1,i))}
+function go(i){idx=clamp(i);renderStep()}
+function stop(){if(timer){clearInterval(timer);timer=null}document.querySelector('#algo-player [data-act=play] svg').innerHTML='<use href="#i-play"></use>'}
+function play(){if(timer){stop();return}document.querySelector('#algo-player [data-act=play] svg').innerHTML='<use href="#i-pause"></use>';
+  timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+document.getElementById('algo-player').addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+  if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+document.getElementById('algo-speed').addEventListener('click',e=>{
+  const b=e.target.closest('[data-spd]');if(!b)return;
+  speed=+b.dataset.spd;document.querySelectorAll('#algo-speed button').forEach(x=>x.classList.toggle('on',x===b));
+  if(timer){stop();play()}});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'){go(idx+1)}else if(e.key==='ArrowLeft'){go(idx-1)}else if(e.key===' '){e.preventDefault();play()}});
+renderStep();
+
+/* ===== Interactive tester ===== */
+function parseInv(s,n){
+  const out=[];(s||'').split(';').forEach(pr=>{
+    pr=pr.trim();if(!pr)return;const ab=pr.split(',').map(x=>parseInt(x.trim(),10));
+    if(ab.length===2&&Number.isInteger(ab[0])&&Number.isInteger(ab[1])&&ab[0]>=0&&ab[1]>=0&&ab[0]<n&&ab[1]<n&&ab[0]!==ab[1])out.push(ab);
+  });return out;
+}
+function computeSuspect(n,k,inv){
+  const g=Array.from({length:n},()=>[]);inv.forEach(([a,b])=>g[a].push(b));
+  const susp=new Array(n).fill(false);susp[k]=true;const stk=[k];
+  while(stk.length){const u=stk.pop();for(const v of g[u])if(!susp[v]){susp[v]=true;stk.push(v)}}
+  return susp;
+}
+/* deterministic layout for arbitrary small n: circle */
+function layoutNodes(n,vw=720,vh=360){
+  if(n===0)return [];
+  if(n===1)return [{id:0,fx:vw/2,fy:vh/2,label:'0'}];
+  const cx=vw/2,cy=vh/2+10,R=Math.min(vw,vh)/2-60;
+  return Array.from({length:n},(_,i)=>{
+    const a=i/n*2*Math.PI-Math.PI/2;
+    return {id:i,fx:Math.round(cx+R*Math.cos(a)),fy:Math.round(cy+R*Math.sin(a)),label:''+i};
+  });
+}
+function runTest(){
+  const n=Math.max(1,Math.min(30,parseInt(document.getElementById('t-n').value,10)||1));
+  const k=Math.max(0,Math.min(n-1,parseInt(document.getElementById('t-k').value,10)||0));
+  const inv=parseInv(document.getElementById('t-inv').value,n);
+  const susp=computeSuspect(n,k,inv);
+  const external=inv.some(([a,b])=>susp[b]&&!susp[a]);
+  const ans=external?Array.from({length:n},(_,i)=>i):Array.from({length:n},(_,i)=>i).filter(i=>!susp[i]);
+  // node states for viz
+  const ns={};for(let i=0;i<n;i++){
+    if(external)ns[i]=susp[i]?'suspect':'external';
+    else ns[i]=susp[i]?'removed':'';
+  }
+  if(!external)ns[k]='suspect'; // bug source emphasis when removable
+  const es={};inv.forEach(([a,b])=>{
+    if(external&&susp[b]&&!susp[a])es[a+'-'+b]='external';
+    else if(susp[a]&&susp[b])es[a+'-'+b]='traversed';
+  });
+  const nodes=layoutNodes(n);
+  const edges=inv.map(([a,b])=>({s:a,t:b}));
+  renderGraph('t-graph',nodes,edges,{nodeStates:ns,edgeStates:es});
+  const r=document.getElementById('t-result');
+  r.innerHTML=`<div class="big-num">[${ans.join(', ')}]</div>
+    <div class="verdict ${external?'keep':'rm'}">${external?'× 存在外部调用者 —— 保留全部 '+n+' 个方法':'✓ 已移除可疑集合 { '+Array.from({length:n},(_,i)=>i).filter(i=>susp[i]).join(', ')+' }'}</div>
+    <div style="color:var(--text-2);font-size:12.5px;margin-top:6px">可疑方法 ${susp.filter(Boolean).length} 个 · 调用关系 ${inv.length} 条 ${external?'（存在外部引用）':'（无外部引用，可整体删除）'}</div>`;
+}
+document.getElementById('t-run').onclick=runTest;
+document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{
+  document.getElementById('t-n').value=b.dataset.n;
+  document.getElementById('t-k').value=b.dataset.k;
+  document.getElementById('t-inv').value=b.dataset.inv;
+  runTest();
+});
+runTest();
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){
+  const id='#'+en.target.id;document.querySelectorAll('.toc a').forEach(l=>
+    l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+</script>
+</body>
+</html>

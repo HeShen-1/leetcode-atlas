@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3483. 不同三位偶数的数目 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily 单文件模板定制版 — 零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  章节顺序：问题可视化 → 核心洞察 → 解法一逐帧 → 解法二逐帧 → 交互试算
+            → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  演示数据全部经 python3 复算（示例/边界/上界 328）
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border)}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.easy{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}.chip.easy .dot{background:var(--ok)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.rej{opacity:.3}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap.bare{border-radius:var(--r-md);border-top:1px solid var(--border)}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.breakdown{margin-top:10px;font-family:var(--font-mono);font-size:13.5px;color:var(--text-2);line-height:1.9}
+.breakdown b{color:var(--accent);font-weight:700}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+/* ---- 本题定制：角色高亮（百/十/个） ---- */
+.blk.r-h,.blk.r-t,.blk.r-u{transform:translateY(-4px);color:var(--accent-contrast);box-shadow:0 4px 12px rgba(15,23,42,.2)}
+.blk.r-h{background:var(--accent);border-color:var(--accent)}
+.blk.r-t{background:var(--ok);border-color:var(--ok)}
+.blk.r-u{background:var(--warn);border-color:var(--warn)}
+/* 三槽位（百位/十位/个位） */
+.slots{display:flex;gap:12px;justify-content:center;margin-top:22px}
+.slot{width:88px;padding:10px 8px;border-radius:var(--r-md);border:2px dashed var(--border-strong);text-align:center;background:var(--surface)}
+.slot .lab{display:block;font-size:11px;font-weight:600;color:var(--text-3);letter-spacing:.06em}
+.slot .val{display:block;font-family:var(--font-mono);font-size:26px;font-weight:800;line-height:1.35;color:var(--text-3)}
+.slot.r-h{border-color:var(--accent);border-style:solid}.slot.r-h .val{color:var(--accent)}
+.slot.r-t{border-color:var(--ok);border-style:solid}.slot.r-t .val{color:var(--ok)}
+.slot.r-u{border-color:var(--warn);border-style:solid}.slot.r-u .val{color:var(--warn)}
+.compose{text-align:center;font-family:var(--font-mono);font-weight:700;font-size:16px;margin-top:12px;color:var(--text-2)}
+.compose b{font-size:26px;color:var(--text)}
+.compose .ok{color:var(--ok)}.compose .no{color:var(--err)}
+/* 枚举过程表 */
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:18px}
+.tbl th,.tbl td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--accent-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.tbl td.k{color:var(--accent);font-weight:700}
+.tbl td.y{color:var(--ok);font-weight:600}.tbl td.n{color:var(--err);font-weight:600}
+/* 已收集数集合 chips */
+.chips-num{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px;min-height:30px}
+.chipnum{font-family:var(--font-mono);font-weight:700;font-size:14px;padding:4px 10px;border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.chipnum.fade{opacity:.45}
+.chips-num .none{font-size:12.5px;color:var(--text-3);align-self:center}
+/* 存量行（demo2） */
+.cntrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.cntcell{width:48px;padding:8px 0 6px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border-strong);text-align:center;font-family:var(--font-mono);transition:background .28s,border-color .28s}
+.cntcell .dd{display:block;font-size:10.5px;color:var(--text-3);font-weight:600}
+.cntcell .ss{display:block;font-size:17px;font-weight:800}
+.cntcell .nd{display:block;font-size:10px;color:var(--text-3);min-height:13px}
+.cntcell.ok{border-color:var(--ok);background:var(--ok-soft)}.cntcell.ok .ss{color:var(--ok)}
+.cntcell.bad{border-color:var(--err);background:var(--err-soft)}.cntcell.bad .ss{color:var(--err)}
+.verdict{text-align:center;font-weight:700;font-size:15px;margin-top:16px;min-height:24px}
+.verdict.pass{color:var(--ok)}.verdict.fail{color:var(--err)}.verdict.dup{color:var(--text-3)}
+.ansbox{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px}
+.ansbox .num{font-family:var(--font-mono);font-size:38px;font-weight:800;color:var(--ok);line-height:1.1}
+.ansbox .lab2{font-size:12.5px;color:var(--text-2)}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo1">解法一：枚举+去重</a>
+    <a href="#sec-demo2">解法二：值域枚举</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3483</span>
+      <h1>不同三位偶数的数目</h1>
+      <p class="en">Unique 3-Digit Even Numbers</p>
+      <div class="chips">
+        <span class="chip easy"><i class="dot"></i>简单 · 每日一题</span>
+        <span class="chip"><i class="dot"></i>#递归</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+        <span class="chip"><i class="dot"></i>#枚举</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>不同的三位偶数总共只有 <b>450 个</b>（100, 102, …, 998）。与其枚举输入组合再用哈希去重，不如<b>反过来枚举答案候选</b>，用计数数组检查「拼不拼得出」——天然无重、无前导零，只剩一个判断。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">从 <code>digits</code> 里选<b>三个位置</b>（每个位置用一次），分别填进百位、十位、个位，要求百位非 0、个位为偶数。以示例 1 <code>digits = [1,2,3,4]</code> 为例：选下标 0、2、3 的数字 <code>1, 3, 4</code> 组成 <code>134</code>。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="slots" id="viz-slots"></div>
+        <div class="compose" id="viz-compose">= <b>134</b> <span class="ok">✓ 偶数、无前导零</span></div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>百位来源</span><span><i style="background:var(--ok)"></i>十位来源</span><span><i style="background:var(--warn)"></i>个位来源（须偶）</span></div>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>四个互异数字两两组合，共能拼出 <b>12</b> 个不同偶数：<code>124 132 134 142 214 234 312 314 324 342 412 432</code>。<b>222 拼不出</b>——数组里只有一个 2，「每个数字只能用一次」按出现次数理解。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：枚举方向反转</h2></div>
+      <p class="sec-desc">这题的关键不是「怎么枚举」，而是<b>枚举哪一边</b>——输入的组合空间，还是答案的取值空间。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>输入侧至多有 <code>10×9×8 = 720</code> 个有序下标三元组，过滤前导零、奇数尾之后还要<b>哈希去重</b>（不同下标组合可能拼出同一个数）；答案侧的候选只有 <code>100, 102, …, 998</code> 共 <b>450</b> 个——枚举值本身，重复从结构上就不存在。而且任何拼得出的数都落在这 450 个候选之内，枚举候选<b>不重也不漏</b>。</div></div>
+      <div class="stage">
+        <div class="sumpair">
+          <div class="sumcard even"><div class="lab">输入侧（组合）</div><div class="val">720</div><div class="det">有序三元组 × 前导零/奇尾/去重三重过滤</div></div>
+          <div class="vs">vs</div>
+          <div class="sumcard odd"><div class="lab">答案侧（值域）</div><div class="val">450</div><div class="det">候选偶数 × 一次计数检查</div></div>
+        </div>
+        <div class="formula">answer = | { v ∈ {100, 102, …, 998} : v 的数位需求 ≤ cnt 存量 } |<span class="small">「拼得出」= v 的三个数位构成的多重集被 digits 的多重集包含</span></div>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>三条硬规则去哪了：</b>前导零、偶数尾、去重三条规则，在答案侧<b>自动满足</b>（候选 v 本来就是合法三位偶数、每个值只数一次），只剩「每个数位的需要量 ≤ 存量」一个检查——用一个长度 10 的计数数组搞定。</div></div>
+    </section>
+
+    <!-- ===== 解法一逐帧 ===== -->
+    <section class="sec" id="sec-demo1">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>解法一逐帧：枚举下标 + 哈希去重（digits = [0,2,2]）</h2></div>
+      <p class="sec-desc">按字典序枚举全部 6 个有序下标三元组，观察前导零过滤与集合去重如何工作（「递归/回溯」逐位填数是同一逻辑的递归形态）。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="demo1-blocks"></div>
+        <div class="slots" id="demo1-slots"></div>
+        <div class="compose" id="demo1-compose"></div>
+        <div class="chips-num" id="demo1-set"></div>
+        <table class="tbl">
+          <thead><tr><th>#</th><th>(i, j, k)</th><th>百 十 个</th><th>组成</th><th>结果</th></tr></thead>
+          <tbody id="demo1-tbody"></tbody>
+        </table>
+        <div class="player" id="demo1-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="demo1-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1300">1×</button><button data-spd="700">2×</button>
+        </div>
+        <div class="stepdesc" id="demo1-desc"></div>
+      </div>
+    </section>
+
+    <!-- ===== 解法二逐帧 ===== -->
+    <section class="sec" id="sec-demo2">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>解法二逐帧：枚举答案候选（digits = [1,2,3,4]）</h2></div>
+      <p class="sec-desc">不再关心下标组合，直接扫描 450 个候选偶数，逐个做「计数够不够」检查。下方 0–9 存量行实时高亮需求。</p>
+      <div class="stage">
+        <div class="cntrow" id="demo2-cnt"></div>
+        <div class="compose" id="demo2-candidate" style="font-size:15px;margin-top:20px">候选 v = <b>—</b></div>
+        <div class="verdict" id="demo2-verdict"></div>
+        <div class="ansbox"><span class="num" id="demo2-ans">0</span><span class="lab2">已通过的候选数<br>（扫描 100 → 998，共 450 个）</span></div>
+        <div class="player" id="demo2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="demo2-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1300">1×</button><button data-spd="700">2×</button>
+        </div>
+        <div class="stepdesc" id="demo2-desc"></div>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入 3~10 个 0~9 的数字（空格或逗号分隔），实时给出能拼出的不同三位偶数。<b>留意：结果最多 328</b>（十个互异数字 [0..9] 达到的理论上界）。</p>
+      <div class="field">
+        <label for="try-input">digits</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1,2,3,4" placeholder="如：1 2 3 4 或 1,2,3,4">
+          <button class="btn" onclick="onTry()">计算</button>
+          <button class="btn ghost" onclick="setTry('0,2,2')">[0,2,2]</button>
+          <button class="btn ghost" onclick="setTry('1,3,5')">[1,3,5]</button>
+          <button class="btn ghost" onclick="setTry('0,1,2')">[0,1,2]</button>
+          <button class="btn ghost" onclick="setTry('0,1,2,3,4,5,6,7,8,9')">[0..9]</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+      <div class="chips-num" id="try-list" style="justify-content:flex-start"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">[1,3,5]</div><div class="out">→ 0</div><div class="why">全是奇数，个位永远填不上——「必须有偶数」是一票否决。</div></div>
+        <div class="card"><div class="big">[0,0,0]</div><div class="out">→ 0</div><div class="why">能当百位的数字只有 0，而 0 恰恰不能当百位——前导零全部被拒。</div></div>
+        <div class="card"><div class="big">[6,6,6]</div><div class="out">→ 1</div><div class="why">三个相同的 6：6 种下标组合只能拼出同一个 666。</div></div>
+        <div class="card"><div class="big">[0,2,2]</div><div class="out">→ 2</div><div class="why">202 与 220；222 需要三个 2，只有两个——按次数限用。</div></div>
+        <div class="card"><div class="big">[0,1,2]</div><div class="out">→ 3</div><div class="why">102、120、210——2 既能当个位也能当百位，0 只能当十位或个位。</div></div>
+        <div class="card"><div class="big">[0,1,…,9]</div><div class="out">→ 328</div><div class="why">十个互异数字达成理论上界：其余 122 个候选都因需要重复数字、存量不足被拒。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>三个易错点：</b>① 前导零只看<b>百位</b>，十位、个位可以为 0；② 去重按<b>值</b>不按下标组合，哈希集合或值域枚举二选一；③ 限用次数按<b>出现次数</b>（多重集），不是「值互异」——[6,6,6] 恰好只有一个结果，但它是合法的。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">推荐解法：枚举值域候选 + 计数检查，时间 <code>O(n + 450×3)</code>、空间 <code>O(1)</code>。暴力三重循环版本见笔记。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+      <p style="margin-top:20px;font-size:13px;color:var(--text-2)"><b style="color:var(--text)">解法一（暴力）Python 对照</b> —— 枚举下标三元组 + 哈希去重，正对应上方第一个逐帧演示；回溯（递归）写法是它的递归形态，见笔记：</p>
+      <div class="codewrap bare"><pre id="brute-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>枚举方向反转</h4><p>组合爆炸或去重麻烦时，先问：<b>答案的取值空间有多大？</b>三位偶数只有 450 个——枚举答案 + 可行性检查，常常比枚举输入 + 去重更省心。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>多重集包含判定</h4><p>「拼得出」= 需求计数 ≤ 存量计数。一个长度 10 的 <code>cnt</code> 数组就是数字世界的库存表，逐位比对即可。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>哈希去重不是免费的</h4><p>解法一的集合在背后做散列与判重；解法二让重复<b>从结构上不存在</b>。能消去去重责任的枚举顺序，就是更好的枚举顺序。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>约束即提示</h4><p><code>n ≤ 10</code>、值域 <code>0..9</code>——任何暴力都过。这题的考点不是复杂度，而是把「不同」「一次」「前导零」三个条件建模对。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>标签里的「递归」</h4><p>回溯式逐位填数（选一个下标 → 递归填下一位 → 撤销）就是解法一的递归形态，同样离不开集合去重；笔记附了不到 15 行的回溯骨架。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div id="rel-list"></div>
+    </section>
+
+    <footer class="foot">LeetCode 3483 · 不同三位偶数的数目 · 每日一题 · 简单 · 生成于 2026-09-11</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE：五语言题解（值域枚举，与笔记解法二一致）===== */
+const CODE={
+python:`class Solution:
+    def totalNumbers(self, digits: List[int]) -> int:
+        cnt = [0] * 10
+        for d in digits:                 # 统计每个数字的存量
+            cnt[d] += 1
+        ans = 0
+        for v in range(100, 999, 2):     # 枚举全部 450 个三位偶数候选
+            need = [0] * 10
+            need[v // 100] += 1          # 拆位：百位
+            need[v // 10 % 10] += 1      # 十位
+            need[v % 10] += 1            # 个位
+            if all(need[d] <= cnt[d] for d in range(10)):
+                ans += 1                 # 拼得出 → 计数（天然无重）
+        return ans`,
+java:`class Solution {
+    public int totalNumbers(int[] digits) {
+        int[] cnt = new int[10];
+        for (int d : digits) cnt[d]++;              // 统计每个数字的存量
+        int ans = 0;
+        for (int v = 100; v <= 998; v += 2) {       // 枚举全部 450 个候选
+            int[] need = new int[10];
+            need[v / 100]++;                        // 拆位：百十个
+            need[v / 10 % 10]++;
+            need[v % 10]++;
+            boolean ok = true;
+            for (int d = 0; d < 10 && ok; d++) ok = need[d] <= cnt[d];
+            if (ok) ans++;                          // 拼得出 → 计数（天然无重）
+        }
+        return ans;
+    }
+}`,
+cpp:`class Solution {
+public:
+    int totalNumbers(vector<int>& digits) {
+        int cnt[10] = {0};
+        for (int d : digits) cnt[d]++;              // 统计每个数字的存量
+        int ans = 0;
+        for (int v = 100; v <= 998; v += 2) {       // 枚举全部 450 个候选
+            int need[10] = {0};
+            need[v / 100]++;                        // 拆位：百十个
+            need[v / 10 % 10]++;
+            need[v % 10]++;
+            bool ok = true;
+            for (int d = 0; d < 10 && ok; d++) ok = need[d] <= cnt[d];
+            if (ok) ans++;                          // 拼得出 → 计数（天然无重）
+        }
+        return ans;
+    }
+};`,
+go:`func totalNumbers(digits []int) int {
+	cnt := [10]int{}
+	for _, d := range digits { // 统计每个数字的存量
+		cnt[d]++
+	}
+	ans := 0
+	for v := 100; v <= 998; v += 2 { // 枚举全部 450 个候选
+		need := [10]int{}
+		need[v/100]++   // 拆位：百位
+		need[v/10%10]++ // 十位
+		need[v%10]++    // 个位
+		ok := true
+		for d := 0; d < 10; d++ {
+			if need[d] > cnt[d] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			ans++ // 拼得出 → 计数（天然无重）
+		}
+	}
+	return ans
+}`,
+typescript:`function totalNumbers(digits: number[]): number {
+    const cnt = new Array(10).fill(0);
+    for (const d of digits) cnt[d]++;            // 统计每个数字的存量
+    let ans = 0;
+    for (let v = 100; v <= 998; v += 2) {        // 枚举全部 450 个候选
+        const need = new Array(10).fill(0);
+        need[Math.floor(v / 100)]++;             // 拆位：百位
+        need[Math.floor(v / 10) % 10]++;         // 十位
+        need[v % 10]++;                          // 个位
+        if (need.every((c, d) => c <= cnt[d])) ans++;  // 拼得出 → 计数
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== 解法一 Python 对照（暴力）===== */
+const BRUTE_PY=`class Solution:
+    def totalNumbers(self, digits: List[int]) -> int:
+        n, s = len(digits), set()
+        for i in range(n):               # 百位下标
+            if digits[i] == 0:           # 剪枝：前导零
+                continue
+            for j in range(n):           # 十位下标
+                if j == i:
+                    continue
+                for k in range(n):       # 个位下标
+                    if k == i or k == j:
+                        continue
+                    if digits[k] % 2:    # 个位必须偶数
+                        continue
+                    s.add(digits[i] * 100 + digits[j] * 10 + digits[k])
+        return len(s)                    # 哈希集合自动去重`;
+document.getElementById('brute-pre').innerHTML=BRUTE_PY.split('\n')
+  .map(l=>`<div class="ln">${hl(l||' ','python')||'&nbsp;'}</div>`).join('');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1300;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play,stage:root.closest('.stage')};
+}
+
+/* ===== 通用渲染件 ===== */
+function makeBlocks(id,values){
+  const c=document.getElementById(id);c.innerHTML='';
+  values.forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='blk';
+    b.innerHTML=`<span class="idx">[${i}]</span><span>${v}</span>`;
+    c.appendChild(b);
+  });
+}
+function renderSlots(id,vals){ // vals: [h,t,u] 或 null（清空）
+  const c=document.getElementById(id);c.innerHTML='';
+  const roles=['r-h','r-t','r-u'],labs=['百位','十位','个位'];
+  vals.forEach((v,i)=>{
+    const s=document.createElement('div');
+    s.className='slot '+(v===null?'empty':roles[i]);
+    s.innerHTML=`<span class="lab">${labs[i]}</span><span class="val">${v===null?'·':v}</span>`;
+    c.appendChild(s);
+  });
+}
+
+/* ===== 问题可视化（静态）===== */
+const VIZ=[1,2,3,4];
+makeBlocks('viz-blocks',VIZ);
+(function(){ // 选下标 0,2,3 → 1,3,4 → 134
+  const pick={0:'r-h',2:'r-t',3:'r-u'};
+  [...document.getElementById('viz-blocks').children].forEach((b,i)=>{
+    if(pick[i])b.classList.add(pick[i]);
+  });
+  renderSlots('viz-slots',[1,3,4]);
+})();
+
+/* ===== 解法一：[0,2,2] 枚举下标 + 去重 ===== */
+const D1=[0,2,2];
+makeBlocks('demo1-blocks',D1);
+const demo1Steps=[
+ {pick:null,verdict:null,
+  desc:'初始：digits = [0,2,2]。将按字典序枚举全部 6 个有序下标三元组 (i, j, k)：i 作百位、j 作十位、k 作个位，三者互不相同。哈希集合为空。'},
+ {pick:[0,1,2],num:'0 2 2 → 22',verdict:'fail',why:'前导零',
+  desc:'(0,1,2)：百位 digits[0] = 0，组成的其实是两位数 22 —— 前导零，直接跳过。'},
+ {pick:[0,2,1],num:'0 2 2 → 22',verdict:'fail',why:'前导零',
+  desc:'(0,2,1)：百位仍是 0，再次被前导零规则拦截。'},
+ {pick:[1,0,2],num:'2 0 2',val:202,verdict:'pass',why:'加入集合',
+  desc:'(1,0,2) → 202：百位 2 非 0、个位 2 为偶数，拼法合法，加入集合 {202}。'},
+ {pick:[1,2,0],num:'2 2 0',val:220,verdict:'pass',why:'加入集合',
+  desc:'(1,2,0) → 220：两个 2 来自不同下标，出现次数恰好够用，加入集合 {202, 220}。'},
+ {pick:[2,0,1],num:'2 0 2',val:202,verdict:'dup',why:'重复',
+  desc:'(2,0,1) → 又是 202：值已在集合中，哈希集合自动去重，大小不变。'},
+ {pick:[2,1,0],num:'2 2 0',val:220,verdict:'dup',why:'重复',
+  desc:'(2,1,0) → 又是 220：同样被去重。6 个有序三元组枚举完毕。'},
+ {pick:null,verdict:'done',
+  desc:'结论：|{202, 220}| = 2 ✅。重复来自「值相同的不同下标组合」——这正是必须用哈希集合的原因。'}
+];
+const demo1Stepper=makeStepper('#demo1-player',demo1Steps,(s,i)=>{
+  // 高亮三块
+  const roles=['r-h','r-t','r-u'];
+  [...document.getElementById('demo1-blocks').children].forEach((b,j)=>{
+    b.className='blk'+(s.pick?` ${roles[s.pick.indexOf(j)]||''}`:'');
+  });
+  // 槽位 + 组成
+  if(s.pick){
+    const vals=s.pick.map(p=>D1[p]);
+    renderSlots('demo1-slots',vals);
+    const okCls=s.verdict==='pass'?'ok':(s.verdict==='fail'||s.verdict==='dup')?'no':'';
+    document.getElementById('demo1-compose').innerHTML=
+      `= <b>${s.val!==undefined?s.val:s.num}</b> <span class="${okCls}">${s.verdict==='pass'?'✓ '+s.why:s.verdict==='fail'?'✗ '+s.why:s.verdict==='dup'?'✗ '+s.why+'（集合已含）':''}</span>`;
+  }else{
+    renderSlots('demo1-slots',[null,null,null]);
+    document.getElementById('demo1-compose').innerHTML=s.verdict==='done'
+      ?'答案 = <b>2</b> <span class="ok">✅ {202, 220}</span>'
+      :'等待枚举…';
+  }
+  // 集合内容（截至当前帧）
+  const collected=demo1Steps.slice(0,i+1).filter(x=>x.verdict==='pass').map(x=>x.val);
+  const lastAdd=(s.verdict==='pass')?s.val:null;
+  document.getElementById('demo1-set').innerHTML=collected.length
+    ?collected.map(v=>`<span class="chipnum${v===lastAdd?'':' fade'}">${v}</span>`).join('')
+    :'<span class="none">集合：空</span>';
+  // 表格
+  const rows=demo1Steps.slice(1,7).map((r,ri)=>{
+    const cur=(s.pick&&ri===i-1);
+    const vd=r.verdict==='pass'?'<td class="y">✓ '+r.why+'</td>':r.verdict==='fail'?'<td class="n">✗ '+r.why+'</td>':'<td class="n">✗ 重复</td>';
+    return `<tr class="${cur?'cur':''}"><td>${ri+1}</td><td class="k">(${r.pick.join(', ')})</td><td>${r.num.startsWith('0')?r.num:r.num.split('').join(' ')}</td><td>${r.val!==undefined?r.val:'—'}</td>${vd}</tr>`;
+  }).join('');
+  document.getElementById('demo1-tbody').innerHTML=rows;
+  document.getElementById('demo1-desc').textContent=s.desc;
+});
+
+/* ===== 解法二：[1,2,3,4] 值域枚举 ===== */
+const D2=[1,2,3,4];
+const CNT2=[0,1,1,1,1,0,0,0,0,0];
+(function(){ // 存量行（静态骨架）
+  const c=document.getElementById('demo2-cnt');c.innerHTML='';
+  for(let d=0;d<10;d++){
+    const cell=document.createElement('div');
+    cell.className='cntcell';cell.dataset.d=d;
+    cell.innerHTML=`<span class="dd">数字 ${d}</span><span class="ss">${CNT2[d]}</span><span class="nd"></span>`;
+    c.appendChild(cell);
+  }
+})();
+const demo2Steps=[
+ {v:null,ans:0,
+  desc:'初始：统计存量 cnt —— 1、2、3、4 各一个，其余为 0。候选范围 100, 102, …, 998 共 450 个，逐个检查「拼不拼得出」。'},
+ {v:100,need:{1:1,0:2},ans:0,ok:false,
+  desc:'v = 100：需要 1×1、0×2 —— 1 够，但 0 一个都没有 → 拼不出。注意候选本身已是合法三位偶数，前导零与偶数尾无需再查。'},
+ {v:124,need:{1:1,2:1,4:1},ans:1,ok:true,
+  desc:'v = 124：需要 1、2、4 各一个，存量全部满足 → 拼得出，ans = 1。跳过的 102…122 都因需要 0 或需要重复数字被拒。'},
+ {v:222,need:{2:3},ans:1,ok:false,
+  desc:'v = 222：需要 2×3，但 2 只有一个（示例 1 正是靠它排除 222）→ 拼不出。'},
+ {v:246,need:{2:1,4:1,6:1},ans:1,ok:false,
+  desc:'v = 246：需要 6 —— 存量 0 → 拼不出。检查只看计数，与数位顺序无关。'},
+ {v:314,need:{3:1,1:1,4:1},ans:8,ok:true,
+  desc:'v = 314：3、1、4 各需一个，全部满足 → ans = 8。中间的 132、134、142、214、234、312 也已陆续通过。'},
+ {v:432,need:{4:1,3:1,2:1},ans:12,ok:true,
+  desc:'v = 432：最后一个能通过的候选（此前的 324、342、412 也通过了）→ ans = 12。'},
+ {v:null,ans:12,done:true,
+  desc:'结论：450 个候选全部检查完毕，12 个拼得出 ✅，与示例 1 一致。全程只有「计数够不够」一个判断，无重复、无前导零问题。'}
+];
+const demo2Stepper=makeStepper('#demo2-player',demo2Steps,(s)=>{
+  // 存量行高亮
+  [...document.getElementById('demo2-cnt').children].forEach(cell=>{
+    const d=+cell.dataset.d;
+    if(s.need){
+      const nd=s.need[d]||0;
+      if(nd>0){
+        const enough=CNT2[d]>=nd;
+        cell.className='cntcell '+(enough?'ok':'bad');
+        cell.querySelector('.nd').textContent='需 ×'+nd+(enough?' ✓':' 不够');
+      }else{
+        cell.className='cntcell';
+        cell.querySelector('.nd').textContent='';
+      }
+    }else{
+      cell.className='cntcell';
+      cell.querySelector('.nd').textContent='';
+    }
+  });
+  // 候选 + 判定 + 计数
+  const cand=document.getElementById('demo2-candidate'),vd=document.getElementById('demo2-verdict');
+  if(s.v!==null&&s.v!==undefined){
+    cand.innerHTML='候选 v = <b>'+s.v+'</b>';
+    if(s.ok){vd.className='verdict pass';vd.textContent='✓ 拼得出 → ans + 1'}
+    else{vd.className='verdict fail';vd.textContent='✗ 拼不出 → 跳过'}
+  }else if(s.done){
+    cand.innerHTML='扫描完成：<b>100 … 998</b>';
+    vd.className='verdict pass';vd.textContent='✅ 450 个候选，12 个通过';
+  }else{
+    cand.innerHTML='候选 v = <b>—</b>';
+    vd.className='verdict';vd.textContent='准备开始扫描';
+  }
+  document.getElementById('demo2-ans').textContent=s.ans;
+  document.getElementById('demo2-desc').textContent=s.desc;
+});
+
+/* ===== 键盘：驱动视口内可见的那个演示 ===== */
+const ALL_STEPPERS=[demo1Stepper,demo2Stepper];
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  let target=ALL_STEPPERS[0];
+  for(const st of ALL_STEPPERS){
+    const r=st.stage.getBoundingClientRect();
+    if(r.top<innerHeight*0.8&&r.bottom>innerHeight*0.2){target=st;break}
+  }
+  if(e.key==='ArrowRight')target.next();
+  else if(e.key==='ArrowLeft')target.prev();
+  else if(e.key===' '){e.preventDefault();target.togglePlay()}
+});
+
+/* ===== 交互试算 ===== */
+function solveValue(digits){
+  const cnt=new Array(10).fill(0);
+  for(const d of digits)cnt[d]++;
+  const list=[];
+  for(let v=100;v<=998;v+=2){
+    const need=new Array(10).fill(0);
+    need[Math.floor(v/100)]++;
+    need[Math.floor(v/10)%10]++;
+    need[v%10]++;
+    if(need.every((c,d)=>c<=cnt[d]))list.push(v);
+  }
+  return list;
+}
+function setTry(v){document.getElementById('try-input').value=v;onTry()}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result'),lst=document.getElementById('try-list');
+  err.style.display='none';res.innerHTML='';lst.innerHTML='';
+  if(!raw){err.style.display='block';err.textContent='请输入数字序列';return}
+  const tokens=raw.split(/[\s,，;；]+/).filter(Boolean);
+  if(tokens.some(t=>!/^[0-9]$/.test(t))){err.style.display='block';err.textContent='只能包含 0~9 的单个数字，用空格或逗号分隔';return}
+  if(tokens.length<3){err.style.display='block';err.textContent='至少需要 3 个数字（题目约束 3 ≤ 长度）';return}
+  if(tokens.length>10){err.style.display='block';err.textContent='最多 10 个数字（题目约束长度 ≤ 10）';return}
+  const digits=tokens.map(Number);
+  const list=solveValue(digits);
+  const even=String(digits.length)+' 个数字 · 检查 450 个候选 · 通过 '+String(list.length)+' 个';
+  res.innerHTML=`<div class="breakdown">${even}</div><div class="big-num">${list.length}</div>`;
+  lst.innerHTML=list.length
+    ?list.map(v=>`<span class="chipnum">${v}</span>`).join('')
+    :'<span class="none" style="font-size:12.5px;color:var(--text-3)">一个也拼不出（没有可用的偶数个位或非零百位）</span>';
+}
+onTry();
+document.getElementById('try-input').addEventListener('input', onTry);
+
+/* ===== 相关题目（由笔记相关章节同步）===== */
+const REL=[
+ {t:'3513. 不同 XOR 三元组的数目 I',d:'同构计数题：都是从数组里选三个数、统计「不同的值」的数目。本题按数位拼三位偶数，3513 按下标组 XOR——「不同组合产出同一个值」怎么去重，两题答案同型。'},
+ {t:'3514. 不同 XOR 三元组的数目 II',d:'3513 的任意数组版：值域一大就只能「枚举值 + 集合判定」，与本题解法二「枚举 100…998 候选再检查」同一思路方向。'},
+ {t:'3471. 找出最大的几近缺失整数',d:'同为简单难度的「值域枚举 + 哈希/计数判重」入门题，数组 + 哈希表标签完全重叠。'},
+ {t:'3718. 缺失的最小倍数',d:'同走「枚举候选值域 + 计数判定」：3718 枚举 k 的倍数、本题枚举三位偶数，都不碰下标组合。'},
+ {t:'3536. 两个数字的最大乘积',d:'数位家族相邻题：3536 选两个数位求最大乘积（贪心 top-2），本题选三个数位组偶数计数（反向枚举值域）。'}
+];
+document.getElementById('rel-list').innerHTML=REL.map(r=>
+  `<div class="callout note"><svg><use href="#i-link"/></svg><div><b>${r.t}</b><br>${r.d}</div></div>`).join('');
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3946. 购买最多物品数目 I — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制:物品/DP 块的语义样式(颜色全部走 CSS 变量,明暗自动适配) ===== */
+.blk.sm{width:58px;height:58px;font-size:15px}
+.blk .sub{font-size:10px;font-weight:600;opacity:.75;font-family:var(--font-sans)}
+.blk.buy{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.buy.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(96,165,250,.35);transform:translateY(-4px)}
+.blk.free{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.src{border-color:var(--warn);box-shadow:0 0 0 4px var(--warn-soft);transform:translateY(-4px)}
+.blk.best{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 0 0 4px var(--ok-soft);transform:translateY(-4px)}
+.blk .badge{position:absolute;top:-9px;right:-7px;background:var(--warn);color:var(--accent-contrast);font-size:10px;font-weight:700;font-family:var(--font-sans);padding:1px 6px;border-radius:var(--r-pill);border:1px solid var(--surface-2)}
+.tagline{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--text-2)}
+.tagline span{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pill);padding:2px 10px;font-family:var(--font-mono)}
+.plan{margin-top:14px;text-align:center;font-size:13px;color:var(--text-2)}
+.plan b{color:var(--text)}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-model">记账演示</a>
+    <a href="#sec-demo">背包逐帧演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3946</span>
+      <h1>购买最多物品数目 I</h1>
+      <p class="en">Maximum Number of Items From Sale I</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-11-27</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>免费赠送不是传播问题,而是「按购买来源逐类加总」——首购一件 $factor=f$ 的物品价值 $cnt[f]$(自己 + 送出的免费件),之后的追加件价值恒为 1。于是答案 = <b>0/1 背包挑首购集合</b> + <b>剩余预算按全场最低价补货</b>,$O(n \cdot B)$ 解决。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化：整除关系图 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 2（<code>items = [[2,4],[3,2],[4,1],[6,4],[12,4]]，budget = 8</code>）为样本。每张卡片是一个物品种类:先看它<strong>买一件能送出谁</strong>——「$factor_i$ 可以整除 $factor_j$」即 $factor_j$ 是 $factor_i$ 的倍数。免费规则只与 <code>factor</code> 有关,<code>price</code> 只决定买不买得起。</p>
+      <div class="grid" id="viz-grid"></div>
+      <div class="leg">
+        <span><i style="background:var(--accent)"></i>买它送出的免费对象</span>
+        <span><i style="background:var(--surface-3);border:1px solid var(--border)"></i>无人可送（cnt = 1，首购价值 = 1）</span>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：把赠送「按来源记账」</h2></div>
+      <p class="sec-desc">题面的三条免费规则叠在一起,很容易想成图上传播。逐条拆开后,它其实是一笔可以逐类相加的总账。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>每个被购买的种类 $i$ 只触发一次（规则二）,送出的免费件就是 $\#\{j \ne i : f_i \mid f_j\} = cnt[f_i] - 1$；规则三说不同来源送的同一物品各算各的——所以免费总件数 $= \sum_{i \in S}(cnt[f_i]-1)$,<b>直接加总,不需要模拟</b>。其中 $cnt[f]$ = 因子能被 $f$ 整除的物品种类数,$S$ = 买过至少一件的种类集合。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>把购买拆成两类——<b>首购</b>（每类至多一次,花 $price_i$ 收益 $cnt[f_i]$）和<b>追加</b>（第二件起,规则二说不再触发免费,收益恒为 1）。「免费件如何产生」的整除结构被完全折叠进 $cnt[]$ 一个数组里。</div></div>
+      <div class="formula">ans = max<sub>0 ≤ b ≤ budget</sub> ( dp[b] + ⌊(budget − b) / p<sub>min</sub>⌋ )
+        <span class="small">dp = 0/1 背包(每类物品 cost=price, value=cnt[f])；p<sub>min</sub> = 全场最低价,追加件只认它(交换论证:换低价件花费不增、收益不减)</span>
+      </div>
+      <div class="callout key"><svg><use href="#i-key"/></svg><div><b>反直觉的一点：</b>首购未必划算。$cnt[f]=1$ 的物品首购价值和追加件一样都是 1——示例里 <code>[2,100]</code> 这种贵而无送的大件,常常不如把钱全砸在 <code>p_min</code> 上刷量。</div></div>
+    </section>
+
+    <!-- ===== 定制演示 1：免费件按来源记账 ===== -->
+    <section class="sec" id="sec-model">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>规则演示：免费件按来源逐类加总</h2></div>
+      <p class="sec-desc">方案:购买物品 0、1、2 各一件,再追加一件物品 2（花费 4+2+1+1 = 8 ≤ 8）。逐个点亮「购买来源」,看免费件如何一排排加上来。</p>
+      <div class="stage">
+        <div class="row" id="model-blocks"></div>
+        <div class="sumpair">
+          <div class="sumcard even"><div class="lab">购买件数</div><div class="val" id="model-buy">4</div><div class="det">item0×1 + item1×1 + item2×2</div></div>
+          <div class="vs">+</div>
+          <div class="sumcard odd" id="model-free-card"><div class="lab">免费件数</div><div class="val" id="model-free">0</div><div class="det" id="model-free-det">还没有来源被点亮</div></div>
+        </div>
+        <div class="player" id="model-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <div class="speed" id="model-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="model-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：背包 + 补货逐帧 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示：0/1 背包 + 最低价补货</h2></div>
+      <p class="sec-desc">同一示例(<code>budget = 8</code>)。上排是 5 类物品(cost = price,value = cnt[factor]),下排是 dp 数组(b = 已用预算)。点击 ▶ 自动播放,←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="demo-items"></div>
+        <div class="row" id="demo-blocks" style="margin-top:16px"></div>
+        <div class="tagline" id="demo-tags"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算：playground ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入任意物品表与预算,即时计算最大总件数并还原最优购买方案。格式:<code>[[factor,price],...]</code>,整数 ≥ 1;演示规模上限 n ≤ 50、值 ≤ 1500、budget ≤ 1500。</p>
+      <div class="field">
+        <label for="try-input">物品表 items</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="[[6,2],[2,6],[3,4]]" placeholder="[[6,2],[2,6],[3,4]]">
+        </div>
+        <label for="try-budget" style="margin-top:10px">预算 budget</label>
+        <div class="inrow">
+          <input class="input" id="try-budget" value="9" style="max-width:160px" placeholder="9">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">budget=2, items=[[5,3]]</div><div class="out">→ 0</div><div class="why">一件都买不起:答案取空集合的 0,不是 −1。dp[0]=0 + 补货 0 件自然兜住。</div></div>
+        <div class="card ok"><div class="big">[[2,100],[4,1]], budget=1500</div><div class="out">→ 1500</div><div class="why">首购未必划算:cnt[4]=1 的 1 元货首购价值 = 1,直接刷 1500 件,胜过买 100 元货触发免费(只有 1402 件)。</div></div>
+        <div class="card ok"><div class="big">[[1,2],[1,3]], budget=4</div><div class="out">→ 3</div><div class="why">因子相同的两类互为免费来源:买一件 [1,2] 得免费 [1,3](j≠i 只排除自己这个下标),再追加一件,1+1+1=3。</div></div>
+        <div class="card ok"><div class="big">[[1,1]], budget=5</div><div class="out">→ 5</div><div class="why">单一物品无人可送,cnt[1]=1,纯刷量 ⌊5/1⌋=5。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>追加件收益是 <b>1 而不是 cnt[f]</b>(规则二:重复购买不触发免费)——把追加件也按 cnt 计是本题最大的实现陷阱;0/1 背包必须倒序,正序会退化成「每类可反复首购」的错误模型。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">解法一:倍数筛预处理 cnt → 0/1 背包挑首购集合 → 全场最低价补货。时间 $O(F\log F + n \cdot B)$,空间 $O(F+B)$。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>按来源记账(可加性)</h4><p>赠送规则看似传播,实则每个购买来源独立送一排;规则三保证互不冲突。遇到「触发型收益」先问:每个触发源贡献多少?能否直接求和?</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>首购 / 追加二分</h4><p>每类物品拆成「一次性高价值首购 + 恒定低价值追加」,无限购买问题就被压缩成 0/1 决策 + 收尾公式,这是处理「首次特殊、之后平淡」类规则的通用手法。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>额度折叠进收尾公式</h4><p>追加件单价全局一致(都值 1)时,不必把它放进 DP 状态,直接 max(dp[b] + 剩余/p_min) 折算;单价不一致就要像分层 DP 那样进状态。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>倍数筛预处理整除计数</h4><p>cnt[f] = Σ exact[倍数],调和级数 O(F log F);比两两判整除的 O(n²) 划算得多。因子/约数计数问题先想值域筛。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1658. 将 x 减到 0 的最小操作数</b><br>互为镜像的预算题:1658 要求「恰好花完预算、件数最少」(补集转化为定和最长窗口,滑窗),本题是「不超预算、总件数最多」(背包 + 最低价补货)——预算约束下目标函数取反,模型完全不同。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2897. 对数组执行操作使平方和最大</b><br>同款「有限资源堆向高收益处」的贪心:2897 把位堆给最大的数(凸目标),本题把追加预算全压到最低价上(边际收益恒 1)——都用交换论证先锁定分配形态。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2472. 不重叠回文子字符串的最大数目</b><br>同为「贪心 + 动态规划」双标签:2472 用收缩引理把候选压到两种长度再贪心跳跃,本题用加总引理把免费件折叠成首购价值再上背包——都是先用贪心结论压缩决策空间。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3505. 使 K 个子数组内元素相等的最少操作数</b><br>「额度型约束」的两种处理:3505 把剩余操作次数 k 显式放进 DP 状态,本题把追加件折叠成收尾公式——额度单价全局一致时可折叠,否则进状态。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3946 · 购买最多物品数目 I · 每日一题 2026-11-27 · 贪心 / 0-1 背包 / 倍数筛 / 整除计数</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] 五语言题解代码 ===== */
+const CODE={
+python:`# 3946. 购买最多物品数目 I — Python
+# 解法:倍数筛预处理 cnt -> 0/1 背包挑首购集合 -> 全场最低价补货
+class Solution:
+    def maximumSaleItems(self, items: List[List[int]], budget: int) -> int:
+        # cnt[f] = 因子能被 f 整除的物品种类数 = 首购 factor=f 物品的价值(含自己)
+        max_f = max(f for f, _ in items)
+        exact = [0] * (max_f + 1)
+        for f, _ in items:
+            exact[f] += 1
+        cnt = [0] * (max_f + 1)
+        for f in range(1, max_f + 1):            # 调和级数枚举倍数,O(F·logF)
+            cnt[f] = sum(exact[m] for m in range(f, max_f + 1, f))
+
+        # 0/1 背包:首购集合,每类至多一次(value=cnt[f], cost=price)
+        dp = [0] * (budget + 1)                  # dp[b]:预算 b 内首购集合的最大收益
+        for f, price in items:
+            for b in range(budget, price - 1, -1):   # 倒序保证每类只选一次
+                dp[b] = max(dp[b], dp[b - price] + cnt[f])
+
+        # 剩余预算按全场最低价补货:追加件收益恒为 1
+        p_min = min(p for _, p in items)
+        return max(dp[b] + (budget - b) // p_min for b in range(budget + 1))`,
+java:`// 3946. 购买最多物品数目 I — Java
+class Solution {
+    public int maximumSaleItems(int[][] items, int budget) {
+        int maxF = 0;
+        for (int[] it : items) maxF = Math.max(maxF, it[0]);
+        int[] exact = new int[maxF + 1];
+        for (int[] it : items) exact[it[0]]++;
+        // cnt[f]:因子能被 f 整除的物品种类数 = 首购 factor=f 物品的价值
+        int[] cnt = new int[maxF + 1];
+        for (int f = 1; f <= maxF; f++)
+            for (int m = f; m <= maxF; m += f) cnt[f] += exact[m]; // 调和级数
+
+        int[] dp = new int[budget + 1];           // dp[b]:预算 b 内首购集合的最大收益
+        for (int[] it : items) {
+            int f = it[0], price = it[1], v = cnt[f];
+            for (int b = budget; b >= price; b--) // 0/1 背包倒序
+                dp[b] = Math.max(dp[b], dp[b - price] + v);
+        }
+
+        int pMin = Integer.MAX_VALUE;
+        for (int[] it : items) pMin = Math.min(pMin, it[1]);
+        int ans = 0;
+        for (int b = 0; b <= budget; b++)         // 剩余预算按最低价补货,每件收益 1
+            ans = Math.max(ans, dp[b] + (budget - b) / pMin);
+        return ans;
+    }
+}`,
+cpp:`// 3946. 购买最多物品数目 I — C++
+class Solution {
+public:
+    int maximumSaleItems(vector<vector<int>>& items, int budget) {
+        int maxF = 0;
+        for (auto& it : items) maxF = max(maxF, it[0]);
+        vector<int> exact(maxF + 1, 0);
+        for (auto& it : items) exact[it[0]]++;
+        // cnt[f]:factor 能被 f 整除的物品种类数(购买 factor=f 首购件的价值)
+        vector<int> cnt(maxF + 1, 0);
+        for (int f = 1; f <= maxF; f++)
+            for (int m = f; m <= maxF; m += f) cnt[f] += exact[m];  // 调和级数 O(F·logF)
+
+        vector<int> dp(budget + 1, 0);            // dp[b]:预算 b 内首购集合的最大收益
+        for (auto& it : items) {
+            int f = it[0], price = it[1], v = cnt[f];
+            for (int b = budget; b >= price; b--) // 0/1 背包倒序
+                dp[b] = max(dp[b], dp[b - price] + v);
+        }
+
+        int pMin = INT_MAX;
+        for (auto& it : items) pMin = min(pMin, it[1]);
+        int ans = 0;
+        for (int b = 0; b <= budget; b++)         // 剩余预算按最低价补货,每件收益 1
+            ans = max(ans, dp[b] + (budget - b) / pMin);
+        return ans;
+    }
+};`,
+go:`// 3946. 购买最多物品数目 I — Go
+func maximumSaleItems(items [][]int, budget int) int {
+    maxF := 0
+    for _, it := range items {
+        if it[0] > maxF {
+            maxF = it[0]
+        }
+    }
+    exact := make([]int, maxF+1)
+    for _, it := range items {
+        exact[it[0]]++
+    }
+    // cnt[f]:因子能被 f 整除的物品种类数 = 首购 factor=f 物品的价值
+    cnt := make([]int, maxF+1)
+    for f := 1; f <= maxF; f++ {
+        for m := f; m <= maxF; m += f { // 调和级数枚举倍数
+            cnt[f] += exact[m]
+        }
+    }
+    dp := make([]int, budget+1) // dp[b]:预算 b 内首购集合的最大收益
+    for _, it := range items {
+        f, price := it[0], it[1]
+        for b := budget; b >= price; b-- { // 0/1 背包倒序
+            if dp[b-price]+cnt[f] > dp[b] {
+                dp[b] = dp[b-price] + cnt[f]
+            }
+        }
+    }
+    pMin := items[0][1]
+    for _, it := range items {
+        if it[1] < pMin {
+            pMin = it[1]
+        }
+    }
+    ans := 0
+    for b := 0; b <= budget; b++ { // 剩余预算按最低价补货,每件收益 1
+        if v := dp[b] + (budget-b)/pMin; v > ans {
+            ans = v
+        }
+    }
+    return ans
+}`,
+typescript:`// 3946. 购买最多物品数目 I — TypeScript
+function maximumSaleItems(items: number[][], budget: number): number {
+    // cnt[f]:因子能被 f 整除的物品种类数 = 首购 factor=f 物品的价值
+    const maxF = Math.max(...items.map(it => it[0]));
+    const exact = new Array<number>(maxF + 1).fill(0);
+    for (const [f] of items) exact[f]++;
+    const cnt = new Array<number>(maxF + 1).fill(0);
+    for (let f = 1; f <= maxF; f++)
+        for (let m = f; m <= maxF; m += f) cnt[f] += exact[m]; // 调和级数
+
+    const dp = new Array<number>(budget + 1).fill(0);
+    for (const [f, price] of items)
+        for (let b = budget; b >= price; b--) // 0/1 背包倒序
+            dp[b] = Math.max(dp[b], dp[b - price] + cnt[f]);
+
+    const pMin = Math.min(...items.map(it => it[1]));
+    let ans = 0;
+    for (let b = 0; b <= budget; b++)          // 剩余预算按最低价补货,每件收益 1
+        ans = Math.max(ans, dp[b] + Math.floor((budget - b) / pMin));
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 本题数据(示例 2) ===== */
+const ITEMS=[{f:2,p:4},{f:3,p:2},{f:4,p:1},{f:6,p:4},{f:12,p:4}];
+const BUDGET=8;
+const cntOf=f=>ITEMS.filter(it=>it.f%f===0).length;   // cnt[f]:f 整除 factor_j 的种类数
+
+/* ===== 问题可视化:整除关系卡片 ===== */
+(()=>{const g=document.getElementById('viz-grid');
+  ITEMS.forEach((it,i)=>{
+    const targets=ITEMS.map((t,j)=>({t,j})).filter(({t,j})=>j!==i&&t.f%it.f===0);
+    const card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=`<div class="big">物品 ${i} · f=${it.f} · p=${it.p}</div>
+      <div class="out">→ 首购可免费送 ${targets.length} 类</div>
+      <div class="why">${targets.length?it.f+' 整除 '+targets.map(({t,j})=>t.f+'(物品'+j+')').join('、')+';首购价值 cnt['+it.f+']='+(targets.length+1)+'(含自己)。':'没有任何其他物品的因子是 '+it.f+' 的倍数:cnt['+it.f+']=1,首购价值只有 1,和追加件一样。'}</div>`;
+    g.appendChild(card);
+  });
+})();
+
+/* ===== 演示一:免费件按来源记账 ===== */
+const modelSteps=[
+  {desc:'方案:买物品 0、1、2 各一件,再追加一件物品 2,花费 4+2+1+1=8 ≤ budget。先记 4 件购买,免费件还没算。',src:-1,free:{}},
+  {desc:'来源 物品0(f=2):2 整除 4、6、12 → 物品 2、3、4 各免费 1 件。累计 4+3=7 件。',src:0,free:{2:1,3:1,4:1}},
+  {desc:'来源 物品1(f=3):3 整除 6、12 → 物品 3、4 再各免费 1 件(规则三:不同来源可叠加)。累计 9 件。',src:1,free:{2:1,3:2,4:2}},
+  {desc:'来源 物品2(f=4):4 整除 12 → 物品 4 再免费 1 件。注意:追加的那件物品 2 不再触发(规则二)。累计 10 件。',src:2,free:{2:1,3:2,4:3}},
+  {desc:'结算:4 件购买 + 6 件免费 = 10 ✅ 免费账 = Σ(cnt[f]−1) = (4−1)+(3−1)+(2−1) = 6,与官方答案一致。',src:-1,free:{2:1,3:2,4:3}},
+];
+(()=>{const c=document.getElementById('model-blocks');
+  ITEMS.forEach((it,i)=>{
+    const b=document.createElement('div');
+    b.className='blk sm';b.dataset.i=i;
+    b.innerHTML=`<span class="idx">[${i}]</span><span>f=${it.f}</span><span class="sub">p=${it.p}</span><span class="badge" style="display:none"></span>`;
+    c.appendChild(b);
+  });
+})();
+const MODEL_BOUGHT=[1,1,2,0,0];   // 方案:物品 0、1 各买 1 件,物品 2 买 2 件(1 首购 + 1 追加)
+makeStepper('#model-player',modelSteps,s=>{
+  [...document.getElementById('model-blocks').children].forEach((blk,i)=>{
+    const isBuy=MODEL_BOUGHT[i]>0;
+    const freeN=s.free[i]||0;
+    const isSrc=s.src===i;
+    blk.className='blk sm'
+      +(isSrc?' src':(isBuy?' buy':(freeN>0?' free':'')))
+      +(s.src>=0&&!isSrc&&!isBuy&&freeN===0?' dim':'');
+    const badge=blk.querySelector('.badge');
+    if(isSrc){badge.style.display='';badge.textContent='来源'}
+    else if(isBuy){badge.style.display='';badge.textContent='买×'+MODEL_BOUGHT[i]}
+    else if(freeN>0){badge.style.display='';badge.textContent='免费×'+freeN}
+    else badge.style.display='none';
+  });
+  const freeTotal=Object.values(s.free).reduce((a,b)=>a+b,0);
+  document.getElementById('model-free').textContent=freeTotal;
+  document.getElementById('model-free-det').textContent=freeTotal?Object.keys(s.free).filter(k=>s.free[k]>0).map(k=>'物品'+k+'×'+s.free[k]).join(' + '):'还没有来源被点亮';
+  document.getElementById('model-free-card').classList.toggle('win',freeTotal===6);
+  document.getElementById('model-desc').textContent=s.desc;
+});
+
+/* ===== 演示二(主):0/1 背包 + 补货,dp 逐帧 ===== */
+const CNT=ITEMS.map(it=>cntOf(it.f));
+const dpSteps=[];
+dpSteps.push({desc:'初始:dp[b] = 预算 b 内「首购集合」的最大收益,全 0。每类物品 cost=price,value=cnt[factor]。',item:-1,dp:Array(BUDGET+1).fill(0),changed:[],phase:'init'});
+{
+  let dp=Array(BUDGET+1).fill(0);
+  ITEMS.forEach((it,i)=>{
+    const ndp=dp.slice();const changed=[];
+    for(let b=BUDGET;b>=it.p;b--){          // 0/1 背包:倒序
+      const v=ndp[b-it.p]+CNT[i];
+      if(v>ndp[b]){ndp[b]=v;changed.push(b)}
+    }
+    const hit=changed.length?'更新 '+changed.map(b=>'dp['+b+']='+ndp[b]).join('、'):'这一件加不进任何最优组合——首购价值太低,不如把钱留给便宜的件';
+    dpSteps.push({desc:'处理物品'+i+'(f='+it.f+', price='+it.p+', 首购价值 cnt['+it.f+']='+CNT[i]+'):'+hit+'。',item:i,dp:ndp.slice(),changed,phase:'item'});
+    dp=ndp;
+  });
+  // 补货扫描
+  const pMin=Math.min(...ITEMS.map(x=>x.p));
+  let bestB=0,bestV=-1;
+  for(let b=0;b<=BUDGET;b++){const v=dp[b]+Math.floor((BUDGET-b)/pMin);if(v>bestV){bestV=v;bestB=b}}
+  dpSteps.push({desc:'补货扫描:p_min='+pMin+',ans = max(dp[b] + (8−b)/'+pMin+'),在 b='+bestB+' 处取到最大值 '+bestV+'。',item:-1,dp:dp.slice(),changed:[],phase:'sweep',bestB,ans:bestV});
+  // 回溯最优首购集合
+  const bought=(()=>{   // 重新跑一遍带层的背包做回溯
+    const layers=[Array(BUDGET+1).fill(0)];
+    ITEMS.forEach((it,i)=>{
+      const cur=layers[i].slice();
+      for(let b=BUDGET;b>=it.p;b--)cur[b]=Math.max(cur[b],cur[b-it.p]+CNT[i]);
+      layers.push(cur);
+    });
+    let b=bestB;const set=[];
+    for(let i=ITEMS.length-1;i>=0;i--){
+      if(layers[i][b]===layers[i+1][b])continue;
+      set.push(i);b-=ITEMS[i].p;
+    }
+    return set.sort((a,b)=>a-b);
+  })();
+  const extras=Math.floor((BUDGET-bestB)/pMin);
+  const buyDesc=bought.map(i=>'物品'+i+'(f='+ITEMS[i].f+',p='+ITEMS[i].p+')').join(' + ')||'无';
+  dpSteps.push({desc:'结论:dp['+bestB+']='+dp[bestB]+' 来自首购 '+buyDesc+';剩 '+(BUDGET-bestB)+' 元按 '+pMin+' 元补 '+extras+' 件 → 合计 '+dp[bestB]+'+'+extras+'='+(dp[bestB]+extras)+' ✅',item:-1,dp:dp.slice(),changed:[],phase:'done',bestB,bought,ans:dp[bestB]+extras});
+}
+(()=>{const c=document.getElementById('demo-items');
+  ITEMS.forEach((it,i)=>{
+    const b=document.createElement('div');
+    b.className='blk sm';b.dataset.i=i;
+    b.innerHTML=`<span class="idx">[${i}]</span><span>f=${it.f}</span><span class="sub">p=${it.p} · v=${CNT[i]}</span>`;
+    c.appendChild(b);
+  });
+  const d=document.getElementById('demo-blocks');
+  for(let b=0;b<=BUDGET;b++){
+    const blk=document.createElement('div');
+    blk.className='blk sm';blk.dataset.b=b;
+    blk.innerHTML=`<span class="idx">b=${b}</span><span class="dpv">0</span>`;
+    d.appendChild(blk);
+  }
+  document.getElementById('demo-tags').innerHTML='<span>上排:物品(cost=price, value=cnt)</span><span>下排:dp[b] 首购收益</span>';
+})();
+makeStepper('#demo-player',dpSteps,s=>{
+  [...document.getElementById('demo-items').children].forEach((blk,i)=>{
+    const done=s.phase==='sweep'||s.phase==='done';
+    blk.className='blk sm'
+      +((s.item===i)?' src':'')
+      +(s.phase==='done'&&s.bought&&s.bought.includes(i)?' buy':'')
+      +((s.phase!=='done'&&s.item>=0&&i>s.item)||(!done&&s.phase==='init')?' dim':'');
+  });
+  [...document.getElementById('demo-blocks').children].forEach((blk,b)=>{
+    const v=s.dp[b];const changed=s.changed&&s.changed.includes(b);
+    const isBest=(s.phase==='sweep'||s.phase==='done')&&b===s.bestB;
+    blk.className='blk sm'+(isBest?' best':(v>0?' buy':''))+(changed?' hi':'');
+    blk.querySelector('.dpv').textContent=v;
+  });
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+const MAIN_STEPPER=(()=>{  /* 背包逐帧是本页主动画:包装按钮点击以便键盘控制 */
+  const root=document.querySelector('#demo-player');
+  return{
+    next:()=>root.querySelector('[data-act=next]').click(),
+    prev:()=>root.querySelector('[data-act=prev]').click(),
+    togglePlay:()=>root.querySelector('[data-act=play]').click()
+  };
+})();
+
+/* ===== 交互试算 ===== */
+function parseItems(raw){
+  let arr;
+  try{arr=JSON.parse(raw)}catch(e){throw new Error('物品表不是合法 JSON,示例:[[6,2],[2,6],[3,4]]')}
+  if(!Array.isArray(arr)||arr.length===0)throw new Error('物品表应为非空数组,每项 [factor, price]');
+  if(arr.length>50)throw new Error('演示规模上限:最多 50 类物品(题目本身允许 1000)');
+  return arr.map((it,i)=>{
+    if(!Array.isArray(it)||it.length!==2||!Number.isInteger(it[0])||!Number.isInteger(it[1])||it[0]<1||it[1]<1)
+      throw new Error('物品 '+i+' 应为 [factor, price] 且都是 ≥1 的整数');
+    if(it[0]>1500||it[1]>1500)throw new Error('物品 '+i+' 的 factor/price 超出演示上限 1500');
+    return it;
+  });
+}
+function solveAndExplain(items,budget){
+  const maxF=Math.max(...items.map(it=>it[0]));
+  const exact=new Array(maxF+1).fill(0);
+  for(const [f] of items)exact[f]++;
+  const cnt=new Array(maxF+1).fill(0);
+  for(let f=1;f<=maxF;f++)
+    for(let m=f;m<=maxF;m+=f)cnt[f]+=exact[m];
+  // 带层背包:layers[i] = 前 i 类物品的 dp,便于回溯方案
+  const layers=[new Array(budget+1).fill(0)];
+  items.forEach((it,i)=>{
+    const cur=layers[i].slice();
+    for(let b=budget;b>=it[1];b--)cur[b]=Math.max(cur[b],cur[b-it[1]]+cnt[it[0]]);
+    layers.push(cur);
+  });
+  const pMin=Math.min(...items.map(it=>it[1]));
+  let bestB=0,bestV=-1;
+  for(let b=0;b<=budget;b++){const v=layers[items.length][b]+Math.floor((budget-b)/pMin);if(v>bestV){bestV=v;bestB=b}}
+  // 回溯首购集合(同值时优先视为未选,得到一组合法最优解)
+  let b=bestB;const bought=[];
+  for(let i=items.length-1;i>=0;i--){
+    if(layers[i][b]===layers[i+1][b])continue;
+    bought.push(i);b-=items[i][1];
+  }
+  bought.sort((a,b)=>a-b);
+  const extras=Math.floor((budget-bestB)/pMin);
+  const purchased=bought.length+extras;
+  return{ans:bestV,bestB,extras,bought,pMin,free:bestV-purchased,
+    detail:'首购 '+bought.map(i=>'物品'+i+'(f='+items[i][0]+', p='+items[i][1]+', 价值'+cnt[items[i][0]]+')').join(' + ')
+      +(bought.length?'':'(空)')
+      +'<br>补货 '+extras+' 件 × 全场最低价 '+pMin+' 元'
+      +'<br>合计:购买 '+bought.length+'+'+extras+' 件,免费送 '+(bestV-purchased)+' 件'};
+}
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';
+  let items,budget;
+  try{
+    items=parseItems(document.getElementById('try-input').value.trim());
+    budget=Number(document.getElementById('try-budget').value.trim());
+    if(!Number.isInteger(budget)||budget<1||budget>1500)throw new Error('budget 应为 1~1500 的整数');
+  }catch(e){
+    err.style.display='block';err.textContent=e.message;res.innerHTML='';return;
+  }
+  const r=solveAndExplain(items,budget);
+  res.innerHTML='<div class="big-num">'+r.ans+'</div>'
+    +'<div class="plan">最大总件数 = <b>'+r.ans+'</b>(首购花费 '+r.bestB+' + 补货 '+(budget-r.bestB)+' 元)<br>'+r.detail+'</div>';
+}
+onTry();
+
+/* ===== Keyboard(驱动主动画:背包逐帧) ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight')MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

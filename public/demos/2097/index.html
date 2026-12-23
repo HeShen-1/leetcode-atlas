@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2097. 合法重新排列数对 — 解题演示</title>
+<!--
+  2097. Valid Arrangement of Pairs — 有向图欧拉路径 + Hierholzer 迭代版。
+  单文件自包含,零外部依赖。v2 base + mini-d3 有向图。
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* ===== graph node-link ===== */
+.graph-wrap{display:flex;justify-content:center;overflow-x:auto;padding:4px 0}
+.graph-wrap svg{max-width:100%;height:auto}
+.gnode circle{fill:var(--surface);stroke:var(--border-strong);stroke-width:2;transition:fill .28s,stroke .28s}
+.gnode.start circle{fill:var(--ok-soft);stroke:var(--ok);stroke-width:2.5}
+.gnode.end circle{fill:var(--err-soft);stroke:var(--err);stroke-width:2.5}
+.gnode.current circle{fill:var(--warn);stroke:var(--warn)}
+.gnode.instack circle{fill:var(--accent-soft);stroke:var(--accent)}
+.gnode.done circle{fill:var(--surface-3);stroke:var(--border-strong);opacity:.85}
+.gnode text{font-family:var(--font-mono);font-weight:700;font-size:15px;fill:var(--text);transition:fill .28s;text-anchor:middle;dominant-baseline:central}
+.gnode.current text{fill:#fff}
+.gedge{stroke:var(--border-strong);stroke-width:1.5;fill:none;transition:stroke .28s,stroke-width .28s}
+.gedge.walked{stroke:var(--ok);stroke-width:3}
+.gedge.cur{stroke:var(--warn);stroke-width:3;stroke-dasharray:7 5}
+/* ===== stack / path panels ===== */
+.demo-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:start}
+.panels{display:flex;flex-direction:column;gap:14px}
+.panel{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:12px 14px}
+.panel h5{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px}
+.nchip{font-family:var(--font-mono);font-weight:700;font-size:14px;padding:3px 10px;border-radius:var(--r-xs);border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text)}
+.nchip.top{background:var(--warn);color:#fff;border-color:var(--warn)}
+.nchip.done{opacity:.8;background:var(--ok-soft);border-color:var(--ok-line)}
+.nsep{color:var(--text-3);font-family:var(--font-mono);font-size:13px}
+.empty{color:var(--text-3);font-size:12px}
+/* ===== degree table ===== */
+.dtable-wrap{overflow-x:auto;margin-top:4px}
+.dtable{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13.5px}
+.dtable th,.dtable td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:center}
+.dtable th{font-family:var(--font-sans);font-size:12px;color:var(--text-2);font-weight:600}
+.dtable tr.hl-start td{background:var(--ok-soft)}
+.dtable tr.hl-end td{background:var(--err-soft)}
+/* ===== step player ===== */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* ===== code tabs ===== */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* ===== cards ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* ===== interactive ===== */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.pdegree{font-size:13px;color:var(--text-2);margin:12px 0 4px}
+.pchain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.pout{font-size:13px;color:var(--text-2);margin-top:4px;word-break:break-all}
+.pok{color:var(--ok);font-weight:600;font-size:13.5px;margin-top:10px}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.demo-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-degree">度数与起点</a>
+    <a href="#sec-demo">Hierholzer 逐帧</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2097</span>
+      <h1>合法重新排列数对</h1>
+      <p class="en">Valid Arrangement of Pairs</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-12-06</span>
+        <span class="chip"><i class="dot"></i>#深度优先搜索</span>
+        <span class="chip"><i class="dot"></i>#图</span>
+        <span class="chip"><i class="dot"></i>#欧拉路径</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论:</b>把每个数对看成有向边,「首尾相接重排全部数对」就是求有向图的<b>欧拉路径</b>。用度数条件定起点,Hierholzer 一次 DFS 后序拼接,<code>O(n)</code> 出答案。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">把示例 1 的数对画成图:每个数字是一个节点,每个数对 <code>[start, end]</code> 是一条有向边。要找的「合法重新排列」,就是把这些边排成一个首尾相接的序列——从某点出发<b>每条边恰好走一次</b>。</p>
+      <div class="stage">
+        <div class="row" style="margin-bottom:16px">
+          <span class="nchip" style="opacity:.85">[5,1]</span>
+          <span class="nchip" style="opacity:.85">[4,5]</span>
+          <span class="nchip" style="opacity:.85">[11,9]</span>
+          <span class="nchip" style="opacity:.85">[9,4]</span>
+          <span class="nsep">输入顺序(乱序)</span>
+        </div>
+        <div class="graph-wrap" id="viz-graph"></div>
+        <div class="leg">
+          <span><i style="background:var(--ok-soft);border:2px solid var(--ok)"></i>起点(出度=入度+1)</span>
+          <span><i style="background:var(--err-soft);border:2px solid var(--err)"></i>终点(入度=出度+1)</span>
+          <span><i style="background:var(--ok)"></i>按答案顺序连接的边</span>
+        </div>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>答案 <code>[[11,9],[9,4],[4,5],[5,1]]</code> 对应链 <code>11→9→4→5→1</code>:注意起点是 <b>11</b> 而不是 <code>pairs[0][0]=5</code>——起点由度数决定,不由输入顺序决定。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:数对即边,重排即一笔画</h2></div>
+      <p class="sec-desc">题面一字未提图,但约束 <code>end<sub>i-1</sub> == start<sub>i</sub></code> 说的正是「前一条边接上后一条边」——这是图论里欧拉路径的定义。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg>
+        <div><b>关键观察:</b>数对 = 有向边,数值 = 节点。合法排列 = 图上一条<b>经过每条边恰好一次</b>的路径(欧拉路径)。题目保证存在,所以不需要判定存在性,只需要<b>构造</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div><b>因此:</b>问题只剩两步——①用度数条件找到起点;②用 Hierholzer 算法(删边 DFS + 后序拼接)线性构造路径。朴素回溯枚举排列是 <code>O(n!)</code>,彻底不可行。</div></div>
+      <div class="formula">d(u) = out(u) − in(u)<span class="small">欧拉路径:恰一个节点 d=+1(起点)、恰一个 d=−1(终点)、其余 d=0;全为 0 则是欧拉回路,起点任取有出边的节点</span></div>
+      <p class="sec-desc" style="margin-bottom:0">证明直觉:路径每经过一个中间节点必然「一进一出」相互抵消;只有起点能「只出不进」,终点「只进不出」。这正是数对重排里「谁打头、谁收尾」的图论翻译。</p>
+    </section>
+
+    <!-- ===== 度数与起点 ===== -->
+    <section class="sec" id="sec-degree">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>度数与起点:先算账,再出发</h2></div>
+      <p class="sec-desc">以示例 3 <code>pairs = [[1,2],[1,3],[2,1]]</code> 为例:建图后统计每个节点的出度和入度,d=+1 的节点当起点。</p>
+      <div class="stage">
+        <div class="demo-grid">
+          <div class="graph-wrap" id="deg-graph"></div>
+          <div class="panels">
+            <div class="panel">
+              <h5>度数表 d = out − in</h5>
+              <div class="dtable-wrap">
+                <table class="dtable">
+                  <tr><th>节点</th><th>out</th><th>in</th><th>d</th><th>角色</th></tr>
+                  <tr class="hl-start"><td>1</td><td>2</td><td>1</td><td>+1</td><td>起点 ✅</td></tr>
+                  <tr><td>2</td><td>1</td><td>1</td><td>0</td><td>中间</td></tr>
+                  <tr class="hl-end"><td>3</td><td>0</td><td>1</td><td>−1</td><td>终点</td></tr>
+                </table>
+              </div>
+            </div>
+            <div class="callout key" style="margin:0"><svg><use href="#i-key"/></svg>
+              <div style="font-size:13px"><b>起点规则:</b>遍历所有有出边的节点,找到 <code>out = in + 1</code> 的那个;若全部平衡(欧拉回路),任取 <code>pairs[0][0]</code>。<b>切忌</b>无脑用第一个数对的 start——示例 1 从 5 出发会卡死在 1。</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Hierholzer 逐帧 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>Hierholzer 逐帧:后序拼接的魔法</h2></div>
+      <p class="sec-desc">继续用示例 3。贪心第一跳就「掉进」死胡同 3,看后序记录如何把它送到答案末尾,并把回路段自动焊接进主路径。点击 ▶ 自动播放,←/→ 单步。</p>
+      <div class="stage">
+        <div class="demo-grid">
+          <div class="graph-wrap" id="demo-graph"></div>
+          <div class="panels">
+            <div class="panel">
+              <h5>栈(顶在上,正在处理)</h5>
+              <div class="chips" id="stack-chips"></div>
+            </div>
+            <div class="panel">
+              <h5>path(后序追加,末尾逆序)</h5>
+              <div class="chips" id="path-chips"></div>
+            </div>
+          </div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+        <div class="leg">
+          <span><i style="background:var(--ok-soft);border:2px solid var(--ok)"></i>起点</span>
+          <span><i style="background:var(--err-soft);border:2px solid var(--err)"></i>终点</span>
+          <span><i style="background:var(--warn)"></i>栈顶(当前节点)</span>
+          <span><i style="background:var(--ok)"></i>已走并删除的边</span>
+          <span><i style="background:var(--warn);opacity:.7"></i>本步刚走的边</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入你自己的数对列表(至多 20 条边,格式如 <code>[[1,2],[2,1],[1,3]]</code>,支持中文逗号)。页面会先做度数与连通性检查,再跑一遍 Hierholzer 给出合法排列。</p>
+      <div class="field">
+        <label for="try-input">数对列表</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="[[5,1],[4,5],[11,9],[9,4]]" placeholder="[[1,2],[2,1],[1,3]]">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[[1,2]]</div><div class="out">→ [[1,2]]</div><div class="why">单个数对自带起点终点,路径就是它本身;n=1 时度数循环照样工作。</div></div>
+        <div class="card ok"><div class="big">[[1,3],[3,2],[2,1]]</div><div class="out">→ 欧拉回路</div><div class="why">所有节点 d=0,首尾闭合。起点取 pairs[0][0]=1,答案不唯一。</div></div>
+        <div class="card ok"><div class="big">起点藏在中间</div><div class="out">→ 示例 1 起点 = 11</div><div class="why">起点≠pairs[0][0]=5。度数条件必须实算,否则从 5 出发卡死在 1。</div></div>
+        <div class="card ok"><div class="big">n = 10<sup>5</sup> 链状图</div><div class="out">→ 必须迭代</div><div class="why">递归深度线性增长,Python 默认上限 1000、Java 默认栈都会溢出,显式栈保平安。</div></div>
+        <div class="card ok"><div class="big">值域到 10<sup>9</sup></div><div class="out">→ 哈希建图</div><div class="why">节点数 ≤ 2×10<sup>5</sup> 但值很大:哈希表邻接表直接建,无需离散化。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意:</b>「数对不重复」不禁止 <code>u→v</code> 与 <code>v→u</code> 同时出现(反向重边);删边式 DFS 天然支持重边与自环(<code>start ≠ end</code> 已排除自环)。另外删边务必从邻接表<b>尾部弹出</b>,线性扫描找边会把复杂度拖到 <code>O(n²)</code>。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">Hierholzer 迭代版,统一框架:建图 → 度数找起点 → 显式栈删边 DFS → 逆后序出答案。时间 <code>O(n)</code>,空间 <code>O(n)</code>。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>欧拉路径判定</h4><p>有向图:d=+1 与 d=−1 的节点各至多一个、其余平衡,且边在弱连通意义下同块。本题保证存在,只需正向使用条件找起点。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>Hierholzer 后序拼接</h4><p>删边 DFS;节点出边耗尽才记录(后序),最后逆序。死胡同天然落尾,中途回路自动焊接——不需要任何回溯。</p></div>
+        <div class="card know"><h4><svg><use href="#i-code"/></svg>迭代化 DFS</h4><p>10<sup>5</sup> 级深度必须显式栈。「栈顶有边则走边、无边则弹出记录」两分支写清,注意终点节点不在邻接表里的判空。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>建模是题眼</h4><p>题面不提图,识别「数对=边、重排=一笔画」是本题一半的难度;见过欧拉模型后,剩下的是模板功夫。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>欧拉 ≠ 哈密顿</h4><p>欧拉路径要求<b>每条边恰一次</b>(存在性判定 + 构造都是多项式);哈密顿路径要求<b>每个点恰一次</b>(NP 难)。别把两套结论混用。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1203. 项目管理</b><br>同为「把约束翻译成图」的困难题:那题把依赖当边做两层拓扑定序,本题把数对当边求一笔画序——约束语义决定图算法。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1254. 统计封闭岛屿的数目</b><br>同挂深度优先搜索:那题 DFS 洪泛判连通,本题 DFS 的使命是删边走出欧拉路径;遍历目的不同,递归/迭代取舍相同。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1202. 交换字符串的元素</b><br>图模型自由度对照:那题连通分量内任意排序即最优,本题要求每条边恰一次的严格序;自由度越小,越依赖图论定理。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2076. 处理含限制条件的好友请求</b><br>那题用并查集维护「等价类」,本题用度数条件与 Hierholzer 维护「衔接性」;同为哈希建图 + 线性遍历的工程套路。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2097 · 合法重新排列数对 · 每日一题 · 欧拉路径 / Hierholzer / 图 / 深度优先搜索</footer>
+  </main>
+</div>
+
+<script>
+/* ===== mini-d3(替代 d3.v7 CDN;实现本页用到的子集)===== */
+window.d3=(function(){
+  const NS='http://www.w3.org/2000/svg';
+  function sel(nodes,parents){
+    const arr=[...nodes];const P=parents||arr;
+    const api={
+      append(tag){return sel(arr.map(p=>{const e=document.createElementNS(NS,tag);if(p.__data__!==undefined)e.__data__=p.__data__;p.appendChild(e);return e}),arr)},
+      attr(k,v){arr.forEach((e,i)=>e.setAttribute(k,typeof v==='function'?v(e.__data__,i):v));return api},
+      text(v){arr.forEach((e,i)=>e.textContent=typeof v==='function'?v(e.__data__,i):v);return api},
+      selectAll(css){return sel(arr.flatMap(p=>[...p.querySelectorAll(css)]),arr)},
+      data(d){api.__d=d;return api},
+      join(tag){const d=api.__d||[];const parent=P[0];return sel(d.map(x=>{const e=document.createElementNS(NS,tag);e.__data__=x;parent.appendChild(e);return e}),P)},
+    };
+    return api;
+  }
+  return {select:css=>sel([document.querySelector(css)])};
+})();
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);
+  toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE:五语言题解 ===== */
+const CODE={
+python:`# 2097. 合法重新排列数对 — Python(Hierholzer 迭代版)
+from collections import defaultdict
+
+class Solution:
+    def validArrangement(self, pairs: List[List[int]]) -> List[List[int]]:
+        # 建图:数对即有向边 u -> v,哈希表应对 1e9 值域
+        g = defaultdict(list)
+        indeg, outdeg = defaultdict(int), defaultdict(int)
+        for u, v in pairs:
+            g[u].append(v)
+            outdeg[u] += 1
+            indeg[v] += 1
+
+        # 找欧拉路径起点:出度 = 入度 + 1 的节点
+        # 都是平衡的(欧拉回路)则任取一个有出边的点
+        start = pairs[0][0]
+        for u in g:
+            if outdeg[u] == indeg[u] + 1:
+                start = u
+                break
+
+        # Hierholzer 迭代版:显式栈,避免 1e5 深度递归爆栈
+        stack, path = [start], []
+        while stack:
+            u = stack[-1]
+            if g[u]:
+                stack.append(g[u].pop())  # 走边 u->v 并删边(表尾弹出 O(1))
+            else:
+                path.append(stack.pop())   # u 的出边走完,后序记录
+
+        path.reverse()  # 逆后序 = 欧拉路径节点序列
+        return [[path[i], path[i + 1]] for i in range(len(path) - 1)]`,
+java:`// 2097. 合法重新排列数对 — Java(Hierholzer 迭代版)
+class Solution {
+    public int[][] validArrangement(int[][] pairs) {
+        // 建图:ArrayDeque 当邻接栈,push/pop 同端,天然支持 O(1) 删边
+        Map<Integer, Deque<Integer>> g = new HashMap<>();
+        Map<Integer, Integer> indeg = new HashMap<>(), outdeg = new HashMap<>();
+        for (int[] p : pairs) {
+            g.computeIfAbsent(p[0], k -> new ArrayDeque<>()).push(p[1]);
+            outdeg.merge(p[0], 1, Integer::sum);
+            indeg.merge(p[1], 1, Integer::sum);
+        }
+        // 找起点:出度 = 入度 + 1;indeg 用 getOrDefault 防 NPE
+        int start = pairs[0][0];
+        for (int u : g.keySet())
+            if (outdeg.get(u) == indeg.getOrDefault(u, 0) + 1) { start = u; break; }
+
+        // Hierholzer 迭代版
+        Deque<Integer> stack = new ArrayDeque<>();
+        stack.push(start);
+        List<Integer> path = new ArrayList<>();   // 逆后序
+        while (!stack.isEmpty()) {
+            int u = stack.peek();
+            Deque<Integer> outs = g.get(u);       // 终点无出边时不在 g 里,判空
+            if (outs != null && !outs.isEmpty()) stack.push(outs.pop());
+            else path.add(stack.pop());
+        }
+        Collections.reverse(path);
+        int[][] ans = new int[pairs.length][2];
+        for (int i = 0; i + 1 < path.size(); i++) { // 相邻节点对即原始数对
+            ans[i][0] = path.get(i);
+            ans[i][1] = path.get(i + 1);
+        }
+        return ans;
+    }
+}`,
+cpp:`// 2097. 合法重新排列数对 — C++(Hierholzer 迭代版)
+class Solution {
+public:
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        // 建图:哈希邻接表,值域 1e9 无需离散化
+        unordered_map<int, vector<int>> g;
+        unordered_map<int, int> indeg, outdeg;
+        for (auto& p : pairs) {
+            g[p[0]].push_back(p[1]);
+            ++outdeg[p[0]], ++indeg[p[1]];
+        }
+        // 找起点:出度 = 入度 + 1
+        int start = pairs[0][0];
+        for (auto& [u, outs] : g)
+            if (outdeg[u] == indeg[u] + 1) { start = u; break; }
+
+        // Hierholzer 迭代版:表尾弹边 O(1),节点用尽后进 path(后序)
+        vector<int> stack{start}, path;
+        while (!stack.empty()) {
+            int u = stack.back();
+            auto it = g.find(u);                 // 终点不在 g 里,判空
+            if (it != g.end() && !it->second.empty()) {
+                stack.push_back(it->second.back());
+                it->second.pop_back();
+            } else {
+                path.push_back(u);
+                stack.pop_back();
+            }
+        }
+        reverse(path.begin(), path.end());
+        vector<vector<int>> ans;
+        ans.reserve(pairs.size());
+        for (size_t i = 0; i + 1 < path.size(); ++i)
+            ans.push_back({path[i], path[i + 1]}); // 相邻节点对即原始数对
+        return ans;
+    }
+};`,
+go:`// 2097. 合法重新排列数对 — Go(Hierholzer 迭代版)
+func validArrangement(pairs [][]int) [][]int {
+	// 建图:map 邻接表(map 取不到的键返回零值,天然处理终点节点)
+	g := map[int][]int{}
+	indeg, outdeg := map[int]int{}, map[int]int{}
+	for _, p := range pairs {
+		u, v := p[0], p[1]
+		g[u] = append(g[u], v)
+		outdeg[u]++
+		indeg[v]++
+	}
+	// 找起点:出度 = 入度 + 1;全平衡则取 pairs[0][0]
+	start := pairs[0][0]
+	for u := range g {
+		if outdeg[u] == indeg[u]+1 {
+			start = u
+			break
+		}
+	}
+	// Hierholzer 迭代版
+	stack := []int{start}
+	path := []int{} // 逆后序
+	for len(stack) > 0 {
+		u := stack[len(stack)-1]
+		if outs := g[u]; len(outs) > 0 {
+			stack = append(stack, outs[len(outs)-1]) // 走边并删边
+			g[u] = outs[:len(outs)-1]
+		} else {
+			path = append(path, u) // 出边用尽,后序记录
+			stack = stack[:len(stack)-1]
+		}
+	}
+	// 原地反转得到节点序列
+	for i, j := 0, len(path)-1; i < j; i, j = i+1, j-1 {
+		path[i], path[j] = path[j], path[i]
+	}
+	ans := make([][]int, 0, len(pairs))
+	for i := 0; i+1 < len(path); i++ {
+		ans = append(ans, []int{path[i], path[i+1]}) // 相邻节点对即原始数对
+	}
+	return ans
+}`,
+typescript:`// 2097. 合法重新排列数对 — TypeScript(Hierholzer 迭代版)
+function validArrangement(pairs: number[][]): number[][] {
+    // 建图:Map 邻接表,值域 1e9 无需离散化
+    const g = new Map<number, number[]>();
+    const indeg = new Map<number, number>(), outdeg = new Map<number, number>();
+    for (const [u, v] of pairs) {
+        if (!g.has(u)) g.set(u, []);
+        g.get(u)!.push(v);
+        outdeg.set(u, (outdeg.get(u) ?? 0) + 1);
+        indeg.set(v, (indeg.get(v) ?? 0) + 1);
+    }
+    // 找起点:出度 = 入度 + 1;全平衡则取 pairs[0][0]
+    let start = pairs[0][0];
+    for (const [u] of g)
+        if ((outdeg.get(u) ?? 0) === (indeg.get(u) ?? 0) + 1) { start = u; break; }
+
+    // Hierholzer 迭代版:显式栈,避免深递归
+    const stack: number[] = [start], path: number[] = []; // 逆后序
+    while (stack.length) {
+        const u = stack[stack.length - 1];
+        const outs = g.get(u);        // 终点不在 g 里,判空
+        if (outs && outs.length) stack.push(outs.pop()!);
+        else path.push(stack.pop()!); // 出边用尽,后序记录
+    }
+    path.reverse();
+    const ans: number[][] = [];
+    for (let i = 0; i + 1 < path.length; i++)
+        ans.push([path[i], path[i + 1]]); // 相邻节点对即原始数对
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== Graph renderer(固定坐标,二次贝塞尔分离双向边)===== */
+function renderGraph(id, nodes, edges, opts={}){
+  const {nodeStates={}, edgeStates={}, vw=470, vh=360}=opts;
+  const c=document.getElementById(id); c.innerHTML='';
+  const svg=d3.select('#'+id).append('svg').attr('viewBox',[0,0,vw,vh]).attr('width',vw).attr('height',vh).attr('style','max-width:100%');
+  const defs=svg.append('defs');
+  [['ah-def','var(--border-strong)'],['ah-ok','var(--ok)'],['ah-warn','var(--warn)']].forEach(([mid,col])=>{
+    const m=defs.append('marker').attr('id',mid).attr('viewBox','0 -5 10 10').attr('refX',9).attr('refY',0)
+      .attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto');
+    m.append('path').attr('d','M0,-5L10,0L0,5').attr('fill',col);
+  });
+  const g=svg.append('g');
+  const sel=g.selectAll('path').data(edges).join('path');
+  sel.attr('class',e=>'gedge '+(edgeStates[e.s+'-'+e.t]||''))
+     .attr('marker-end',e=>{
+       const st=edgeStates[e.s+'-'+e.t];
+       return st==='walked'?'url(#ah-ok)':st==='cur'?'url(#ah-warn)':'url(#ah-def)';
+     })
+     .attr('d',e=>{
+       const a=nodes.find(n=>n.id===e.s), b=nodes.find(n=>n.id===e.t);
+       const off=e.off||0;
+       const mx=(a.fx+b.fx)/2, my=(a.fy+b.fy)/2;
+       const dx=b.fx-a.fx, dy=b.fy-a.fy, len=Math.hypot(dx,dy)||1;
+       const cx=mx-dy/len*off, cy=my+dx/len*off;   // 控制点:垂直偏移,双向边分居两侧
+       const tx=b.fx-cx, ty=b.fy-cy, tl=Math.hypot(tx,ty)||1;
+       const ex=b.fx-tx/tl*27, ey=b.fy-ty/tl*27;   // 沿切线缩短,箭头不压节点
+       return `M${a.fx},${a.fy} Q${cx},${cy} ${ex},${ey}`;
+     });
+  const ng=g.selectAll('g.gnode').data(nodes).join('g').attr('class',d=>'gnode '+(nodeStates[d.id]||''))
+    .attr('transform',d=>`translate(${d.fx},${d.fy})`);
+  ng.append('circle').attr('r',24);
+  ng.append('text').text(d=>d.label);
+}
+
+/* ===== 问题可视化(示例 1:链 11→9→4→5→1)===== */
+const VIZ_NODES=[
+  {id:11,fx:85, fy:180,label:'11'},{id:9,fx:265,fy:180,label:'9'},
+  {id:4, fx:445,fy:180,label:'4'}, {id:5,fx:625,fy:180,label:'5'},
+  {id:1, fx:805,fy:180,label:'1'}];
+const VIZ_EDGES=[{s:11,t:9},{s:9,t:4},{s:4,t:5},{s:5,t:1}];
+renderGraph('viz-graph', VIZ_NODES, VIZ_EDGES, {
+  vw:890, vh:360,
+  nodeStates:{11:'start',1:'end'},
+  edgeStates:{'11-9':'walked','9-4':'walked','4-5':'walked','5-1':'walked'}
+});
+
+/* ===== 度数章节(示例 3 静态图)===== */
+const G3_NODES=[{id:1,fx:110,fy:180,label:'1'},{id:2,fx:360,fy:80,label:'2'},{id:3,fx:360,fy:280,label:'3'}];
+const G3_EDGES=[{s:1,t:2,off:36},{s:2,t:1,off:36},{s:1,t:3,off:0}];
+renderGraph('deg-graph', G3_NODES, G3_EDGES, {
+  vw:470, vh:360,
+  nodeStates:{1:'start',3:'end'},
+  edgeStates:{}
+});
+
+/* ===== Hierholzer 逐帧(示例 3)===== */
+const frames=[
+  {stack:[1],path:[],nodeStates:{1:'start',3:'end'},edgeStates:{},
+   desc:'建图完成:每个数对是一条有向边,边走一条删一条。d(1)=出−入=+1 → <b>起点 1</b>;d(3)=−1 → <b>终点 3</b>。显式栈初始化为 [1](避免 10<sup>5</sup> 深度递归爆栈)。'},
+  {stack:[1,3],path:[],nodeStates:{1:'instack',3:'current'},edgeStates:{'1-3':'cur'},
+   desc:'栈顶 1:从 g[1]=[2,3] 的<b>尾部</b>弹出边 1→3(后进先出),3 入栈并删除该边。贪心第一跳就「掉进」死胡同 3——先别慌,看下一步。'},
+  {stack:[1],path:[3],nodeStates:{1:'instack',3:'done'},edgeStates:{'1-3':'walked'},
+   desc:'3 没有任何出边(它正是 d=−1 的终点),弹出并<b>后序记录</b>到 path。后序 + 最后整体逆序,保证死胡同落在答案<b>末尾</b>——死得其所。'},
+  {stack:[1,2],path:[3],nodeStates:{1:'instack',2:'current',3:'done'},edgeStates:{'1-3':'walked','1-2':'cur'},
+   desc:'栈顶又回到 1:它还有一条剩余出边 1→2,继续走,2 入栈。已记录的 path 不受打扰——这就是 Hierholzer 不回溯的秘密。'},
+  {stack:[1,2,1],path:[3],nodeStates:{1:'current',2:'instack',3:'done'},edgeStates:{'1-3':'walked','1-2':'walked','2-1':'cur'},
+   desc:'走 2→1 回到 1(回路段完成)。此刻 1 的两条出边(1→3、1→2)全部用完,即将开始整段弹出。'},
+  {stack:[],path:[3,1,2,1],nodeStates:{1:'done',2:'done',3:'done'},edgeStates:{'1-3':'walked','1-2':'walked','2-1':'walked'},
+   desc:'1、2、1 依次耗尽出边被弹出:path = [3,1,2,1](逆后序)。回路段 2→1 被自动「焊接」进主路径,顺序无需任何修补。'},
+  {stack:[],path:[1,2,1,3],nodeStates:{1:'done',2:'done',3:'done'},edgeStates:{'1-3':'walked','1-2':'walked','2-1':'walked'},
+   desc:'✅ path 逆序 = [1,2,1,3] → 答案 [[1,2],[2,1],[1,3]]。每对相邻节点恰是一条原始边,3 条边全部用到且只用一次。'},
+];
+function renderChips(elId, arr, topIdx){
+  const c=document.getElementById(elId); c.innerHTML='';
+  if(!arr.length){c.innerHTML='<span class="empty">空</span>';return}
+  arr.forEach((u,j)=>{
+    const s=document.createElement('span');
+    s.className='nchip'+(j===topIdx?' top':' done');
+    s.textContent=u;
+    c.appendChild(s);
+    if(j<arr.length-1){const sep=document.createElement('span');sep.className='nsep';sep.textContent='·';c.appendChild(sep)}
+  });
+}
+const MAIN_STEPPER=makeStepper('#demo-player',frames,(f,i)=>{
+  renderGraph('demo-graph', G3_NODES, G3_EDGES, {nodeStates:f.nodeStates,edgeStates:f.edgeStates,vw:470,vh:360});
+  renderChips('stack-chips', [...f.stack].reverse(), 0);      // 栈顶显示在最左
+  renderChips('path-chips', f.path, -1);
+  document.getElementById('demo-desc').innerHTML=f.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 交互试算 ===== */
+function parsePairs(raw){
+  const t=raw.trim().replace(/，/g,',').replace(/\s+/g,'');
+  let arr;
+  try{arr=JSON.parse(t)}catch(e){return{err:'格式错误:请输入形如 [[1,2],[2,1],[1,3]] 的数对列表'}}
+  if(!Array.isArray(arr)||arr.length===0)return{err:'请输入至少 1 个数对'};
+  if(arr.length>20)return{err:'演示上限 20 条边,请精简输入'};
+  for(const p of arr){
+    if(!Array.isArray(p)||p.length!==2||!p.every(x=>Number.isInteger(x)))
+      return{err:'每个数对必须是两个整数,如 [1,2]'};
+  }
+  return{pairs:arr};
+}
+function hierholzer(pairs){
+  const g=new Map(),indeg=new Map(),outdeg=new Map();
+  for(const [u,v] of pairs){
+    if(!g.has(u))g.set(u,[]);
+    g.get(u).push(v);
+    outdeg.set(u,(outdeg.get(u)??0)+1);
+    indeg.set(v,(indeg.get(v)??0)+1);
+  }
+  let start=null,plus=0,minus=0;
+  const nodes=new Set();               // 度数统计必须覆盖所有节点:
+  for(const [u,v] of pairs){nodes.add(u);nodes.add(v)} // 终点只有入边,不在 g 里
+  for(const u of nodes){
+    const d=(outdeg.get(u)??0)-(indeg.get(u)??0);
+    if(d===1){plus++;start=u}else if(d===-1)minus++;
+    else if(d!==0)return{bad:'节点 '+u+' 的 out−in = '+d+',度数条件不满足'}
+  }
+  if(plus!==minus||plus>1)return{bad:'出度−入度 = +1 的节点有 '+plus+' 个、−1 的有 '+minus+' 个,不存在欧拉路径'};
+  let circuit=false;
+  if(start===null){start=pairs[0][0];circuit=true}
+  // 弱连通检查(只看有边经过的节点)
+  const adj=new Map();
+  for(const [u,v] of pairs){
+    if(!adj.has(u))adj.set(u,new Set());
+    if(!adj.has(v))adj.set(v,new Set());
+    adj.get(u).add(v);adj.get(v).add(u);
+  }
+  const seen=new Set([pairs[0][0]]),q=[pairs[0][0]];
+  while(q.length){const u=q.pop();for(const v of adj.get(u)||[])if(!seen.has(v)){seen.add(v);q.push(v)}}
+  if(seen.size!==adj.size)return{bad:'边不在同一弱连通块内,无法一笔画完'};
+  const stack=[start],path=[];
+  while(stack.length){
+    const u=stack[stack.length-1],outs=g.get(u);
+    if(outs&&outs.length)stack.push(outs.pop());
+    else path.push(stack.pop());
+  }
+  path.reverse();
+  const ans=[];
+  for(let i=0;i+1<path.length;i++)ans.push([path[i],path[i+1]]);
+  return{ans,start,circuit,end:path[path.length-1]};
+}
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  const p=parsePairs(document.getElementById('try-input').value);
+  if(p.err){err.style.display='block';err.textContent=p.err;return}
+  const r=hierholzer(p.pairs);
+  if(r.bad){err.style.display='block';err.textContent='不存在合法排列:'+r.bad;return}
+  const chain=r.ans.map(x=>x[0]).concat([r.ans[r.ans.length-1][1]]);
+  const degLine=r.circuit
+    ?`欧拉<b>回路</b>形态:所有节点 out−in 均为 0,起点任取有出边的节点,这里取 <code>${r.start}</code>(首尾相接于 ${chain[chain.length-1]})`
+    :`欧拉<b>路径</b>形态:起点 <code>${r.start}</code>(out−in=+1),终点 <code>${r.end}</code>(out−in=−1)`;
+  const chainHtml=chain.map(u=>`<span class="nchip">${u}</span>`).join('<span class="nsep">→</span>');
+  res.innerHTML=`<div class="pdegree">${degLine}</div>
+    <div class="pchain">${chainHtml}</div>
+    <div class="pout">输出数对:<code>${JSON.stringify(r.ans)}</code></div>
+    <div class="pok">✅ 校验通过:${r.ans.length} 条边首尾相接,每条恰好使用一次</div>`;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>678. 有效的括号字符串 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  [KEEP]    保持原样：设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画
+  [REPLACE] 每题定制：标题、chips、核心结论 callout、各章节内容、帧数据、CODE 五语言代码
+  章节顺序固定：问题可视化 → 核心洞察 → 1~2 个定制演示章节（逐帧算法/证明/规则）
+               → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目(可省略) → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.card.bad .out{color:var(--err)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制：括号字符块 / 平衡度标尺 / 双栈 / 试算表格 ===== */
+.pcell{width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:22px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.pcell .idx{position:absolute;top:2px;left:6px;font-size:9px;font-weight:600;opacity:.55;font-family:var(--font-sans)}
+.pcell.open{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.pcell.close{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pcell.star{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pcell.cur{box-shadow:0 0 0 3px var(--accent-soft),0 5px 14px rgba(15,23,42,.25);transform:translateY(-4px);z-index:2}
+.pcell.dim{opacity:.28}
+.pcell.taken{opacity:.25;text-decoration:line-through}
+.ruler{display:flex;gap:6px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.rcell{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:17px;border-radius:var(--r-xs);background:var(--surface);border:1px dashed var(--border-strong);
+  color:var(--text-3);transition:all .28s}
+.rcell.on{background:var(--accent);border:1px solid var(--accent);color:var(--accent-contrast);transform:translateY(-3px);
+  box-shadow:0 4px 10px rgba(37,99,235,.25)}
+.rlab{font-size:11.5px;color:var(--text-3);text-align:center;margin-top:8px}
+.stkwrap{display:flex;gap:56px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.stkcol{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stkcol .title{font-size:12px;font-weight:700;color:var(--text-2);letter-spacing:.05em;margin-bottom:2px}
+.sitem{width:64px;height:40px;display:flex;align-items:center;justify-content:center;gap:5px;font-family:var(--font-mono);
+  font-weight:700;font-size:16px;border-radius:var(--r-xs);border:1px solid}
+.sitem .si{font-size:10px;opacity:.6;font-weight:600}
+.sitem.left{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.sitem.stars{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}
+.stkbase{width:72px;border-top:2px solid var(--border-strong);margin-top:2px}
+.badge{display:inline-block;font-family:var(--font-mono);font-weight:800;font-size:20px;padding:6px 18px;border-radius:var(--r-pill);margin-top:14px}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border:1.5px solid var(--ok-line)}
+.badge.bad{background:var(--err-soft);color:var(--err);border:1.5px solid var(--err-line)}
+.ttable{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+.ttable th,.ttable td{border:1px solid var(--border);padding:6px 10px;text-align:center;font-family:var(--font-mono)}
+.ttable th{background:var(--surface-2);color:var(--text-2);font-family:var(--font-sans);font-weight:600}
+.ttable td.note{font-family:var(--font-sans);text-align:left;color:var(--text-2)}
+.ttable tr.bad td{background:var(--err-soft);color:var(--err)}
+.verdict{font-size:36px;font-weight:800;font-family:var(--font-mono);text-align:center;margin:12px 0 4px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--err)}
+.vsub{text-align:center;color:var(--text-2);font-size:13.5px;margin-bottom:8px}
+.wit{margin-top:14px;text-align:center;font-size:14px;color:var(--text-2);line-height:1.9}
+.wit code.star{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-line)}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">区间贪心逐帧</a>
+    <a href="#sec-demo2">双栈贪心逐帧</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 678</span>
+      <h1>有效的括号字符串</h1>
+      <p class="en">Valid Parenthesis String</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-10-04</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#栈</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>维护「未配对左括号数」的<b>可达区间 [lo, hi]</b>——<code>'('</code> 整体 +1，<code>')'</code> 整体 −1（下限 clamp 到 0），<code>'*'</code> 两端各探一步；途中 <code>hi &lt; 0</code> 判 false，结束 <code>lo == 0</code> 判 true。O(n) 时间、O(1) 空间。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化：* 的三重身份与"存在性" ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">字符串只有三种字符，其中 <code>'*'</code> 是"通配符"——它可以是任何一种身份。看示例 3 的 <code>"(*))"</code>：问题不是"每种取法都合法"，而是"<b>存在</b>一种取法合法"。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>'(' 左括号</span><span><i style="background:var(--ok)"></i>')' 右括号</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn-line)"></i>'*' 通配符</span></div>
+      </div>
+      <div class="grid">
+        <div class="card ok"><div class="big">* 当 '('</div><div class="out">"(())" → 合法 ✓</div><div class="why">第 2 位变成左括号后，两组括号完美嵌套。</div></div>
+        <div class="card bad"><div class="big">* 当空串</div><div class="out">"())" → 非法 ✗</div><div class="why">第 3 位右括号出现时左侧没有可配的左括号，前缀平衡度跌为负。</div></div>
+        <div class="card bad"><div class="big">* 当 ')'</div><div class="out">"()))" → 非法 ✗</div><div class="why">同上，右括号盈余更严重。</div></div>
+      </div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>看清题意：</b>三种取法里<b>恰好一种</b>成立就够了——这是<b>存在性判定</b>，天然适合"维护所有可能状态的集合"（DP），而本题的集合恰好是连续区间，于是两个整数就够。</div></div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：不确定性可以"区间化"</h2></div>
+      <p class="sec-desc">定义<b>平衡度</b> <code>b = #'(' − #')'</code>（未配对的左括号数）。没有 <code>'*'</code> 时，串合法 ⇔ b 沿每个前缀非负且终值为 0；有了 <code>'*'</code>，一个前缀对应许多种 b——但它们恰好构成一个<b>连续整数区间</b>。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>从连续区间出发，<code>'('</code>/<code>')'</code> 让区间整体平移；<code>'*'</code> 让每个值 b 分裂成 {b−1, b, b+1}——连续集合分裂后<b>仍然连续</b>。所以整个"可能性空间"只需 <code>[lo, hi]</code> 两个整数表示，不必枚举 3<sup>k</sup> 种取值。</div></div>
+      <div class="formula">'(' → [lo+1, hi+1] &nbsp;&nbsp; ')' → [max(lo−1, 0), hi−1] &nbsp;&nbsp; '*' → [max(lo−1, 0), hi+1]<span class="small">三种转移；途中 hi &lt; 0 ⇒ 区间空集 ⇒ false；扫描结束 lo == 0 ⇒ 0 可达 ⇒ true</span></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>两个正确性细节：</b>① 下限 clamp 到 0——平衡度非负是前缀约束，跌入负数的分支"死亡"（反例 <code>"*)"</code>，不 clamp 会误判）；② <code>hi &lt; 0</code> 检查不是剪枝——反例 <code>")"</code>，lo 被 clamp 停在 0，若无此检查会误判 true。</div></div>
+    </section>
+
+    <!-- ===== 定制演示 1：区间贪心逐帧（主播放器） ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>区间贪心逐帧：跑通 "(*))"</h2></div>
+      <p class="sec-desc">下方标尺是"平衡度数轴"，蓝色格子表示当前可达的平衡度集合 [lo, hi]。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="demo-blocks"></div>
+        <div class="ruler" id="demo-ruler"></div>
+        <p class="rlab">平衡度数轴：蓝色 = 可达（区间 [lo, hi]）</p>
+        <div class="sumpair">
+          <div class="sumcard even" id="demo-lo"><div class="lab">lo · 下限</div><div class="val">0</div><div class="det">按 '*' 当 ')' 探底</div></div>
+          <div class="vs">~</div>
+          <div class="sumcard odd" id="demo-hi"><div class="lab">hi · 上限</div><div class="val">0</div><div class="det">按 '*' 当 '(' 探顶</div></div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 6</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：双栈贪心逐帧 ===== -->
+    <section class="sec" id="sec-demo2">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>双栈贪心逐帧：跑通 "((**)"</h2></div>
+      <p class="sec-desc">另一条 O(n) 思路：下标栈 <code>left</code> 存 <code>'('</code>、<code>star</code> 存 <code>'*'</code>。遇 <code>')'</code> <b>优先配最近的 '('</b>——<code>'*'</code> 是万能牌，留给后面的 '(' 用（交换论证：专用资源先用，灵活资源后用，永远不亏）。</p>
+      <div class="stage">
+        <div class="row" id="demo2-blocks"></div>
+        <div class="stkwrap">
+          <div class="stkcol"><div class="title">left 栈（'(' 下标）</div><div id="stk-left"></div><div class="stkbase"></div></div>
+          <div class="stkcol"><div class="title">star 栈（'*' 下标）</div><div id="stk-star"></div><div class="stkbase"></div></div>
+        </div>
+        <div class="player" id="demo2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="demo2-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo2-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入一个由 <code>(</code>、<code>)</code>、<code>*</code> 组成的字符串（长度 ≤ 30），立即得到判定、[lo, hi] 的逐步演化和一种合法取法（若存在）。</p>
+      <div class="field">
+        <label for="try-input">字符串 s</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="(*))" placeholder="如 (*)) 或 (((******" maxlength="30">
+          <button class="btn" onclick="onTry()">判定</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card bad"><div class="big">")"</div><div class="out">→ false</div><div class="why">第一步 hi &lt; 0，区间空集——这正是 hi&lt;0 检查存在的意义（lo 被 clamp 在 0，没有它必误判）。</div></div>
+        <div class="card bad"><div class="big">"("</div><div class="out">→ false</div><div class="why">终值 lo = 1 ≠ 0：左括号盈余，没有字符能闭合它。</div></div>
+        <div class="card ok"><div class="big">"*"</div><div class="out">→ true</div><div class="why">单个 '*' 当空串即可——"什么都不当"也是一种身份。</div></div>
+        <div class="card bad"><div class="big">"()*("</div><div class="out">→ false</div><div class="why">结尾的 '(' 无人闭合：* 只能补在 '(' 的<b>右边</b>，位置信息不可交换。</div></div>
+        <div class="card bad"><div class="big">"(((*"</div><div class="out">→ false</div><div class="why">3 个 '(' 只有 1 个 '*'——"材料不足"，hi 再怎么探也盖不住 lo。</div></div>
+        <div class="card ok"><div class="big">"(((******"</div><div class="out">→ true</div><div class="why">6 个 '*' 绰绰有余：3 个当 ')'、3 个当空串；lo 一路被探回 0。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>双栈解里遇 ')' 若先用 '*' 再用 '('，<code>"(*)"</code> 会误判 false——万能牌必须最后动用；结尾剩余 '(' 要逐对比较<b>下标</b>（'(' 必须在 '*' 左边），只比数量的话 <code>"**(("</code> 会误判 true。</div></div>
+    </section>
+
+    <!-- ===== 代码章节 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">区间贪心：一次扫描维护 [lo, hi]，时间 O(n)、空间 O(1)。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>不确定性 → 区间化</h4><p>"每步多选一"的判定题，先问可达状态集合长什么样；若是连续区间，两个整数就能 O(1) 维护整片可能性空间。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>平衡度语言</h4><p>b = #'(' − #')' 贯穿整个括号家族（20 / 32 / 1614 / 2267）。新题先找不变量，再谈数据结构——栈、DP、贪心都只是 b 的不同记账方式。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>贪心交换论证</h4><p>双栈解里 '*' 是万能牌：优先消耗专用资源（'(' 只能配 ')'）、保留通用资源（'*' 三用），交换论证一句话成立。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>clamp 与 hi&lt;0 的语义</h4><p>它们不是实现细节，而是"分支死亡 / 区间空集"的形式化。漏掉任何一个，分别栽在 "*)" 和 ")" 上。</p></div>
+        <div class="card know"><h4><svg><use href="#i-book"/></svg>DP 是兜底通用解</h4><p>可能性 DP（O(n²)）是回溯的记忆化，也是 2267 网格版的原型；区间贪心是发现"集合连续"结构后的压缩。先有通用解，再找结构优化。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>20. 有效的括号</b><br>直接前置题：无通配符的栈匹配、确定的平衡度；本题加上 '*' 三重身份，把"一个确定的 b"变成"可达区间 [lo, hi]"。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2267. 检查是否有合法括号字符串路径</b><br>同一思想的升维版：2267 把每个前缀的可达平衡度集合当网格 DP 状态；本题发现该集合是连续区间，两个整数压缩到底。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>22. 括号生成</b><br>同一个平衡度不变量的构造版：22 用 close &lt; open 剪枝维护确定的 b；本题让每个 '*' 把 b 分裂成 {b−1, b, b+1}，维护不确定的 b 区间。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>32. 最长有效括号</b><br>家族的度量版：32 在非法串里找最长合法连续段（栈存下标量长度）；本题在带通配符的串上判整串可否变合法。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1111. 有效括号的嵌套深度</b><br>家族的拆分题：以"输入必合法"为前提做深度均衡拆分；本题把"合法性判定"本身变成问题，且带 '*' 通配。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 678 · 有效的括号字符串 · 每日一题 · 贪心 / 双栈 / 括号序列</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解（区间贪心）===== */
+const CODE={
+python:`# 678. 有效的括号字符串 — Python(区间贪心)
+class Solution:
+    def checkValidString(self, s: str) -> bool:
+        lo = hi = 0                    # 未配对左括号数的可达区间 [lo, hi]
+        for c in s:
+            if c == '(':
+                lo += 1; hi += 1       # 只能当左括号:区间整体 +1
+            elif c == ')':
+                lo = max(lo - 1, 0)    # 整体 -1,跌为负的分支死亡
+                hi -= 1
+            else:                      # '*':当 ')' 探下限,当 '(' 探上限
+                lo = max(lo - 1, 0)
+                hi += 1
+            if hi < 0:                 # 全按 '(' 也补不上右括号:区间空集
+                return False
+        return lo == 0                 # 0 落在 [lo, hi] 内 <=> lo == 0`,
+java:`// 678. 有效的括号字符串 — Java(区间贪心)
+class Solution {
+    public boolean checkValidString(String s) {
+        int lo = 0, hi = 0;            // 未配对左括号数的可达区间 [lo, hi]
+        for (char c : s.toCharArray()) {
+            if (c == '(') {
+                lo++; hi++;            // 只能当左括号:区间整体 +1
+            } else if (c == ')') {
+                lo = Math.max(lo - 1, 0); // 整体 -1,跌为负的分支死亡
+                hi--;
+            } else {                   // '*':当 ')' 探下限,当 '(' 探上限
+                lo = Math.max(lo - 1, 0);
+                hi++;
+            }
+            if (hi < 0) return false;  // 全按 '(' 也补不上右括号:区间空集
+        }
+        return lo == 0;                // 0 落在 [lo, hi] 内 <=> lo == 0
+    }
+}`,
+cpp:`// 678. 有效的括号字符串 — C++(区间贪心)
+class Solution {
+public:
+    bool checkValidString(string s) {
+        int lo = 0, hi = 0;            // 未配对左括号数的可达区间 [lo, hi]
+        for (char c : s) {
+            if (c == '(') {
+                lo++, hi++;            // 只能当左括号:区间整体 +1
+            } else if (c == ')') {
+                lo = max(lo - 1, 0);   // 整体 -1,跌为负的分支死亡
+                hi--;
+            } else {                   // '*':当 ')' 探下限,当 '(' 探上限
+                lo = max(lo - 1, 0);
+                hi++;
+            }
+            if (hi < 0) return false;  // 全按 '(' 也补不上右括号:区间空集
+        }
+        return lo == 0;                // 0 落在 [lo, hi] 内 <=> lo == 0
+    }
+};`,
+go:`// 678. 有效的括号字符串 — Go(区间贪心)
+func checkValidString(s string) bool {
+	lo, hi := 0, 0 // 未配对左括号数的可达区间 [lo, hi]
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '(': // 只能当左括号:区间整体 +1
+			lo, hi = lo+1, hi+1
+		case ')': // 整体 -1,跌为负的分支死亡
+			lo, hi = max(lo-1, 0), hi-1
+		default: // '*':当 ')' 探下限,当 '(' 探上限
+			lo, hi = max(lo-1, 0), hi+1
+		}
+		if hi < 0 { // 全按 '(' 也补不上右括号:区间空集
+			return false
+		}
+	}
+	return lo == 0 // 0 落在 [lo, hi] 内 <=> lo == 0
+}`,
+typescript:`// 678. 有效的括号字符串 — TypeScript(区间贪心)
+function checkValidString(s: string): boolean {
+  let lo = 0, hi = 0;               // 未配对左括号数的可达区间 [lo, hi]
+  for (const c of s) {
+    if (c === '(') {
+      lo++; hi++;                   // 只能当左括号:区间整体 +1
+    } else if (c === ')') {
+      lo = Math.max(lo - 1, 0);     // 整体 -1,跌为负的分支死亡
+      hi--;
+    } else {                        // '*':当 ')' 探下限,当 '(' 探上限
+      lo = Math.max(lo - 1, 0);
+      hi++;
+    }
+    if (hi < 0) return false;       // 全按 '(' 也补不上右括号:区间空集
+  }
+  return lo === 0;                  // 0 落在 [lo, hi] 内 <=> lo === 0
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 本题定制：字符块渲染 ===== */
+function makePCells(id,s){
+  const c=document.getElementById(id);c.innerHTML='';
+  [...s].forEach((ch,i)=>{
+    const b=document.createElement('div');
+    b.className='pcell '+(ch==='('?'open':ch===')'?'close':'star');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=ch;b.appendChild(val);
+    c.appendChild(b);
+  });
+}
+makePCells('viz-blocks','(*))');
+
+/* ===== 演示 1：区间贪心逐帧(主播放器) s = "(*))" ===== */
+const D1='(*))';
+makePCells('demo-blocks',D1);
+const d1Steps=[
+  {pos:0,lo:0,hi:0,desc:'初始状态:空前缀的可达平衡度只有 {0},区间 [0, 0]。'},
+  {pos:1,lo:1,hi:1,desc:"第 1 位 '(' 只有一种身份:区间整体 +1 → [1, 1]。"},
+  {pos:2,lo:0,hi:2,desc:"第 2 位 '*' 三重身份:当 ')' 得 0、当空串得 1、当 '(' 得 2 → [0, 2]。一个 '*' 就让可能性铺满整段。"},
+  {pos:3,lo:0,hi:1,desc:"第 3 位 ')' 整体 −1:上限 2−1=1;下限 0−1 会跌负,该分支死亡、下限 clamp 在 0 → [0, 1]。"},
+  {pos:4,lo:0,hi:0,desc:"第 4 位 ')' 再整体 −1 → [0, 0]。区间收敛到只剩 0。"},
+  {pos:4,lo:0,hi:0,desc:"扫描结束:lo = 0,即 0 ∈ 可达区间 → 存在取法让平衡度归零 → true ✅ 见证取法:* 当 '(',展开即 \"(())\""},
+];
+const MAIN_STEPPER=makeStepper('#demo-player',d1Steps,(s)=>{
+  [...document.getElementById('demo-blocks').children].forEach((b,j)=>{
+    b.className='pcell '+(D1[j]==='('?'open':D1[j]===')'?'close':'star')
+      +(j===s.pos-1&&s.pos<=D1.length?' cur':'')+(j>=s.pos?' dim':'');
+  });
+  const ruler=document.getElementById('demo-ruler');ruler.innerHTML='';
+  for(let v=0;v<=3;v++){
+    const cell=document.createElement('div');
+    cell.className='rcell'+(s.lo<=v&&v<=s.hi&&s.hi>=0?' on':'');
+    cell.textContent=v;ruler.appendChild(cell);
+  }
+  document.getElementById('demo-lo').querySelector('.val').textContent=s.lo;
+  document.getElementById('demo-hi').querySelector('.val').textContent=s.hi;
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 演示 2:双栈贪心逐帧 s = "((**)" ===== */
+const D2='((**)';
+makePCells('demo2-blocks',D2);
+const d2Steps=[
+  {pos:0,left:[],star:[],taken:[],desc:'初始状态:两个下标栈都空。left 存 \'(\' 的下标,star 存 \'*\' 的下标。'},
+  {pos:1,left:[0],star:[],taken:[],desc:"i=0 '(':下标 0 压入 left 栈,等待右边的 ')'。"},
+  {pos:2,left:[0,1],star:[],taken:[],desc:"i=1 '(':下标 1 压入 left 栈。"},
+  {pos:3,left:[0,1],star:[2],taken:[],desc:"i=2 '*':万能牌先存着不表态,下标 2 压入 star 栈。"},
+  {pos:4,left:[0,1],star:[2,3],taken:[],desc:"i=3 '*':同样压栈——它既可能当 '(' 也可能当 ')',现在不定型。"},
+  {pos:5,left:[0],star:[2,3],taken:[1],desc:"i=4 ')':优先配最近的 '(' —— 弹 left 顶(下标 1)。'(' 是专用资源(只能配右括号),先消耗;'*' 留作后手。"},
+  {pos:5,left:[],star:[2],taken:[0,1,3],desc:'收尾:left 顶 0 < star 顶 3 → 这个 * 当 \')\' 补上,逐对弹出。left 清空 → true ✅'},
+];
+makeStepper('#demo2-player',d2Steps,(s)=>{
+  [...document.getElementById('demo2-blocks').children].forEach((b,j)=>{
+    b.className='pcell '+(D2[j]==='('?'open':D2[j]===')'?'close':'star')
+      +(j===s.pos-1&&s.pos<=D2.length?' cur':'')+(s.taken.includes(j)?' taken':'');
+  });
+  const renderStk=(el,items,ch)=>{
+    el.innerHTML='';
+    if(!items.length){el.innerHTML='<div style="color:var(--text-3);font-size:12px;padding:6px">(空)</div>';return}
+    // 栈顶在视觉上方:倒序渲染
+    [...items].reverse().forEach(i=>{
+      const d=document.createElement('div');d.className='sitem '+(ch==='('?'left':'stars');
+      d.innerHTML=escHTML(ch)+' <span class="si">'+i+'</span>';el.appendChild(d);
+    });
+  };
+  renderStk(document.getElementById('stk-left'),s.left,'(');
+  renderStk(document.getElementById('stk-star'),s.star,'*');
+  document.getElementById('demo2-desc').textContent=s.desc;
+});
+
+/* ===== 交互试算 ===== */
+function computeRange(s){
+  let lo=0,hi=0,dead=false;const rows=[{c:'·',lo:0,hi:0,note:'空前缀:可达平衡度只有 {0}'}];
+  for(const c of s){
+    let note='';
+    if(c==='('){lo=lo+1;hi=hi+1;note="'(' 整体 +1";}
+    else if(c===')'){
+      note="')' 整体 −1"+(lo===0?',下限跌负分支死亡 → clamp 0':'');
+      lo=Math.max(lo-1,0);hi=hi-1;
+    }else{
+      note="'*' 当 ')' 探下限、当 '(' 探上限"+(lo===0?'(下限 clamp 0)':'');
+      lo=Math.max(lo-1,0);hi=hi+1;
+    }
+    if(hi<0){note+=' — hi < 0:区间空集,判 false';rows.push({c,lo:'—',hi,note,bad:true});dead=true;break}
+    rows.push({c,lo,hi,note});
+  }
+  return {rows,dead,ok:!dead&&lo===0,lo,hi};
+}
+function findWitness(s){
+  const n=s.length,memo=new Map();
+  function go(i,bal){
+    if(bal<0)return null;
+    if(i===n)return bal===0?[]:null;
+    const key=i*(n+2)+bal;
+    if(memo.has(key))return memo.get(key);
+    let res=null;
+    const tryC=(ch,d)=>{if(res)return;const sub=go(i+1,bal+d);if(sub)res=[ch,...sub]};
+    const c=s[i];
+    if(c==='(')tryC('(',1);
+    else if(c===')')tryC(')',-1);
+    else{tryC('(',1);tryC('',0);tryC(')',-1)}
+    memo.set(key,res);
+    return res;
+  }
+  return go(0,0);
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  res.innerHTML='';
+  if(!raw){err.style.display='block';err.textContent='请输入字符串';return}
+  if(!/^[()*]*$/.test(raw)){err.style.display='block';err.textContent='只能包含 ( 、) 和 * 三种字符';return}
+  if(raw.length>30){err.style.display='block';err.textContent='演示上限 30 个字符';return}
+  err.style.display='none';
+  const {rows,dead,ok,lo,hi}=computeRange(raw);
+  let html='<div class="verdict '+(ok?'ok':'bad')+'">'+(ok?'✓ true':'✗ false')+'</div>';
+  html+='<p class="vsub">'+(dead?'途中 hi < 0,可达区间变空集,提前失败':
+    (ok?'扫描结束 lo = 0:平衡度 0 可达,存在合法取法':'扫描结束 lo = '+lo+' ≠ 0:左括号盈余 '+lo+',没有取法能归零'))+'</p>';
+  html+='<table class="ttable"><tr><th>字符</th><th>lo</th><th>hi</th><th>说明</th></tr>';
+  rows.forEach(r=>{html+='<tr'+(r.bad?' class="bad"':'')+'><td>'+escHTML(r.c)+'</td><td>'+r.lo+'</td><td>'+r.hi+'</td><td class="note">'+escHTML(r.note)+'</td></tr>'});
+  html+='</table>';
+  if(ok){
+    const w=findWitness(raw);
+    const pretty=w.map((ch,i)=>raw[i]==='*'?(ch?`<code class="star">*→${escHTML(ch)}</code>`:'<code class="star">*→空</code>'):escHTML(raw[i])).join(' ');
+    const expanded=w.map((ch,i)=>raw[i]==='*'?ch:raw[i]).join('');
+    html+='<p class="wit">一种合法取法:'+pretty+'<br>展开即 <code>'+escHTML(expanded)+'</code></p>';
+  }
+  res.innerHTML=html;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

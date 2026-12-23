@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3727. 最大交替平方和 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 3727 定制：错解对照盒 / 数组箭头 ===== */
+.trapbox{border:1px solid var(--border);border-radius:var(--r-md);padding:18px;background:var(--surface)}
+.trapbox.bad{border-color:var(--err-line);background:var(--err-soft)}
+.trapbox.good{border-color:var(--ok-line);background:var(--ok-soft)}
+.traplab{font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.trapbox.bad .traplab{color:var(--err)}.trapbox.good .traplab{color:var(--ok)}
+.trapscore{font-family:var(--font-mono);font-weight:700;font-size:16px;margin-top:12px;text-align:center}
+.trapbox.bad .trapscore{color:var(--err)}.trapbox.good .trapscore{color:var(--ok)}
+.midlab{text-align:center;font-size:13px;color:var(--text-3);margin:12px 0}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-trap">交错陷阱</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3727 · 每日一题</span>
+      <h1>最大交替平方和</h1>
+      <p class="en">Maximum Alternating Sum of Squares</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 2026-10-13</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#排序</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>平方吃掉符号后，重排的唯一自由度是「哪些元素进减位」——把绝对值最大的 ⌈n/2⌉ 个平方<b>相加</b>、最小的 ⌊n/2⌋ 个<b>相减</b>。排序后一刀两半，O(n log n) 收尾。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">重排数组 arr，最大化交替得分 arr[0]² − arr[1]² + arr[2]² − …。以示例 2 为例：数组一半是负数，但负数毫不碍事——先看题面给出的可行重排长什么样。</p>
+      <div class="stage">
+        <div class="midlab">输入 nums = [1, −1, 2, −2, 3, −3]（负数标红）</div>
+        <div class="row">
+          <div class="blk"><span class="idx">[0]</span><span>1</span></div>
+          <div class="blk"><span class="idx">[1]</span><span style="color:var(--err)">−1</span></div>
+          <div class="blk"><span class="idx">[2]</span><span>2</span></div>
+          <div class="blk"><span class="idx">[3]</span><span style="color:var(--err)">−2</span></div>
+          <div class="blk"><span class="idx">[4]</span><span>3</span></div>
+          <div class="blk"><span class="idx">[5]</span><span style="color:var(--err)">−3</span></div>
+        </div>
+        <div class="midlab">↓ 重排为 [−3, −1, −2, 1, 3, 2]（题面给的一种可行解）</div>
+        <div class="row">
+          <div class="blk even"><span class="idx">[0] +</span><span>−3</span></div>
+          <div class="blk odd"><span class="idx">[1] −</span><span>−1</span></div>
+          <div class="blk even"><span class="idx">[2] +</span><span>−2</span></div>
+          <div class="blk odd"><span class="idx">[3] −</span><span>1</span></div>
+          <div class="blk even"><span class="idx">[4] +</span><span>3</span></div>
+          <div class="blk odd"><span class="idx">[5] −</span><span>2</span></div>
+        </div>
+        <div class="formula" style="margin-bottom:0">score = 9 − 1 + 4 − 1 + 9 − 4 = 16<span class="small">下标 0/2/4（蓝）做加法，下标 1/3/5（绿）做减法；同一组里放在哪个位置完全不影响得分</span></div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>偶数位（+）共 ⌈n/2⌉ 个</span><span><i style="background:var(--ok)"></i>奇数位（−）共 ⌊n/2⌋ 个</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：自由度坍缩成「谁进减位」</h2></div>
+      <p class="sec-desc">三步观察把「在 n! 个排列里找最大」压缩成「排序后切一刀」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>观察一 · 平方吃掉符号：</b>得分里只出现平方，而 (−x)² = x²——元素的正负号完全不重要，每个元素只由 |nums[i]| 决定。示例 2 的三个负数之所以好用，是因为 −3 的平方和 3 一样大：负数不是「小」，是和绝对值一样「大」。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>观察二 · 组内位置无关：</b>n 个位置按奇偶分成两组——偶数位 ⌈n/2⌉ 个做加法、奇数位 ⌊n/2⌋ 个做减法。加法交换律 ⇒ 组内放在哪个具体位置毫无影响。于是重排的<b>全部自由度</b> = 选哪 ⌊n/2⌋ 个元素进减位。</div></div>
+      <div class="callout key"><svg><use href="#i-key"/></svg><div><b>观察三 · 交换论证：</b>若减位有 b、加位有 a，且 |a| &lt; |b|，把二者对调，这对元素的贡献从 a² − b² 变成 b² − a²，得分增加 2(b² − a²) &gt; 0——与最优性矛盾。所以最优解里，减位只能装<b>绝对值最小</b>的 ⌊n/2⌋ 个。</div></div>
+      <div class="formula">answer = Σ(绝对值最大的 ⌈n/2⌉ 个的平方) − Σ(绝对值最小的 ⌊n/2⌋ 个的平方)<span class="small">排序（按 |x| 降序）后一刀两半；不必真的构造排列</span></div>
+      <div class="callout insight"><svg><use href="#i-info"/></svg><div><b>推论 · 答案恒 ≥ 0：</b>降序排序后按相邻配对改写 (a₀² − a₁²) + (a₂² − a₃²) + …，每个括号都 ≥ 0（n 奇时末尾多出一个 +a² ）。全相等时 n 偶取 0、n 奇取一个平方。</div></div>
+    </section>
+
+    <!-- ===== 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示：取绝对值 → 排序 → 一刀两半</h2></div>
+      <p class="sec-desc">仍以示例 2 的 nums = [1, −1, 2, −2, 3, −3] 为例。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="demo-blocks"></div>
+        <div class="sumpair">
+          <div class="sumcard even" id="demo-pos"><div class="lab">加位平方和</div><div class="val">–</div><div class="det">待计算</div></div>
+          <div class="vs">−</div>
+          <div class="sumcard odd" id="demo-neg"><div class="lab">减位平方和</div><div class="val">–</div><div class="det">待计算</div></div>
+        </div>
+        <div class="formula" id="demo-ans" style="visibility:hidden;margin-bottom:0">score = 22 − 6 = <b>16</b><span class="small">与示例 2 的重排 [−3,−1,−2,1,3,2] 得分一致</span></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交错陷阱 ===== -->
+    <section class="sec" id="sec-trap">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>陷阱：为什么不能「排序后交错取」</h2></div>
+      <p class="sec-desc">本题最常见的错解：降序排序后按 a₀² − a₁² + a₂² − … 交错求和。它凭空多出一条「加位内部还要保持降序」的约束。以示例 1 的 [1,2,3] 现场对质：</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <div class="trapbox bad">
+          <div class="traplab">✗ 交错取（错解）</div>
+          <div class="row">
+            <div class="blk even"><span class="idx">[0] +</span><span>3</span></div>
+            <div class="blk odd"><span class="idx">[1] −</span><span>2</span></div>
+            <div class="blk even"><span class="idx">[2] +</span><span>1</span></div>
+          </div>
+          <div class="trapscore">9 − 4 + 1 = 6</div>
+        </div>
+        <div class="trapbox good">
+          <div class="traplab">✓ 一刀两半（正解）</div>
+          <div class="row">
+            <div class="blk even"><span class="idx">+ · 9</span><span>3</span></div>
+            <div class="blk even"><span class="idx">+ · 4</span><span>2</span></div>
+            <div class="blk odd"><span class="idx">− · 1</span><span>1</span></div>
+          </div>
+          <div class="trapscore">(9 + 4) − 1 = 12</div>
+        </div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-key"/></svg><div><b>交换论证现场断案：</b>错解里减位装着 2、加位装着 1，而 |1| &lt; |2|——把 1、2 对调，得分从 9 − 4 + 1 = 6 变成 9 − 1 + 4 = 12，一步增益 2 × (2² − 1²) = 6。任何「减位绝对值大于加位」的方案都能这样被改进，所以最优解的减位只能装最小的：加位可以同时装下 3 <b>和</b> 2，谁也没规定第二大的必须跟在最大的后面。</div></div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入你自己的数组（逗号或空格分隔，1~20 个整数，|x| ≤ 10⁶），看贪心如何分配加位/减位——并与「交错取」错解当面对质。</p>
+      <div class="field">
+        <label for="try-input">nums =</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1,-1,2,-2,3,-3" placeholder="如:1,2,3 或 -5 3 4 -2">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[-7]</div><div class="out">→ 49</div><div class="why">n = 1：没有减位，答案就是唯一的平方；公式 m = ⌈1/2⌉ = 1、减位为空集，自然覆盖，无需特判。</div></div>
+        <div class="card ok"><div class="big">[5,5,5,5]</div><div class="out">→ 0</div><div class="why">全相等且 n 为偶：加位与减位各装一半，正负恰好抵消——这也是「答案恒 ≥ 0」的下界情形。</div></div>
+        <div class="card ok"><div class="big">[5,5,5]</div><div class="out">→ 25</div><div class="why">全相等且 n 为奇：加位比减位多一个名额，多出的那一个平方就是全部答案。</div></div>
+        <div class="card ok"><div class="big">[-9,2]</div><div class="out">→ 77</div><div class="why">必须按<b>绝对值</b>排序：若按原始值排序会把 −9 当「最小」丢进减位，得出 4 − 81 = −77 的荒谬答案。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>溢出警报：</b>n = 10⁵、|x| = 4×10⁴ 时答案上界约 5×10⁴ × 1.6×10⁹ = 8×10¹³——远超 int32。Java/C++/Go 必须用 long / long long / int64，且<b>平方前先转宽类型</b>（如 <code>1LL * a * a</code>）；Python 与 JS（&lt; 2⁵³）安全。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">排序贪心，O(n log n) 时间 / O(n) 空间。四份代码同一骨架：取绝对值 → 排序 → 前 ⌈n/2⌉ 大做加法、其余做减法。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>交换论证</h4><p>「最优解里若有逆序，交换可改进 ⇒ 最优解必无逆序」——排序贪心正确性的标准证明模板。本题、2333（削峰）、2897（堆尖）反复出场，值得练成本能。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>等价变换找自由度</h4><p>平方吃掉符号、组内位置无关——先把问题里「看似有影响、其实没影响」的因素逐个消去，剩下的自由度（谁进减位）往往不言自明。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>交错陷阱</h4><p>排序产生的结构会诱导人按结构顺序分配符号。要时刻追问「约束到底约束了什么」：加位内部的次序从来不是约束，别把习惯当规则。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>平方求和先算上界</h4><p>平方求和类题先估算答案量级：本题 10⁵ × (4×10⁴)² 的一半 ≈ 8×10¹³，32 位必炸。Java/C++/Go 用 64 位收尾，且在乘法前转型。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2897. 对数组执行操作使平方和最大</b><br>平方和「最大化」家族的前一日题：2897 要先发现「位守恒 + 可任意重排」才有堆尖的自由，本题直接把重排自由写在题面里；同是凸贪心「大值集中」，自由度分析一难一易正好互补。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2333. 最小差值平方和</b><br>凸目标的三个方向：2333 削峰摊平（最小化）、2897 堆尖集中（最大化）、3727 把「集中」简化到一刀两半——交换论证贯穿三题。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2778. 特殊元素平方和</b><br>平方和家族的「求值」档：2778 按定义机械累加，本题升到「重排优化」档——哪些平方带 + 号本身成了决策对象。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>977. 有序数组的平方</b><br>同用「平方 = |x|² 吃掉符号」：977 靠它把有序数组化成山谷做双指针归并，本题靠它把带符号元素化成绝对值再排序分配。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>628. 三个数的最大乘积</b><br>「排序后最值在端点」家族：628 在两组候选里取 max，本题一刀切成加减两半——排序都把决策对象齐刷刷推到两端，只差切法。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3727 · 最大交替平方和 · 每日一题 2026-10-13 · 贪心 · 排序 · 交换论证</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [3727] 五语言题解 ===== */
+const CODE={
+python:`# 3727. 最大交替平方和 — Python
+class Solution:
+    def maxAlternatingSum(self, nums: List[int]) -> int:
+        a = sorted(map(abs, nums), reverse=True)  # 平方吃掉符号,降序排列
+        m = len(a) - len(a) // 2                  # 加位个数 = ceil(n/2)
+        pos = sum(v * v for v in a[:m])           # 最大的 m 个平方做加法
+        neg = sum(v * v for v in a[m:])           # 其余做减法
+        return pos - neg`,
+java:`// 3727. 最大交替平方和 — Java
+class Solution {
+    public long maxAlternatingSum(int[] nums) {
+        int n = nums.length;
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = Math.abs(nums[i]); // 平方吃掉符号,只看绝对值
+        }
+        Arrays.sort(a); // 升序:前 floor(n/2) 个最小
+        long ans = 0;
+        for (int i = 0; i < n; i++) {
+            long sq = (long) a[i] * a[i]; // 先转 long 再平方;答案可达 ~8e13
+            ans += i < n / 2 ? -sq : sq;  // 最小的一半做减法,最大的一半做加法
+        }
+        return ans;
+    }
+}`,
+cpp:`// 3727. 最大交替平方和 — C++
+class Solution {
+public:
+    long long maxAlternatingSum(vector<int>& nums) {
+        vector<int> a;
+        a.reserve(nums.size());
+        for (int x : nums) a.push_back(abs(x));     // 平方吃掉符号,只看绝对值
+        sort(a.begin(), a.end(), greater<int>());   // 降序:前 ceil(n/2) 个最大
+        int m = (int)a.size() - (int)a.size() / 2;  // 加位个数 = ceil(n/2)
+        long long ans = 0;
+        for (int i = 0; i < (int)a.size(); i++) {
+            long long sq = 1LL * a[i] * a[i];       // 1LL 防中间乘积溢出
+            ans += i < m ? sq : -sq;                // 前 m 大做加法,其余做减法
+        }
+        return ans;
+    }
+};`,
+go:`// 3727. 最大交替平方和 — Go
+import "sort"
+
+func maxAlternatingSum(nums []int) int64 {
+	a := make([]int, len(nums))
+	for i, x := range nums {
+		if x < 0 {
+			x = -x // 平方吃掉符号,只看绝对值
+		}
+		a[i] = x
+	}
+	sort.Ints(a) // 升序:前 floor(n/2) 个最小
+	var ans int64
+	for i, v := range a {
+		sq := int64(v) * int64(v) // 先转 int64 再平方,防溢出
+		if i < len(a)/2 {
+			ans -= sq // 最小的一半进奇数位
+		} else {
+			ans += sq // 最大的一半进偶数位
+		}
+	}
+	return ans
+}`,
+typescript:`// 3727. 最大交替平方和 — TypeScript
+function maxAlternatingSum(nums: number[]): number {
+    const a = nums.map(x => Math.abs(x)).sort((x, y) => y - x); // 平方吃掉符号,降序
+    const m = a.length - Math.floor(a.length / 2);              // 加位个数 = ceil(n/2)
+    let pos = 0, neg = 0;
+    for (let i = 0; i < a.length; i++) {
+        if (i < m) pos += a[i] * a[i]; // 最大的 ceil(n/2) 个做加法
+        else neg += a[i] * a[i];       // 其余做减法
+    }
+    return pos - neg; // 上界 ~8e13 < 2^53,JS number 精确
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [3727] 逐帧演示:绝对值 → 降序 → 一刀两半 → 求和 ===== */
+const DEMO_NUMS=[1,-1,2,-2,3,-3];
+const ABS=[3,3,2,2,1,1];
+const demoSteps=[
+  {p:'orig',desc:'原始输入 [1, −1, 2, −2, 3, −3]:一半是负数。得分里只出现平方,负号马上就会被"吃掉"。'},
+  {p:'abs',desc:'第一步 · 取绝对值:(−3)² = 3²,正负号从此消失,每个元素只剩 |x|。'},
+  {p:'sort',desc:'第二步 · 按绝对值降序排序:[3, 3, 2, 2, 1, 1]。块下方标注各自平方——平方是凸函数,把大值放得更大。'},
+  {p:'cut',desc:'第三步 · 一刀两半:n = 6,加位 ⌈n/2⌉ = 3 个、减位 ⌊n/2⌋ = 3 个:绝对值最大的 3 个进加位(蓝 +),最小的 3 个进减位(绿 −)。'},
+  {p:'pos',desc:'加位平方和:9 + 9 + 4 = 22。'},
+  {p:'neg',desc:'减位平方和:4 + 1 + 1 = 6。'},
+  {p:'ans',desc:'答案 = 22 − 6 = 16 ✅ 与示例 2 的重排 [−3,−1,−2,1,3,2] 得分一致——但全程没有真的构造任何排列。'}
+];
+function renderDemo(s){
+  const box=document.getElementById('demo-blocks');box.innerHTML='';
+  for(let i=0;i<6;i++){
+    const b=document.createElement('div');
+    const idx=document.createElement('span');idx.className='idx';
+    const val=document.createElement('span');
+    let cls='blk';
+    if(s.p==='orig'){
+      idx.textContent='['+i+']';
+      val.textContent=DEMO_NUMS[i]>0?DEMO_NUMS[i]:'−'+Math.abs(DEMO_NUMS[i]);
+      if(DEMO_NUMS[i]<0)val.style.color='var(--err)';
+    }else if(s.p==='abs'){
+      idx.textContent='原 '+(DEMO_NUMS[i]>0?'+':'−')+Math.abs(DEMO_NUMS[i]);
+      val.textContent=Math.abs(DEMO_NUMS[i]);
+    }else{
+      const v=ABS[i];
+      idx.textContent=(i<3?'+ · ':'− · ')+v+'²='+(v*v);
+      val.textContent=v;
+      cls+=(i<3?' even':' odd');
+      if((s.p==='pos'&&i<3)||(s.p==='neg'&&i>=half6()))cls+=' hi';
+    }
+    b.className=cls;
+    b.appendChild(idx);b.appendChild(val);
+    box.appendChild(b);
+  }
+  const pc=document.getElementById('demo-pos'),nc=document.getElementById('demo-neg');
+  const showPos=(s.p==='pos'||s.p==='neg'||s.p==='ans'),showNeg=(s.p==='neg'||s.p==='ans');
+  pc.querySelector('.val').textContent=showPos?'22':'–';
+  nc.querySelector('.val').textContent=showNeg?'6':'–';
+  pc.querySelector('.det').textContent=showPos?'9 + 9 + 4':'待计算';
+  nc.querySelector('.det').textContent=showNeg?'4 + 1 + 1':'待计算';
+  pc.classList.toggle('win',s.p==='pos');
+  nc.classList.toggle('win',s.p==='neg');
+  document.getElementById('demo-ans').style.visibility=(s.p==='ans')?'visible':'hidden';
+  document.getElementById('demo-desc').textContent=s.desc;
+}
+function half6(){return 3}
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,renderDemo);
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== [3727] 交互试算 ===== */
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const fail=msg=>{err.style.display='block';err.textContent=msg;res.innerHTML=''};
+  err.style.display='none';
+  if(!raw){fail('请输入数组,例如 1,2,3');return}
+  const toks=raw.split(/[\s,;，；]+/).filter(Boolean);
+  if(toks.length>20){fail('演示上限 20 个元素');return}
+  const nums=[];
+  for(const t of toks){
+    if(!/^[+-]?\d+$/.test(t)){fail('元素 "'+t+'" 不是整数');return}
+    const v=parseInt(t,10);
+    if(Math.abs(v)>1000000){fail('演示上限 |x| ≤ 10⁶');return}
+    nums.push(v);
+  }
+  const a=nums.map(x=>Math.abs(x)).sort((x,y)=>y-x);
+  const n=a.length,m=n-Math.floor(n/2);
+  let pos=0,neg=0,wrong=0;
+  a.forEach((v,i)=>{
+    if(i<m)pos+=v*v;else neg+=v*v;
+    wrong+=(i%2===0?v*v:-(v*v));
+  });
+  const ans=pos-neg;
+  let html='<div class="stage"><div class="midlab">按 |x| 降序排序,前 '+m+' 个(蓝 +)为加位、后 '+(n-m)+' 个(绿 −)为减位</div><div class="row">';
+  a.forEach((v,i)=>{
+    html+='<div class="blk '+(i<m?'even':'odd')+'"><span class="idx">'+(i<m?'+':'−')+' · '+v+'²='+(v*v)+'</span><span>'+v+'</span></div>';
+  });
+  html+='</div><div class="sumpair">';
+  html+='<div class="sumcard even win"><div class="lab">加位平方和</div><div class="val">'+pos+'</div><div class="det">'+(a.slice(0,m).map(v=>v+'²').join(' + ')||'空')+'</div></div>';
+  html+='<div class="vs">−</div>';
+  html+='<div class="sumcard odd win"><div class="lab">减位平方和</div><div class="val">'+neg+'</div><div class="det">'+(a.slice(m).map(v=>v+'²').join(' + ')||'空')+'</div></div>';
+  html+='</div></div>';
+  html+='<div class="big-num">'+ans+'</div>';
+  if(wrong!==ans){
+    html+='<div class="callout insight" style="margin-top:10px"><svg><use href="#i-alert"/></svg><div><b>当面对质:</b>若按「交错取」错解只会得到 '+wrong+'(比正确答案少 '+(ans-wrong)+')。减位里一定混进了比某个加位更大的绝对值——交换它们立刻改进。</div></div>';
+  }else{
+    html+='<div class="callout note" style="margin-top:10px"><svg><use href="#i-info"/></svg><div><b>别被巧合骗了:</b>本例交错取恰好也等于 '+ans+',但那只是数据对称的巧合。换一组试试 <code>1,2,3</code>,交错取立刻露馅。</div></div>';
+  }
+  res.innerHTML=html;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

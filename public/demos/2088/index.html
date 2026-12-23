@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2088. 统计农场中肥沃金字塔的数目 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  [KEEP]    保持原样：设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画
+  [REPLACE] 每题定制：标题、chips、核心结论 callout、各章节内容、帧数据、CODE 五语言代码
+  章节顺序固定：问题可视化 → 核心洞察 → 1~2 个定制演示章节（逐帧算法/证明/规则）
+               → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目(可省略) → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 2088 定制:网格 / 金字塔组件 ===== */
+.pstage{display:flex;gap:32px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.pfig{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pgcap{font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.03em}
+.pgrid{display:flex;flex-direction:column;gap:5px}
+.prow{display:flex;gap:5px;align-items:center}
+.rlab,.clab{font-size:10px;font-family:var(--font-mono);color:var(--text-3)}
+.rlab{width:18px;text-align:right;flex-shrink:0}
+.clab{width:46px;text-align:center}
+.pcell{width:46px;height:46px;border-radius:var(--r-xs);border:1px solid var(--border);background:var(--surface-3);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:16px;
+  color:var(--text-2);position:relative;transition:background .25s cubic-bezier(.16,1,.3,1),color .25s,border-color .25s,box-shadow .25s,transform .25s}
+.pcell .dv{line-height:1}
+.pcell.barren{background:var(--surface);border-color:var(--border)}
+.pcell.barren .dv{color:var(--text-3)}
+.pcell.tri{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pcell.tri2{background:var(--ok);border-color:var(--ok);color:#fff}
+.pcell.done{background:var(--accent-soft);border-color:var(--accent-line)}
+.pcell.done .dv{color:var(--accent)}
+.pcell.done.barren{background:var(--surface);border-color:var(--border)}
+.pcell.done.barren .dv{color:var(--text-3)}
+.pcell.hot{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pcell.apex{box-shadow:0 0 0 3px var(--warn)}
+.pcell.cur{box-shadow:0 0 0 3px var(--accent-2)}
+.pcell.src{outline:2px dashed var(--warn);outline-offset:2px}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:14px;max-width:480px;margin:20px auto 0}
+.pstats .sumcard .val{font-size:26px}
+button.pcell{cursor:pointer;user-select:none;font:700 16px var(--font-mono);appearance:none;-webkit-appearance:none}
+button.pcell:hover{border-color:var(--accent);transform:translateY(-2px)}
+.psets{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.pset{padding:5px 13px;border:1px solid var(--border-strong);border-radius:var(--r-pill);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;transition:all .15s}
+.pset:hover{color:var(--accent);border-color:var(--accent)}
+.pset.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.pg-note{text-align:center;font-size:12.5px;color:var(--text-3);margin-top:10px}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <!-- TOC 与章节一一对应 -->
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示:DP 填表</a>
+    <a href="#sec-demo2">高度连续区间</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <!-- 头部 -->
+    <header class="head">
+      <span class="num">LeetCode · 2088</span>
+      <h1>统计农场中肥沃金字塔的数目</h1>
+      <p class="en">Count Fertile Pyramids in a Land</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题 2026-12-14</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+        <span class="chip"><i class="dot"></i>#矩阵</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>以 (r,c) 为顶、向下展开的最大金字塔高度满足 <code>dp[r][c] = 1 + min(左下, 正下, 右下)</code>，该顶点恰贡献 <code>dp[r][c] − 1</code> 个金字塔；倒金字塔 = 网格上下翻转后再跑一遍同样的 DP。总时间 O(m·n)。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">在 0/1 矩阵里数「三角形区域」：正金字塔顶在上方、向下逐行加宽；倒金字塔顶在下方、向上逐行加宽。区域必须全由肥沃格（1）组成、且至少 2 行。下图用示例 4 的网格各标出一个。</p>
+      <div class="stage">
+        <div class="pstage">
+          <div class="pfig">
+            <div id="viz-down"></div>
+            <div class="pgcap">正金字塔：顶 (0,2)，高度 3</div>
+          </div>
+          <div class="pfig">
+            <div id="viz-up"></div>
+            <div class="pgcap">倒金字塔：底端 (3,1)，高度 2</div>
+          </div>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--surface-3);border:1px solid var(--border-strong)"></i>肥沃(1)</span>
+          <span><i style="background:var(--surface);border:1px dashed var(--border-strong)"></i>贫瘠(0)</span>
+          <span><i style="background:var(--accent)"></i>金字塔区域</span>
+          <span><i style="background:var(--ok)"></i>更高一行的延展</span>
+          <span><i style="box-shadow:0 0 0 2px var(--warn)"></i>顶点</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：数区域 → 求每格的最大高度</h2></div>
+      <p class="sec-desc">两个观察把「数三角形」变成「一格一状态的 DP」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察 1（合法性单调）：</b>高度 h 的金字塔是高度 h+1 金字塔去掉底行的<b>子集</b>——若高度 h 摆得下，高度 2..h 全部摆得下。所以固定顶点后，合法高度是一段连续区间 [2, H]，该顶点贡献 <b>H − 1</b> 个金字塔。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>关键观察 2（自相似分解）：</b>高度 h 的金字塔去掉顶点后，剩下的部分<b>恰好</b>是三个高度 h−1 的金字塔（顶点在左下、正下、右下）。于是 H 有顺推的 min 转移，自底向上填表一遍即可。</div></div>
+      <div class="formula">dp[r][c] = 1 + min( dp[r+1][c−1], dp[r+1][c], dp[r+1][c+1] )<span class="small">grid[r][c] = 0 时 dp = 0；最底行肥沃格 dp = 1；下方越界按 0 处理（网格外全是贫瘠）。答案 = Σ (dp[r][c] − 1)，正、倒两个方向各算一遍。</span></div>
+    </section>
+
+    <!-- ===== 定制演示 1:DP 填表逐帧 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示：DP 填表（示例 4）</h2></div>
+      <p class="sec-desc">以示例 4 的网格为例，自底向上填 dp 表：格子里出现的是「以该格为顶的最大金字塔高度」，<b>≥ 2 的格子高亮</b>——每个这样的格子贡献 dp−1 个金字塔。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="pstage" style="align-items:center">
+          <div class="pfig">
+            <div id="demo1-grid"></div>
+            <div class="pgcap" id="demo1-cap">原网格</div>
+          </div>
+        </div>
+        <div class="pstats" id="demo1-stats"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 11</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2:高度连续区间 ===== -->
+    <section class="sec" id="sec-demo2">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>为什么每格贡献 dp − 1：高度连续区间</h2></div>
+      <p class="sec-desc">盯着一个顶点看：dp = 3 意味着高度 2 和高度 3 的金字塔<b>都</b>合法——它们是两个不同的区域，都要计数。</p>
+      <div class="stage">
+        <div class="pstage" style="align-items:center">
+          <div class="pfig">
+            <div id="demo2-grid"></div>
+            <div class="pgcap">示例 4：顶点 (0,2)，dp = 3</div>
+          </div>
+        </div>
+        <div class="player" id="demo2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 4</span>
+        </div>
+        <div class="speed" id="demo2-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo2-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算:可点击网格 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算：自己摆一个农场</h2></div>
+      <p class="sec-desc">点击格子切换肥沃 / 贫瘠，答案即时重算。也可以载入官方示例验证。这里的每格数字是「以该格为顶、向下的最大高度 dp」（仅肥沃格显示）。</p>
+      <div class="stage">
+        <div class="psets" id="pg-sets">
+          <button class="pset" data-preset="ex1">示例 1</button>
+          <button class="pset" data-preset="ex2">示例 2</button>
+          <button class="pset" data-preset="ex3">示例 3</button>
+          <button class="pset on" data-preset="ex4">示例 4</button>
+          <button class="pset" data-preset="all1">全 1(4×5)</button>
+          <button class="pset" data-preset="clear">清空</button>
+        </div>
+        <div class="pstage" style="align-items:center">
+          <div class="pfig">
+            <div id="pg-grid"></div>
+            <div class="pgcap">点击格子切换 0 / 1</div>
+          </div>
+        </div>
+        <div class="pstats" id="pg-stats"></div>
+        <p class="pg-note" id="pg-note"></p>
+      </div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">1×n 或 m×1</div><div class="out">→ 0</div><div class="why">高度 ≥ 2 的金字塔至少要占 2 行 3 列，单行 / 单列摆不下。</div></div>
+        <div class="card ok"><div class="big">2×2 全 1</div><div class="out">→ 0</div><div class="why">高度 2 的底边要跨 3 列；2 列不够——体现在转移里是越界取 0。</div></div>
+        <div class="card ok"><div class="big">2×3 全 1</div><div class="out">→ 2</div><div class="why">1 个正 + 1 个倒。同一片格子、两种区域都算——答案不是 1。</div></div>
+        <div class="card ok"><div class="big">1000×100 全 1</div><div class="out">→ 4,816,700</div><div class="why">计数随尺寸平方级增长，但仍在 int 范围内；O(m·n) 约 30 ms 跑完。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>① 下方三个格子<b>任一越界都按 0 处理</b>（题面说网格外全是贫瘠）；② 每格贡献是 <b>dp − 1</b> 不是 dp（单格不算区域）；③ 同一顶点不同高度、同一片格子的正/倒形态，都是<b>不同区域</b>。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">高度 DP，两遍扫描（原网格 + 上下翻转），时间 O(m·n)、空间 O(m·n)。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>合法性单调 → 区间计数</h4><p>「高度 h 合法 ⇒ 高度 2..h 全合法」把计数坍缩成求最大值：贡献 = H − 1。同款套路见 1277 统计全为 1 的正方形子矩阵（边长计数）。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>自相似 → min 转移</h4><p>大三角形 = 顶点 + 三个小三角形，直接得到 dp = 1 + min(左下, 正下, 右下)。与「最大正方形」的 min(左, 上, 左上) 同源。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>对称性复用</h4><p>倒金字塔 = 翻转后的正金字塔。一段代码跑两遍，不必写第二套转移——「翻转 / 旋转复用」在矩阵题里是常见武器。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>规模意识</h4><p>m·n ≤ 10⁵ 且 min(m,n) ≤ 316：O(m·n) 轻松，O(m·n·min) 勉强 3×10⁷，逐格暴力 O(h²) 必超时。先看约束再定解法。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2267. 检查是否有合法括号字符串路径</b><br>同标签的矩阵 DP：沿路径把约束量（括号平衡度）编进状态；本题逐格求「以该格为顶的最大高度」。都是从边界行出发的自底向上填表。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>4205. 网格图中最小异或路径</b><br>同为矩阵 DP：4205 沿右 / 下两个邻格转移求最值，本题沿下一行的三个邻格取 min 转移做计数——「依赖哪几个邻格、怎么聚合」是共同的建模动作。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1254. 统计封闭岛屿的数目</b><br>同为「矩阵里数区域」：1254 数任意形状的连通块要 DFS / 并查集，本题数形状规则的金字塔，一格一状态的 DP 就够——区域规则与否决定选搜索还是 DP。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3619. 总价值可以被 K 整除的岛屿数目</b><br>矩阵统计的另一分支：3619 用洪泛聚合任意连通块再判整除，本题用高度 DP 直接数规则三角形区域；同是「数区域」，区域是否规则决定工具。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2088 · 统计农场中肥沃金字塔的数目 · 每日一题 2026-12-14 · 矩阵 DP / min 转移 / 区间计数</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解 ===== */
+const CODE={
+python:`# 2088. 统计农场中肥沃金字塔的数目 — Python
+class Solution:
+    def countPyramids(self, grid: List[List[int]]) -> int:
+        m, n = len(grid), len(grid[0])
+
+        def count(g):
+            # dp[r][c]:以 (r,c) 为顶、向下展开的最大金字塔高度(贫瘠为 0)
+            dp = [[0] * n for _ in range(m)]
+            res = 0
+            for r in range(m - 1, -1, -1):          # 自底向上填表
+                for c in range(n):
+                    if g[r][c] != 1:
+                        continue
+                    if r == m - 1:                   # 最底行,高度只能是 1
+                        dp[r][c] = 1
+                    else:
+                        # 下方三个格子任一越界都视为贫瘠(高度 0)
+                        left = dp[r + 1][c - 1] if c > 0 else 0
+                        right = dp[r + 1][c + 1] if c + 1 < n else 0
+                        dp[r][c] = min(left, dp[r + 1][c], right) + 1
+                    res += dp[r][c] - 1              # 高度 2..dp 各贡献一个金字塔
+            return res
+
+        # 倒金字塔 = 网格上下翻转后的正金字塔,同一段代码跑两遍
+        return count(grid) + count(grid[::-1])`,
+java:`// 2088. 统计农场中肥沃金字塔的数目 — Java
+class Solution {
+    public int countPyramids(int[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        int ans = count(grid);
+        // 倒金字塔:上下翻转后再统计一遍
+        int[][] flip = new int[m][];
+        for (int r = 0; r < m; r++) flip[r] = grid[m - 1 - r];
+        return ans + count(flip);
+    }
+
+    // 统计「顶在上方、向下展开」的金字塔总数
+    private int count(int[][] g) {
+        int m = g.length, n = g[0].length;
+        int[][] dp = new int[m][n];                  // dp[r][c]:以 (r,c) 为顶的最大高度
+        int res = 0;
+        for (int r = m - 1; r >= 0; r--) {           // 自底向上
+            for (int c = 0; c < n; c++) {
+                if (g[r][c] != 1) continue;
+                if (r == m - 1) {
+                    dp[r][c] = 1;                    // 最底行高度只能是 1
+                } else {
+                    int left  = c > 0     ? dp[r + 1][c - 1] : 0;  // 越界视为贫瘠
+                    int right = c + 1 < n ? dp[r + 1][c + 1] : 0;
+                    dp[r][c] = Math.min(left, Math.min(dp[r + 1][c], right)) + 1;
+                }
+                res += dp[r][c] - 1;                 // 高度 2..dp 各算一个
+            }
+        }
+        return res;
+    }
+}`,
+cpp:`// 2088. 统计农场中肥沃金字塔的数目 — C++
+class Solution {
+public:
+    int countPyramids(vector<vector<int>>& grid) {
+        int m = grid.size(), n = grid[0].size();
+        int ans = count(grid);
+        // 倒金字塔:上下翻转后再统计一遍
+        vector<vector<int>> flip(m, vector<int>(n));
+        for (int r = 0; r < m; r++)
+            for (int c = 0; c < n; c++)
+                flip[r][c] = grid[m - 1 - r][c];
+        return ans + count(flip);
+    }
+
+private:
+    // 统计「顶在上方、向下展开」的金字塔总数
+    int count(vector<vector<int>>& g) {
+        int m = g.size(), n = g[0].size();
+        vector<vector<int>> dp(m, vector<int>(n, 0));   // dp[r][c]:以 (r,c) 为顶的最大高度
+        int res = 0;
+        for (int r = m - 1; r >= 0; r--) {              // 自底向上
+            for (int c = 0; c < n; c++) {
+                if (g[r][c] != 1) continue;
+                if (r == m - 1) {
+                    dp[r][c] = 1;                       // 最底行高度只能是 1
+                } else {
+                    int left  = c > 0     ? dp[r + 1][c - 1] : 0;  // 越界视为贫瘠
+                    int right = c + 1 < n ? dp[r + 1][c + 1] : 0;
+                    dp[r][c] = min({left, dp[r + 1][c], right}) + 1;
+                }
+                res += dp[r][c] - 1;                    // 高度 2..dp 各算一个
+            }
+        }
+        return res;
+    }
+};`,
+go:`// 2088. 统计农场中肥沃金字塔的数目 — Go
+func countPyramids(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+
+	// count 统计「顶在上方、向下展开」的金字塔总数
+	count := func(g [][]int) int {
+		dp := make([][]int, m)
+		for i := range dp {
+			dp[i] = make([]int, n)
+		}
+		res := 0
+		for r := m - 1; r >= 0; r-- { // 自底向上
+			for c := 0; c < n; c++ {
+				if g[r][c] != 1 {
+					continue
+				}
+				if r == m-1 {
+					dp[r][c] = 1 // 最底行高度只能是 1
+				} else {
+					left, right := 0, 0
+					if c > 0 {
+						left = dp[r+1][c-1]
+					}
+					if c+1 < n {
+						right = dp[r+1][c+1]
+					}
+					// 越界的下方格子按贫瘠(高度 0)处理
+					dp[r][c] = min(left, min(dp[r+1][c], right)) + 1
+				}
+				res += dp[r][c] - 1 // 高度 2..dp 各贡献一个金字塔
+			}
+		}
+		return res
+	}
+
+	// 倒金字塔 = 网格上下翻转后的正金字塔
+	flip := make([][]int, m)
+	for r := range grid {
+		flip[r] = grid[m-1-r]
+	}
+	return count(grid) + count(flip)
+}`,
+typescript:`// 2088. 统计农场中肥沃金字塔的数目 — TypeScript
+function countPyramids(grid: number[][]): number {
+  const m = grid.length, n = grid[0].length;
+
+  // 统计「顶在上方、向下展开」的金字塔总数
+  const count = (g: number[][]): number => {
+    const dp: number[][] = g.map(row => row.slice()); // 底行 dp = 格子值(0/1)
+    let res = 0;
+    for (let r = m - 1; r >= 0; r--) {
+      for (let c = 0; c < n; c++) {
+        if (g[r][c] !== 1) continue;
+        if (r < m - 1) {
+          const L = c > 0 ? dp[r + 1][c - 1] : 0;     // 越界视为贫瘠
+          const R = c + 1 < n ? dp[r + 1][c + 1] : 0;
+          dp[r][c] = Math.min(L, dp[r + 1][c], R) + 1;
+        }
+        res += dp[r][c] - 1;                          // 高度 2..dp 各贡献一个
+      }
+    }
+    return res;
+  };
+
+  // 倒金字塔 = 网格上下翻转后的正金字塔
+  const flip = [...grid].reverse();
+  return count(grid) + count(flip);
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 2088 题目数据与 DP ===== */
+const G4=[[1,1,1,1,0],[1,1,1,1,1],[1,1,1,1,1],[0,1,0,0,1]];
+const FLIP4=[...G4].reverse();
+
+// 自底向上的高度 DP:返回 dp 表与每行的贡献
+function calcDown(g){
+  const m=g.length,n=g[0].length;
+  const dp=g.map(row=>row.map(v=>v?1:0));   // 底行 dp = 格子值
+  for(let r=m-2;r>=0;r--)for(let c=0;c<n;c++){
+    if(g[r][c]!==1){dp[r][c]=0;continue}
+    const L=c>0?dp[r+1][c-1]:0, R=c+1<n?dp[r+1][c+1]:0;
+    dp[r][c]=Math.min(L,dp[r+1][c],R)+1;    // 越界按 0:网格外全是贫瘠
+  }
+  return dp;
+}
+const DP_DOWN=calcDown(G4), DP_UP=calcDown(FLIP4);
+
+/* ===== 网格渲染工具 ===== */
+function gridHTML(g,cellFn){
+  const n=g[0].length;
+  let h='<div class="prow"><span class="rlab"></span>';
+  for(let c=0;c<n;c++)h+=`<span class="clab">${c}</span>`;
+  h+='</div>';
+  for(let r=0;r<g.length;r++){
+    h+=`<div class="prow"><span class="rlab">${r}</span>`;
+    for(let c=0;c<n;c++)h+=cellFn(r,c);
+    h+='</div>';
+  }
+  return '<div class="pgrid">'+h+'</div>';
+}
+function statsHTML(dn,up){
+  const fmt=v=>v===null?'—':String(v);
+  const total=(dn===null||up===null)?'—':String(dn+up);
+  const winCls=(dn!==null&&up!==null)?' win':'';
+  return `
+   <div class="sumcard even"><div class="lab">正金字塔</div><div class="val">${fmt(dn)}</div><div class="det">向下展开</div></div>
+   <div class="sumcard odd"><div class="lab">倒金字塔</div><div class="val">${fmt(up)}</div><div class="det">向上展开</div></div>
+   <div class="sumcard${winCls}" style="background:var(--ok-soft);border-color:var(--ok-line)"><div class="lab" style="color:var(--ok)">总数</div><div class="val" style="color:var(--ok)">${total}</div><div class="det">Σ(dp−1)</div></div>`;
+}
+
+/* ===== 问题可视化(静态) ===== */
+// 正金字塔:顶 (0,2) 高 3 —— 行 k 跨 [2-k, 2+k]
+document.getElementById('viz-down').innerHTML=gridHTML(G4,(r,c)=>{
+  const k=r; // 顶在 r=0
+  const inTri=k<=2&&Math.abs(c-2)<=k;
+  const isApex=r===0&&c===2;
+  let cls=gCls(G4[r][c]); if(inTri)cls=k<=1?'tri':'tri2'; if(isApex)cls+=' apex';
+  return `<div class="pcell ${cls}"><span class="dv">${inTri?'':(G4[r][c]?'':'·')}</span></div>`;
+});
+// 倒金字塔:底端 (3,1) 高 2 —— 行 r 跨 [1-(3-r), 1+(3-r)]
+document.getElementById('viz-up').innerHTML=gridHTML(G4,(r,c)=>{
+  const inTri=r>=2&&Math.abs(c-1)<=3-r;
+  const isApex=r===3&&c===1;
+  let cls=gCls(G4[r][c]); if(inTri)cls='tri'; if(isApex)cls+=' apex';
+  return `<div class="pcell ${cls}"><span class="dv">${inTri?'':(G4[r][c]?'':'·')}</span></div>`;
+});
+function gCls(v){return v?'':'barren'}
+
+/* ===== 演示 1:DP 填表逐帧 ===== */
+const D1=[
+ {dir:'init',filled:0,dn:0,up:null,cap:'原网格',desc:'示例 4 的农场:4 行 5 列,深色 = 肥沃(1),浅色 = 贫瘠(0)。目标:为每格求出「以它为顶、向下展开的最大金字塔高度」dp。'},
+ {dir:'down',filled:1,dn:0,up:null,cap:'正金字塔:自底向上填表',desc:'最底行 r=3 没有下方格子:肥沃格 dp = 1(只装得下自己),贫瘠格 dp = 0。贡献 dp−1 = 0。'},
+ {dir:'down',filled:2,dn:0,up:null,cap:'正金字塔:自底向上填表',cur:[2,2],src:[[3,1],[3,2],[3,3]],desc:'填 r=2:(2,2) 的 dp = 1 + min(dp[3][1], dp[3][2], dp[3][3]) = 1 + min(1,0,0) = 1 —— 下方一行里的贫瘠格会把金字塔「压扁」。本行 dp 全为 1,贡献仍为 0。'},
+ {dir:'down',filled:3,dn:3,up:null,cap:'正金字塔:自底向上填表',desc:'填 r=1:dp = [1,2,2,2,1]。三个 dp = 2 的格子各贡献 1 个「高度 2」金字塔,累计 3。'},
+ {dir:'down',filled:4,dn:7,up:null,cap:'正金字塔:自底向上填表',desc:'填 r=0:dp = [1,2,3,2,0]。(0,2) 的 dp = 3 → 贡献 2(高度 2、3 各一个)。正金字塔合计 7 ✅'},
+ {dir:'flip',filled:0,dn:7,up:0,cap:'上下翻转后(倒 → 正)',desc:'倒金字塔怎么办?把网格上下翻转,每个倒金字塔恰好变成正金字塔 —— 同一段代码再跑一遍即可。'},
+ {dir:'up',filled:1,dn:7,up:0,cap:'上下翻转后:自底向上填表',desc:'翻转后的底行是原 r=0:dp = [1,1,1,1,0],贡献 0。'},
+ {dir:'up',filled:2,dn:7,up:2,cap:'上下翻转后:自底向上填表',desc:'翻转后填 r=2(原 r=2):dp = [1,2,2,1,1] —— 右端被原 r=3 的贫瘠格压住。贡献 2,累计 2。'},
+ {dir:'up',filled:3,dn:7,up:5,cap:'上下翻转后:自底向上填表',desc:'翻转后填 r=1(原 r=1):dp = [1,2,2,2,1],贡献 3,累计 5。'},
+ {dir:'up',filled:4,dn:7,up:6,cap:'上下翻转后:自底向上填表',desc:'翻转后填 r=0(原 r=3):dp = [0,2,0,0,1]。(3,1) 为底端的高度 2 倒金字塔 +1。倒金字塔合计 6 ✅'},
+ {dir:'final',filled:4,dn:7,up:6,cap:'上下翻转后:填表完成',desc:'正 7 + 倒 6 = 13,与示例 4 的官方答案一致 ✅ 时间 O(m·n),空间 O(m·n)(dp[r] 只依赖 dp[r+1],可滚动到 O(n))。'},
+];
+const MAIN_STEPPER=makeStepper('#demo-player',D1,(s)=>{
+  const isUp=s.dir==='up'||s.dir==='flip'||s.dir==='final';
+  const g=isUp?FLIP4:G4, dp=isUp?DP_UP:DP_DOWN;
+  document.getElementById('demo1-grid').innerHTML=gridHTML(g,(r,c)=>{
+    const done=g.length-r<=s.filled;      // 自底向上已填的行
+    let cls='',txt='';
+    if(g[r][c]===0){cls='barren';txt=done?'0':'·';}
+    else if(done){cls='done';if(dp[r][c]>=2)cls='hot';txt=String(dp[r][c]);}
+    if(s.cur&&s.cur[0]===r&&s.cur[1]===c)cls+=' cur';
+    if(s.src&&s.src.some(p=>p[0]===r&&p[1]===c))cls+=' src';
+    return `<div class="pcell ${cls}"><span class="dv">${txt}</span></div>`;
+  });
+  document.getElementById('demo1-cap').textContent=s.cap;
+  document.getElementById('demo1-stats').innerHTML=statsHTML(s.dn,s.up);
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 演示 2:高度连续区间 ===== */
+const D2=[
+ {h:0,desc:'聚焦一个顶点:(0,2)。填表得 dp[0][2] = 3 —— 以它为顶的最大金字塔高度是 3。'},
+ {h:2,desc:'高度 2 的金字塔:顶点 + 下一行的 (1,1)(1,2)(1,3),共 4 格全肥沃 ✅'},
+ {h:3,desc:'高度 3 = 高度 2 的区域再铺一行:(2,0)…(2,4) 也全肥沃 ✅ 高度 4 需要第 3 行(不存在),摆不下。'},
+ {h:3,fin:true,desc:'合法高度恰好是连续区间 [2,3] → 这个顶点贡献 dp−1 = 2 个金字塔。这就是「计数 = 最大高度 − 1」的由来 ✅'},
+];
+makeStepper('#demo2-player',D2,(s)=>{
+  document.getElementById('demo2-grid').innerHTML=gridHTML(G4,(r,c)=>{
+    const in2=r<=1&&Math.abs(c-2)<=r;        // 高度 2 覆盖
+    const in3=r===2&&Math.abs(c-2)<=2;       // 高度 3 新增的底行
+    let cls=gCls(G4[r][c]);
+    if(s.h>=2&&in2)cls='tri';
+    if(s.h>=3&&in3)cls=s.fin?'tri2':'tri2';
+    if(r===0&&c===2)cls+=' apex';
+    return `<div class="pcell ${cls}"><span class="dv">${G4[r][c]===0&&!in2&&!in3?'·':''}</span></div>`;
+  });
+  document.getElementById('demo2-desc').textContent=s.desc;
+});
+
+/* ===== 交互试算:可点击网格 ===== */
+const PRESETS={
+  ex1:{g:[[0,1,1,0],[1,1,1,1]],want:2,label:'示例 1 · 官方答案 2'},
+  ex2:{g:[[1,1,1],[1,1,1]],want:2,label:'示例 2 · 官方答案 2'},
+  ex3:{g:[[1,0,1],[0,0,0],[1,0,1]],want:0,label:'示例 3 · 官方答案 0'},
+  ex4:{g:G4.map(r=>r.slice()),want:13,label:'示例 4 · 官方答案 13'},
+  all1:{g:[[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1],[1,1,1,1,1]],want:22,label:'4×5 全 1 · 11 正 + 11 倒'},
+  clear:{g:[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],want:0,label:'清空 · 点击格子开始摆放'},
+};
+let PG={g:PRESETS.ex4.g.map(r=>r.slice()),preset:'ex4'};
+
+function renderPG(){
+  const dpD=calcDown(PG.g);
+  const dpU=calcDown([...PG.g].reverse());
+  let dn=0,up=0;
+  dpD.forEach(row=>row.forEach(v=>dn+=Math.max(0,v-1)));
+  dpU.forEach(row=>row.forEach(v=>up+=Math.max(0,v-1)));
+
+  document.getElementById('pg-grid').innerHTML=gridHTML(PG.g,(r,c)=>{
+    const cls=PG.g[r][c]===0?'barren':'';
+    const txt=PG.g[r][c]===0?'':String(dpD[r][c]);   // 显示向下最大高度
+    return `<button class="pcell ${cls}" data-r="${r}" data-c="${c}" title="(${r},${c}) 点击切换" aria-label="格子 ${r},${c}"><span class="dv">${txt}</span></button>`;
+  });
+  document.getElementById('pg-grid').querySelectorAll('button.pcell').forEach(b=>{
+    b.onclick=()=>{const r=+b.dataset.r,c=+b.dataset.c;PG.g[r][c]^=1;PG.preset=null;
+      document.querySelectorAll('#pg-sets .pset').forEach(x=>x.classList.remove('on'));renderPG();};
+  });
+  document.getElementById('pg-stats').innerHTML=statsHTML(dn,up);
+  const p=PG.preset?PRESETS[PG.preset]:null;
+  const note=p?`${p.label}${dn+up===p.want?' ✓':''}`:'自定义网格';
+  document.getElementById('pg-note').textContent=note+' · 格子里的数字 = 以该格为顶、向下的最大高度 dp';
+}
+document.getElementById('pg-sets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-preset]');if(!b)return;
+  document.querySelectorAll('#pg-sets .pset').forEach(x=>x.classList.toggle('on',x===b));
+  PG.preset=b.dataset.preset;
+  PG.g=PRESETS[PG.preset].g.map(r=>r.slice());
+  renderPG();
+});
+renderPG();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key===' '&&e.target.matches('button'))return; // 网格按钮聚焦时空格留给点击
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

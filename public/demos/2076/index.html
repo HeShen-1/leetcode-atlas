@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2076. 处理含限制条件的好友请求 — 解题演示</title>
+<!--
+  ============================================================================
+  2076. 处理含限制条件的好友请求(困难,并查集/图)
+  章节顺序:问题可视化 → 核心洞察 → 逐帧演示 → 交互试算 → 边界情况
+           → 多语言代码 → 知识点总结 → 相关题目 → footer
+  单文件自包含,零外部依赖(无 CDN / 无网络字体 / 无远程图片)
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks(用户节点) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* 本题定制:限制对 / 请求 / 结果徽章 */
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--r-pill);font-size:13px;font-family:var(--font-mono);font-weight:600;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);transition:all .25s}
+.pill.viol{background:var(--err-soft);border-color:var(--err);color:var(--err);box-shadow:0 0 0 4px var(--err-soft)}
+.pill .x{font-family:var(--font-sans);font-weight:700}
+.pill.req{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:var(--r-pill);font-size:12.5px;font-family:var(--font-mono);font-weight:700}
+.badge.t{background:var(--ok-soft);border:1px solid var(--ok-line);color:var(--ok)}
+.badge.f{background:var(--err-soft);border:1px solid var(--err-line);color:var(--err)}
+.badge.cur{outline:2px dashed var(--accent);outline-offset:2px}
+.subhead{font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 4px;text-align:center}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.tline{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);margin-top:8px;font-size:13px;flex-wrap:wrap}
+.tline .no{font-family:var(--font-mono);font-weight:700;color:var(--text-3)}
+.tline .why{color:var(--text-2)}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2076</span>
+      <h1>处理含限制条件的好友请求</h1>
+      <p class="en">Process Restricted Friend Requests</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题 2026-11-29</span>
+        <span class="chip"><i class="dot"></i>#并查集</span>
+        <span class="chip"><i class="dot"></i>#图</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论:</b>把好友关系看成动态连通块,限制是一个「不变量」——任何限制对的两端永远分属不同块。判定请求只需检查<b>恰好跨在待合并两块之间</b>的限制:<code>{find(x), find(y)} = {r<sub>u</sub>, r<sub>v</sub>}</code>,命中即拒绝,否则合并。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 3 为例:$n=5$ 个用户、3 条限制、4 个按序到达的好友请求。看两样东西:<b>谁和谁被禁止同处一块</b>(限制),以及<b>每一步请求想合并哪两块</b>。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="subhead">限制(⛔ 永不能成为朋友,间接也不行)</div>
+        <div class="pillrow">
+          <span class="pill"><span class="x">0 ⛔ 1</span></span>
+          <span class="pill"><span class="x">1 ⛔ 2</span></span>
+          <span class="pill"><span class="x">2 ⛔ 3</span></span>
+        </div>
+        <div class="subhead">好友请求(按序处理,成功即合并)</div>
+        <div class="pillrow">
+          <span class="pill req">① 0→4</span>
+          <span class="pill req">② 1→2</span>
+          <span class="pill req">③ 3→1</span>
+          <span class="pill req">④ 3→4</span>
+        </div>
+        <div class="leg"><span><i style="background:var(--surface-3);border:1px solid var(--border-strong)"></i>初始:人人孤立,各自一块</span><span>同色 = 同一个朋友圈(连通块)</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:限制是连通性不变量</h2></div>
+      <p class="sec-desc">成功的请求做一次「合并」,失败的请求什么都不改——朋友圈就是一组动态连通块。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察:</b>任何时刻,任何限制对的两端都分属不同的连通块(初始成立;成功的合并不破坏它;失败的请求不改变结构)。所以「$u,v$ 已是朋友」的请求是<b>空操作</b>,恒成功——这正是题面特别说明的情形。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此:</b>合并块 $A$、$B$ 只动这两块,其余块纹丝不动。其它限制对要么整块不动、要么只有一端被动到,自动保持安全——<b>只需检查恰好跨在 $A$、$B$ 之间的限制</b>,判定降到 $O(F \cdot \alpha)$。</div></div>
+      <div class="formula">拒绝 ⟺ ∃ [x,y]:{find(x), find(y)} = {r<sub>u</sub>, r<sub>v</sub>}<span class="small">限制两端恰好一端在块 A、一端在块 B —— 合并会让它们间接成为朋友</span></div>
+    </section>
+
+    <!-- ===== 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示:示例 3 的四个请求</h2></div>
+      <p class="sec-desc">同色节点 = 同一连通块;红框限制 = 本次命中冲突。点击 ▶ 自动播放,←/→ 单步,空格播放/暂停。</p>
+      <div class="stage">
+        <div class="row" id="demo-blocks"></div>
+        <div class="subhead">限制检查</div>
+        <div class="pillrow" id="demo-rest"></div>
+        <div class="subhead">当前请求与已处理结果</div>
+        <div class="pillrow" id="demo-log"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">一行输入三段,竖线分隔:<code>n | 限制对 | 请求对</code>,对写成形如 <code>a-b</code>(空格分隔)。限定 $2 \le n \le 12$、限制 ≤ 30 条、请求 ≤ 20 个,算法即时运行。</p>
+      <div class="field">
+        <label for="try-input">输入(默认为示例 3)</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="5 | 0-1 1-2 2-3 | 0-4 1-2 3-1 3-4" placeholder="如:5 | 0-1 1-2 2-3 | 0-4 1-2 3-1 3-4">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">已同块再请求</div><div class="out">→ [true, true]</div><div class="why">n=4,限 [0,1],请求 [2,3] [2,3]:第二次 find 相等,合并是空操作,恒成功——不进限制检查。</div></div>
+        <div class="card ok"><div class="big">请求 = 限制对本身</div><div class="out">→ [false, false]</div><div class="why">n=3,限 [0,1],请求 [0,1] [1,0]:两端顺序无关,同一限制两次命中;失败不改状态,再发仍失败。</div></div>
+        <div class="card ok"><div class="big">链式间接冲突</div><div class="out">→ [t, t, f, t]</div><div class="why">n=4,限 [0,3]:[0,1] [1,2] 成功后块 {0,1,2},请求 [2,3] 把 0、3 连通被拒;随后 [0,2] 已同块 → true。</div></div>
+        <div class="card ok"><div class="big">无限制</div><div class="out">→ 全 true</div><div class="why">restrictions 为空:检查循环零次命中,并查集退化为纯合并,所有请求成功。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意:</b>检查限制时两侧都必须 <code>find</code> 之后比<b>根</b>,且别忘了对称分支——只写 <code>fx==ru &amp;&amp; fy==rv</code> 会漏掉限制两端顺序与请求相反的情形;直接拿元素值比(如 <code>x==u</code>)在合并过几次后必错。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">标准解:并查集(路径压缩 + 按秩合并)+ 逐请求检查跨块限制,时间 $O((n + R \cdot F)\alpha)$,空间 $O(n)$。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>连通性不变量</h4><p>限制的语义 = 「两端永不同块」。用归纳法维护不变量,就能把「已是朋友 → 空操作恒成功」这类边角情形变成推理的自然结论,而不是特判。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>增量思维:只查受影响的部分</h4><p>合并只改变 A、B 两块,所以只有「恰好跨 A–B」的限制需要检查,其余免检。暴力每步全图 BFS 重算的浪费,正在于忽略了结构只动了局部。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>并查集三件套</h4><p>路径压缩(或路径减半)+ 按秩合并,单次操作均摊 $\alpha(n)$。本题还要记住:先 find 根、再比较,合并只在检查通过后发生。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>规模决定选型</h4><p>$n,R,F \le 1000$ 时逐条检查(≈10⁶)最优;「敌对根集合」把判定摊到合并时的集合重定向,均摊更优但更易写错(新根由按秩合并决定)——F、R 上到 10⁵⁺ 才值得换。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1254. 统计封闭岛屿的数目</b><br>静态网格上洪泛求连通块;本题动态加边、合并前还要判合法性——并查集「边加边查」正好补上洪泛做不到的在线维护。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3619. 总价值可以被 K 整除的岛屿数目</b><br>连通块聚合求值(DFS 实现),是「离线遍历一次」;本题「在线逐步判定」,同挂并查集标签的两种姿态。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1267. 统计参与通信的服务器</b><br>同标签反面教材:那题行列计数就够、根本不用连通性;本题「间接也算朋友」的语义逼出真连通块——两题划出并查集的适用边界。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1606. 找到处理最多请求的服务器</b><br>同为「请求按序到达、逐个接受或拒绝」的在线模拟:那题难点在环形后继分配(有序集合 + 堆),本题难点在合并合法性判定(并查集)。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2076 · 处理含限制条件的好友请求 · 每日一题 · 并查集 / 图 / 动态连通性</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE:五语言题解 ===== */
+const CODE={
+python:`# 2076. 处理含限制条件的好友请求 — Python(标准解)
+class Solution:
+    def friendRequests(self, n: int, restrictions: List[List[int]], requests: List[List[int]]) -> List[bool]:
+        parent = list(range(n))
+        rank = [0] * n
+
+        def find(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]  # 路径减半:指向祖父
+                x = parent[x]
+            return x
+
+        def union(a: int, b: int) -> None:
+            ra, rb = find(a), find(b)
+            if ra == rb:
+                return
+            if rank[ra] < rank[rb]:            # 按秩合并:矮树挂到高树下
+                ra, rb = rb, ra
+            parent[rb] = ra
+            if rank[ra] == rank[rb]:
+                rank[ra] += 1
+
+        ans = []
+        for u, v in requests:
+            ru, rv = find(u), find(v)
+            if ru == rv:                       # 已同块:合并是空操作,恒成功
+                ans.append(True)
+                continue
+            ok = True
+            for x, y in restrictions:          # 只查「一端在 A、一端在 B」的限制
+                fx, fy = find(x), find(y)
+                if (fx == ru and fy == rv) or (fx == rv and fy == ru):
+                    ok = False
+                    break
+            if ok:
+                union(ru, rv)                  # 通过检查才真正合并
+            ans.append(ok)
+        return ans`,
+java:`// 2076. 处理含限制条件的好友请求 — Java(标准解)
+class Solution {
+    public boolean[] friendRequests(int n, int[][] restrictions, int[][] requests) {
+        int[] parent = new int[n], rank = new int[n];
+        for (int i = 0; i < n; i++) parent[i] = i;
+        boolean[] ans = new boolean[requests.length];   // 默认 false,成功路径须显式置 true
+        for (int j = 0; j < requests.length; j++) {
+            int ru = find(parent, requests[j][0]);
+            int rv = find(parent, requests[j][1]);
+            if (ru == rv) {                            // 已同块:合并是空操作,恒成功
+                ans[j] = true;
+                continue;
+            }
+            boolean ok = true;
+            for (int[] r : restrictions) {             // 只查「一端在 A、一端在 B」的限制
+                int fx = find(parent, r[0]), fy = find(parent, r[1]);
+                if ((fx == ru && fy == rv) || (fx == rv && fy == ru)) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) {                                  // 通过检查才真正合并(按秩)
+                if (rank[ru] < rank[rv]) { int t = ru; ru = rv; rv = t; }
+                parent[rv] = ru;
+                if (rank[ru] == rank[rv]) rank[ru]++;
+                ans[j] = true;
+            }
+        }
+        return ans;
+    }
+
+    private int find(int[] parent, int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];             // 路径减半:指向祖父
+            x = parent[x];
+        }
+        return x;
+    }
+}`,
+cpp:`// 2076. 处理含限制条件的好友请求 — C++(标准解)
+class Solution {
+    vector<int> parent, rnk;
+
+    int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];   // 路径减半:指向祖父
+            x = parent[x];
+        }
+        return x;
+    }
+
+public:
+    vector<bool> friendRequests(int n, vector<vector<int>>& restrictions,
+                                vector<vector<int>>& requests) {
+        parent.resize(n);
+        rnk.assign(n, 0);
+        iota(parent.begin(), parent.end(), 0);
+
+        vector<bool> ans;
+        ans.reserve(requests.size());
+        for (auto& req : requests) {
+            int ru = find(req[0]), rv = find(req[1]);
+            if (ru == rv) {                  // 已同块:合并是空操作,恒成功
+                ans.push_back(true);
+                continue;
+            }
+            bool ok = true;
+            for (auto& rst : restrictions) { // 只查「一端在 A、一端在 B」的限制
+                int fx = find(rst[0]), fy = find(rst[1]);
+                if ((fx == ru && fy == rv) || (fx == rv && fy == ru)) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) {                        // 通过检查才真正合并(按秩)
+                if (rnk[ru] < rnk[rv]) swap(ru, rv);
+                parent[rv] = ru;
+                if (rnk[ru] == rnk[rv]) rnk[ru]++;
+            }
+            ans.push_back(ok);
+        }
+        return ans;
+    }
+};`,
+go:`// 2076. 处理含限制条件的好友请求 — Go(标准解)
+func friendRequests(n int, restrictions [][]int, requests [][]int) []bool {
+	parent := make([]int, n)
+	rnk := make([]int, n)
+	for i := range parent {
+		parent[i] = i
+	}
+	var find func(int) int
+	find = func(x int) int {
+		for parent[x] != x {
+			parent[x] = parent[parent[x]] // 路径减半:指向祖父
+			x = parent[x]
+		}
+		return x
+	}
+
+	ans := make([]bool, 0, len(requests))
+	for _, req := range requests {
+		ru, rv := find(req[0]), find(req[1])
+		if ru == rv { // 已同块:合并是空操作,恒成功
+			ans = append(ans, true)
+			continue
+		}
+		ok := true
+		for _, rst := range restrictions { // 只查「一端在 A、一端在 B」的限制
+			fx, fy := find(rst[0]), find(rst[1])
+			if (fx == ru && fy == rv) || (fx == rv && fy == ru) {
+				ok = false
+				break
+			}
+		}
+		if ok { // 通过检查才真正合并(按秩)
+			if rnk[ru] < rnk[rv] {
+				ru, rv = rv, ru
+			}
+			parent[rv] = ru
+			if rnk[ru] == rnk[rv] {
+				rnk[ru]++
+			}
+		}
+		ans = append(ans, ok)
+	}
+	return ans
+}`,
+typescript:`// 2076. 处理含限制条件的好友请求 — TypeScript(标准解)
+function friendRequests(n: number, restrictions: number[][], requests: number[][]): boolean[] {
+  const parent: number[] = Array.from({ length: n }, (_, i) => i);
+  const rank: number[] = new Array(n).fill(0);
+
+  const find = (x: number): number => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]]; // 路径减半:指向祖父
+      x = parent[x];
+    }
+    return x;
+  };
+
+  const ans: boolean[] = [];
+  for (const [u, v] of requests) {
+    let ru = find(u), rv = find(v);
+    if (ru === rv) { // 已同块:合并是空操作,恒成功
+      ans.push(true);
+      continue;
+    }
+    let ok = true;
+    for (const [x, y] of restrictions) { // 只查「一端在 A、一端在 B」的限制
+      const fx = find(x), fy = find(y);
+      if ((fx === ru && fy === rv) || (fx === rv && fy === ru)) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) { // 通过检查才真正合并(按秩)
+      if (rank[ru] < rank[rv]) [ru, rv] = [rv, ru];
+      parent[rv] = ru;
+      if (rank[ru] === rank[rv]) rank[ru]++;
+    }
+    ans.push(ok);
+  }
+  return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 问题可视化:静态用户行 ===== */
+const PALETTE=['var(--accent)','var(--ok)','var(--warn)'];
+const CONTRAST=['var(--accent-contrast)','#fff','var(--accent-contrast)'];
+function userBlock(u,comp,comps,hi){
+  // 同色 = 同连通块;comp 数组给出每个用户所属块的代表元
+  const size=comps.filter(c=>c===comp).length;
+  const b=document.createElement('div');
+  b.className='blk'+(hi?' hi':'');
+  const pi=comp%3;
+  if(size>=2){b.style.background=PALETTE[pi];b.style.borderColor=PALETTE[pi];b.style.color=CONTRAST[pi]}
+  b.innerHTML='<span class="idx">['+u+']</span><span>'+u+'</span>';
+  return b;
+}
+function renderUsers(container,comps,hiSet){
+  const c=document.getElementById(container);c.innerHTML='';
+  comps.forEach((comp,u)=>c.appendChild(userBlock(u,comp,comps,hiSet.includes(u))));
+}
+/* 静态 viz:5 个孤立用户 */
+renderUsers('viz-blocks',[0,1,2,3,4],[]);
+
+/* ===== 逐帧演示:示例 3 ===== */
+const DEMO_REST=[[0,1],[1,2],[2,3]];
+const DEMO_REQ=[[0,4],[1,2],[3,1],[3,4]];
+/* 每帧自洽快照:comps[u] = u 所在块代表元;viol = 本帧命中的限制下标;results = 已定结果 */
+const demoSteps=[
+ {desc:'初始:5 个用户各自孤立。限制 [0,1] [1,2] [2,3] 生效——任何限制对的两端此刻都不同块,不变量成立。',
+  comps:[0,1,2,3,4],reqIdx:-1,viol:[],results:[]},
+ {desc:'请求① [0,4]:find(0) ≠ find(4)。逐条检查限制:{find(x),find(y)} 与 {0,4} 均不相等——没有限制恰好跨在这两块之间。',
+  comps:[0,1,2,3,4],reqIdx:0,viol:[],results:[]},
+ {desc:'请求① 通过 ✅:合并 {0,4} 为一块(同色)。今后 0 与 4 互为间接朋友;0 与 1 仍不同块,不变量保持。',
+  comps:[0,1,2,3,0],reqIdx:0,viol:[],results:[true]},
+ {desc:'请求② [1,2]:限制 [1,2] 恰好跨在两块之间——{find(1),find(y=2)} = {1,2} = {ru,rv},命中冲突!',
+  comps:[0,1,2,3,0],reqIdx:1,viol:[1],results:[true]},
+ {desc:'请求② 拒绝 ❌:状态不变。失败的请求不改变任何连通块——同一请求再发一次,结果仍是 false。',
+  comps:[0,1,2,3,0],reqIdx:1,viol:[1],results:[true,false]},
+ {desc:'请求③ [3,1]:三条限制的两端都不恰好落在 {3} 与 {1} 两侧(0 已在 {0,4} 块里),检查通过。',
+  comps:[0,1,2,3,0],reqIdx:2,viol:[],results:[true,false]},
+ {desc:'请求③ 通过 ✅:合并 {1,3}。注意 0 与 1 仍分属两块——正是这道「看似危险」的合并被放行的原因。',
+  comps:[0,3,2,3,0],reqIdx:2,viol:[],results:[true,false,true]},
+ {desc:'请求④ [3,4]:ru 在 {1,3} 块、rv 在 {0,4} 块。限制 [0,1] 恰好跨两侧:find(0)∈{0,4},find(1)∈{1,3}——合并会让 0、1 成为间接朋友,命中冲突!',
+  comps:[0,3,2,3,0],reqIdx:3,viol:[0],results:[true,false,true]},
+ {desc:'请求④ 拒绝 ❌。最终答案 [true, false, true, false] ✅——四个请求两个成功,朋友圈最终为 {0,4}、{1,3}、{2} 三块。',
+  comps:[0,3,2,3,0],reqIdx:3,viol:[0],results:[true,false,true,false]},
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s,i)=>{
+  const hiSet=s.reqIdx>=0?DEMO_REQ[s.reqIdx]:[];
+  renderUsers('demo-blocks',s.comps,hiSet);
+  // 限制行:命中冲突的加红
+  const rest=document.getElementById('demo-rest');rest.innerHTML='';
+  DEMO_REST.forEach((r,ri)=>{
+    const p=document.createElement('span');
+    p.className='pill'+(s.viol.includes(ri)?' viol':'');
+    p.innerHTML='<span class="x">'+r[0]+' ⛔ '+r[1]+'</span>';
+    rest.appendChild(p);
+  });
+  // 请求日志:当前请求高亮,已处理的给结果徽章
+  const log=document.getElementById('demo-log');log.innerHTML='';
+  DEMO_REQ.forEach((q,qi)=>{
+    if(qi>s.reqIdx)return;
+    const done=qi<s.results.length;
+    const b=document.createElement('span');
+    b.className='badge '+(done?(s.results[qi]?'t':'f'):'cur');
+    b.textContent='①②③④'[qi]+' ['+q[0]+','+q[1]+'] '+(done?(s.results[qi]?'✓ true':'✗ false'):'检查中…');
+    log.appendChild(b);
+  });
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 交互试算 ===== */
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const fail=msg=>{err.style.display='block';err.textContent=msg;res.innerHTML='';return null};
+  err.style.display='none';
+  const parts=raw.split('|').map(p=>p.trim());
+  if(parts.length!==3)return fail('格式:三段用竖线分隔,如「5 | 0-1 1-2 | 0-4 1-2」(限制段可为空)');
+  const n=Number(parts[0]);
+  if(!Number.isInteger(n)||n<2||n>12)return fail('n 必须是 2~12 之间的整数');
+  const parsePairs=(seg,limit,name)=>{
+    if(!seg)return [];
+    const out=[];
+    for(const tok of seg.split(/\s+/)){
+      const m=tok.match(/^(\d+)-(\d+)$/);
+      if(!m)return {err:name+'对格式应为 a-b,发现「'+tok+'」'};
+      const a=+m[1],b=+m[2];
+      if(a>=n||b>=n)return {err:name+'对 '+tok+' 越界(用户编号须在 0~'+(n-1)+')'};
+      if(a===b)return {err:name+'对 '+tok+' 中两端相同,不合法'};
+      out.push([a,b]);
+    }
+    if(out.length>limit)return {err:name+'超过 '+limit+' 条上限'};
+    return {pairs:out};
+  };
+  const R=parsePairs(parts[1],30,'限制'),Q=parsePairs(parts[2],20,'请求');
+  if(R.err)return fail(R.err);
+  if(Q.err)return fail(Q.err);
+  const restrictions=R.pairs,requests=Q.pairs;
+  if(!requests.length)return fail('至少需要一个请求对');
+  // —— 与笔记解法二相同的算法 ——
+  const parent=Array.from({length:n},(_,i)=>i),rank=new Array(n).fill(0);
+  const find=x=>{while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x]}return x};
+  const ans=[],why=[];
+  for(const[u,v]of requests){
+    const ru=find(u),rv=find(v);
+    if(ru===rv){ans.push(true);why.push('find('+u+') = find('+v+'),已同块 → 空操作,直接成功');continue}
+    let ok=true,hit=-1;
+    for(let i=0;i<restrictions.length;i++){
+      const[fx,fy]=[find(restrictions[i][0]),find(restrictions[i][1])];
+      if((fx===ru&&fy===rv)||(fx===rv&&fy===ru)){ok=false;hit=i;break}
+    }
+    if(ok){
+      if(rank[ru]<rank[rv])[ru,rv]=[rv,ru];
+      parent[rv]=ru;
+      if(rank[ru]===rank[rv])rank[ru]++;
+      why.push('无限制跨在两块之间 → 合并 {'+u+'} 与 {'+v+'} 所在块');
+    }else{
+      why.push('限制 ['+restrictions[hit]+'] 恰好跨在两块之间 → 拒绝');
+    }
+    ans.push(ok);
+  }
+  // 最终连通块
+  const groups={};
+  for(let i=0;i<n;i++){const r=find(i);(groups[r]=groups[r]||[]).push(i)}
+  const gStr=Object.values(groups).map(g=>'{'+g.join(',')+'}').join(' ');
+  let html='';
+  ans.forEach((ok,i)=>{
+    html+='<div class="tline"><span class="no">'+('①②③④⑤⑥⑦⑧⑨⑩'[i]||'·')+'</span>'
+      +'<span class="badge '+(ok?'t':'f')+'">['+requests[i]+'] '+(ok?'✓ true':'✗ false')+'</span>'
+      +'<span class="why">'+why[i]+'</span></div>';
+  });
+  html+='<div class="tline"><span class="no">终态</span><span class="why">连通块:'+gStr+'</span></div>';
+  res.innerHTML=html;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

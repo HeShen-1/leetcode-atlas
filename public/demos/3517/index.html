@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3517. 最小回文排列 I — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.blk{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:18px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-3);border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s}
+.blk.on{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.blk.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.06)}
+.blk.sel{background:var(--surface);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.blk.empty{color:var(--text-3);opacity:.45}
+.grouplabels{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.grouplabels span{width:46px;text-align:center;font-size:11px;font-weight:600;color:var(--text-3);font-family:var(--font-mono);letter-spacing:.02em}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:18px}
+.tbl th,.tbl td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:17px;font-weight:700;letter-spacing:1px}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:200px;font-family:var(--font-mono);font-size:16px;letter-spacing:1px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result .out-text{font-family:var(--font-mono);font-size:30px;font-weight:800;color:var(--accent);letter-spacing:2px;word-break:break-all}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.subhead{font-size:13px;font-weight:600;color:var(--text-2);margin:18px 0 8px;text-align:center}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14H14z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-arrows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8 3 12l4 4M17 8l4 4-4 4M3 12h18"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">算法演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3517</span>
+      <h1>最小回文排列 I</h1>
+      <p class="en">Smallest Palindromic Rearrangement I</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>第 445 场周赛 Q1</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+        <span class="chip"><i class="dot"></i>#计数排序</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>回文 = 左半 + 中点 + 左半反转。让左半字典序最小（各字符升序取一半），整串即最小。</div></div>
+    </header>
+
+    <!-- ===== VIZ ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">任意回文串可拆成 <code>左半 + 中点 + 右半</code>，且右半是左半的<b>镜像</b>。以 <code>"babab"</code> 为例。</p>
+      <div class="stage">
+        <div class="grouplabels"><span>左半</span><span>左半</span><span>中点</span><span>右半</span><span>右半</span></div>
+        <div class="row" id="viz-blocks"></div>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>蓝色 = 左半，黄色 = 中点（奇数长度时唯一出现奇数次的字符），绿色 = 右半（= 左半的反转）。<b>左半一旦确定，整串就被唯一确定。</b></div></div>
+        <div class="leg"><span><i style="background:var(--surface);border:2px solid var(--accent)"></i>左半</span><span><i style="background:var(--warn)"></i>中点</span><span><i style="background:var(--ok)"></i>右半（左半反转）</span></div>
+      </div>
+    </section>
+
+    <!-- ===== INSIGHT ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：左半升序 → 整串最小</h2></div>
+      <p class="sec-desc">字典序由最左位置决定。要整串最小，只需让左半最小 → 把左半各字符升序排列。以 <code>"daccad"</code> 为例。</p>
+      <div class="stage">
+        <div class="row" id="insight-viz"></div>
+        <div class="player" id="insight-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 3</span>
+        </div>
+        <p style="text-align:center;color:var(--text-2);font-size:13px;margin-top:10px;min-height:20px" id="insight-desc"></p>
+      </div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键发现：</b>不需要枚举所有排列。回文的对称性把「最小化整串」约简为「最小化左半」——对左半排序即可，$O(n)$ 计数或 $O(n\log n)$ 排序都能完成。</div></div>
+      <div class="formula">ans = left + mid + reverse(left)，left = 各字符按 a→z 取 ⌊cnt/2⌋ 个</div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div>中点字符是<b>固定</b>的（出现奇数次的那个，奇数长度时唯一），无需也无法优化。</div></div>
+    </section>
+
+    <!-- ===== ALGO ===== -->
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示</h2></div>
+      <p class="sec-desc">以 <code>"babab"</code> 为例：统计频次后，双指针从两端向中间填充，最小字符优先占据最外侧。可视化块、状态表、代码行三方同步。</p>
+      <div class="stage">
+        <div class="subhead">答案构造过程（绿=已填，黄=当前对，蓝=中点）</div>
+        <div class="row" id="algo-viz"></div>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <div class="speed">
+          <button data-spd="1600">0.5×</button><button class="on" data-spd="1000">1×</button><button data-spd="500">2×</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>步骤</th><th>处理字符</th><th>cnt</th><th>cnt/2</th><th>填入位置</th><th>ans</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div><b>为什么从 'a' 到 'z'？</b> 字典序由最左字符主导，最小字符优先放到最左（及其镜像最右），保证答案最小。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== TRY ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互式试算</h2></div>
+      <p class="sec-desc">输入任意小写字母字符串，实时得到其字典序最小的回文排列（蓝=左半，黄=中点，绿=右半）。输入需可重排为回文。</p>
+      <div class="field">
+        <label for="try-input">字符串（仅小写字母 a–z）</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="daccad" maxlength="14" placeholder="如 daccad">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+      <div class="subhead" style="margin-top:14px">输入</div>
+      <div class="row" id="try-in-viz"></div>
+      <div class="subhead">最小回文排列</div>
+      <div class="row" id="try-out-viz"></div>
+    </section>
+
+    <!-- ===== EDGE ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">"z"</div><div class="out">→ "z"</div><div class="why">单字符：左半为空，中点即自身，已是最小。</div></div>
+        <div class="card"><div class="big">"aa"</div><div class="out">→ "aa"</div><div class="why">偶数长度：1 对 'a'，无中点，结果即原串。</div></div>
+        <div class="card"><div class="big">"babab"</div><div class="out">→ "abbba"</div><div class="why">奇数长度：a×1 对放两端，b×1 对次之，中点留 'b'。</div></div>
+        <div class="card"><div class="big">"daccad"</div><div class="out">→ "acddca"</div><div class="why">偶数长度三字符：左半 dac 升序为 acd，镜像得 cad。</div></div>
+        <div class="card"><div class="big">"abba"</div><div class="out">→ "abba"</div><div class="why">已是最小：左半 "ab" 本就升序，无需改变。</div></div>
+        <div class="card"><div class="big">"aabbaa"</div><div class="out">→ "aabbaa"</div><div class="why">a×2 对 + b×1 对，左半 "aab" 已升序，原串即最小。</div></div>
+        <div class="card"><div class="big">"zzzzz"</div><div class="out">→ "zzzzz"</div><div class="why">全相同字符：任何排列都相同，结果不变。</div></div>
+        <div class="card"><div class="big">"racecar"</div><div class="out">→ "acrerca"</div><div class="why">多字符奇数长度：左半升序 acr，中点 e，结果 acre rca。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== CODE ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">时间 O(n)，空间 O(1)（不计返回值）。内置高亮器自动高亮，代码面板跟随主题；算法演示推进时同步高亮 Python 当前执行行。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== KNOW ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-arrows"/></svg>回文对称结构</h4><p>回文 = 左半 + 中点 + 左半反转。右半由左半完全决定，只需构造左半。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>字典序最小 = 左半最小</h4><p>字典序由最左字符主导；左半升序排列即最小，整串随之最小。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>计数排序 O(n)</h4><p>字符集仅 26 个小写字母，用频次数组代替比较排序，线性时间完成构造。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>奇偶长度处理</h4><p>偶数长度无中点；奇数长度恰一个字符出现奇数次，置于正中（可直接取 s[n/2]）。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>贪心构造</h4><p>从最小字符起、每对从两端向内填，局部最优（最小字符占最外）即全局最优。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>多重集排列（预告）</h4><p>左半的不同排法数为多重集排列数 m!/∏(half!)。求第 k 小见 [[3518. 最小回文排列 II]]。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== REL ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>进阶版：3518. 最小回文排列 II</b><br>给定回文串 s 与整数 k，求按字典序第 k 小的回文排列。需在 I 的「左半构造」基础上引入<b>试填法 + 组合数学</b>：逐位枚举字符，用多重集排列数（封顶 k）判断分支大小，$O(m\cdot|\Sigma|^2)$ 完成。先掌握 I 的对称结构与计数，再升级到 II 水到渠成。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3517 · 第 445 场周赛 Q1 · 生成于 2026-07-28</footer>
+  </main>
+</div>
+
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})()
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')
+
+/* ===== Code ===== */
+const CODE={
+python:`# 3517. 最小回文排列 I
+# 核心思路：左半升序（计数），中点取 s[n/2]，右半镜像
+class Solution:
+    def smallestPalindrome(self, s: str) -> str:
+        cnt = [0] * 26
+        for ch in s:
+            cnt[ord(ch) - 97] += 1
+        n = len(s)
+        ans = [''] * n
+        l, r = 0, n - 1
+        for i in range(26):
+            for _ in range(cnt[i] // 2):
+                ans[l] = ans[r] = chr(i + 97)
+                l += 1
+                r -= 1
+        if n % 2 == 1:
+            ans[n // 2] = s[n // 2]
+        return ''.join(ans)`,
+java:`// 3517. 最小回文排列 I
+class Solution {
+    public String smallestPalindrome(String s) {
+        int[] cnt = new int[26];
+        for (int i = 0; i < s.length(); i++) cnt[s.charAt(i) - 'a']++;
+        int n = s.length();
+        char[] ans = new char[n];
+        int l = 0, r = n - 1;
+        for (int i = 0; i < 26; i++) {
+            for (int j = 0; j < cnt[i] / 2; j++) {
+                ans[l++] = ans[r--] = (char) ('a' + i);
+            }
+        }
+        if (n % 2 == 1) ans[n / 2] = s.charAt(n / 2);
+        return new String(ans);
+    }
+}`,
+cpp:`// 3517. 最小回文排列 I
+class Solution {
+public:
+    string smallestPalindrome(string s) {
+        int cnt[26] = {0};
+        for (char c : s) cnt[c - 'a']++;
+        int n = s.size(), l = 0, r = n - 1;
+        // 成对的字符从两端向中间覆盖；奇数长度时正中位 s[n/2] 未被覆盖，保持原值
+        for (int i = 0; i < 26; i++) {
+            for (int j = 0; j < cnt[i] / 2; j++) {
+                s[l++] = s[r--] = 'a' + i;
+            }
+        }
+        return s;
+    }
+};`,
+go:`// 3517. 最小回文排列 I
+func smallestPalindrome(s string) string {
+    cnt := [26]int{}
+    for i := 0; i < len(s); i++ {
+        cnt[s[i]-'a']++
+    }
+    n := len(s)
+    ans := make([]byte, n)
+    l, r := 0, n-1
+    for i := 0; i < 26; i++ {
+        for j := 0; j < cnt[i]/2; j++ {
+            ans[l] = ans[r] = byte('a' + i)
+            l++
+            r--
+        }
+    }
+    if n%2 == 1 {
+        ans[n/2] = s[n/2]
+    }
+    return string(ans)
+}`,
+typescript:`// 3517. 最小回文排列 I
+function smallestPalindrome(s: string): string {
+    const cnt = new Array(26).fill(0);
+    for (const ch of s) cnt[ch.charCodeAt(0) - 97]++;
+    const n = s.length;
+    const ans: string[] = new Array(n);
+    let l = 0, r = n - 1;
+    for (let i = 0; i < 26; i++) {
+        for (let j = 0; j < cnt[i] >> 1; j++) {
+            ans[l++] = ans[r--] = String.fromCharCode(97 + i);
+        }
+    }
+    if (n & 1) ans[n >> 1] = s[n >> 1];
+    return ans.join('');
+}`
+};
+let curLang='python',curHl=0;
+function renderCode(lang,hlLine){
+  curLang=lang;curHl=hlLine||0;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n').map((l,i)=>
+    `<div class="ln${i+1===hlLine?' hl':''}">${(hl(l||' ',lang)||'&nbsp;')}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang,0)});
+renderCode('python',0);
+
+/* ===== Letter-block helpers ===== */
+// 静态渲染：str 中每个字符一个块，mark 指定各位置状态 {left,mid,right,cur,on,empty}
+function renderLetters(id,str,mark){
+  mark=mark||{};
+  const c=document.getElementById(id);c.innerHTML='';
+  for(let i=0;i<str.length;i++){
+    const b=document.createElement('div');let cls='blk';b.textContent=str[i];
+    if(mark.left&&mark.left.includes(i))cls+=' sel';
+    else if(mark.mid&&mark.mid.includes(i))cls+=' cur';
+    else if(mark.right&&mark.right.includes(i))cls+=' on';
+    else if(mark.cur&&mark.cur.includes(i))cls+=' cur';
+    if(mark.empty&&mark.empty.includes(i))cls+=' empty';
+    b.className=cls;c.appendChild(b);
+  }
+}
+// 稳定 DOM：预建空槽（dataset.ch=最终字符），paintPBlocks 按进度填充
+function makeSlots(id,finalStr){
+  const c=document.getElementById(id);c.innerHTML='';
+  for(let i=0;i<finalStr.length;i++){
+    const b=document.createElement('div');b.className='blk';b.dataset.ch=finalStr[i];b.textContent='';
+    c.appendChild(b);
+  }
+}
+function paintSlots(id,mark){
+  mark=mark||{};
+  const filled=new Set([...(mark.done||[]),...(mark.cur||[]),...(mark.mid||[])]);
+  [...document.getElementById(id).children].forEach((b,i)=>{
+    b.textContent = filled.has(i)?b.dataset.ch:'';
+    let cls='blk';
+    if((mark.cur||[]).includes(i))cls='blk cur';
+    else if((mark.mid||[]).includes(i))cls='blk sel';
+    else if((mark.done||[]).includes(i))cls='blk on';
+    b.className=cls;
+  });
+}
+
+/* ===== sec-viz: static decomposition of "babab" ===== */
+renderLetters('viz-blocks','babab',{left:[0,1],mid:[2],right:[3,4]});
+
+/* ===== Stepper factory ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1000;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);return{go}
+}
+
+/* ===== sec-insight: sort left half (content changes → rebuild) ===== */
+const insightSteps=[
+ {str:'daccad',left:[0,1,2],right:[3,4,5],cur:[],desc:'原始回文 "daccad"：左半 = "dac"，右半 = "cad"（左半的反转）。'},
+ {str:'daccad',left:[],right:[3,4,5],cur:[0,1,2],desc:'要让整串最小，只需让左半最小 → 对左半 "dac" 升序排序得到 "acd"。'},
+ {str:'acddca',left:[0,1,2],right:[3,4,5],cur:[],desc:'重新拼接：左半 "acd" + 右半 "dca" = "acddca"，即字典序最小的回文排列。'},
+];
+makeStepper('#insight-player',insightSteps,(s)=>{
+  renderLetters('insight-viz',s.str,{left:s.left,right:s.right,cur:s.cur});
+  document.getElementById('insight-desc').textContent=s.desc;
+  anime({targets:'#insight-viz .blk',scale:[.85,1],duration:300,easing:'easeOutQuad',delay:anime.stagger(25)});
+});
+
+/* ===== sec-algo: count + fill on "babab" (stable DOM → class swap) ===== */
+const ALGO_FINAL='abbba';
+makeSlots('algo-viz',ALGO_FINAL);
+const algoSteps=[
+ {label:'初始',ch:'—',cnt:'—',half:'—',pos:'l=0, r=4',ans:'· · · · ·',done:[],cur:[],mid:[],codeLine:10},
+ {label:1,ch:'a',cnt:2,half:1,pos:'[0] ↔ [4]',ans:'a · · · a',done:[],cur:[0,4],mid:[],codeLine:13},
+ {label:2,ch:'b',cnt:3,half:1,pos:'[1] ↔ [3]',ans:'a b · b a',done:[0,4],cur:[1,3],mid:[],codeLine:13},
+ {label:'中点',ch:'s[2]',cnt:'—',half:'—',pos:'[2]',ans:'a b b b a',done:[0,1,3,4],cur:[],mid:[2],codeLine:17},
+ {label:'结果',ch:'—',cnt:'—',half:'—',pos:'—',ans:'a b b b a',done:[0,1,3,4],cur:[],mid:[2],codeLine:18},
+];
+const algoTb=document.getElementById('algo-tbody');
+makeStepper('#algo-player',algoSteps,(s,idx)=>{
+  paintSlots('algo-viz',{done:s.done,cur:s.cur,mid:s.mid});
+  algoTb.innerHTML=algoSteps.map((r,i)=>`<tr class="${i===idx?'cur':''}">
+    <td>${r.label}</td><td class="k">${r.ch}</td><td>${r.cnt}</td><td>${r.half}</td><td>${r.pos}</td><td>${r.ans}</td></tr>`).join('');
+  renderCode(curLang, curLang==='python'?s.codeLine:0);
+  if(s.cur.length){const blks=[...document.querySelectorAll('#algo-viz .blk')];
+    s.cur.forEach(i=>{const b=blks[i];if(b)anime({targets:b,scale:[1.1,1.06],duration:420,easing:'easeInOutQuad'})})}
+});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();document.querySelector('#algo-player [data-act=next]').click()}});
+
+/* ===== sec-try: interactive ===== */
+function smallestPalindrome(s){
+  const cnt=new Array(26).fill(0);
+  for(const ch of s)cnt[ch.charCodeAt(0)-97]++;
+  let odds=0,mid='';
+  for(let i=0;i<26;i++)if(cnt[i]%2===1){odds++;mid=String.fromCharCode(97+i)}
+  if(odds>1)return null; // 无法重排为回文
+  const n=s.length,ans=new Array(n);let l=0,r=n-1;
+  for(let i=0;i<26;i++)for(let j=0;j<cnt[i]>>1;j++){ans[l++]=ans[r--]=String.fromCharCode(97+i)}
+  if(n&1)ans[n>>1]=mid;
+  return ans.join('');
+}
+function decomp(str){
+  const n=str.length,h=n>>1;const mark={left:[],right:[]};
+  for(let i=0;i<h;i++)mark.left.push(i);
+  if(n&1)mark.mid=[h];
+  for(let i=0;i<h;i++)mark.right.push(n-1-i);
+  return mark;
+}
+function onTry(){
+  const v=document.getElementById('try-input').value.trim(),err=document.getElementById('try-err');
+  if(!v||!/^[a-z]+$/.test(v)){err.style.display='block';err.textContent=v?'仅允许小写字母 a–z':'请输入字符串';
+    document.getElementById('try-result').innerHTML='';document.getElementById('try-in-viz').innerHTML='';document.getElementById('try-out-viz').innerHTML='';return}
+  const out=smallestPalindrome(v);
+  if(out===null){err.style.display='block';err.textContent='该字符串无法重排为回文（超过 1 个字符出现奇数次）';
+    document.getElementById('try-result').innerHTML='';document.getElementById('try-in-viz').innerHTML='';document.getElementById('try-out-viz').innerHTML='';return}
+  err.style.display='none';
+  document.getElementById('try-result').innerHTML=`<div class="out-text" id="try-out">${out}</div>`;
+  renderLetters('try-in-viz',v,{});             // 输入：中性灰
+  renderLetters('try-out-viz',out,decomp(out));  // 输出：左半/中点/右半着色
+  anime({targets:'#try-out-viz .blk',scale:[0,1],duration:300,easing:'easeOutBack',delay:anime.stagger(18)});
+}
+onTry();
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== entrance ===== */
+anime({targets:'.head, .sec',opacity:[0,1],translateY:[16,0],duration:500,easing:'easeOutQuad',delay:anime.stagger(60)});
+</script>
+</body>
+</html>

@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1203. 项目管理 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 演示 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  基于 html-template v2：设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画 [KEEP]
+  本题定制：双层拓扑排序（组图 + 项目图）——SVG 分层图逐帧演示 ×2 + 交互试算 playground
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.mono{font-family:var(--font-mono)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.hard{color:var(--err);border-color:var(--err-line);background:var(--err-soft)}.chip.hard .dot{background:var(--err)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:16px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:52px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:18px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:9px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:1px}
+.blk.pg0{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.pg1{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.pg2{background:var(--warn);color:#fff;border-color:var(--warn)}
+.blk.pg3{background:var(--err);color:#fff;border-color:var(--err)}
+.blk.pgv{background:var(--surface-3);border-style:dashed;border-color:var(--border-strong)}
+.blk.sm{width:40px;height:40px;font-size:14px;border-radius:var(--r-sm)}
+.blk.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.sep{width:2px;height:40px;background:var(--border-strong);border-radius:2px;margin:0 4px}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.leg i.dash{background:transparent;border:1.5px dashed var(--border-strong)}
+.leg i.arrow{background:transparent;position:relative}
+/* ===== 分层图 SVG ===== */
+.graph-wrap svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.hull{stroke-width:1.5;transition:opacity .28s,stroke-width .28s}
+.hull.g0{fill:var(--accent-soft);stroke:var(--accent)}
+.hull.g1{fill:var(--ok-soft);stroke:var(--ok)}
+.hull.hv{fill:transparent;stroke:var(--border-strong);stroke-dasharray:5 4}
+.hull.dim{opacity:.3}
+.hull.hl{stroke-width:3}
+.hlabel{font-family:var(--font-mono);font-weight:700;font-size:13px}
+.hlabel.l0{fill:var(--accent)}.hlabel.l1{fill:var(--ok)}.hlabel.lv{fill:var(--text-3)}
+.gnode circle{fill:var(--surface);stroke:var(--border-strong);stroke-width:2;transition:fill .28s,stroke .28s}
+.gnode text{font-family:var(--font-mono);font-weight:700;font-size:15px;fill:var(--text);text-anchor:middle;dominant-baseline:central;transition:fill .28s}
+.gnode.cur circle{fill:var(--warn);stroke:var(--warn)}
+.gnode.cur text{fill:#fff}
+.gnode.done circle{fill:var(--accent);stroke:var(--accent)}
+.gnode.done text{fill:var(--accent-contrast)}
+.gedge{stroke:var(--border-strong);stroke-width:1.5;fill:none;transition:stroke .28s,stroke-width .28s,opacity .28s}
+.gedge.cross{stroke:var(--err);stroke-width:2.5}
+.gedge.done{stroke:var(--ok);stroke-width:2.5}
+.gedge.cycle{stroke:var(--err);stroke-width:3;stroke-dasharray:6 4}
+.gedge.dim{opacity:.35}
+/* ===== 状态行 ===== */
+.stpanel{display:grid;gap:6px;margin-top:16px}
+.strow{display:flex;align-items:baseline;gap:12px;font-size:13px}
+.stlab{flex-shrink:0;width:92px;text-align:right;color:var(--text-3);font-weight:600;font-size:12px}
+.stval{font-family:var(--font-mono);color:var(--text);word-break:break-all}
+.stval em{font-style:normal;color:var(--accent);font-weight:700}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px;max-width:72ch;margin-left:auto;margin-right:auto}
+.stepdesc b{color:var(--text)}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:13.5px;font-weight:700;letter-spacing:0;color:var(--text);word-break:break-all}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:14px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.narrow{flex:0 1 90px;min-width:90px}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.preset{padding:5px 12px;border-radius:var(--r-pill);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2)}
+.preset:hover{color:var(--accent);border-color:var(--accent)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.res-sum{font-size:13px;color:var(--text-2);margin-top:12px}
+.res-empty{margin-top:14px;padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--err-line);background:var(--err-soft);color:var(--err);font-weight:600;font-size:14px}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4.9-9 4.9-9-4.9L12 2Z"/><path d="m3 11.9 9 4.9 9-4.9"/><path d="m3 16.9 9 4.9 9-4.9"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示 · 全流程</a>
+    <a href="#sec-demo2">逐帧演示 · 无解判定</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 1203</span>
+      <h1>项目管理</h1>
+      <p class="en">Sort Items by Groups Respecting Dependencies</p>
+      <div class="chips">
+        <span class="chip hard"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-12-03</span>
+        <span class="chip"><i class="dot"></i>#拓扑排序</span>
+        <span class="chip"><i class="dot"></i>#图</span>
+        <span class="chip"><i class="dot"></i>#分层图</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>「同组相邻」= 先排组、再排组内。<code>-1</code> 项目各分一个虚拟组后,问题变成<b>组图 + 项目图两层拓扑排序</b>,按组拓扑序拼接各组成员即为答案;任一层有环返回 <code>[]</code>。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">用示例 1 把题面画出来:<b>色块区域是「组」</b>(同组项目必须连续成段),<b>箭头是「依赖」</b>(u→v 表示 u 必须排在 v 左侧)。看 <code>6→1</code>:它一头在组 0 里、一头在组外——这一条边同时锁住了<b>两个</b>层面的顺序。</p>
+      <div class="stage">
+        <div class="graph-wrap" id="viz-graph"></div>
+        <div class="leg">
+          <span><i style="background:var(--accent-soft);border:1.5px solid var(--accent)"></i>组 0 = {3,4,6}</span>
+          <span><i style="background:var(--ok-soft);border:1.5px solid var(--ok)"></i>组 1 = {2,5}</span>
+          <span><i class="dash"></i>无组项目(各成一个"虚拟组")</span>
+          <span><i style="background:var(--border-strong)"></i>依赖 u→v</span>
+        </div>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div>依赖边共 5 条:<code>6→1</code>、<code>5→2</code>、<code>6→3</code>、<code>3→4</code>、<code>6→4</code>。其中 4 条两端同组(只管组内顺序),只有 <code>6→1</code> 跨组——它把「组 0 整体」压到「1」前面,这就是组级约束的来源。</div></div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:两层拓扑排序</h2></div>
+      <p class="sec-desc">「依赖」是标准拓扑排序;「同组相邻」不是排序能表达的——它是结构性约束。突破口是把「组」也抽象成要排序的对象。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg>
+        <div><b>关键观察:</b>「同组相邻」⟺「先决定组的先后,再决定组内成员的先后」。答案被切成若干连续段,每段恰是一个组的成员——<b>把组缩成超节点,问题就变成组图、项目图两层拓扑排序</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div><b>一条依赖,两张图:</b>同组依赖只进项目图;<b>跨组依赖</b> u∈A → v∈B 同时是组级约束(A、B 各是连续段,u&lt;v 排除了「B 段整体在前」),提升为组边 A→B。而 <code>group=-1</code> 的项目要<b>各分一个虚拟组编号</b>(m, m+1, …)——合并成一个大组会强行让它们相邻,位置失去自由,合法解会被误判成无解。</div></div>
+      <div class="formula">answer = ⧺ ( g ∈ 组级拓扑序 : members[g] )<span class="small">members[g] = 项目级拓扑序中属于组 g 的成员(保序过滤)——组内依赖不会丢</span></div>
+      <div class="callout key"><svg><use href="#i-key"/></svg>
+        <div><b>拼接为什么合法:</b>组内依赖在保序过滤后相对顺序不变;跨组依赖 A→B 使 A 的<b>全部</b>成员排在 B 的<b>全部</b>成员前;输出本身就是「一组一段」。两层 Kahn 任一层出队数 &lt; 节点数(有环)→ <code>[]</code>。</div></div>
+    </section>
+
+    <!-- ===== 逐帧演示 · 全流程 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-layers"/></svg><h2>逐帧演示:双层拓扑全流程</h2></div>
+      <p class="sec-desc">以示例 1(<code>n=8, m=2</code>)为例完整跑一遍五步流程。点击 ▶ 自动播放,←/→ 单步,空格播放/暂停。</p>
+      <div class="stage">
+        <div class="graph-wrap" id="demo1-graph"></div>
+        <div class="stpanel">
+          <div class="strow"><span class="stlab">组级队列</span><span class="stval" id="d1-gq">—</span></div>
+          <div class="strow"><span class="stlab">组级拓扑序</span><span class="stval" id="d1-go">—</span></div>
+          <div class="strow"><span class="stlab">项目级拓扑序</span><span class="stval" id="d1-io">—</span></div>
+          <div class="strow"><span class="stlab">组成员桶</span><span class="stval" id="d1-bk">—</span></div>
+        </div>
+        <div class="row" id="d1-strip" style="margin-top:18px"></div>
+        <div class="player" id="demo1-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="demo1-speed">
+          <button data-spd="2000">0.5×</button><button class="on" data-spd="1200">1×</button><button data-spd="650">2×</button>
+        </div>
+        <p class="stepdesc" id="demo1-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 逐帧演示 · 无解判定 ===== -->
+    <section class="sec" id="sec-demo2">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>逐帧演示:示例 2 为什么无解</h2></div>
+      <p class="sec-desc">示例 2 只比示例 1 多一条边 <code>4→6</code>(<code>beforeItems[6]=[4]</code>)。看项目级 Kahn 如何用「出队数 &lt; 节点数」抓住这个环。</p>
+      <div class="stage">
+        <div class="graph-wrap" id="demo2-graph"></div>
+        <div class="stpanel">
+          <div class="strow"><span class="stlab">项目队列</span><span class="stval" id="d2-q">—</span></div>
+          <div class="strow"><span class="stlab">已出队</span><span class="stval" id="d2-done">—</span></div>
+          <div class="strow"><span class="stlab">判定</span><span class="stval" id="d2-verdict">—</span></div>
+        </div>
+        <div class="player" id="demo2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 5</span>
+        </div>
+        <div class="speed" id="demo2-speed">
+          <button data-spd="2000">0.5×</button><button class="on" data-spd="1200">1×</button><button data-spd="650">2×</button>
+        </div>
+        <p class="stepdesc" id="demo2-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">改 group 与 beforeItems,即时跑双层拓扑(演示上限 n ≤ 12)。结果按组着色——<b>实色 = 原生组,虚线边框 = 虚拟组</b>,竖线是组的分界。</p>
+      <div class="field">
+        <label for="try-m">m(原生组数,编号 0 ~ m-1)</label>
+        <div class="inrow">
+          <input class="input narrow" id="try-m" value="2">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-group">group 数组(JSON,-1 表示无组)</label>
+        <div class="inrow">
+          <input class="input" id="try-group" value="[-1,-1,1,0,0,1,0,-1]">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-bi">beforeItems 数组(JSON,每项是「该项目的前置项目列表」)</label>
+        <div class="inrow">
+          <input class="input" id="try-bi" value="[[],[6],[5],[6],[3,6],[],[],[]]">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>预设用例</label>
+        <div class="inrow">
+          <button class="preset" data-p="ex1">示例 1(有解)</button>
+          <button class="preset" data-p="ex2">示例 2(项目级环)</button>
+          <button class="preset" data-p="gring">组级环</button>
+          <button class="preset" data-p="merge">-1 合并陷阱</button>
+          <button class="preset" data-p="nog">全部无组</button>
+        </div>
+      </div>
+      <div class="err-msg" id="try-err"></div>
+      <div id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">示例 2:环 6→3→4→6</div><div class="out">→ []</div><div class="why">项目级 Kahn 出队 4 &lt; 8。注意此时组级图并无环——两层都要查。</div></div>
+        <div class="card ok"><div class="big">group=[0,0,1]<br>bi=[[],[2],[0]]</div><div class="out">→ []</div><div class="why">2→1 给出组边 组1→组0,0→2 给出组边 组0→组1:项目级无环,<b>组级</b>成环。</div></div>
+        <div class="card ok"><div class="big">group 全 -1,bi=[[2],[],[]]</div><div class="out">→ [1,2,0]</div><div class="why">每个无组项目自成一个虚拟组,退化为普通拓扑排序。</div></div>
+        <div class="card ok"><div class="big">n=1, m=1, group=[0]</div><div class="out">→ [0]</div><div class="why">最小输入;单组单项目,两轮拓扑各出队 1 个节点。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg>
+        <div><b>注意:</b>最隐蔽的错是把所有 <code>-1</code> 合并成一个组——<code>group=[-1,-1,0,0], beforeItems=[[],[3],[0],[]]</code> 本有解 <code>[0,2,3,1]</code>(依赖 0→2、3→1,组 0 的 {2,3} 相邻),但合并后 <code>{0,1}</code> 段被依赖 0→2 压到 {2,3} 前、又被 3→1 压到其后,组级成环,错报无解。另外答案不唯一,返回<b>任意</b>一个合法排列即可。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">解法一:双层拓扑排序(组图 + 项目图)。时间 O(n+m+E)、空间 O(n+m+E),E 为依赖总数;四语言均通过官方示例、边界用例与 n=3×10⁴ 压力测试。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-layers"/></svg>分层拓扑 / 缩点</h4><p>「整体相对顺序」类约束(组相邻、部门排序、编译单元)先把单元缩成超节点、排超节点的序,再排单元内部——超节点图必须是 DAG 才有解。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>虚拟节点编号</h4><p>用「新编号 m, m+1, …」把「不属于任何组」变成「自成一组」,保住位置自由度。同族技巧:树加虚根、图加超级源汇、括号串加哨兵。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>Kahn 判环</h4><p>出队数量 &lt; 节点数 ⟺ 有环。分层图<b>每一层都要单独判</b>——环可能只在项目层(示例 2)或只在组层(组级环用例)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>保序过滤</h4><p>组内顺序来自「全局项目拓扑序按组过滤」,而不是对组员重新排序——后者会破坏组内依赖(示例 1 组 0 的 6→3→4)。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1202. 交换字符串中的元素</b><br>同为「分组 + 组内整理」:那题并查集找连通分量、组内任意排序;本题组内顺序被依赖锁死、组间顺序被相邻性锁死——从「自由分组」升级到「分层拓扑」。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3310. 移除可疑的方法</b><br>同样以「项目-方法」为背景:那题是有向图 DFS 可达性 + 外部入边判定,本题是依赖图的两层拓扑排序——合看「业务约束如何翻译成图结构」。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2076. 处理含限制条件的好友请求</b><br>同为「分组 + 约束」的困难题:那题用并查集动态判「能否合并」,本题用拓扑排序求「如何排列」——约束的语义(等价 vs 先后)决定数据结构。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 1203 · 项目管理 · 每日一题 · 拓扑排序 / 分层图 / Kahn</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时(主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画)
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE:五语言题解(解法一:双层拓扑) ===== */
+const CODE={
+python:`from collections import deque
+
+
+class Solution:
+    def sortItems(self, n: int, m: int, group: List[int],
+                  beforeItems: List[List[int]]) -> List[int]:
+        gid = group[:]                      # clone,不污染入参
+        ng = m
+        for i in range(n):
+            if gid[i] == -1:                # 无组项目分配虚拟组编号,防止 -1 被误合并
+                gid[i] = ng
+                ng += 1
+
+        i_adj = [[] for _ in range(n)]      # 项目图:u -> v 表示 u 必须在 v 前
+        i_indeg = [0] * n
+        g_adj = [[] for _ in range(ng)]     # 组图:仅跨组依赖产生边
+        g_indeg = [0] * ng
+        for v in range(n):
+            for u in beforeItems[v]:
+                i_adj[u].append(v)          # 项目级依赖 u -> v
+                i_indeg[v] += 1
+                if gid[u] != gid[v]:        # 跨组依赖提升为组级边
+                    g_adj[gid[u]].append(gid[v])
+                    g_indeg[gid[v]] += 1
+
+        def topo(cnt, adj, indeg):
+            """Kahn 拓扑排序;出队数不足说明有环,返回 None"""
+            q = deque(x for x in range(cnt) if indeg[x] == 0)
+            order = []
+            while q:
+                x = q.popleft()
+                order.append(x)
+                for y in adj[x]:
+                    indeg[y] -= 1
+                    if indeg[y] == 0:
+                        q.append(y)
+            return order if len(order) == cnt else None
+
+        g_order = topo(ng, g_adj, g_indeg)
+        i_order = topo(n, i_adj, i_indeg)
+        if g_order is None or i_order is None:
+            return []                       # 项目级或组级有环
+
+        members = [[] for _ in range(ng)]
+        for i in i_order:                   # 按项目拓扑序归桶 -> 组内保序
+            members[gid[i]].append(i)
+        return [i for g in g_order for i in members[g]]`,
+java:`class Solution {
+    public int[] sortItems(int n, int m, int[] group, List<List<Integer>> beforeItems) {
+        int[] gid = group.clone();
+        int ng = m;
+        for (int i = 0; i < n; i++) {
+            if (gid[i] == -1) gid[i] = ng++;      // 无组项目分配虚拟组编号
+        }
+
+        List<List<Integer>> iAdj = new ArrayList<>();  // 项目图
+        int[] iIndeg = new int[n];
+        for (int i = 0; i < n; i++) iAdj.add(new ArrayList<>());
+        List<List<Integer>> gAdj = new ArrayList<>();  // 组图
+        int[] gIndeg = new int[ng];
+        for (int g = 0; g < ng; g++) gAdj.add(new ArrayList<>());
+
+        for (int v = 0; v < n; v++) {
+            for (int u : beforeItems.get(v)) {
+                iAdj.get(u).add(v);                    // 项目级依赖 u -> v
+                iIndeg[v]++;
+                if (gid[u] != gid[v]) {                // 跨组依赖提升为组级边
+                    gAdj.get(gid[u]).add(gid[v]);
+                    gIndeg[gid[v]]++;
+                }
+            }
+        }
+
+        int[] gOrder = topo(ng, gAdj, gIndeg);
+        int[] iOrder = topo(n, iAdj, iIndeg);
+        if (gOrder == null || iOrder == null) return new int[0];
+
+        List<List<Integer>> members = new ArrayList<>();  // 组内保项目拓扑序
+        for (int g = 0; g < ng; g++) members.add(new ArrayList<>());
+        for (int i : iOrder) members.get(gid[i]).add(i);
+
+        int[] ans = new int[n];
+        int p = 0;
+        for (int g : gOrder)
+            for (int i : members.get(g)) ans[p++] = i;   // 按组拓扑序拼接
+        return ans;
+    }
+
+    private int[] topo(int cnt, List<List<Integer>> adj, int[] indeg) {
+        Deque<Integer> q = new ArrayDeque<>();
+        for (int x = 0; x < cnt; x++) if (indeg[x] == 0) q.offer(x);
+        int[] order = new int[cnt];
+        int p = 0;
+        while (!q.isEmpty()) {
+            int x = q.poll();
+            order[p++] = x;
+            for (int y : adj.get(x)) {
+                if (--indeg[y] == 0) q.offer(y);
+            }
+        }
+        return p == cnt ? order : null;               // 出队不足 => 有环
+    }
+}`,
+cpp:`class Solution {
+    vector<int> topo(int cnt, vector<vector<int>>& adj, vector<int>& indeg) {
+        queue<int> q;
+        for (int x = 0; x < cnt; ++x)
+            if (indeg[x] == 0) q.push(x);
+        vector<int> order;
+        order.reserve(cnt);
+        while (!q.empty()) {
+            int x = q.front(); q.pop();
+            order.push_back(x);
+            for (int y : adj[x])
+                if (--indeg[y] == 0) q.push(y);
+        }
+        return (int)order.size() == cnt ? order : vector<int>{};   // 出队不足 => 有环
+    }
+
+public:
+    vector<int> sortItems(int n, int m, vector<int>& group, vector<vector<int>>& beforeItems) {
+        vector<int> gid = group;                  // clone,不污染入参
+        int ng = m;
+        for (int i = 0; i < n; ++i)
+            if (gid[i] == -1) gid[i] = ng++;      // 无组项目分配虚拟组编号
+
+        vector<vector<int>> iAdj(n), gAdj(ng);    // 项目图 / 组图
+        vector<int> iIndeg(n, 0), gIndeg(ng, 0);
+        for (int v = 0; v < n; ++v) {
+            for (int u : beforeItems[v]) {
+                iAdj[u].push_back(v);             // 项目级依赖 u -> v
+                ++iIndeg[v];
+                if (gid[u] != gid[v]) {           // 跨组依赖提升为组级边
+                    gAdj[gid[u]].push_back(gid[v]);
+                    ++gIndeg[gid[v]];
+                }
+            }
+        }
+
+        vector<int> gOrder = topo(ng, gAdj, gIndeg);
+        vector<int> iOrder = topo(n, iAdj, iIndeg);
+        if (gOrder.empty() || iOrder.empty()) return {};
+
+        vector<vector<int>> members(ng);
+        for (int i : iOrder) members[gid[i]].push_back(i);   // 组内保项目拓扑序
+        vector<int> ans;
+        ans.reserve(n);
+        for (int g : gOrder)
+            for (int i : members[g]) ans.push_back(i);       // 按组拓扑序拼接
+        return ans;
+    }
+};`,
+go:`func sortItems(n, m int, group []int, beforeItems [][]int) []int {
+	gid := append([]int(nil), group...) // clone,不污染入参
+	ng := m
+	for i := 0; i < n; i++ {
+		if gid[i] == -1 {
+			gid[i] = ng // 无组项目分配虚拟组编号
+			ng++
+		}
+	}
+
+	iAdj := make([][]int, n) // 项目图
+	iIndeg := make([]int, n)
+	gAdj := make([][]int, ng) // 组图
+	gIndeg := make([]int, ng)
+	for v := 0; v < n; v++ {
+		for _, u := range beforeItems[v] {
+			iAdj[u] = append(iAdj[u], v) // 项目级依赖 u -> v
+			iIndeg[v]++
+			if gid[u] != gid[v] { // 跨组依赖提升为组级边
+				gAdj[gid[u]] = append(gAdj[gid[u]], gid[v])
+				gIndeg[gid[v]]++
+			}
+		}
+	}
+
+	topo := func(cnt int, adj [][]int, indeg []int) []int {
+		q := []int{}
+		for x := 0; x < cnt; x++ {
+			if indeg[x] == 0 {
+				q = append(q, x)
+			}
+		}
+		order := make([]int, 0, cnt)
+		for len(q) > 0 {
+			x := q[0]
+			q = q[1:]
+			order = append(order, x)
+			for _, y := range adj[x] {
+				indeg[y]--
+				if indeg[y] == 0 {
+					q = append(q, y)
+				}
+			}
+		}
+		if len(order) == cnt { // 出队不足 => 有环
+			return order
+		}
+		return nil
+	}
+
+	gOrder := topo(ng, gAdj, gIndeg)
+	iOrder := topo(n, iAdj, iIndeg)
+	if gOrder == nil || iOrder == nil {
+		return []int{}
+	}
+
+	members := make([][]int, ng)
+	for _, i := range iOrder {
+		members[gid[i]] = append(members[gid[i]], i) // 组内保项目拓扑序
+	}
+	ans := make([]int, 0, n)
+	for _, g := range gOrder {
+		ans = append(ans, members[g]...) // 按组拓扑序拼接
+	}
+	return ans
+}`,
+typescript:`function sortItems(n: number, m: number, group: number[], beforeItems: number[][]): number[] {
+    const gid = [...group];                        // clone,不污染入参
+    let ng = m;
+    for (let i = 0; i < n; i++) {
+        if (gid[i] === -1) gid[i] = ng++;          // 无组项目分配虚拟组编号
+    }
+
+    const iAdj: number[][] = Array.from({ length: n }, () => []);   // 项目图
+    const iIndeg = new Array(n).fill(0);
+    const gAdj: number[][] = Array.from({ length: ng }, () => []);  // 组图
+    const gIndeg = new Array(ng).fill(0);
+
+    for (let v = 0; v < n; v++) {
+        for (const u of beforeItems[v]) {
+            iAdj[u].push(v);                       // 项目级依赖 u -> v
+            iIndeg[v]++;
+            if (gid[u] !== gid[v]) {               // 跨组依赖提升为组级边
+                gAdj[gid[u]].push(gid[v]);
+                gIndeg[gid[v]]++;
+            }
+        }
+    }
+
+    const topo = (cnt: number, adj: number[][], indeg: number[]): number[] | null => {
+        const q: number[] = [];
+        for (let x = 0; x < cnt; x++) if (indeg[x] === 0) q.push(x);
+        let head = 0;                              // 队首指针,避免 shift() 的 O(n) 开销
+        const order: number[] = [];
+        while (head < q.length) {
+            const x = q[head++];
+            order.push(x);
+            for (const y of adj[x]) {
+                if (--indeg[y] === 0) q.push(y);
+            }
+        }
+        return order.length === cnt ? order : null;    // 出队不足 => 有环
+    };
+
+    const gOrder = topo(ng, gAdj, gIndeg);
+    const iOrder = topo(n, iAdj, iIndeg);
+    if (!gOrder || !iOrder) return [];
+
+    const members: number[][] = Array.from({ length: ng }, () => []);
+    for (const i of iOrder) members[gid[i]].push(i);   // 组内保项目拓扑序
+    const ans: number[] = [];
+    for (const g of gOrder) ans.push(...members[g]);   // 按组拓扑序拼接
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== 分层图 SVG 渲染(示例 1 / 示例 2 共用节点坐标) ===== */
+const NS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+
+const NODES=[{id:0,fx:600,fy:255},{id:1,fx:330,fy:330},{id:2,fx:590,fy:100},{id:3,fx:300,fy:160},{id:4,fx:170,fy:220},{id:5,fx:470,fy:100},{id:6,fx:170,fy:100},{id:7,fx:680,fy:330}];
+/* 组区域:G0={6,3,4} G1={5,2};虚拟组 G2={0} G3={1} G4={7} */
+const HULLS=[
+ {g:0,x:112,y:52,w:246,h:222,label:'组 0',cls:'g0',lcls:'l0',lx:126,ly:74},
+ {g:1,x:412,y:52,w:236,h:100,label:'组 1',cls:'g1',lcls:'l1',lx:426,ly:74},
+ {g:2,x:548,y:205,w:104,h:104,label:'?',cls:'hv',lcls:'lv',lx:600,ly:225},
+ {g:3,x:278,y:280,w:104,h:104,label:'?',cls:'hv',lcls:'lv',lx:330,ly:300},
+ {g:4,x:628,y:280,w:104,h:104,label:'?',cls:'hv',lcls:'lv',lx:680,ly:300},
+];
+const EDGES_EX1=[{id:'e61',s:6,t:1},{id:'e52',s:5,t:2},{id:'e63',s:6,t:3},{id:'e34',s:3,t:4},{id:'e64',s:6,t:4}];
+const EDGES_EX2=[{id:'e61',s:6,t:1},{id:'e52',s:5,t:2},{id:'e63',s:6,t:3},{id:'e34',s:3,t:4},{id:'e46',s:4,t:6}];
+
+function buildGraph(containerId,edges){
+  const c=document.getElementById(containerId);c.innerHTML='';
+  const svg=svgEl('svg',{viewBox:'0 0 760 420'},c);
+  const defs=svgEl('defs',{},svg);
+  [['ah-def','var(--border-strong)'],['ah-ok','var(--ok)'],['ah-err','var(--err)']].forEach(([mid,col])=>{
+    const mk=svgEl('marker',{id:mid,viewBox:'0 -5 10 10',refX:9,refY:0,markerWidth:7,markerHeight:7,orient:'auto'},defs);
+    svgEl('path',{d:'M0,-5L10,0L0,5',fill:col},mk);
+  });
+  /* 组区域(底层) */
+  const hullEls={};
+  HULLS.forEach(h=>{
+    const r=svgEl('rect',{x:h.x,y:h.y,width:h.w,height:h.h,rx:14,class:'hull '+h.cls},svg);
+    const t=svgEl('text',{x:h.lx,y:h.ly,class:'hlabel '+h.lcls},svg);
+    t.textContent=h.label;
+    hullEls[h.g]={rect:r,label:t,def:h};
+  });
+  /* 依赖边(中层,带箭头) */
+  const edgeEls={};
+  edges.forEach(e=>{
+    const a=NODES.find(n=>n.id===e.s),b=NODES.find(n=>n.id===e.t);
+    const dx=b.fx-a.fx,dy=b.fy-a.fy,len=Math.hypot(dx,dy)||1;
+    const ex=b.fx-dx/len*24,ey=b.fy-dy/len*24;   // 缩短,给箭头留位
+    const p=svgEl('path',{d:`M${a.fx},${a.fy} L${ex},${ey}`,class:'gedge','marker-end':'url(#ah-def)'},svg);
+    edgeEls[e.id]=p;
+  });
+  /* 项目节点(顶层) */
+  const nodeEls={};
+  NODES.forEach(n=>{
+    const g=svgEl('g',{class:'gnode',transform:`translate(${n.fx},${n.fy})`},svg);
+    svgEl('circle',{r:20},g);
+    const t=svgEl('text',{},g);t.textContent=n.id;
+    nodeEls[n.id]=g;
+  });
+  return {hullEls,edgeEls,nodeEls};
+}
+
+function paintGraph(G,st){
+  Object.values(G.nodeEls).forEach(el=>el.setAttribute('class','gnode'));
+  (st.cur||[]).forEach(id=>G.nodeEls[id].setAttribute('class','gnode cur'));
+  (st.done||[]).forEach(id=>G.nodeEls[id].setAttribute('class','gnode done'));
+  Object.entries(G.edgeEls).forEach(([id,el])=>{
+    el.setAttribute('class','gedge'+(st.edges&&st.edges[id]?' '+st.edges[id]:''));
+    el.setAttribute('marker-end','url(#'+(st.edges&&st.edges[id]==='done'?'ah-ok':st.edges&&st.edges[id]?'ah-err':'ah-def')+')');
+  });
+  Object.values(G.hullEls).forEach(({rect,label,def})=>{
+    rect.setAttribute('class','hull '+def.cls+(st.hullHi&&st.hullHi.includes(def.g)?' hl':'')+(st.hullDim&&st.hullDim.includes(def.g)?' dim':''));
+    if(st.hullLabels&&st.hullLabels[def.g]!==undefined)label.textContent=st.hullLabels[def.g];
+  });
+}
+
+/* ===== 逐帧演示 1:双层拓扑全流程(示例 1) ===== */
+const G1=buildGraph('demo1-graph',EDGES_EX1);
+buildGraph('viz-graph',EDGES_EX1);   /* 静态问题可视化:同图,默认着色 */
+paintGraph(G1,{});
+const BUCKET_TXT='组0:[6,3,4]  组1:[5,2]  组2:[0]  组3:[1]  组4:[7]';
+const demo1Steps=[
+ {desc:'读题:n = 8,m = 2。组 0 = {3,4,6}(蓝区),组 1 = {2,5}(绿区);0、1、7 无组。5 条箭头是依赖:u→v 表示 u 必须先完成。',
+  edges:{},gq:'—',go:'—',io:'—',bk:'—',strip:null},
+ {desc:'<b>第 1 步|虚拟组:</b>0、1、7 各自分到专属编号——组2、组3、组4(虚线圈)。<b>绝不把 -1 合并成一组:</b>无组项目之间没有「必须相邻」的约束,合并会把它们强行锁成一段,合法解会被误判成无解。',
+  edges:{},hullHi:[2,3,4],hullLabels:{2:'组 2',3:'组 3',4:'组 4'},gq:'—',go:'—',io:'—',bk:'—',strip:null},
+ {desc:'<b>第 2 步|组图:</b>跨组依赖 6→1 被提升为组级边 组0→组3(红)。同组依赖(6→3、6→4、3→4、5→2)只留在项目图,不进组图。',
+  edges:{e61:'cross'},hullHi:[0,3],hullLabels:{2:'组 2',3:'组 3',4:'组 4'},gq:'—',go:'—',io:'—',bk:'—',strip:null},
+ {desc:'<b>第 3 步|组级 Kahn 启动:</b>入度为 0 的组入队——组0、组1、组2、组4;组3 因为 组0→组3 还欠一个前置,暂时进不了队。',
+  edges:{e61:'cross'},hullHi:[0,1,2,4],hullDim:[3],hullLabels:{2:'组 2',3:'组 3',4:'组 4'},
+  gq:'[ 组0 组1 组2 组4 ]',go:'—',io:'—',bk:'—',strip:null},
+ {desc:'弹出 组0 → 组3 入度归零、入队;随后按序弹出。组级拓扑序:<b>组0, 组1, 组2, 组4, 组3</b>——它规定「组0 的所有项目必须整段排在 1 前面」。',
+  edges:{e61:'done'},hullHi:[],hullDim:[],hullLabels:{2:'组 2',3:'组 3',4:'组 4'},
+  gq:'[ 空 ]',go:'组0 → 组1 → 组2 → 组4 → 组3',io:'—',bk:'—',strip:null},
+ {desc:'<b>第 4 步|项目级 Kahn</b>(对 8 个项目、5 条依赖跑一遍):得全局依赖序 <b>0, 5, 6, 7, 2, 1, 3, 4</b>。这一步只保证「依赖」,完全不管分组。',
+  edges:{e61:'done'},cur:[],done:[0,5,6,7,2,1,3,4],hullLabels:{2:'组 2',3:'组 3',4:'组 4'},
+  gq:'[ 空 ]',go:'组0 → 组1 → 组2 → 组4 → 组3',io:'0 5 6 7 2 1 3 4',bk:'—',strip:null},
+ {desc:'<b>第 5 步|保序归桶:</b>按项目拓扑序把项目放进各组的桶——桶内顺序继承拓扑序,组0 的桶自然是 6,3,4(满足 6→3→4、6→4)。',
+  edges:{e61:'done'},done:[0,5,6,7,2,1,3,4],hullLabels:{2:'组 2',3:'组 3',4:'组 4'},
+  gq:'[ 空 ]',go:'组0 → 组1 → 组2 → 组4 → 组3',io:'0 5 6 7 2 1 3 4',bk:BUCKET_TXT,strip:null},
+ {desc:'<b>第 6 步|按组级拓扑序拼接:</b>6,3,4 | 5,2 | 0 | 7 | 1。依赖全部满足、同组全部相邻 ✅(官方答案 [6,3,4,1,5,2,0,7] 是另一个同样合法的排列)。',
+  edges:{e61:'done'},done:[0,5,6,7,2,1,3,4],hullLabels:{2:'组 2',3:'组 3',4:'组 4'},
+  gq:'[ 空 ]',go:'组0 → 组1 → 组2 → 组4 → 组3',io:'0 5 6 7 2 1 3 4',bk:BUCKET_TXT,
+  strip:[[6,3,4,'pg0'],[5,2,'pg1'],[0,'pgv'],[7,'pgv'],[1,'pgv']]},
+];
+function renderStrip(el,groups){
+  el.innerHTML='';
+  if(!groups)return;
+  groups.forEach((grp,gi)=>{
+    if(gi>0){const s=document.createElement('div');s.className='sep';el.appendChild(s)}
+    const cls=grp[grp.length-1];           /* 每段最后一个元素是配色类 pg0/pg1/pgv */
+    for(let i=0;i<grp.length-1;i++){
+      const b=document.createElement('div');
+      b.className='blk sm '+cls;
+      b.textContent=grp[i];
+      el.appendChild(b);
+    }
+  });
+}
+function renderDemo1(s){
+  paintGraph(G1,{edges:s.edges,hullHi:s.hullHi,hullDim:s.hullDim,cur:s.cur,done:s.done,
+                 hullLabels:s.hullLabels||{}});
+  document.getElementById('d1-gq').innerHTML=s.gq;
+  document.getElementById('d1-go').innerHTML=s.go;
+  document.getElementById('d1-io').innerHTML=s.io;
+  document.getElementById('d1-bk').innerHTML=s.bk;
+  renderStrip(document.getElementById('d1-strip'),s.strip);
+  document.getElementById('demo1-desc').innerHTML=s.desc;
+}
+const MAIN_STEPPER=makeStepper('#demo1-player',demo1Steps,renderDemo1);
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 逐帧演示 2:示例 2 无解判定 ===== */
+const G2=buildGraph('demo2-graph',EDGES_EX2);
+const demo2Steps=[
+ {desc:'示例 2 与示例 1 只差一条边:beforeItems[6]=[4],即 <b>4→6</b>(红虚线)。其余完全相同。',
+  edges:{e46:'cycle'},q:'[ 0 5 7 ]',doneTxt:'—',verdict:'—'},
+ {desc:'项目级 Kahn 启动:入度为 0 的只有 <b>0、5、7</b>。6 欠着 4→6,3 欠着 6→3,4 欠着 3→4,1 欠着 6→1——全都进不了队。',
+  edges:{e46:'cycle'},q:'[ 0 5 7 ]',doneTxt:'—',verdict:'—'},
+ {desc:'弹出 0、5(顺带解锁 2)和 7,队列随即清空。',
+  edges:{e46:'cycle'},done:[0,5,2,7],q:'[ 空 ]',doneTxt:'0 5 2 7(出队 4 个)',verdict:'—'},
+ {desc:'队列空,但 1、3、4、6 的入度仍大于 0:<b>出队总数 4 &lt; 8</b>——项目级有环 <b>6→3→4→6</b>(红)。',
+  edges:{e63:'cycle',e34:'cycle',e46:'cycle'},done:[0,5,2,7],q:'[ 空 ]',doneTxt:'0 5 2 7(出队 4 个)',verdict:'出队 4 < 8,有环!'},
+ {desc:'Kahn 判环:出队数 &lt; 节点数 ⟹ 返回 <b>[]</b> ✅。注意:此时组级图并无环——环藏在项目层,<b>两层检测缺一不可</b>。',
+  edges:{e63:'cycle',e34:'cycle',e46:'cycle'},done:[0,5,2,7],q:'[ 空 ]',doneTxt:'0 5 2 7(出队 4 个)',verdict:'返回 []'},
+];
+function renderDemo2(s){
+  paintGraph(G2,{edges:s.edges,cur:s.cur,done:s.done});
+  document.getElementById('d2-q').textContent=s.q;
+  document.getElementById('d2-done').textContent=s.doneTxt;
+  document.getElementById('d2-verdict').textContent=s.verdict;
+  document.getElementById('demo2-desc').innerHTML=s.desc;
+}
+makeStepper('#demo2-player',demo2Steps,renderDemo2);
+
+/* ===== Stepper 工厂(模板 [KEEP],置于使用点之前亦可被提升的 function 声明引用) ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1200;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 交互试算 ===== */
+function solveItems(n,m,group,beforeItems){
+  const gid=[...group];
+  let ng=m;
+  for(let i=0;i<n;i++){if(gid[i]===-1){gid[i]=ng;ng++}}
+  const iAdj=Array.from({length:n},()=>[]),iIndeg=new Array(n).fill(0);
+  const gAdj=Array.from({length:ng},()=>[]),gIndeg=new Array(ng).fill(0);
+  for(let v=0;v<n;v++){
+    for(const u of beforeItems[v]){
+      iAdj[u].push(v);iIndeg[v]++;
+      if(gid[u]!==gid[v]){gAdj[gid[u]].push(gid[v]);gIndeg[gid[v]]++}
+    }
+  }
+  const topo=(cnt,adj,indeg)=>{
+    const q=[];for(let x=0;x<cnt;x++)if(indeg[x]===0)q.push(x);
+    let head=0;const order=[];
+    while(head<q.length){const x=q[head++];order.push(x);
+      for(const y of adj[x]){if(--indeg[y]===0)q.push(y)}}
+    return order.length===cnt?order:null;
+  };
+  const gOrder=topo(ng,gAdj,gIndeg),iOrder=topo(n,iAdj,iIndeg);
+  if(!gOrder||!iOrder)return null;
+  const members=Array.from({length:ng},()=>[]);
+  for(const i of iOrder)members[gid[i]].push(i);
+  return {order:[].concat(...gOrder.map(g=>members[g])),gid,gOrder,members,virtual:gid.map((g,i)=>group[i]===-1)};
+}
+function parseJSONArr(s){
+  try{const v=JSON.parse(s);return Array.isArray(v)?v:null}catch(e){return null}
+}
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const show=msg=>{err.style.display='block';err.textContent=msg;res.innerHTML=''};
+  const mRaw=document.getElementById('try-m').value.trim();
+  const gRaw=document.getElementById('try-group').value.trim();
+  const bRaw=document.getElementById('try-bi').value.trim();
+  const m=parseInt(mRaw,10);
+  if(!Number.isInteger(m)||m<1){show('m 必须是正整数');return}
+  const group=parseJSONArr(gRaw);
+  if(!group||group.some(v=>!Number.isInteger(v))){show('group 必须是整数数组,如 [-1,-1,1,0]');return}
+  const bi=parseJSONArr(bRaw);
+  if(!bi||bi.some(r=>!Array.isArray(r)||r.some(v=>!Number.isInteger(v)))){show('beforeItems 必须是「整数数组组成的数组」,如 [[],[6],[5]]');return}
+  const n=group.length;
+  if(n<1){show('group 不能为空');return}
+  if(bi.length!==n){show('beforeItems 长度('+bi.length+')必须等于 group 长度('+n+')');return}
+  if(n>12){show('演示上限 n ≤ 12,当前 n = '+n);return}
+  if(m>n){show('约束要求 m ≤ n(当前 m='+m+', n='+n+')');return}
+  for(let v=0;v<n;v++){
+    if(group[v]<-1||group[v]>=m){show('group['+v+']='+group[v]+' 越界:应为 -1 或 [0,'+(m-1)+']');return}
+    const seen=new Set();
+    for(const u of bi[v]){
+      if(u<0||u>=n){show('beforeItems['+v+'] 含越界项目 '+u);return}
+      if(u===v){show('beforeItems['+v+'] 含自身 '+u+'(题目保证无自环)');return}
+      if(seen.has(u)){show('beforeItems['+v+'] 含重复项目 '+u);return}
+      seen.add(u);
+    }
+  }
+  err.style.display='none';
+  const r=solveItems(n,m,group,bi);
+  if(!r){
+    res.innerHTML='<div class="res-empty">无解:返回 [](项目级或组级存在环)</div>';
+    return;
+  }
+  const strip=document.createElement('div');strip.className='row';
+  /* 按组切段渲染:相邻同组为一段 */
+  const SEGCLS=['pg0','pg1','pg2','pg3'];
+  let segIdx=0,prevGid=null;
+  r.order.forEach((v,pos)=>{
+    const g=r.gid[v];
+    if(g!==prevGid){if(pos>0){const s=document.createElement('div');s.className='sep';strip.appendChild(s)}segIdx++}
+    const b=document.createElement('div');
+    b.className='blk '+(r.virtual[v]?'pgv':SEGCLS[(g%4+4)%4]);
+    b.innerHTML='<span class="idx">'+(r.virtual[v]?'虚拟':'组 '+g)+'</span><span>'+v+'</span>';
+    strip.appendChild(b);
+    prevGid=g;
+  });
+  const sum=document.createElement('div');sum.className='res-sum mono';
+  sum.innerHTML='组级拓扑序:'+r.gOrder.map(g=>'组'+g).join(' → ')
+    +'<br>成员桶:'+r.members.map((mem,g)=>'组'+g+':['+mem.join(',')+']').join('  ')
+    +'<br>结果:['+r.order.join(', ')+'] ✅ 合法(答案不唯一)';
+  res.innerHTML='';res.appendChild(strip);res.appendChild(sum);
+}
+/* 预设用例 */
+const PRESETS={
+ ex1:{m:'2',g:'[-1,-1,1,0,0,1,0,-1]',b:'[[],[6],[5],[6],[3,6],[],[],[]]'},
+ ex2:{m:'2',g:'[-1,-1,1,0,0,1,0,-1]',b:'[[],[6],[5],[6],[3],[],[4],[]]'},
+ gring:{m:'2',g:'[0,0,1]',b:'[[],[2],[0]]'},
+ merge:{m:'1',g:'[-1,-1,0,0]',b:'[[],[3],[0],[]]'},
+ nog:{m:'2',g:'[-1,-1,-1]',b:'[[2],[],[]]'},
+};
+document.querySelectorAll('.preset').forEach(btn=>btn.onclick=()=>{
+  const p=PRESETS[btn.dataset.p];
+  document.getElementById('try-m').value=p.m;
+  document.getElementById('try-group').value=p.g;
+  document.getElementById('try-bi').value=p.b;
+  onTry();
+});
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

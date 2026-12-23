@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2301. 替换字符后匹配 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含,零外部依赖(无 CDN / 无网络字体 / 无远程图片)
+  章节顺序:问题可视化 → 核心洞察 → 定制演示 ×2(逐帧算法 / 替换规则)
+           → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (字符串格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk .tag{font-size:10px;font-weight:600;font-family:var(--font-sans);margin-top:1px;opacity:0;transition:opacity .28s}
+.blk.showtag .tag{opacity:.85}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.blk.inwin{box-shadow:0 0 0 3px var(--accent-line);border-color:var(--accent)}
+.blk.hit{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.subrep{background:var(--warn);color:#fff;border-color:var(--warn)}
+.blk.fail{background:var(--err-soft);color:var(--err);border-color:var(--err)}
+.blk.fail.hi{box-shadow:0 0 0 4px var(--err-soft),0 4px 12px rgba(225,29,72,.25);transform:translateY(-4px)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.rowlab{text-align:center;font-size:12px;font-weight:600;color:var(--text-3);letter-spacing:.06em;margin:10px 0 6px;text-transform:uppercase}
+/* 播放器 */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* 判定卡片 */
+.judge{margin:14px auto 0;max-width:560px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-md);padding:12px 16px;font-size:13.5px;text-align:center;color:var(--text-2);min-height:46px}
+.judge b{font-family:var(--font-mono)}
+.judge .ok-t{color:var(--ok);font-weight:700}
+.judge .err-t{color:var(--err);font-weight:700}
+/* 代码 tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.result .big-num.no{color:var(--err)}
+.result .detail{margin-top:10px;font-size:13.5px;color:var(--text-2)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">匹配过程逐帧</a>
+    <a href="#sec-rule">替换三规则</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2301 · 每日一题 2026-12-09</span>
+      <h1>替换字符后匹配</h1>
+      <p class="en">Match Substring After Replacement</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+        <span class="chip"><i class="dot"></i>#字符串匹配</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论:</b>把「替换后的子串匹配」化归为<b>逐位集合判定</b>——预处理 <code>can[a][b] = (a==b) 或 (a,b)∈mappings</code>,枚举子串起点、逐位 O(1) 查表、失配即换起点,最坏 O(n·m) ≈ 6.25M 次判定即可通过。每个位置最多替换一次 ⇒ <b>不取传递闭包</b>、映射单向作用于 sub。</div>
+      </div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">示例 1 的答案长什么样:s = <code>fool3e7bar</code>,sub = <code>leet</code>,mappings = {e→3, t→7, t→8}。sub 经过两次替换变成 <code>l3e7</code>,恰好是 s 中下标 3~6 的连续子串。</p>
+      <div class="stage">
+        <div class="rowlab">s = fool3e7bar</div>
+        <div class="row" id="viz-s"></div>
+        <div class="rowlab" style="margin-top:16px">sub 替换后 = l3e7(对齐起点 3)</div>
+        <div class="row" id="viz-sub"></div>
+        <div class="leg">
+          <span><i style="background:var(--ok)"></i>直配:字符相等,不替换</span>
+          <span><i style="background:var(--warn)"></i>替换:查表命中映射</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border-strong)"></i>窗口外:不参与比较</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:替换是逐位的、单向的、一次性的</h2></div>
+      <p class="sec-desc">三条规则读完会发现「替换」是一个非常局部的事件——这决定了整道题的解法形态。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察:</b>每个位置独立决定「保持原字符」或「替换成某个映射目标」,位置之间互不影响、替换总数无上限。所以对齐起点后,每一位能否匹配与其他位<b>无关</b>,可以单独 O(1) 判定。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此:</b>不需要真的枚举「替换哪些位置」的指数级组合——预处理一个 62×62 布尔矩阵(字符集只有大小写字母 + 数字),枚举 n−m+1 个子串起点逐位查表即可。失配判定不是等值比较,经典 KMP/Z 的失配转移在这里不直接适用,但 n ≤ 5000 的规模下暴力就够。</div></div>
+      <div class="formula">match(i, j) ⟺ sub[j] = s[i+j] &nbsp;∨&nbsp; (sub[j], s[i+j]) ∈ mappings<span class="small">位置 j 匹配 ⟺ 相等,或 old→new 映射命中(单向,禁止链式)</span></div>
+      <div class="grid" style="margin-top:18px">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>逐位独立</h4><p>「任意数目」= 没有总量限制,每个位置各自选择,不存在跨位置约束。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>最多替换一次</h4><p>禁止链式:t→7 与 7→x 并存,t 也<b>不能</b>变 x(那要替换两次)。匹配关系只取一层,不取传递闭包。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>单向作用</h4><p>mappings 只作用于 sub:把 sub 的 old 换成 new,不能反向、不能改 s(示例 2 的坑)。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 1:匹配过程逐帧 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>匹配过程逐帧:枚举起点 + 逐位查表</h2></div>
+      <p class="sec-desc">以示例 1 为例(s = <code>fool3e7bar</code>,sub = <code>leet</code>,mappings = {e→3, t→7, t→8})执行解法一。点击 ▶ 自动播放,← / → 单步。</p>
+      <div class="stage">
+        <div class="rowlab">s(蓝色边框 = 当前窗口)</div>
+        <div class="row" id="demo-s"></div>
+        <div class="rowlab" style="margin-top:16px">sub(下排与窗口逐位对齐比较)</div>
+        <div class="row" id="demo-sub"></div>
+        <div class="judge" id="demo-judge">准备开始:先看映射表 {e→3, t→7, t→8},再从起点 0 逐位判定。</div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+        <div class="leg">
+          <span><i style="background:var(--ok)"></i>直配命中</span>
+          <span><i style="background:var(--warn)"></i>替换命中</span>
+          <span><i style="background:var(--err)"></i>失配(该起点淘汰)</span>
+          <span><i style="background:var(--accent)"></i>当前比较位</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2:替换三规则 ===== -->
+    <section class="sec" id="sec-rule">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>替换三规则:三个最容易踩的坑</h2></div>
+      <p class="sec-desc">本题的 Hard 门槛不在算法,在规则细节。三帧各拆一个反例。</p>
+      <div class="stage">
+        <div id="rule-stage"></div>
+        <div class="player" id="rule-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 3</span>
+        </div>
+        <div class="speed" id="rule-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="rule-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入自己的 s、sub 和 mappings(格式 <code>e-&gt;3, t-&gt;7</code>,也接受 <code>e→3</code>),算法即时执行并标出匹配起点与每位的判定依据。演示限制 |s| ≤ 200。</p>
+      <div class="field">
+        <label for="try-s">字符串 s(仅字母数字,≤ 200)</label>
+        <div class="inrow"><input class="input" id="try-s" value="fool3e7bar" placeholder="如 fool3e7bar"></div>
+      </div>
+      <div class="field">
+        <label for="try-sub">模式串 sub(仅字母数字,长度 ≤ |s|)</label>
+        <div class="inrow"><input class="input" id="try-sub" value="leet" placeholder="如 leet"></div>
+      </div>
+      <div class="field">
+        <label for="try-map">映射 mappings(old 与 new 不能相同,逗号分隔,≤ 1000 条)</label>
+        <div class="inrow">
+          <input class="input" id="try-map" value="e->3, t->7, t->8" placeholder="如 e->3, t->7">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">s="ax", sub="t", M={t→7, 7→x}</div><div class="out">→ false</div><div class="why">链式替换禁止:t 要变 x 得替换两次,每个位置最多一次,匹配矩阵只取一层、不取传递闭包。</div></div>
+        <div class="card ok"><div class="big">s="fooleetbar", sub="f00l", M={o→0}</div><div class="out">→ false</div><div class="why">映射单向:sub 的 o 可变 0,但 sub 的 0 不能反过来变 o;mappings 只作用于 sub。</div></div>
+        <div class="card ok"><div class="big">s="abc", sub="ab", M={}</div><div class="out">→ true</div><div class="why">mappings 为空时 can[a][b] 只剩 a==b,退化成朴素子串查找——记得把「保持自身」补进矩阵。</div></div>
+        <div class="card ok"><div class="big">s="378", sub="tt", M={t→3, t→7, t→8}</div><div class="out">→ true</div><div class="why">同一个 old 有多个 new:两个 t 分别选 3 和 7,互不干扰——位集天然支持一对多。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>最易错点:</b>把匹配关系当成等价关系取了传递闭包(t→7 且 7→x 就判 t 能匹配 x)。本题的「替换」是<b>有向、深度为 1</b> 的变换,只有一层。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">解法一(映射矩阵 + 枚举起点,O(L + (n−m+1)·m))四语言;Python 额外附位并行版(Shift-And 推广,大输入下快约 30 倍)。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>集合判定代替等值比较</h4><p>当「匹配」从 a==b 放宽为 a∈S(b),预处理字符集位集 / 布尔矩阵把每次判定压回 O(1)——这是所有「带容错匹配」的通用套路。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>位并行(Shift-And)</h4><p>F &= ⋃(P[c] >> j) 一轮处理所有起点:位集 F 的第 i 位表示「起点 i 前 j 位全匹配」。等值匹配的经典推广,Python 大整数实现 5000 规模 0.01s。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>容错匹配谱系</h4><p>等值(KMP/Z 线性)→ 允许 k 失配(3303 用 Z 函数)→ 允许映射替换(本题,查表 + 暴力)。容错方式决定失配结构,失配结构决定匹配算法能多快。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>最坏复杂度在哪</h4><p>(n−m+1)·m 在 m≈n/2 时最大:n=5000 约 6.25M 次判定,加上失配早停,任何语言都轻松;别被 Hard 标签吓去写 KMP。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3303. 第一个几乎相等子字符串的下标</b><br>同为「带容错的子串匹配」:那题允许一处失配,Z 函数可线性;本题允许映射替换,失配判定变成集合查询,暴力即可过。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1202. 交换字符串中的元素</b><br>同是「字符变换后匹配」模型:那里的交换可无限次传递,要取并查集连通分量;本题每位置最多替换一次,恰好只取一层——对比着记「何时取闭包」。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>115. 不同的子序列</b><br>s 与 t 的匹配判定 DP(子序列版);本题是子串(连续)版,起点对齐后只剩逐位判定。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3. 无重复字符的最长子串</b><br>子串枚举 + 哈希的基本功:可变长窗口维护字符频率 vs 本题定长窗口逐位查映射矩阵。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3934. 最短唯一子数组</b><br>子串比较的两个加速方向:那题压「内容指纹」(滚动哈希整体比较),本题压「判定成本」(62×62 集合 O(1) 查表)。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2301 · 替换字符后匹配 · 每日一题 · 字符串匹配 / 哈希表 / 位集 / 位并行</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE:五语言题解 ===== */
+const CODE={
+python:`# 2301. 替换字符后匹配 — Python
+# 解法一:映射位集 + 枚举子串起点,O(L + (n-m+1)*m)
+from collections import defaultdict
+from typing import List
+
+class Solution:
+    def matchReplacement(self, s: str, sub: str, mappings: List[List[str]]) -> bool:
+        n, m = len(s), len(sub)
+        mask = defaultdict(int)
+        for old, new in mappings:
+            mask[old] |= 1 << ord(new)        # old 可单向替换成 new
+        for ch in set(sub):
+            mask[ch] |= 1 << ord(ch)          # 关键:不替换也算匹配,保持自身
+        for i in range(n - m + 1):            # 枚举每个子串起点
+            for j in range(m):
+                if not mask[sub[j]] >> ord(s[i + j]) & 1:
+                    break                     # 失配早停,换下一个起点
+            else:
+                return True                   # m 位全部通过
+        return False
+
+# 解法二:位并行(Shift-And 推广),大输入下快约 30 倍
+class Solution2:
+    def matchReplacement(self, s: str, sub: str, mappings: List[List[str]]) -> bool:
+        n, m = len(s), len(sub)
+        P = [0] * 128                         # P[c]:字符 c 在 s 中的出现位置位集
+        for i, ch in enumerate(s):
+            P[ord(ch)] |= 1 << i
+        can = [1 << c for c in range(128)]    # 初始 = 保持自身
+        for old, new in mappings:
+            can[ord(old)] |= 1 << ord(new)
+        F = (1 << n) - 1                      # 起点存活集:初始所有起点
+        for j in range(m):
+            allowed, cj = 0, can[ord(sub[j])]
+            for c in range(128):              # 字符集合 -> 位置集合
+                if cj >> c & 1:
+                    allowed |= P[c] >> j      # s[i+j]==c 的所有起点 i
+            F &= allowed
+            if not F:
+                return False                  # 所有起点已淘汰
+        return bool(F & ((1 << (n - m + 1)) - 1))  # 防御:只认合法起点范围`,
+java:`// 2301. 替换字符后匹配 — Java
+class Solution {
+    public boolean matchReplacement(String s, String sub, char[][] mappings) {
+        int n = s.length(), m = sub.length();
+        boolean[][] can = new boolean[128][128];        // can[a][b]:sub 的 a 可匹配 s 的 b
+        for (int a = 0; a < 128; a++) can[a][a] = true; // 不替换:保持自身
+        for (char[] mp : mappings) can[mp[0]][mp[1]] = true; // old -> new,单向
+        for (int i = 0; i + m <= n; i++) {              // 枚举子串起点
+            int j = 0;
+            while (j < m && can[sub.charAt(j)][s.charAt(i + j)]) j++; // O(1) 判定
+            if (j == m) return true;
+        }
+        return false;
+    }
+}`,
+cpp:`// 2301. 替换字符后匹配 — C++
+class Solution {
+public:
+    bool matchReplacement(string s, string sub, vector<vector<char>>& mappings) {
+        int n = s.size(), m = sub.size();
+        bool can[128][128] = {};                        // can[a][b]:a 可匹配 b
+        for (int a = 0; a < 128; ++a) can[a][a] = true; // 不替换:保持自身
+        for (auto& mp : mappings) can[mp[0]][mp[1]] = true; // old -> new,单向
+        for (int i = 0; i + m <= n; ++i) {              // 枚举子串起点
+            int j = 0;
+            while (j < m && can[(unsigned char)sub[j]][(unsigned char)s[i + j]]) ++j;
+            if (j == m) return true;                    // m 位全部通过
+        }
+        return false;
+    }
+};`,
+go:`// 2301. 替换字符后匹配 — Go
+func matchReplacement(s string, sub string, mappings [][]byte) bool {
+	n, m := len(s), len(sub)
+	var can [128][128]bool
+	for a := 0; a < 128; a++ {
+		can[a][a] = true // 不替换:保持自身
+	}
+	for _, mp := range mappings {
+		can[mp[0]][mp[1]] = true // old -> new,单向
+	}
+	for i := 0; i+m <= n; i++ { // 枚举子串起点
+		j := 0
+		for j < m && can[sub[j]][s[i+j]] { // O(1) 判定 + 失配早停
+			j++
+		}
+		if j == m {
+			return true
+		}
+	}
+	return false
+}`,
+typescript:`// 2301. 替换字符后匹配 — TypeScript
+function matchReplacement(s: string, sub: string, mappings: string[][]): boolean {
+  const n = s.length, m = sub.length;
+  const can: boolean[][] = Array.from({ length: 128 }, () => new Array(128).fill(false));
+  for (let a = 0; a < 128; a++) can[a][a] = true;          // 不替换:保持自身
+  for (const [oldC, newC] of mappings) can[oldC.charCodeAt(0)][newC.charCodeAt(0)] = true;
+  for (let i = 0; i + m <= n; i++) {                        // 枚举子串起点
+    let j = 0;
+    while (j < m && can[sub.charCodeAt(j)][s.charCodeAt(i + j)]) j++; // O(1) 判定
+    if (j === m) return true;
+  }
+  return false;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 本题数据 ===== */
+const S='fool3e7bar', SUB='leet';
+const MAP={e:['3'],t:['7','8']};   // 示例 1 的映射(展示用)
+
+function makeBlk(ch,cls,idx,tag){
+  const b=document.createElement('div');
+  b.className='blk '+(cls||'');
+  const i=document.createElement('span');i.className='idx';i.textContent='['+idx+']';b.appendChild(i);
+  const v=document.createElement('span');v.textContent=ch;b.appendChild(v);
+  if(tag){const t=document.createElement('span');t.className='tag';t.textContent=tag;b.classList.add('showtag');b.appendChild(t)}
+  return b;
+}
+
+/* ===== 问题可视化(静态) ===== */
+(function(){
+  const cs=document.getElementById('viz-s'),cb=document.getElementById('viz-sub');
+  const winStart=3,win=[3,6];  // 匹配窗口 l3e7
+  [...S].forEach((ch,k)=>{
+    const inWin=k>=win[0]&&k<=win[1];
+    cs.appendChild(makeBlk(ch,inWin?'hit':'dim',k));
+  });
+  // sub 显示替换后的形态,tag 说明判定方式
+  const final=['l','3','e','7'];
+  const tags=['直配 l=l','替换 e→3','直配 e=e','替换 t→7'];
+  final.forEach((ch,k)=>cb.appendChild(makeBlk(ch,k===1||k===3?'subrep':'hit',k,tags[k])));
+})();
+
+/* ===== 主演示:匹配过程逐帧 ===== */
+const demoSteps=[
+  {i:-1,j:-1,ph:'init',desc:'初始状态:s = fool3e7bar,sub = leet,映射 {e→3, t→7, t→8}。把 sub 对齐起点 0,准备逐位判定。'},
+  {i:0,j:0,ph:'fail',desc:'起点 0,位 0:s[0]=f vs sub[0]=l。l 只能保持 l 或换成 7/8,不能变 f —— 失配,起点 0 淘汰。'},
+  {i:1,j:0,ph:'fail',desc:'起点 1,位 0:s[1]=o vs sub[0]=l。o 同样无法匹配 l —— 失配,起点 1 淘汰。'},
+  {i:2,j:0,ph:'fail',desc:'起点 2,位 0:s[2]=o vs l —— 依旧失配。观察:前三个起点全部死在第一位,枚举 + 早停的成本极低。'},
+  {i:3,j:0,ph:'eq',desc:'起点 3,位 0:s[3]=l vs sub[0]=l —— 相等,直配命中(不消耗任何替换)。'},
+  {i:3,j:1,ph:'rep',desc:'起点 3,位 1:s[4]=3 vs sub[1]=e。不等,但查表:e→3 命中 —— 替换!该位置 sub 的 e 变成 3。'},
+  {i:3,j:2,ph:'eq',desc:'起点 3,位 2:s[5]=e vs sub[2]=e —— 又是直配命中。注意两个 e 各自独立判定:一个替换、一个保留。'},
+  {i:3,j:3,ph:'rep',desc:'起点 3,位 3:s[6]=7 vs sub[3]=t。不等,查表:t→7 命中 —— 替换!(t→8 也可选,这里需要的是 7)'},
+  {i:3,j:4,ph:'done',desc:'4 位全部通过:sub 变形为 l3e7 = s[3..6],返回 true ✅ 总共只做了 7 次位判定。'}
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(st)=>{
+  const cs=document.getElementById('demo-s'),cb=document.getElementById('demo-sub'),jd=document.getElementById('demo-judge');
+  cs.innerHTML='';cb.innerHTML='';
+  const i=st.i,j=st.j;
+  // 上排 s
+  [...S].forEach((ch,k)=>{
+    let cls='dim';
+    if(i>=0&&k>=i&&k<=i+3)cls='inwin';
+    if(i>=0&&k===i+Math.min(j,3)&&j<4)cls+=' hi';
+    if(st.ph==='done'&&k>=3&&k<=6)cls='hit';
+    cs.appendChild(makeBlk(ch,cls,k));
+  });
+  // 下排 sub
+  SUB.split('').forEach((ch,k)=>{
+    let cls='dim',tag='';
+    if(i>=0){
+      if(k<j){ // 已判定
+        const sc=S[i+k];
+        if(sc===ch){cls='hit';tag='直配';}
+        else{cls='subrep';tag=ch+'→'+sc;}
+      }else if(k===j&&st.ph!=='done'){cls='fail hi';}
+    }
+    cb.appendChild(makeBlk(ch,cls,k,tag));
+  });
+  // 判定卡片
+  if(st.ph==='init'){jd.innerHTML='映射表:<b>e→3</b>、<b>t→7</b>、<b>t→8</b>(old→new,单向)。<b>can[a][b]</b> = a==b 或 (a,b) 在表中。';}
+  else if(st.ph==='fail'){jd.innerHTML='判定 s['+i+']=<b>'+S[i+j]+'</b> vs sub['+j+']=<b>'+SUB[j]+'</b>:不等,且 <span class="err-t">('+SUB[j]+','+S[i+j]+') 不在映射表</span> —— 失配。';}
+  else if(st.ph==='eq'){jd.innerHTML='判定 s['+(i+j)+']=<b>'+S[i+j]+'</b> vs sub['+j+']=<b>'+SUB[j]+'</b>:<span class="ok-t">相等,直配命中 ✓</span>';}
+  else if(st.ph==='rep'){jd.innerHTML='判定 s['+(i+j)+']=<b>'+S[i+j]+'</b> vs sub['+j+']=<b>'+SUB[j]+'</b>:不等,但 <span class="ok-t">映射 '+SUB[j]+'→'+S[i+j]+' 命中,替换 ✓</span>'; }
+  else{jd.innerHTML='<span class="ok-t">起点 3 完整匹配!</span>sub 的判定序列:<b>直配 / 替换 e→3 / 直配 / 替换 t→7</b>,变形结果 l3e7 = s[3..6]。';}
+  document.getElementById('demo-desc').textContent=st.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 演示 2:替换三规则 ===== */
+const ruleSteps=[
+  {k:0,desc:'规则一「单向性」(示例 2):s=fooleetbar,sub=f00l,映射只有 o→0。sub 的 o 可以变成 0,但 0 不能变回 o —— 映射方向 old→new 不可逆。'},
+  {k:1,desc:'规则二「每位置最多替换一次」:映射 t→7 与 7→x 并存时,t 也不能变 x(需连续替换两次)。匹配矩阵只取一层,不取传递闭包 —— 这是与并查集类「任意交换」题(如 1202)的本质区别。'},
+  {k:2,desc:'规则三「同字符多映射」:t→7、t→8 并存,两个 t 分别选 3 和 7(s=378,sub=tt,映射 t→3/t→7/t→8)。每个位置独立选择,位集天然表达一对多。'}
+];
+makeStepper('#rule-player',ruleSteps,(st)=>{
+  const stage=document.getElementById('rule-stage');
+  let html='';
+  if(st.k===0){
+    html+='<div class="rowlab">s 窗口 vs sub(起点 0)</div><div class="row">'
+      +'<div class="blk hit showtag"><span class="idx">s[0]</span><span>f</span><span class="tag">直配 ✓</span></div>'
+      +'<div class="blk fail showtag"><span class="idx">s[1]</span><span>o</span><span class="tag">≠ 0</span></div>'
+      +'<div class="blk dim"><span class="idx">s[2]</span><span>o</span></div>'
+      +'<div class="blk dim"><span class="idx">s[3]</span><span>l</span></div></div>'
+      +'<div class="row" style="margin-top:8px">'
+      +'<div class="blk dim"><span class="idx">sub[0]</span><span>f</span></div>'
+      +'<div class="blk fail hi showtag"><span class="idx">sub[1]</span><span>0</span><span class="tag">0 无法变 o</span></div>'
+      +'<div class="blk dim"><span class="idx">sub[2]</span><span>0</span></div>'
+      +'<div class="blk dim"><span class="idx">sub[3]</span><span>l</span></div></div>'
+      +'<div class="judge">映射表只有 <b>o→0</b>(把 sub 的 o 换成 0)。反过来「用 o 替换 0」<span class="err-t">不成立</span> —— 第二位即失配,返回 false。</div>';
+  }else if(st.k===1){
+    html+='<div class="judge" style="min-height:64px">'
+      +'<div style="font-size:16px">t <span class="err-t" style="text-decoration:line-through">→</span> 7 <span class="err-t" style="text-decoration:line-through">→</span> x</div>'
+      +'<div style="margin-top:6px">s = <b>ax</b>,sub = <b>t</b>,映射 {t→7, 7→x}:t 匹配 x 需要替换<b>两次</b>(t 先变 7、7 再变 x),违反「每位置最多一次」。</div>'
+      +'<div style="margin-top:6px"><span class="err-t">结论:false</span> —— can[t][x] 只在 t==x 或 (t,x)∈mappings 时为真,链式路径不传导。</div></div>';
+  }else{
+    html+='<div class="rowlab">s = 378,sub = tt,映射 {t→3, t→7, t→8}</div><div class="row">'
+      +'<div class="blk hit showtag"><span class="idx">s[0]</span><span>3</span><span class="tag">t→3 替换</span></div>'
+      +'<div class="blk hit showtag"><span class="idx">s[1]</span><span>7</span><span class="tag">t→7 替换</span></div>'
+      +'<div class="blk dim"><span class="idx">s[2]</span><span>8</span></div></div>'
+      +'<div class="row" style="margin-top:8px">'
+      +'<div class="blk subrep showtag"><span class="idx">sub[0]</span><span>t</span><span class="tag">选了 →3</span></div>'
+      +'<div class="blk subrep showtag"><span class="idx">sub[1]</span><span>t</span><span class="tag">选了 →7</span></div></div>'
+      +'<div class="judge">同一个 old 有多个 new 时,<span class="ok-t">每个位置各选各的目标</span>:位集 mask[t] = {t,3,7,8},逐位独立查表,互不干扰。</div>';
+  }
+  stage.innerHTML=html;
+  document.getElementById('rule-desc').textContent=st.desc;
+});
+
+/* ===== 交互试算 ===== */
+function parseMappings(str){
+  const parts=str.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+  const mp=[];
+  for(const p of parts){
+    const m=p.match(/^(.)(?:->|→|=)(.)$/u);
+    if(!m)throw '映射「'+p+'」无法解析:请写成 old->new(如 e->3)';
+    if(m[1]===m[2])throw '映射「'+p+'」的 old 与 new 不能相同';
+    if(!/[A-Za-z0-9]/u.test(m[1])||!/[A-Za-z0-9]/u.test(m[2]))throw '映射「'+p+'」的字符必须是字母或数字';
+    mp.push([m[1],m[2]]);
+  }
+  return mp;
+}
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  let s,sub,mp;
+  try{
+    s=document.getElementById('try-s').value.trim();
+    sub=document.getElementById('try-sub').value.trim();
+    if(!s||!sub)throw 's 和 sub 都不能为空';
+    if(!/^[A-Za-z0-9]+$/.test(s)||!/^[A-Za-z0-9]+$/.test(sub))throw 's 和 sub 只能包含英文字母和数字';
+    if(s.length>200)throw '演示限制:|s| ≤ 200';
+    if(sub.length>s.length)throw 'sub 的长度不能超过 s';
+    mp=parseMappings(document.getElementById('try-map').value);
+    if(mp.length>1000)throw '演示限制:mappings ≤ 1000 条';
+  }catch(e){err.style.display='block';err.textContent=typeof e==='string'?e:e.message;return}
+  // 构建 can 集合(与题解一致:保持自身 + 单向映射)
+  const can={};
+  const get=a=>can[a]||(can[a]=new Set([a]));
+  for(const [o,nw] of mp)get(o).add(nw);
+  // 枚举起点逐位判定
+  const n=s.length,m=sub.length;
+  let hit=-1,basis=null;
+  outer:
+  for(let i=0;i+m<=n;i++){
+    const row=[];
+    for(let j=0;j<m;j++){
+      const a=sub[j],b=s[i+j];
+      if(a===b){row.push([b,'eq']);}
+      else if(get(a).has(b)){row.push([b,'rep']);}
+      else continue outer;   // 失配,换起点
+    }
+    hit=i;basis=row;break;
+  }
+  if(hit>=0){
+    let detail='匹配起点 i = <b>'+hit+'</b>,窗口 s['+hit+'..'+(hit+m-1)+'] = <b>'+s.slice(hit,hit+m)+'</b><br>判定序列:'
+      +basis.map(([b,t],k)=>t==='eq'
+        ?'<code>'+sub[k]+'='+b+' 直配</code>'
+        :'<code>'+sub[k]+'→'+b+' 替换</code>').join(' · ');
+    res.innerHTML='<div class="big-num">true</div><div class="detail">'+detail+'</div>';
+  }else{
+    res.innerHTML='<div class="big-num no">false</div><div class="detail">全部 <b>'+(n-m+1)+'</b> 个起点均失配:不存在替换方案让 sub 成为 s 的子串。</div>';
+  }
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

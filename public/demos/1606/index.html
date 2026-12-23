@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1606. 找到处理最多请求的服务器 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  [KEEP]    保持原样：设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画
+  [REPLACE] 每题定制：标题、chips、核心结论 callout、各章节内容、帧数据、CODE 五语言代码
+  章节顺序固定：问题可视化 → 核心洞察 → 1~2 个定制演示章节（逐帧算法/证明/规则）
+               → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目(可省略) → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 题定样式：甘特时间线 / 服务器卡 / 双池面板 / 环形编号 ===== */
+.gantt{display:grid;grid-template-columns:64px repeat(8,1fr);gap:4px;align-items:center;margin:6px 0}
+.gantt .gl{font-family:var(--font-mono);font-size:11px;color:var(--text-3);text-align:center}
+.gantt .rl{font-size:12px;font-weight:700;color:var(--text-2);text-align:right;padding-right:8px}
+.gantt .cell{height:30px;border-radius:var(--r-xs);background:var(--surface-3);opacity:.35}
+.gbar{height:34px;border-radius:var(--r-xs);background:var(--accent);color:var(--accent-contrast);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700;box-shadow:var(--shadow)}
+.gbar.s1{background:var(--ok);color:#fff}
+.gbar.drop{background:var(--err-soft);color:var(--err);border:2px dashed var(--err);font-size:11px}
+.sv{width:104px;min-height:96px;border-radius:var(--r-md);border:1.5px solid var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:var(--font-mono);position:relative;transition:all .28s cubic-bezier(.16,1,.3,1)}
+.sv .sid{font-size:16px;font-weight:800}
+.sv .sst{font-size:10.5px;color:var(--text-2);font-family:var(--font-sans)}
+.sv .scnt{font-size:11px;padding:1px 9px;border-radius:var(--r-pill);background:var(--surface-3);color:var(--text-2)}
+.sv.free{border-color:var(--ok-line);background:var(--ok-soft)}
+.sv.busy{border-color:var(--accent-line);background:var(--accent-soft)}
+.sv.want::after{content:"i%k";position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--warn);background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:var(--r-pill);padding:0 8px}
+.sv.chosen{box-shadow:0 0 0 4px var(--accent-soft),0 6px 14px rgba(37,99,235,.25);transform:translateY(-4px);border-color:var(--accent)}
+.pools{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.pool{border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:12px 14px}
+.pool h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);font-weight:700;margin-bottom:8px}
+.pool .items{display:flex;flex-direction:column;gap:5px;font-family:var(--font-mono);font-size:12.5px;min-height:28px}
+.pool .items .pi{display:flex;justify-content:space-between;gap:10px;padding:3px 10px;border-radius:var(--r-xs);background:var(--surface-2);border:1px solid var(--border)}
+.pool .items .pi b{color:var(--accent)}
+.pool .empty{color:var(--text-3);font-size:12px;font-style:italic}
+.reqline{display:flex;justify-content:center;margin-top:14px}
+.reqcard{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--accent-line);background:var(--surface);border-radius:var(--r-pill);padding:7px 18px;font-family:var(--font-mono);font-size:13px;transition:all .28s}
+.reqcard .tag{font-weight:800;color:var(--accent)}
+.reqcard.drop{border-color:var(--err-line);background:var(--err-soft)}
+.reqcard.drop .tag{color:var(--err)}
+.ringrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.numb{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:20px;font-weight:800;border:2px solid var(--border);background:var(--surface);color:var(--text-2);transition:all .28s;position:relative}
+.numb .idx{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:600;font-family:var(--font-sans);color:var(--text-3)}
+.numb.want{border-color:var(--warn);color:var(--warn);box-shadow:0 0 0 4px var(--warn-soft)}
+.numb.free{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.numb.busy{opacity:.35;text-decoration:line-through}
+.numb.pick{border-color:var(--accent);color:var(--accent-contrast);background:var(--accent);transform:translateY(-6px);box-shadow:0 6px 14px rgba(37,99,235,.3)}
+.alloc-table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12.5px;margin-top:10px}
+.alloc-table th,.alloc-table td{border:1px solid var(--border);padding:6px 10px;text-align:center}
+.alloc-table th{background:var(--surface-2);color:var(--text-2);font-family:var(--font-sans);font-size:11.5px}
+.alloc-table td.got{color:var(--ok);font-weight:700}
+.alloc-table td.drop{color:var(--err);font-weight:700}
+.cntbar{display:flex;align-items:center;gap:10px;margin:8px 0;font-family:var(--font-mono);font-size:12.5px}
+.cntbar .lab{width:88px;text-align:right;color:var(--text-2)}
+.cntbar .track{flex:1;height:16px;background:var(--surface-2);border-radius:var(--r-pill);overflow:hidden}
+.cntbar .fill{height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .4s}
+.cntbar .fill.best{background:var(--ok)}
+.cntbar .n{width:26px;color:var(--text-2)}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-ring">环回与等号</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 1606</span>
+      <h1>找到处理最多请求的服务器</h1>
+      <p class="en">Find Servers That Handled Most Number of Requests</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#有序集合</span>
+        <span class="chip"><i class="dot"></i>#堆（优先队列）</span>
+        <span class="chip"><i class="dot"></i>#模拟</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>「从 i%k 起环上找第一个空闲」是<b>随起点变化的后继查询</b>，堆给不了，要用有序集合的 ceiling（找不到就环回取最小）；释放用按结束时刻的小根堆批量弹出，条件 <code>end ≤ arrival</code>，<b>等号必须在</b>。整体 O(n log k)。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">示例 1（k=3，arrival=[1,2,3,4,5]，load=[5,2,3,3,3]）的时间线：横轴是时间，每行一台服务器，色块是该服务器正在处理的请求。注意两处细节——请求 3 落到了「环上顺时针下一台空闲」的服务器 1，请求 4 因全忙被丢弃。</p>
+      <div class="stage">
+        <div class="gantt" id="viz-gantt">
+          <div class="rl"></div>
+          <div class="gl">t=0</div><div class="gl">1</div><div class="gl">2</div><div class="gl">3</div><div class="gl">4</div><div class="gl">5</div><div class="gl">6</div><div class="gl">7</div>
+          <div class="rl">服务器 0</div>
+          <div></div><div class="gbar" style="grid-column:3/8">R0 · load 5</div>
+          <div class="rl">服务器 1</div>
+          <div></div><div></div><div class="gbar s1" style="grid-column:4/6">R1</div><div class="gbar s1" style="grid-column:6/9">R3 · load 3</div>
+          <div class="rl">服务器 2</div>
+          <div></div><div></div><div></div><div class="gbar" style="grid-column:5/8">R2 · load 3</div>
+          <div class="rl">丢弃</div>
+          <div></div><div></div><div></div><div></div><div></div><div class="gbar drop" style="grid-column:7/8">R4</div>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>服务器 0 / 2 的请求</span>
+          <span><i style="background:var(--ok)"></i>服务器 1 的请求（R3 环上顺延而来）</span>
+          <span><i style="background:var(--err-soft);border:2px dashed var(--err)"></i>被丢弃的请求</span>
+        </div>
+        <div class="callout note" style="margin-top:20px"><svg><use href="#i-info"/></svg>
+          <div><b>读图：</b>请求 3 在 t=4 到达，首选 i%k=3%3=<b>0</b> 正忙（R0 要到 t=6），顺时针下一台空闲是服务器 1——它恰好在 t=4 完工（2+2=4），<b>完工当刻即可再接单</b>。请求 4 在 t=5 到达时三台全忙，直接丢弃。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：一个集合，两种序</h2></div>
+      <p class="sec-desc">整个仿真只围绕一个集合打转——「哪些服务器空闲」。但它在两个场合被两种不同的顺序访问，各配一个数据结构。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg>
+        <div><b>关键观察：</b>分配规则不是固定的全局序（「取最小」），而是「从 i%k 起环上第一个空闲」——<b>查询起点每个请求都不同</b>。这是后继查询（ceiling / lower_bound），只有有序集合能 O(log k) 回答；单堆的堆顶永远只有固定一个答案。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div><b>因此：</b>空闲池用<b>有序集合</b>（按编号，支撑 ceiling + 环回取最小），繁忙池用<b>小根堆</b>（按结束时刻，堆顶即最先回归空闲的服务器）。服务器是两池之间迁移的「粒子」：被分配 → 出集合、带 end 入堆；完工 → 出堆、编号回集合。</div></div>
+      <div class="formula">end = arrival[i] + load[i]；释放条件 end ≤ arrival[j]<span class="small">处理区间 [t, t+load) 左闭右开——end 当刻已空闲，释放必须含等号</span></div>
+      <div class="callout insight"><svg><use href="#i-alert"/></svg>
+        <div><b>最隐蔽的坑：</b>把 ≤ 写成 &lt;。官方 5 个示例<b>全都区分不出</b>这两个版本（示例 1 里 &lt; 版本只是把请求挪给了下一个请求，计数殊途同归）；真正的区分用例见下方「环回与等号」一节的对比卡。</div></div>
+    </section>
+
+    <!-- ===== 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示：示例 4 完整推演</h2></div>
+      <p class="sec-desc">k=3，arrival=[1,2,3,4,8,9,10]，load=[5,2,10,3,1,2,2]。这台机器一次演全三种关键事件：同刻释放（R3、R5）、环回（R5）、顺延命中（R6）。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="demo-servers"></div>
+        <div class="pools">
+          <div class="pool">
+            <h4>空闲池 · 有序集合（按编号）</h4>
+            <div class="items" id="demo-free"></div>
+          </div>
+          <div class="pool">
+            <h4>繁忙池 · 小根堆（按结束时刻）</h4>
+            <div class="items" id="demo-busy"></div>
+          </div>
+        </div>
+        <div class="reqline" id="demo-req"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 环回与等号 ===== -->
+    <section class="sec" id="sec-ring">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>环回与等号：两个最容易写错的规则</h2></div>
+      <p class="sec-desc">左侧动画演示环形后继查询的三种情形（k=5，请求 i 的首选是 i%k）；下方对比卡演示释放条件里那个官方示例都查不出来的等号。</p>
+      <div class="stage">
+        <div class="ringrow" id="ring-blocks"></div>
+        <div class="player" id="ring-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 4</span>
+        </div>
+        <div class="speed" id="ring-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="ring-desc"></p>
+      </div>
+      <p class="sec-desc" style="margin-top:26px;margin-bottom:0">释放条件的等号——用 <b>k=2, arrival=[1,2,3], load=[2,1,1]</b> 检验：两台服务器都在 t=3 完工，请求 2 恰在 t=3 到达（首选 2%2=0）：</p>
+      <div class="sumpair">
+        <div class="sumcard odd win">
+          <div class="lab">end ≤ arrival（正确 ✅）</div>
+          <div class="val">[0]</div>
+          <div class="det">t=3 释放 s0 与 s1（end=3 ≤ 3）→ R2 接手 s0，cnt=[2,1]</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="sumcard even">
+          <div class="lab">end &lt; arrival（错误 ❌）</div>
+          <div class="val">[0,1]</div>
+          <div class="det">3 &lt; 3 不成立，两台都误判忙 → R2 被丢弃，cnt=[1,1]</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入你自己的数据，即时看到每个请求的分配去向与各服务器计数。限制：1 ≤ k ≤ 8，1 ≤ n ≤ 12，时间与负载为 1~999 的正整数，arrival 需严格递增。</p>
+      <div class="field">
+        <label for="try-k">服务器台数 k</label>
+        <div class="inrow">
+          <input class="input" id="try-k" value="3" style="max-width:120px;flex:none" placeholder="k">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-arr">到达时间 arrival（逗号分隔，严格递增）</label>
+        <div class="inrow">
+          <input class="input" id="try-arr" value="1,2,3,4,8,9,10">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-load">负载 load（逗号分隔）</label>
+        <div class="inrow">
+          <input class="input" id="try-load" value="5,2,10,3,1,2,2">
+          <button class="btn" onclick="onTry()">运行模拟</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">k=1</div><div class="out">→ [0]</div><div class="why">单服务器：第一个请求之后、它完工之前到达的请求全部丢弃，答案永远是 [0]。</div></div>
+        <div class="card ok"><div class="big">n &lt; k</div><div class="out">→ [0..n-1]</div><div class="why">请求 i 落在服务器 i：每台至多 1 个请求，前 n 台并列最忙。</div></div>
+        <div class="card ok"><div class="big">end == arrival</div><div class="out">→ 当刻可接单</div><div class="why">k=2, [1,2,3], [2,1,1]：两台同刻完工 + 请求同刻到达，是检验「≤ 含等号」的最小用例。</div></div>
+        <div class="card ok"><div class="big">环回触发</div><div class="out">→ 绕回编号 0</div><div class="why">k=3, [1,2,3,10,11], [3,20,20,1,1]：请求 4 想要 4%3=1，1、2 全忙，绕环回到 0。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg>
+        <div><b>注意：</b>end = arrival + load 上限 2×10⁹，距 int32 上限（约 2.147×10⁹）只差 7%——Java/C++ 里防御性地用 long / long long 存结束时刻；Go 在 64 位平台的 int 天然安全。另外 arrival 严格递增意味着<b>无需任何排序</b>：按下标遍历即按时间遍历。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">主解法：有序集合（空闲池）+ 最小堆（繁忙池），O(n log k) 时间 / O(k) 空间。Go 用 0/1 树状数组替代有序集合（标准库无平衡树），TypeScript 用有序数组 + 二分（演示规模）。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>堆 vs 有序集合的分界线</h4><p>查询是固定的全局序（「取最小」）→ 堆就够；查询起点随输入变化（「从 x 起第一个 ≥ x」）→ 必须有序集合 / 平衡树做后继查询。1882 是前者，本题是后者。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>事件驱动免排序</h4><p>arrival 严格递增 ⇒ 下标序即时间序；繁忙堆按 end 弹出也随时间单调。整个模拟零排序步骤，复杂度全部来自 n 次 O(log k) 的池操作。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>BIT 找第 k 个 1</h4><p>把集合压成 0/1 串后，「ceiling(x)」变成「第 prefix(x-1)+1 个 1 的位置」，树状数组上倍增求解，O(log k)。Go 无平衡树时的标准替代，也是名次查询类题的通用技巧。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>区间语义决定等号</h4><p>处理区间 [t, t+load) 左闭右开 ⇒ end 当刻已空闲 ⇒ 释放条件含等号。仿真类题目先写下每个状态的区间语义，等号问题迎刃而解。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1882. 使用服务器处理任务</b><br>孪生题：1882 取 (权重, 下标) 最小是固定全局序，双堆即可；本题从 i%k 起环上找空闲是动态后继查询，空闲池必须升级为有序集合。两题合看，正好划清堆与平衡树的边界。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2747. 统计没有收到请求的服务器数目</b><br>同一批服务器日志的离线处理：2747 排序后滑窗只数个数，本题用小根堆真模拟分配。窗口法与事件法互为镜像。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1267. 统计参与通信的服务器</b><br>服务器系列的计数入门题：行列各扫一遍即可，连堆都不用——对比可见「分配规则复杂度」如何决定数据结构选型。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1386. 安排电影院座位</b><br>同为「按优先规则把请求分配给资源」：1386 是静态格局一次扫描，本题的查询起点每次都在变、还带环回——规则里有没有「动」，决定了要不要有序结构。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 1606 · 找到处理最多请求的服务器 · 每日一题 2026-11-09 · 有序集合 / 优先队列 / 环形后继查询 / 事件驱动模拟</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解 ===== */
+const CODE={
+python:`# 1606. 找到处理最多请求的服务器 — Python（SortedList + heapq）
+import heapq
+from sortedcontainers import SortedList
+
+class Solution:
+    def busiestServers(self, k: int, arrival: List[int], load: List[int]) -> List[int]:
+        cnt = [0] * k
+        free = SortedList(range(k))            # 空闲池:按编号有序,支撑后继查询
+        busy = []                              # 繁忙池:小根堆 (end, server)
+        for i, (t, d) in enumerate(zip(arrival, load)):
+            while busy and busy[0][0] <= t:    # 批量释放 end <= 到达时刻(等号!)
+                free.add(heapq.heappop(busy)[1])
+            if not free:                       # 全忙 -> 请求被丢弃
+                continue
+            j = free.bisect_left(i % k)        # ceiling(i%k): 环上顺时针第一个空闲
+            if j == len(free):
+                j = 0                          # [i%k, k) 无空闲 -> 环回取最小编号
+            s = free.pop(j)
+            cnt[s] += 1
+            heapq.heappush(busy, (t + d, s))   # end = 到达 + 负载
+        best = max(cnt)
+        return [i for i, c in enumerate(cnt) if c == best]`,
+java:`// 1606. 找到处理最多请求的服务器 — Java（TreeSet + PriorityQueue）
+class Solution {
+    public List<Integer> busiestServers(int k, int[] arrival, int[] load) {
+        int[] cnt = new int[k];
+        TreeSet<Integer> free = new TreeSet<>();
+        for (int i = 0; i < k; i++) free.add(i);
+        // busy 堆:{end, server};end 上限 2e9,存 long 更稳
+        PriorityQueue<long[]> busy = new PriorityQueue<>((a, b) -> Long.compare(a[0], b[0]));
+        for (int i = 0; i < arrival.length; i++) {
+            long t = arrival[i];
+            while (!busy.isEmpty() && busy.peek()[0] <= t) { // 批量释放(等号!)
+                free.add((int) busy.poll()[1]);
+            }
+            if (free.isEmpty()) continue;      // 全忙 -> 丢弃
+            Integer s = free.ceiling(i % k);   // 后继查询
+            if (s == null) s = free.first();   // 环回:取最小编号
+            free.remove(s);
+            cnt[s]++;
+            busy.offer(new long[]{t + load[i], s});
+        }
+        int best = 0;
+        for (int c : cnt) best = Math.max(best, c);
+        List<Integer> ans = new ArrayList<>();
+        for (int i = 0; i < k; i++) if (cnt[i] == best) ans.add(i);
+        return ans;
+    }
+}`,
+cpp:`// 1606. 找到处理最多请求的服务器 — C++（std::set + priority_queue）
+class Solution {
+public:
+    vector<int> busiestServers(int k, vector<int>& arrival, vector<int>& load) {
+        vector<int> cnt(k, 0);
+        set<int> freeIds;                       // 空闲池:有序编号
+        for (int i = 0; i < k; ++i) freeIds.insert(i);
+        priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> busy;
+        for (int i = 0; i < (int)arrival.size(); ++i) {
+            long long t = arrival[i];
+            while (!busy.empty() && busy.top().first <= t) { // 批量释放(等号!)
+                freeIds.insert(busy.top().second);
+                busy.pop();
+            }
+            if (freeIds.empty()) continue;      // 全忙 -> 丢弃
+            auto it = freeIds.lower_bound(i % k); // 后继查询
+            if (it == freeIds.end()) it = freeIds.begin(); // 环回
+            int s = *it;
+            freeIds.erase(it);
+            ++cnt[s];
+            busy.push({t + load[i], s});        // end 防御性用 long long
+        }
+        int best = *max_element(cnt.begin(), cnt.end());
+        vector<int> ans;
+        for (int i = 0; i < k; ++i) if (cnt[i] == best) ans.push_back(i);
+        return ans;
+    }
+};`,
+go:`// 1606. 找到处理最多请求的服务器 — Go（0/1 BIT + container/heap）
+// 标准库没有平衡树:把空闲集合压成 0/1 串,ceiling 变成「第 w 个 1」的 BIT 查询
+func busiestServers(k int, arrival, load []int) []int {
+	cnt := make([]int, k)
+	tree := make([]int, k+1) // BIT:位置 i(0-indexed)= 服务器 i 是否空闲
+	add := func(i, v int) {
+		for i++; i <= k; i += i & -i {
+			tree[i] += v
+		}
+	}
+	pre := func(i int) int { // [0, i] 内空闲数
+		s := 0
+		for i++; i > 0; i -= i & -i {
+			s += tree[i]
+		}
+		return s
+	}
+	kth := func(w int) int { // 第 w 个 1 的位置:BIT 上倍降
+		pos := 0
+		for p := bits.Len(uint(k)); p >= 0; p-- {
+			if np := pos | (1 << p); np <= k && tree[np] < w {
+				pos, w = np, w-tree[np]
+			}
+		}
+		return pos
+	}
+	for i := 0; i < k; i++ {
+		add(i, 1) // 初始全部空闲
+	}
+	busy := &busyHeap{}
+	for i, t := range arrival {
+		for busy.Len() > 0 && (*busy)[0][0] <= t { // 批量释放(等号!)
+			add(heap.Pop(busy).([2]int)[1], 1)
+		}
+		total := pre(k - 1)
+		if total == 0 {
+			continue // 全忙 -> 丢弃
+		}
+		w := 1 // ceiling(i%k) = 第 (pre(i%k-1)+1) 个 1;查无则环回第 1 个
+		if m := i % k; m > 0 {
+			w = pre(m-1) + 1
+		}
+		if w > total {
+			w = 1
+		}
+		s := kth(w)
+		add(s, -1)
+		cnt[s]++
+		heap.Push(busy, [2]int{t + load[i], s})
+	}
+	best := 0
+	for _, c := range cnt {
+		if c > best {
+			best = c
+		}
+	}
+	ans := []int{}
+	for i, c := range cnt {
+		if c == best {
+			ans = append(ans, i)
+		}
+	}
+	return ans
+}
+
+type busyHeap [][2]int // {end, server},按 end 的小根堆
+
+func (h busyHeap) Len() int           { return len(h) }
+func (h busyHeap) Less(i, j int) bool { return h[i][0] < h[j][0] }
+func (h busyHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *busyHeap) Push(x any)        { *h = append(*h, x.([2]int)) }
+func (h *busyHeap) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}`,
+typescript:`// 1606. 找到处理最多请求的服务器 — TypeScript（有序数组 + 二分）
+// 演示用有序数组当有序集合;竞赛/生产规模请换平衡树或 0/1 BIT(见 Go 版)
+function busiestServers(k: number, arrival: number[], load: number[]): number[] {
+  const cnt = new Array<number>(k).fill(0);
+  const free: number[] = Array.from({ length: k }, (_, i) => i); // 有序
+  const busy: Array<[number, number]> = []; // 小根堆(演示规模小,插入后排序即可)
+  const insSorted = (a: number[], x: number) => a.splice(lowerBound(a, x), 0, x);
+  for (let i = 0; i < arrival.length; i++) {
+    const t = arrival[i];
+    while (busy.length && busy[0][0] <= t) { // 批量释放(等号!)
+      insSorted(free, busy.shift()![1]);
+    }
+    if (!free.length) continue; // 全忙 -> 丢弃
+    let j = lowerBound(free, i % k); // ceiling(i%k)
+    if (j === free.length) j = 0; // 环回:取最小编号
+    const s = free.splice(j, 1)[0];
+    cnt[s]++;
+    busy.push([t + load[i], s]);
+    busy.sort((a, b) => a[0] - b[0]);
+  }
+  const best = Math.max(...cnt);
+  return cnt.map((c, i) => (c === best ? i : -1)).filter((i) => i >= 0);
+}
+
+function lowerBound(a: number[], x: number): number { // 第一个 >= x 的下标
+  let lo = 0, hi = a.length;
+  while (lo < hi) {
+    const m = (lo + hi) >> 1;
+    a[m] < x ? (lo = m + 1) : (hi = m);
+  }
+  return lo;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ============================================================================
+   题定动画与交互
+   ============================================================================ */
+
+/* ===== 主演示:示例 4 逐帧快照(k=3, arrival=[1,2,3,4,8,9,10], load=[5,2,10,3,1,2,2]) =====
+   每帧自洽快照:srv[] 各服务器 {end,cnt};free[] 空闲池;busy[] 繁忙堆(已按 end 排);
+   req 当前请求 {i,t,d,want,got|'drop'}。数据由对拍过的模拟脚本生成。 */
+const FRAMES=[
+ {desc:'初始:3 台服务器全部空闲。空闲池 = {0,1,2}(有序集合),繁忙堆为空。',
+  srv:[{end:null,cnt:0},{end:null,cnt:0},{end:null,cnt:0}],free:[0,1,2],busy:[],req:null},
+ {desc:'R0(t=1):首选 i%k=0,服务器 0 空闲 → 直接分配,end=1+5=6,入繁忙堆。',
+  srv:[{end:6,cnt:1},{end:null,cnt:0},{end:null,cnt:0}],free:[1,2],busy:[[6,0]],req:{i:0,t:1,d:5,want:0,got:0}},
+ {desc:'R1(t=2):首选 1 空闲 → 分配,end=2+2=4。',
+  srv:[{end:6,cnt:1},{end:4,cnt:1},{end:null,cnt:0}],free:[2],busy:[[4,1],[6,0]],req:{i:1,t:2,d:2,want:1,got:1}},
+ {desc:'R2(t=3):首选 2 空闲 → 分配,end=3+10=13。现在三台全忙,空闲池空。',
+  srv:[{end:6,cnt:1},{end:4,cnt:1},{end:13,cnt:1}],free:[],busy:[[4,1],[6,0],[13,2]],req:{i:2,t:3,d:10,want:2,got:2}},
+ {desc:'R3(t=4):先释放——服务器 1 的 end=4 ≤ 4(完工当刻即可再接单!),回到空闲池;首选 0 忙,顺时针下一个空闲是 1 → 分配,end=4+3=7。',
+  srv:[{end:6,cnt:1},{end:7,cnt:2},{end:13,cnt:1}],free:[],busy:[[6,0],[7,1],[13,2]],req:{i:3,t:4,d:3,want:0,got:1}},
+ {desc:'R4(t=8):批量释放 end≤8:服务器 0(end=6)与服务器 1(end=7)都回归;首选 4%3=1,ceiling(1)=1 命中 → 分配给 1,end=8+1=9。',
+  srv:[{end:null,cnt:1},{end:9,cnt:3},{end:13,cnt:1}],free:[0],busy:[[9,1],[13,2]],req:{i:4,t:8,d:1,want:1,got:1}},
+ {desc:'R5(t=9):释放 end≤9:服务器 1(end=9 ≤ 9,又是等号!)回归;首选 5%3=2,ceiling(2) 不存在 → 环回取最小编号 0 → 分配,end=9+2=11。',
+  srv:[{end:11,cnt:2},{end:null,cnt:3},{end:13,cnt:1}],free:[1],busy:[[11,0],[13,2]],req:{i:5,t:9,d:2,want:2,got:0}},
+ {desc:'R6(t=10):无释放;首选 6%3=0,服务器 0 忙到 11 → 下一个空闲是 1,ceiling(0)=1 → 分配,end=10+2=12。',
+  srv:[{end:11,cnt:2},{end:12,cnt:4},{end:13,cnt:1}],free:[],busy:[[11,0],[12,1],[13,2]],req:{i:6,t:10,d:2,want:0,got:1}},
+ {desc:'结论:cnt=[2,4,1],最大值 4 属于服务器 1 → 答案 [1] ✅(与官方输出一致)。',
+  srv:[{end:11,cnt:2},{end:12,cnt:4},{end:13,cnt:1}],free:[],busy:[[11,0],[12,1],[13,2]],req:null,ans:[1]}
+];
+const MAIN_STEPPER=makeStepper('#demo-player',FRAMES,(s,i)=>{
+  const srvBox=document.getElementById('demo-servers');
+  srvBox.innerHTML='';
+  s.srv.forEach((v,id)=>{
+    const d=document.createElement('div');
+    d.className='sv '+(v.end==null?'free':'busy')
+      +((s.req&&s.req.want===id)?' want':'')
+      +((s.req&&s.req.got===id)?' chosen':'');
+    d.innerHTML=`<span class="sid">s${id}</span><span class="sst"></span><span class="scnt">cnt ${v.cnt}</span>`;
+    d.querySelector('.sst').textContent=v.end==null?'空闲':'忙至 t='+v.end;
+    srvBox.appendChild(d);
+  });
+  const fr=document.getElementById('demo-free');
+  fr.innerHTML=s.free.length
+    ?`<div class="pi"><span>{ ${s.free.join(', ')} }</span><b>min=${s.free[0]}</b></div>`
+    :'<div class="empty">∅(全忙,新请求将被丢弃)</div>';
+  const bu=document.getElementById('demo-busy');
+  bu.innerHTML=s.busy.length?s.busy.map(([e,sv])=>`<div class="pi"><span>服务器 ${sv}</span><b>end=${e}</b></div>`).join(''):'<div class="empty">∅(无人繁忙)</div>';
+  const rq=document.getElementById('demo-req');
+  if(s.ans){
+    rq.innerHTML=`<div class="reqcard"><span class="tag">答案</span><span>cnt=[${s.srv.map(v=>v.cnt).join(', ')}] → 最忙 = [${s.ans.join(', ')}] ✅</span></div>`;
+  }else if(s.req){
+    const drop=s.req.got==='drop';
+    rq.innerHTML=`<div class="reqcard${drop?' drop':''}"><span class="tag">R${s.req.i}</span><span>t=${s.req.t},load=${s.req.d},首选 i%k=${s.req.want}</span><span>${drop?'→ 丢弃 ✗':'→ 服务器 '+s.req.got+' ✓'}</span></div>`;
+  }else{
+    rq.innerHTML=`<div class="reqcard"><span class="tag">待命</span><span>等待第一个请求…</span></div>`;
+  }
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 第二演示:环形后继查询三情形(k=5) ===== */
+const RING=[
+ {desc:'k=5,编号 0~4 构成一个环。请求 i 的首选是 i%k,从它开始顺时针找第一个空闲。',busy:[],want:-1,pick:-1},
+ {desc:'情形 A(ceiling 命中):i%k=2,服务器 2 空闲 → 直接分配给 2。',busy:[0,1,3,4],want:2,pick:2},
+ {desc:'情形 B(环回):i%k=2,但 2、3、4 全忙 → 越过环尾绕回编号 0 → 分配给 0。',busy:[2,3,4],want:2,pick:0},
+ {desc:'情形 C(全忙丢弃):五台全忙 → 请求被舍弃,计数不动、堆也不动。',busy:[0,1,2,3,4],want:2,pick:-1}
+];
+const RING_STEPPER=makeStepper('#ring-player',RING,(s,i)=>{
+  const box=document.getElementById('ring-blocks');
+  box.innerHTML='';
+  for(let id=0;id<5;id++){
+    const d=document.createElement('div');
+    const isBusy=s.busy.includes(id);
+    d.className='numb'+(isBusy?' busy':' free')+(s.want===id?' want':'')+(s.pick===id?' pick':'');
+    d.innerHTML=`<span class="idx">${id===4?'↩ 绕回 0':''}</span>${id}`;
+    box.appendChild(d);
+    if(id<4){const arrow=document.createElement('span');arrow.textContent='→';arrow.style.color='var(--text-3)';arrow.style.fontWeight='700';box.appendChild(arrow);}
+  }
+  const wrap=document.createElement('span');
+  wrap.textContent='↺';
+  wrap.style.color='var(--warn)';wrap.style.fontWeight='800';wrap.style.fontSize='22px';wrap.style.marginLeft='4px';
+  box.appendChild(wrap);
+  document.getElementById('ring-desc').textContent=s.desc;
+});
+
+/* ===== 交互试算:与笔记解法同构的 JS 模拟 ===== */
+function lowerBoundArr(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;a[m]<x?lo=m+1:hi=m}return lo}
+function simulate(k,arrival,load){
+  const cnt=new Array(k).fill(0);
+  const free=Array.from({length:k},(_,i)=>i);
+  const busy=[]; // [end, server]
+  const alloc=[];
+  for(let i=0;i<arrival.length;i++){
+    const t=arrival[i],rel=[];
+    while(busy.length&&busy[0][0]<=t){
+      const [,sv]=busy.shift();
+      free.splice(lowerBoundArr(free,sv),0,sv);
+      rel.push(sv);
+    }
+    if(!free.length){alloc.push({i,got:'drop',rel});continue}
+    let j=lowerBoundArr(free,i%k);
+    if(j===free.length)j=0;
+    const s=free.splice(j,1)[0];
+    cnt[s]++;
+    busy.push([t+load[i],s]);
+    busy.sort((a,b)=>a[0]-b[0]);
+    alloc.push({i,got:s,rel});
+  }
+  const best=Math.max(...cnt);
+  return {cnt,alloc,ans:cnt.map((c,x)=>c===best?x:-1).filter(x=>x>=0)};
+}
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const kv=document.getElementById('try-k').value.trim();
+  const av=document.getElementById('try-arr').value.trim();
+  const lv=document.getElementById('try-load').value.trim();
+  err.style.display='none';res.innerHTML='';
+  const fail=m=>{err.style.display='block';err.textContent=m};
+  const k=Number(kv);
+  if(!Number.isInteger(k)||k<1||k>8)return fail('k 必须是 1~8 的整数');
+  const parse=s=>s.split(/[,，\s]+/).filter(Boolean).map(Number);
+  const arr=parse(av),ld=parse(lv);
+  if(!arr.length)return fail('arrival 不能为空');
+  if(arr.length!==ld.length)return fail('arrival 与 load 长度必须相同');
+  if(arr.length>12)return fail('演示限制:请求个数 ≤ 12');
+  for(const v of [...arr,...ld])if(!Number.isInteger(v)||v<1||v>999)return fail('时间与负载必须是 1~999 的整数');
+  for(let i=1;i<arr.length;i++)if(arr[i]<=arr[i-1])return fail(`arrival 必须严格递增:第 ${i} 项(${arr[i]})应大于前一项(${arr[i-1]})`);
+  const {cnt,alloc,ans}=simulate(k,arr,ld);
+  const best=Math.max(...cnt);
+  let html='<table class="alloc-table"><tr><th>请求 i</th>';
+  for(const a of alloc)html+=`<th>R${a.i}</th>`;
+  html+='</tr><tr><td>到达 t / 首选 i%k</td>';
+  for(const a of alloc)html+=`<td>${arr[a.i]} / ${a.i%k}</td>`;
+  html+='</tr><tr><td>分配</td>';
+  for(const a of alloc)html+=a.got==='drop'?`<td class="drop">✗ 丢弃</td>`:`<td class="got">s${a.got}</td>`;
+  html+='</tr></table>';
+  html+='<div style="margin-top:16px">';
+  for(let s=0;s<k;s++){
+    const w=Math.round(cnt[s]/best*100);
+    html+=`<div class="cntbar"><span class="lab">服务器 ${s}</span><div class="track"><div class="fill${cnt[s]===best?' best':''}" style="width:${w}%"></div></div><span class="n">${cnt[s]}</span></div>`;
+  }
+  html+=`</div><div class="big-num" style="font-size:26px;margin-top:10px">[${ans.join(', ')}]</div>`;
+  res.innerHTML=html;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

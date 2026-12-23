@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3871. 统计范围内的逗号 II — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  章节顺序：问题可视化 → 核心洞察 → 定制演示×2（分段统计 / 槽位覆盖双重计数）
+           → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  本题无图片资源。全部演示数字均经 python3 对拍验证（2026-09-09）。
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap.bare{border-top:1px solid var(--border);border-radius:var(--r-md)}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.small{max-width:220px}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.breakdown{margin-top:14px;font-family:var(--font-mono);font-size:14px;color:var(--text-2);line-height:1.9}
+.breakdown b{color:var(--accent);font-weight:700}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+/* ===== 每题定制组件：数位分组瓦片 / 位数段卡 / 分段表 / 槽位矩阵 ===== */
+.dgtcase{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 12px}
+.dgtrow{display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap}
+.dgt{width:40px;height:48px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:22px;font-weight:700;border-radius:var(--r-xs);background:var(--surface);color:var(--text);border:1px solid var(--border-strong)}
+.dgt.s{width:30px;height:40px;font-size:18px}
+.dgt.xs{width:17px;height:30px;font-size:12px}
+.gsep{font-family:var(--font-mono);font-size:26px;font-weight:800;color:var(--err);margin:0 3px}
+.dgtbadge{font-size:12px;font-weight:700;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-pill);padding:3px 12px}
+.dgtbadge b{color:var(--err)}
+.vizgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.segrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.seg{flex:1 1 150px;max-width:230px;padding:12px 10px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface);text-align:center;transition:all .28s cubic-bezier(.16,1,.3,1)}
+.seg .rng{font-family:var(--font-mono);font-weight:700;font-size:14px;display:block}
+.seg .len{font-size:11px;color:var(--text-3);display:block;margin-top:2px}
+.seg .per{font-size:12px;font-weight:700;display:inline-block;margin-top:8px;padding:2px 10px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-2)}
+.seg.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);transform:translateY(-3px)}
+.seg.on .per{background:var(--accent-soft);color:var(--accent)}
+.seg.done{border-color:var(--ok-line);background:var(--ok-soft)}
+.seg.done .per{background:var(--ok-soft);color:var(--ok)}
+.seg.empty{opacity:.38}
+.fmtrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.fmt{font-family:var(--font-mono);font-size:22px;font-weight:700;padding:10px 16px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border-strong);color:var(--text)}
+.fmt b{color:var(--err);font-weight:800}
+.tblwrap{overflow-x:auto;margin-top:16px}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px}
+.tbl th,.tbl td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2);font-family:var(--font-sans)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}
+.tbl tr.done td{color:var(--text-3)}
+.tbl tr.dimrow td{color:var(--text-3)}
+.tbl tr.beyond td{opacity:.55}
+.tbl tr.sum td{font-weight:800;color:var(--ok);background:var(--ok-soft)}
+.tbl td.ck{color:var(--ok);font-weight:800}
+.tbl td.no{color:var(--text-3);opacity:.55}
+.tbl tbody td.colhi{background:var(--accent-soft);color:var(--accent);font-weight:800}
+.tbl tbody td.rowhi{background:var(--warn-soft);color:var(--warn);font-weight:800}
+.tbl .colname{font-family:var(--font-sans);font-size:12px}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (max-width:520px){.vizgrid{grid-template-columns:1fr}.dgt.xs{width:14px;height:26px;font-size:11px}.dgt.s{width:24px;height:34px;font-size:15px}.dgt{width:32px;height:40px;font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo1">演示一：分段统计</a>
+    <a href="#sec-demo2">演示二：槽位视角</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3871</span>
+      <h1>统计范围内的逗号 II</h1>
+      <p class="en">Count Commas in Range II</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等 · 每日一题</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+        <span class="chip"><i class="dot"></i>3870 直接续作</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>答案 = <b>Σ max(0, n − 10<sup>3g</sup> + 1)</b>（g = 1..5）。第 g 个逗号（从右数）出现在所有 <code>x ≥ 10<sup>3g</sup></code> 的数里，所以每个「逗号槽位」各自覆盖区间 <code>[10<sup>3g</sup>, n]</code>——五个区间长度求和即是总数。g = 1 的那一项 <code>n − 999</code> 正是昨天 3870 的一行公式。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化：五个逗号槽位的世界 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">标准格式 = <b>从右往左</b>每 3 位数字一组，组间插一个逗号。3870 里 <code>n ≤ 10<sup>5</sup></code> 只能见到 1 个逗号；本题 <code>n ≤ 10<sup>15</sup></code>（16 位数），最多能见到 <b>5 个</b>。看六个代表数：位数每跨过 10<sup>3</sup>、10<sup>6</sup>、10<sup>9</sup>、10<sup>12</sup>、10<sup>15</sup> 一道门槛，就多亮起一个逗号。</p>
+      <div class="stage">
+        <div class="vizgrid" id="viz-cases"></div>
+        <div class="leg"><span><i style="background:var(--surface);box-shadow:0 0 0 2px var(--border-strong)"></i>数字位</span><span><i style="background:var(--err)"></i>逗号（每 3 位一个，红色）</span></div>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>把 <code>[1, n]</code> 里每个数都这样书写、数出全部逗号就是答案。逐个数是 <code>O(n)</code>——但逗号个数<b>只由位数决定</b>，与数位上的数字无关，这就给了整段计算的空间。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：换个方向数逗号</h2></div>
+      <p class="sec-desc">3870 的思路是「每个数有几个逗号」（按位数分段）。本题再往前一步：<b>把逗号拆成从右往左的 5 个槽位，按槽位计数</b>。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>L 位数的逗号数 = <code>⌊(L − 1) / 3⌋</code>；等价地，数 x 拥有第 g 个逗号 ⟺ x 至少 3g+1 位 ⟺ <b>x ≥ 10<sup>3g</sup></b>。</div></div>
+      <div class="formula">逗号总数 = Σ<sub>g=1..5</sub> max(0, n − 10<sup>3g</sup> + 1)<span class="small">第 g 项 = 拥有第 g 个逗号的数的个数 = 区间 [10<sup>3g</sup>, n] 的长度</span></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>这是「交换求和顺序」：</b>按行数（每个数几个逗号）与按列数（每个槽位覆盖几个数）数的是同一批逗号。行视角要「段内个数 × 每数逗号」两步；列视角每个槽位就是一条区间长度，一步到位。</div></div>
+      <div class="callout key"><svg><use href="#i-key"/></svg><div><b>与 3870 无缝衔接：</b>五个阈值 10<sup>3</sup>、10<sup>6</sup>、10<sup>9</sup>、10<sup>12</sup>、10<sup>15</sup> 中，只有 <code>n ≥ 10<sup>3</sup></code> 时第一项非零——它就是 <code>max(0, n − 999)</code>。昨天的捷径是今天公式的第一项，约束放大 10<sup>10</sup> 倍后，通解自然长成完整公式。</div></div>
+    </section>
+
+    <!-- ===== 定制演示 1：分段统计（主播放器，键盘 ←/→/空格） ===== -->
+    <section class="sec" id="sec-demo1">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>演示一：分段统计逐帧（n = 2345678）</h2></div>
+      <p class="sec-desc">先用行视角（3870 的通用分段法）热身：把 <code>[1, 2345678]</code> 按逗号数分组，整段计算「个数 × 每数逗号数」。表格与右侧代码<b>同步高亮</b>。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="segrow" id="d1-segs"></div>
+        <div class="leg"><span><i style="background:var(--surface);box-shadow:0 0 0 2px var(--border-strong)"></i>待统计的段</span><span><i style="background:var(--ok-soft);box-shadow:0 0 0 2px var(--ok-line)"></i>已统计</span><span><i style="background:var(--surface);box-shadow:0 0 0 2px var(--accent)"></i>正在统计</span><span><i style="background:var(--surface);opacity:.4;box-shadow:0 0 0 2px var(--border)"></i>超出 n，整段为空</span></div>
+        <div class="fmtrow" id="d1-fmts" style="display:none"></div>
+        <div class="sumpair" id="d1-sum" style="visibility:hidden">
+          <div class="sumcard even"><div class="lab">[1000, 999999] · 999,000 个 × 1</div><div class="val">999,000</div><div class="det">4~6 位数，每数 1 个逗号</div></div>
+          <div class="vs">+</div>
+          <div class="sumcard odd"><div class="lab">[10<sup>6</sup>, 2345678] · 1,345,679 个 × 2</div><div class="val">2,691,358</div><div class="det">7 位数起，每数 2 个逗号</div></div>
+        </div>
+        <div class="player" id="d1-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 6</span>
+        </div>
+        <div class="speed" id="d1-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="d1-desc"></p>
+        <div class="codewrap bare" style="margin-top:18px"><pre id="d1-pre"></pre></div>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：槽位视角 / 双重计数 ===== -->
+    <section class="sec" id="sec-demo2">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>演示二：槽位视角——按列数逗号（n = 1234567890123）</h2></div>
+      <p class="sec-desc">13 位的 <code>n = 1,234,567,890,123</code>。矩阵里每行是一个「数字带」，每列是一个「逗号槽位」：<b>✓ = 该带的数拥有该槽位</b>。行和 = 每数逗号数（分段法用）；列和 = 拥有该槽位的数的个数（槽位法用）。两种数法数的是同一批 ✓。</p>
+      <div class="stage">
+        <div class="tblwrap">
+          <table class="tbl" id="d2-tbl">
+            <thead><tr><th>数字带（按位数）</th><th>槽位 1<br><span class="colname">≥ 10<sup>3</sup></span></th><th>槽位 2<br><span class="colname">≥ 10<sup>6</sup></span></th><th>槽位 3<br><span class="colname">≥ 10<sup>9</sup></span></th><th>槽位 4<br><span class="colname">≥ 10<sup>12</sup></span></th><th>槽位 5<br><span class="colname">≥ 10<sup>15</sup></span></th><th>行和<br><span class="colname">每数逗号</span></th></tr></thead>
+            <tbody id="d2-tbody"></tbody>
+          </table>
+        </div>
+        <div class="leg"><span><i style="background:var(--ok-soft);box-shadow:0 0 0 2px var(--ok-line)"></i>✓ 该带的数拥有此槽位</span><span><i style="background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-line)"></i>列视角：槽位覆盖计数</span><span><i style="background:var(--warn-soft);box-shadow:0 0 0 2px var(--warn-line)"></i>行视角：每数逗号数</span></div>
+        <div class="formula" id="d2-formula" style="visibility:hidden">answer = 1,234,567,889,124 + 1,234,566,890,124 + 1,233,567,890,124 + 234,567,890,124 + 0 = <b>3,937,270,559,496</b><span class="small">五个槽位各自的覆盖个数（列和）直接相加</span></div>
+        <div class="player" id="d2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 10</span>
+        </div>
+        <div class="speed" id="d2-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="d2-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">本题约束 <code>1 ≤ n ≤ 10<sup>15</sup></code>，槽位法 O(1) 即时计算。输出同时给出<b>槽位视角明细</b>，并与<b>分段法</b>交叉验证；n ≤ 200000 时再加<b>逐数暴力</b>对照；n ≤ 100000 时顺带核对 3870 的捷径。</p>
+      <div class="field">
+        <label for="try-n">n（1 ≤ n ≤ 10<sup>15</sup>）</label>
+        <div class="inrow">
+          <input class="input small" id="try-n" type="number" value="1002" min="1" max="1000000000000000">
+          <button class="btn" onclick="onTry()">计算</button>
+          <button class="btn ghost" onclick="setTry(998)">998</button>
+          <button class="btn ghost" onclick="setTry(1000000)">1000000</button>
+          <button class="btn ghost" onclick="setTry(1234567890123)">1234567890123</button>
+          <button class="btn ghost" onclick="setTry(1000000000000000)">10<sup>15</sup></button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">n = 1</div><div class="out">→ 0</div><div class="why">最小输入，五项全为 0。</div></div>
+        <div class="card ok"><div class="big">n = 999</div><div class="out">→ 0</div><div class="why">3 位数封顶，位数不足四位，无逗号（示例 2 的 998 同理）。</div></div>
+        <div class="card ok"><div class="big">n = 1000</div><div class="out">→ 1</div><div class="why">第一个含逗号的数 "1,000"；槽位 1 覆盖个数 = 1000 − 1000 + 1 = 1。</div></div>
+        <div class="card ok"><div class="big">n = 999999</div><div class="out">→ 999,000</div><div class="why">槽位 1 满段 [1000, 999999]；槽位 2 尚未出现。</div></div>
+        <div class="card ok"><div class="big">n = 10<sup>6</sup></div><div class="out">→ 999,002</div><div class="why">"1,000,000" 是第一个带<b>两个</b>逗号的数：999,001 + 1。</div></div>
+        <div class="card ok"><div class="big">n = 10<sup>15</sup></div><div class="out">→ 3,998,998,998,999,005</div><div class="why">约束上界，五项全非零，也是本题最大答案；16 位数仅 10<sup>15</sup> 自己，带 5 个逗号。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>① 回归 3870——<code>n ≤ 10<sup>5</sup></code> 时只剩槽位 1 非零，公式退化为 <code>max(0, n − 999)</code>；② 数值范围——答案最大约 4 × 10<sup>15</sup>，Java/C++/Go 用 64 位整数富余，而 JS/TS 的 number 安全上限是 2<sup>53</sup> ≈ 9.007 × 10<sup>15</sup>，本题的 n 与答案都在内但余量只有约 2 倍（答案近似 5n，n 超过约 2 × 10<sup>15</sup> 就会越界；上界若放到 10<sup>16</sup>，答案达 4.9 × 10<sup>16</sup>），届时必须换 BigInt；③ 逗号<b>从右往左</b>每 3 位插一个，先定最右组再向左数，边界数不容易错。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">每个语言两版：<b>O(1) 槽位版</b>（推荐提交）与 <b>O(log n) 分段版</b>（3870 的通用解，一行不改直接上位）。注意本题签名是 64 位（Java <code>long</code> / C++ <code>long long</code> / Go <code>int64</code>）。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>千分位规则</h4><p>从右往左每 3 位一组、组间一个逗号。L 位数的逗号数为 <code>⌊(L−1)/3⌋</code>，与数位上的数字无关。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>分段统计</h4><p>「对 [1, n] 逐数求 f 再求和」时，若 f 按位数分段取常值，就能整段用<b>个数 × 每数贡献</b>，O(n) 降为 O(log n)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>交换求和顺序</h4><p>总量 = Σ<sub>数</sub> 逗号数 = Σ<sub>槽位</sub> 覆盖个数。把「按行数」换成「按列数」，每列只剩一条区间长度 <code>n − 10<sup>3g</sup> + 1</code>——双重计数是最常见的公式化手段。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>I → II：约束即题眼</h4><p>3870 的 <code>n ≤ 10<sup>5</sup></code> 把公式坍缩成一项；II 放大到 10<sup>15</sup>，五项全部登场。读题先看约束卡在哪两个转折点之间——捷径是约束给的礼物，约束收回时通解上位。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>64 位与 2<sup>53</sup></h4><p>答案最大约 4 × 10<sup>15</sup>：64 位整数富余，JS/TS number 恰好在安全范围内。约束涉及 10<sup>15</sup> 级别时，先算清楚最大答案再选类型。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3870. 统计范围内的逗号</b><br><b>直接前作（昨天的每日一题）</b>：<code>n ≤ 10<sup>5</sup></code> 时第二个逗号槽位不可能出现，退化为 <code>max(0, n − 999)</code> 一行公式；本题上界放大到 10<sup>15</sup>，五个槽位全部登场。对照体会「约束里藏着解法」。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3348. 最小可整除数位乘积 II</b><br>数位主题的困难题：3348 在数位上贪心<b>构造</b>目标数字串，本题只按位数<b>计数</b>；同为 I/II 结构，且都是 II 版把规模放大到必须放弃小范围暴力。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3514. 不同 XOR 三元组的数目 II</b><br>I/II 对照的另一种打开方式：3513 排列版有 O(1) 闭式，3514 任意数组闭式失效必须枚举；本题则是 3870 有 O(1) 退化式、3871 必须回到分段通解——「特殊结构给闭式，一般情形回通解」。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3116. 单面值组合的第K小金额</b><br>同为纯数学计数题：3116 用子集 LCM + 容斥「数有多少个」，本题用槽位覆盖「数有多少个」；都是把逐个枚举换成整段/整批计数的思路。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3871 · 统计范围内的逗号 II · 每日一题 · 数学 · 生成于 2026-09-09</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   零外部依赖 —— 不引入任何 CDN 脚本。
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter（按行高亮；语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== Stepper 工厂（所有逐帧动画共用）===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 通用工具：千分位书写 ===== */
+function fmtStr(n){return n.toLocaleString('en-US')}
+function fmtHTML(n,cls){
+  const s=String(n);
+  let out='';
+  for(let i=0;i<s.length;i++){
+    const pos=s.length-i;
+    if(i>0&&pos%3===0)out+='<span class="gsep">,</span>';
+    out+='<span class="dgt'+(cls||'')+'">'+s[i]+'</span>';
+  }
+  return out;
+}
+
+/* ===== 问题可视化：六个代表数（0/1/2/3/4/5 个逗号各来一个）===== */
+(()=>{
+  const cases=[999,8631,1234567,1234567890,1234567890123,1000000000000000];
+  const box=document.getElementById('viz-cases');
+  cases.forEach(n=>{
+    const s=String(n);
+    const commas=Math.floor((s.length-1)/3);
+    const cls=s.length>=10?' xs':(s.length>=7?' s':'');
+    const d=document.createElement('div');
+    d.className='dgtcase';
+    d.innerHTML='<div class="dgtrow">'+fmtHTML(n,cls)+'</div>'+
+      '<span class="dgtbadge">'+s.length+' 位数 · 逗号 <b>×'+commas+'</b></span>';
+    box.appendChild(d);
+  });
+})();
+
+/* ===== 演示 1：分段统计（n = 2345678，主播放器）===== */
+const D1_SEGS=[
+  {rng:'1 – 999',            len:'1~3 位',  per:0, state:''},
+  {rng:'1,000 – 999,999',    len:'4~6 位',  per:1, state:''},
+  {rng:'1,000,000 – 2,345,678', len:'7 位（截断）', per:2, state:''},
+  {rng:'10<sup>9</sup> – 10<sup>12</sup>−1', len:'10~12 位', per:3, state:'empty'},
+  {rng:'10<sup>12</sup> – 10<sup>15</sup>−1', len:'13~15 位', per:4, state:'empty'},
+];
+const d1Steps=[
+  {phase:0,codeLine:1,desc:'n = 2,345,678（7 位，自身含 2 个逗号）。按逗号数把 [1, n] 分组：同组内每个数的逗号数相同，可以整段计算「个数 × 每数逗号数」。'},
+  {phase:1,codeLine:5,desc:'第 0 组 [1, 999]：1~3 位数「位数少于四位」，无逗号，999 个数 × 0 = 0。'},
+  {phase:2,codeLine:5,desc:'第 1 组 [1,000, 999,999]：4~6 位数各含 1 个逗号，999,000 个 × 1 = 999,000。'},
+  {phase:3,codeLine:5,desc:'第 2 组 [1,000,000, 2,345,678]：7 位数各含 2 个逗号，1,345,679 个 × 2 = 2,691,358。注意本组终点被 n 截断。'},
+  {phase:4,codeLine:2,desc:'第 3、4 组：起点 10^9 与 10^12 都大于 n，整组为空，贡献 0。'},
+  {phase:5,codeLine:7,desc:'lo 越过 n，循环结束。总计 = 0 + 999,000 + 2,691,358 = 3,690,358 ✅（分段法与槽位法一致）。'},
+];
+const D1_CODE=`ans, lo = 0, 1
+while lo <= n:                       # 逐段：1, 10, 100, ...
+    hi = min(n, lo * 10 - 1)         # 段终点（可被 n 截断）
+    L = len(str(lo))                 # 本段位数
+    ans += (hi - lo + 1) * ((L - 1) // 3)   # 个数 × 每数逗号
+    lo *= 10                         # 跳到下一段
+return ans`;
+function renderD1(s){
+  const segs=document.getElementById('d1-segs');
+  segs.innerHTML='';
+  D1_SEGS.forEach((g,i)=>{
+    let st='';
+    if(g.state==='empty')st='empty';
+    if(s.phase===1&&i===0)st='on';
+    if(s.phase>=2&&i===0)st='done';
+    if(s.phase===2&&i===1)st='on';
+    if(s.phase>=3&&i===1)st='done';
+    if(s.phase===3&&i===2)st='on';
+    if(s.phase>=4&&i===2)st='done';
+    const d=document.createElement('div');
+    d.className='seg '+st;
+    d.innerHTML='<span class="rng">'+g.rng+'</span><span class="len">'+g.len+'</span>'+
+      '<span class="per">每数 '+g.per+' 逗号</span>';
+    segs.appendChild(d);
+  });
+  const fmts=document.getElementById('d1-fmts');
+  if(s.phase>=2){
+    fmts.style.display='flex';
+    const sample=s.phase===2?['1,000','45,678','999,999']:['1,000,000','2,345,678'];
+    fmts.innerHTML=sample.map(t=>'<span class="fmt">'+t.replace(/,/g,'<b>,</b>')+'</span>').join('');
+  }else{fmts.style.display='none';fmts.innerHTML=''}
+  document.getElementById('d1-sum').style.visibility=s.phase>=5?'visible':'hidden';
+  document.getElementById('d1-pre').innerHTML=D1_CODE.split('\n').map((l,i)=>
+    '<div class="ln'+(i+1===s.codeLine?' hl':'')+'">'+(hl(l||' ','python')||'&nbsp;')+'</div>').join('');
+  document.getElementById('d1-desc').textContent=s.desc;
+}
+const MAIN_STEPPER=makeStepper('#d1-player',d1Steps,renderD1);
+window.MAIN_STEPPER=MAIN_STEPPER; // 键盘 ←/→/空格 驱动主 stepper
+
+/* ===== 演示 2：槽位矩阵（n = 1234567890123）===== */
+const D2_N=1234567890123;
+const D2_ROWS=[                                  // 行 = 数字带；与槽位矩阵一致
+  {band:'1 ~ 999（1~3 位）',            marks:[0,0,0,0,0]},
+  {band:'10<sup>3</sup> ~ 10<sup>6</sup>−1（4~6 位）',    marks:[1,0,0,0,0]},
+  {band:'10<sup>6</sup> ~ 10<sup>9</sup>−1（7~9 位）',    marks:[1,1,0,0,0]},
+  {band:'10<sup>9</sup> ~ 10<sup>12</sup>−1（10~12 位）', marks:[1,1,1,0,0]},
+  {band:'10<sup>12</sup> ~ n（13~15 位，截断）',           marks:[1,1,1,1,0]},
+  {band:'10<sup>15</sup> ~ …（16~18 位，超出 n）',         marks:[1,1,1,1,1], beyond:true},
+];
+const D2_COLSUM=(()=>{                           // 列和 = max(0, n - 10^(3g) + 1)，与题解一致
+  const out=[];let t=1000;
+  for(let g=0;g<5;g++){out.push(Math.max(0,D2_N-t+1));t*=1000}
+  return out;
+})();
+const d2Steps=[
+  {mode:'row',hi:-1,desc:'矩阵登场：每行一个数字带，每列一个逗号槽位。✓ 表示「该带的数拥有该槽位」——它恰好排成一个阶梯。'},
+  {mode:'row',hi:0,desc:'行视角（分段法）：第 0 带每数 0 个逗号；行和就是 ⌊(L−1)/3⌋。'},
+  {mode:'row',hi:1,desc:'4~6 位带：行和 = 1，即该带每个数恰有 1 个逗号（3870 里唯一非零的带）。'},
+  {mode:'row',hi:2,desc:'7~9 位带：行和 = 2。再往下的带行和依次是 3、4——位数每多 3，行和加 1。'},
+  {mode:'row',hi:4,desc:'行视角要「带内个数 × 行和」两步相乘，还要处理最后一条带被 n 截断。换个方向看看。'},
+  {mode:'col',hi:0,desc:'列视角（槽位法）：槽位 1 覆盖所有 ≥ 10^3 的数，个数 = n − 10^3 + 1 = 1,234,567,889,124。'},
+  {mode:'col',hi:1,desc:'槽位 2 覆盖所有 ≥ 10^6 的数：1,234,566,890,124。注意它不用管「带」——一条区间长度就完事。'},
+  {mode:'col',hi:2,desc:'槽位 3：≥ 10^9 的数有 1,233,567,890,124 个。'},
+  {mode:'col',hi:3,desc:'槽位 4：≥ 10^12 的数有 234,567,890,124 个；槽位 5 需要 ≥ 10^15，一个都没有 → 0。'},
+  {mode:'col',hi:5,desc:'五种槽位覆盖个数相加 = 3,937,270,559,496 ✅，与行视角的分段计算完全一致——同一批逗号，两种数法。'},
+];
+function renderD2(s){
+  const tbody=document.getElementById('d2-tbody');
+  let html='';
+  D2_ROWS.forEach((r,i)=>{
+    const rowSum=r.marks.reduce((a,b)=>a+b,0);
+    const rowCls=((s.mode==='row')?(s.hi===i?'cur':(s.hi>i?'done':'')):'')+(r.beyond?' beyond':'');
+    html+='<tr class="'+rowCls+'"><td class="k">'+r.band+'</td>';
+    r.marks.forEach((m,c)=>{
+      let cls=m?'ck':'no';
+      if(s.mode==='col'&&s.hi>=c&&m)cls+=' colhi';
+      if(s.mode==='row'&&s.hi===i&&m)cls+=' rowhi';
+      html+='<td class="'+cls+'">'+(m?'✓':'·')+'</td>';
+    });
+    html+='<td class="'+((s.mode==='row'&&s.hi===i)?'rowhi':'')+'">'+rowSum+'</td></tr>';
+  });
+  const showSum=s.mode==='col'&&s.hi>=5;
+  html+='<tr class="'+(showSum?'sum':'')+'"><td class="k">列和 = 覆盖个数</td>';
+  D2_COLSUM.forEach((v,c)=>{
+    const reveal=s.mode==='col'&&s.hi>=c;
+    html+='<td class="'+(reveal?'colhi':'')+'">'+(reveal?fmtStr(v):'—')+'</td>';
+  });
+  html+='<td>'+(showSum?fmtStr(D2_COLSUM.reduce((a,b)=>a+b,0)):'—')+'</td></tr>';
+  tbody.innerHTML=html;
+  document.getElementById('d2-formula').style.visibility=showSum?'visible':'hidden';
+  document.getElementById('d2-desc').textContent=s.desc;
+}
+makeStepper('#d2-player',d2Steps,renderD2);
+
+/* ===== 交互试算 ===== */
+function slotAns(n){                   // 槽位法：与题解推荐版一致
+  let ans=0;
+  const th=[1e3,1e6,1e9,1e12,1e15];
+  for(const t of th){if(n>=t)ans+=n-t+1}
+  return ans;
+}
+function segAns(n){                    // 分段法：与题解通用版一致
+  let ans=0;
+  for(let lo=1;lo<=n;lo*=10){
+    const hi=Math.min(n,lo*10-1);
+    const L=String(lo).length;
+    ans+=(hi-lo+1)*Math.floor((L-1)/3);
+  }
+  return ans;
+}
+function bruteAns(n){                  // 逐数暴力：仅小 n 对照用
+  let ans=0;
+  for(let i=1;i<=n;i++)ans+=Math.floor((String(i).length-1)/3);
+  return ans;
+}
+function setTry(v){document.getElementById('try-n').value=v;onTry()}
+function onTry(){
+  const raw=document.getElementById('try-n').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  const n=Number(raw);
+  if(raw===''||!Number.isInteger(n)||n<1||n>1e15){
+    err.style.display='block';err.textContent='请输入 1 ≤ n ≤ 10^15 的整数';
+    res.innerHTML='';return}
+  err.style.display='none';
+  const ans=slotAns(n);
+  const digits=String(n).length;
+  const myCommas=fmtStr(n).split(',').length-1;
+  let rows='';
+  const th=[1e3,1e6,1e9,1e12,1e15];
+  th.forEach((t,g)=>{
+    const c=Math.max(0,n-t+1);
+    rows+='<tr'+(c>0?'':' class="dimrow"')+'><td>槽位 '+(g+1)+'（≥ 10<sup>'+(3*(g+1))+'</sup>）</td><td>'+fmtStr(c)+'</td></tr>';
+  });
+  let checks='分段法交叉验证：'+segAns(n)+(segAns(n)===ans?' ✓ 一致':' ✗ 不一致');
+  if(n<=200000){const b=bruteAns(n);checks+='；逐数暴力对照：'+b+(b===ans?' ✓ 一致':' ✗ 不一致')}
+  if(n<=100000){const s3870=Math.max(0,n-999);checks+='；3870 捷径 max(0, n−999) = '+s3870+(s3870===ans?' ✓ 一致':' ✗ 不一致')}
+  res.innerHTML=
+    '<div class="breakdown">n 的标准格式 = <b>'+fmtStr(n)+'</b>（'+digits+' 位数，自身含 '+myCommas+' 个逗号）</div>'+
+    '<div class="big-num">'+ans+'</div>'+
+    '<div class="tblwrap"><table class="tbl"><thead><tr><th>逗号槽位</th><th>覆盖个数 max(0, n − 10<sup>3g</sup> + 1)</th></tr></thead><tbody>'+rows+
+    '<tr class="sum"><td>合计</td><td>'+fmtStr(ans)+'</td></tr></tbody></table></div>'+
+    '<div style="color:var(--text-2);font-size:13px;margin-top:10px">'+checks+'</div>';
+}
+onTry();
+
+/* ===== CODE：五语言题解（每语言两版：槽位 + 分段）===== */
+const CODE={
+python:`# 3871. 统计范围内的逗号 II — Python（O(1) 槽位版，推荐）
+class Solution:
+    def countCommas(self, n: int) -> int:
+        # 第 g 个逗号（从右数）出现在所有 >= 10^(3g) 的数里
+        ans = 0
+        for g in range(1, 6):
+            t = 10 ** (3 * g)
+            if n >= t:
+                ans += n - t + 1
+        return ans
+
+class Solution:
+    def countCommas(self, n: int) -> int:
+        # 通用分段版：按位数 L 整段计数（3870 的备用解，一行不改直接上位）
+        ans, lo = 0, 1
+        while lo <= n:
+            hi = min(n, lo * 10 - 1)
+            L = len(str(lo))
+            ans += (hi - lo + 1) * ((L - 1) // 3)
+            lo *= 10
+        return ans`,
+java:`// 3871. 统计范围内的逗号 II — Java（O(1) 槽位版，推荐）
+class Solution {
+    public long countCommas(long n) {
+        // 第 g 个逗号（从右数）出现在所有 >= 10^(3g) 的数里
+        long ans = 0;
+        long[] th = {1000L, 1_000_000L, 1_000_000_000L,
+                     1_000_000_000_000L, 1_000_000_000_000_000L};
+        for (long t : th) {
+            if (n >= t) ans += n - t + 1;
+        }
+        return ans;
+    }
+}
+
+class Solution {
+    public long countCommas(long n) {
+        // 通用分段版：按位数 L 整段计数（3870 的备用解，一行不改直接上位）
+        long ans = 0;
+        for (long lo = 1; lo <= n; lo *= 10) {
+            long hi = Math.min(n, lo * 10 - 1);
+            int L = Long.toString(lo).length();
+            ans += (hi - lo + 1) * ((L - 1) / 3);
+        }
+        return ans;
+    }
+}`,
+cpp:`// 3871. 统计范围内的逗号 II — C++（O(1) 槽位版，推荐）
+class Solution {
+public:
+    long long countCommas(long long n) {
+        // 第 g 个逗号（从右数）出现在所有 >= 10^(3g) 的数里
+        long long ans = 0;
+        for (long long t : {1000LL, 1000000LL, 1000000000LL,
+                            1000000000000LL, 1000000000000000LL}) {
+            if (n >= t) ans += n - t + 1;
+        }
+        return ans;
+    }
+};
+
+class Solution {
+public:
+    long long countCommas(long long n) {
+        // 通用分段版：按位数 L 整段计数（3870 的备用解，一行不改直接上位）
+        long long ans = 0;
+        for (long long lo = 1; lo <= n; lo *= 10) {
+            long long hi = min(n, lo * 10 - 1);
+            int L = to_string(lo).size();
+            ans += (hi - lo + 1) * ((L - 1) / 3);
+        }
+        return ans;
+    }
+};`,
+go:`// 3871. 统计范围内的逗号 II — Go（O(1) 槽位版，推荐）
+func countCommas(n int64) int64 {
+	// 第 g 个逗号（从右数）出现在所有 >= 10^(3g) 的数里
+	th := [5]int64{1000, 1000000, 1000000000, 1000000000000, 1000000000000000}
+	var ans int64
+	for _, t := range th {
+		if n >= t {
+			ans += n - t + 1
+		}
+	}
+	return ans
+}
+
+import "strconv"
+
+func countCommas(n int64) int64 {
+	// 通用分段版：按位数 L 整段计数（3870 的备用解，一行不改直接上位）
+	var ans int64
+	for lo := int64(1); lo <= n; lo *= 10 {
+		hi := min(n, lo*10-1)
+		L := len(strconv.FormatInt(lo, 10))
+		ans += (hi - lo + 1) * int64((L-1)/3)
+	}
+	return ans
+}`,
+typescript:`// 3871. 统计范围内的逗号 II — TypeScript（O(1) 槽位版，推荐）
+function countCommas(n: number): number {
+    // 第 g 个逗号（从右数）出现在所有 >= 10^(3g) 的数里
+    const th = [1e3, 1e6, 1e9, 1e12, 1e15];
+    let ans = 0;
+    for (const t of th) {
+        if (n >= t) ans += n - t + 1;
+    }
+    return ans;
+}
+
+function countCommas(n: number): number {
+    // 通用分段版：按位数 L 整段计数（3870 的备用解，一行不改直接上位）
+    let ans = 0;
+    for (let lo = 1; lo <= n; lo *= 10) {
+        const hi = Math.min(n, lo * 10 - 1);
+        const L = String(lo).length;
+        ans += (hi - lo + 1) * Math.floor((L - 1) / 3);
+    }
+    return ans;
+}`};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance（替代 anime.js；尊重 reduced-motion）===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

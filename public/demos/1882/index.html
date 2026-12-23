@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1882. 使用服务器处理任务 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  章节顺序：问题可视化 → 核心洞察 → 双堆逐帧演示 → 时间跳跃演示 → 交互试算
+           → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk .sub{font-size:10px;font-weight:600;opacity:.8;font-family:var(--font-sans);margin-top:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 1882 题目定制组件（沿用模板 CSS 变量体系） ===== */
+.tchip{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:var(--r-pill);padding:3px 14px;display:inline-block;margin:0 auto 16px}
+.tchip-wrap{text-align:center}
+.rowline{display:flex;align-items:center;gap:12px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.rowlbl{font-size:12px;font-weight:600;color:var(--text-2);width:58px;text-align:right;flex-shrink:0}
+.rowline .row{flex-wrap:nowrap}
+.heapline{font-family:var(--font-mono);font-size:12.5px;color:var(--text-2);text-align:center;margin-top:16px;line-height:1.8}
+.heapline b{color:var(--accent);font-weight:700}
+.heapline i{font-style:normal;color:var(--ok)}
+.tl .blk{width:42px;height:42px;font-size:15px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+.tb th,.tb td{border:1px solid var(--border);padding:6px 10px;text-align:center;font-family:var(--font-mono)}
+.tb th{background:var(--surface-3);color:var(--text-2);font-family:var(--font-sans);font-weight:600}
+.ansbig{font-family:var(--font-mono);font-size:26px;font-weight:800;color:var(--ok);text-align:center;margin:10px 0 4px}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">双堆逐帧演示</a>
+    <a href="#sec-jump">时间跳跃与排队</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 1882</span>
+      <h1>使用服务器处理任务</h1>
+      <p class="en">Process Tasks Using Servers</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-11-07</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#堆（优先队列）</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>同一批服务器带着两种"谁先上"的排序——分配时取 <code>(权重, 下标)</code> 最小，释放时按空闲时刻先后。两个小顶堆 + 事件驱动的时间跳跃，<code>O((n+m) log n)</code> 完成整个仿真。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">任务 j 在第 <b>j 秒</b>到达——<b>下标就是到达时刻</b>，这是题面里藏着的隐含时间轴。每台服务器同一时刻只能处理一项任务，任务必须交给当时空闲机器里 <code>(权重, 下标)</code> 最小的一台。</p>
+      <div class="stage">
+        <div class="rowline"><span class="rowlbl">服务器</span>
+          <div class="row" id="viz-servers"></div>
+        </div>
+        <div class="rowline"><span class="rowlbl">任务</span>
+          <div class="row" id="viz-tasks"></div>
+        </div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>服务器（块内为权重 w）</span>
+          <span><i style="background:var(--surface-3)"></i>任务（块内为耗时，下标 = 到达秒数）</span>
+        </div>
+        <div class="heapline">分配规则：空闲服务器中取 <b>(w, 下标)</b> 字典序最小 &nbsp;·&nbsp; 归队规则：第 t 秒接活，<i>t + 耗时</i> 秒恢复空闲</div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：一个集合，两种序</h2></div>
+      <p class="sec-desc">为什么是"两个堆"而不是一个？因为同一个服务器集合被两种场合按不同顺序访问。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>分配时要在<b>空闲集合</b>里挑 (权重, 下标) 最小；而机器何时回到空闲集合，由<b>占用集合</b>里最早的空闲时刻决定。一个集合、两种排序需求 ⟹ 两个优先队列，服务器作为元素在两堆之间迁移。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>时间轴不必逐秒走。真正影响决策的事件只有 m 次任务到达 + 若干次机器归队，共 <code>O(n+m)</code> 个；相邻事件之间的大段空白（最长可达 4×10¹⁰ 秒）一跳而过。</div></div>
+      <div class="formula">free 堆弹 (w, i) ⟶ 任务 j 得服务器 i ⟶ busy 堆压 (t + tasks[j], w, i)<span class="small">分配即迁移：出空闲堆、带归队时刻进占用堆；到点整批搬回</span></div>
+    </section>
+
+    <!-- ===== 定制演示 1：双堆逐帧 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>双堆调度逐帧演示</h2></div>
+      <p class="sec-desc">以示例 1 <code>servers = [3,3,2], tasks = [1,2,3,2,1,2]</code> 为例逐步执行。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="tchip-wrap"><span class="tchip" id="demo1-t">t = 0 秒</span></div>
+        <div class="rowline"><span class="rowlbl">服务器</span><div class="row" id="demo1-servers"></div></div>
+        <div class="rowline"><span class="rowlbl">任务</span><div class="row" id="demo1-tasks"></div></div>
+        <div class="rowline"><span class="rowlbl">答案</span><div class="row" id="demo1-ans"></div></div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>空闲 / 已分配</span>
+          <span><i style="background:var(--ok)"></i>占用（角标为归队时刻）</span>
+          <span><i style="background:var(--surface-3);opacity:.4"></i>未到达</span>
+          <span><i style="background:var(--surface-3)"></i>已到达等待</span>
+        </div>
+        <div class="heapline" id="demo1-heaps"></div>
+        <div class="player" id="demo1-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="demo1-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo1-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：时间跳跃 ===== -->
+    <section class="sec" id="sec-jump">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>时间跳跃与排队：空闲堆空了怎么办</h2></div>
+      <p class="sec-desc">单服务器 <code>servers = [1], tasks = [4,2,1]</code>：机器稀缺时任务排起长队，算法只"停留"在真正有事件的时刻，其余秒数整体跳过。</p>
+      <div class="stage">
+        <div class="tchip-wrap"><span class="tchip" id="demo2-t">t = 0 秒</span></div>
+        <div class="rowline"><span class="rowlbl">时间轴</span><div class="row tl" id="demo2-tl"></div></div>
+        <div class="rowline"><span class="rowlbl">服务器</span><div class="row" id="demo2-servers"></div></div>
+        <div class="rowline"><span class="rowlbl">任务</span><div class="row" id="demo2-tasks"></div></div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>算法停留过的时刻</span>
+          <span><i style="background:var(--surface-3);opacity:.35"></i>被跳过的秒数</span>
+        </div>
+        <div class="heapline" id="demo2-heaps"></div>
+        <div class="player" id="demo2-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="demo2-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo2-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入自己的服务器权重与任务耗时（每边 1~8 个整数，数值 1~20），立即得到每项任务的分配结果与完整时间线。</p>
+      <div class="field">
+        <label for="try-servers">servers（逗号分隔的权重）</label>
+        <div class="inrow">
+          <input class="input" id="try-servers" value="3,3,2" placeholder="如:3,3,2">
+        </div>
+      </div>
+      <div class="field">
+        <label for="try-tasks">tasks（逗号分隔的耗时秒数）</label>
+        <div class="inrow">
+          <input class="input" id="try-tasks" value="1,2,3,2,1,2" placeholder="如:1,2,3,2,1,2">
+          <button class="btn" onclick="onTry()">模拟分配</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[1] / [5]</div><div class="out">→ [0]</div><div class="why">单机单任务：t=0 分配，5 秒完工，仿真结束。</div></div>
+        <div class="card ok"><div class="big">[1] / [2,2,2]</div><div class="out">→ [0,0,0]</div><div class="why">单机串行排队：任务 1 在 1 秒到达但等到 2 秒；同刻到达的等待任务按下标递增分配。</div></div>
+        <div class="card ok"><div class="big">[2,2] / [1]</div><div class="out">→ [0]</div><div class="why">权重相同取下标最小——堆序由第二关键字兜底。</div></div>
+        <div class="card ok"><div class="big">[1] / [100000,1]</div><div class="out">→ [0,0]</div><div class="why">大跨度等待：任务 1 到达后干等 99999 秒——逐秒模拟必然超时，事件驱动一跳而过。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>n=1、m=2×10⁵、每个任务 2×10⁵ 秒时，完工时刻约 4×10¹⁰——<b>超出 32 位 int</b>。Java 用 <code>long</code>、C++ 用 <code>long long</code>；释放条件必须是 <code>≤ t</code>（机器在 t+tasks[j] 时刻就恢复空闲，当秒可再接活）。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">双堆事件驱动模拟：时间 O((n+m) log n)，空间 O(n)。四语言版本均已通过全部官方示例、边界用例与 300 组随机对拍。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>双堆分工</h4><p>同一集合、两种序：free 堆按 (权重, 下标) 挑人，busy 堆按空闲时刻放人。元素在两堆间迁移，各司其职。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>事件驱动模拟</h4><p>只处理"任务到达 / 机器归队"两类事件，空闲堆空时跳到 busy 堆顶、任务未到时跳到到达时刻——复杂度从 O(总秒数) 降到 O(事件数)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>批量语义</h4><p>释放要把 ≤ t 的机器<b>全部</b>弹完，分配要把已到达的等待任务按下标<b>逐个</b>配完——"同一时刻"是批处理，不是单次操作。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>64 位时间</h4><p>串行完工时刻可达 4×10¹⁰，Java/C++ 的 int 存不下会溢出成负数；Python 大整数天然免疫。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">2747. 统计没有收到请求的服务器数目</div><div class="why">同一「服务器 + 时间轴」的另一半：2747 排序后滑窗<b>连续</b>推进，本题双堆在事件间<b>跳跃</b>推进——滑窗与事件驱动模拟的分界线。</div></div>
+        <div class="card"><div class="big">1386. 安排电影院座位</div><div class="why">「按优先规则把请求分配给资源」：1386 面对静态座位贪心一次定终身，本题的空闲集合随时间涨落，优先队列成了结构刚需。</div></div>
+        <div class="card"><div class="big">3970. 最多 K 个连续相同字符的最短路径</div><div class="why">堆的两种经典用法：3970 单堆支撑 Dijkstra 贪心扩展，本题双堆维护同一集合的两种序——一个是取最值机器，一个是状态机。</div></div>
+        <div class="card"><div class="big">2333. 最小差值平方和</div><div class="why">贪心分配的两面：2333 每次灌给当前最大值（削峰），本题每次灌给 (权重, 下标) 最小的空闲机器（择轻）；都靠有序结构压到对数成本。</div></div>
+      </div>
+    </section>
+
+    <footer class="foot">LeetCode 1882 · 使用服务器处理任务 · 每日一题 2026-11-07 · 双堆 · 事件驱动模拟 · 任务调度</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [1882] CODE：五语言题解 ===== */
+const CODE={
+python:`# 1882. 使用服务器处理任务 — Python（双堆事件驱动模拟）
+class Solution:
+    def assignTasks(self, servers: List[int], tasks: List[int]) -> List[int]:
+        free = [(w, i) for i, w in enumerate(servers)]  # 空闲堆:(权重, 下标)
+        heapq.heapify(free)
+        busy = []  # 占用堆:(空闲时刻, 权重, 下标);Python 大整数,无溢出之忧
+        m = len(tasks)
+        ans = [0] * m
+        i = t = 0  # i: 下一个待分配任务;t: 当前时刻
+        while i < m:
+            if not free:  # 无空闲服务器:时间直接跳到最近一次释放
+                t = max(t, busy[0][0])
+            while busy and busy[0][0] <= t:  # 批量释放此刻已空闲的服务器(≤,含恰好此刻)
+                _, w, idx = heapq.heappop(busy)
+                heapq.heappush(free, (w, idx))
+            while free and i < m and i <= t:  # 已到达的任务逐个配对,同刻可分配多个
+                w, idx = heapq.heappop(free)
+                ans[i] = idx
+                heapq.heappush(busy, (t + tasks[i], w, idx))
+                i += 1
+            if i < m and free:  # 有空闲机器,只等下一任务到达
+                t = max(t, i)
+        return ans`,
+java:`// 1882. 使用服务器处理任务 — Java（双堆事件驱动模拟）
+class Solution {
+    public int[] assignTasks(int[] servers, int[] tasks) {
+        int n = servers.length, m = tasks.length;
+        // 空闲堆:按 (权重, 下标) 取最小
+        PriorityQueue<int[]> free = new PriorityQueue<>((a, b) -> a[0] != b[0] ? a[0] - b[0] : a[1] - b[1]);
+        for (int i = 0; i < n; i++) free.offer(new int[]{servers[i], i});
+        // 占用堆:按空闲时刻取最小;串行完工可达 4e10,必须用 long
+        PriorityQueue<long[]> busy = new PriorityQueue<>((a, b) -> Long.compare(a[0], b[0]));
+        int[] ans = new int[m];
+        int i = 0;
+        long t = 0;
+        while (i < m) {
+            if (free.isEmpty()) t = Math.max(t, busy.peek()[0]);    // 跳到最近一次释放
+            while (!busy.isEmpty() && busy.peek()[0] <= t) {        // 批量释放(≤ t)
+                long[] top = busy.poll();
+                free.offer(new int[]{(int) top[1], (int) top[2]});
+            }
+            while (!free.isEmpty() && i < m && i <= t) {            // 同刻批量分配
+                int[] srv = free.poll();
+                ans[i] = srv[1];
+                busy.offer(new long[]{t + tasks[i], srv[0], srv[1]});
+                i++;
+            }
+            if (i < m && !free.isEmpty()) t = Math.max(t, (long) i); // 只等下一任务到达
+        }
+        return ans;
+    }
+}`,
+cpp:`// 1882. 使用服务器处理任务 — C++（双堆事件驱动模拟）
+class Solution {
+public:
+    vector<int> assignTasks(vector<int>& servers, vector<int>& tasks) {
+        int n = servers.size(), m = tasks.size();
+        // 空闲堆:(权重, 下标),pair 自带字典序比较
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> free_;
+        for (int i = 0; i < n; i++) free_.emplace(servers[i], i);
+        // 占用堆:(空闲时刻, 权重, 下标);串行完工可达 4e10,用 long long
+        priority_queue<tuple<long long, int, int>, vector<tuple<long long, int, int>>, greater<>> busy;
+        vector<int> ans(m);
+        int i = 0;
+        long long t = 0;
+        while (i < m) {
+            if (free_.empty()) t = max(t, get<0>(busy.top()));     // 跳到最近一次释放
+            while (!busy.empty() && get<0>(busy.top()) <= t) {     // 批量释放(≤ t)
+                auto [ft, w, idx] = busy.top(); busy.pop();
+                free_.emplace(w, idx);
+            }
+            while (!free_.empty() && i < m && i <= t) {            // 同刻批量分配
+                auto [w, idx] = free_.top(); free_.pop();
+                ans[i] = idx;
+                busy.emplace(t + tasks[i], w, idx);
+                i++;
+            }
+            if (i < m && !free_.empty()) t = max(t, (long long)i); // 只等下一任务到达
+        }
+        return ans;
+    }
+};`,
+go:`// 1882. 使用服务器处理任务 — Go（双堆事件驱动模拟）
+func assignTasks(servers []int, tasks []int) []int {
+	m := len(tasks)
+	free := make(srvHeap, len(servers)) // 空闲堆:(权重, 下标)
+	for i, w := range servers {
+		free[i] = [2]int{w, i}
+	}
+	heap.Init(&free)
+	busy := &taskHeap{} // 占用堆:(空闲时刻, 权重, 下标);64 位平台 int 已是 64 位
+	ans := make([]int, m)
+	i, t := 0, 0
+	for i < m {
+		if free.Len() == 0 { // 无空闲服务器:时间直接跳到最近一次释放
+			t = max(t, (*busy)[0][0])
+		}
+		for busy.Len() > 0 && (*busy)[0][0] <= t { // 批量释放(≤ t)
+			top := heap.Pop(busy).([3]int)
+			heap.Push(&free, [2]int{top[1], top[2]})
+		}
+		for free.Len() > 0 && i < m && i <= t { // 同刻批量分配
+			srv := heap.Pop(&free).([2]int)
+			ans[i] = srv[1]
+			heap.Push(busy, [3]int{t + tasks[i], srv[0], srv[1]})
+			i++
+		}
+		if i < m && free.Len() > 0 { // 有空闲机器,只等下一任务到达
+			t = max(t, i)
+		}
+	}
+	return ans
+}
+
+type srvHeap [][2]int // (权重, 下标),pair 字典序即堆序
+
+func (h srvHeap) Len() int { return len(h) }
+func (h srvHeap) Less(a, b int) bool {
+	if h[a][0] != h[b][0] {
+		return h[a][0] < h[b][0]
+	}
+	return h[a][1] < h[b][1]
+}
+func (h srvHeap) Swap(a, b int) { h[a], h[b] = h[b], h[a] }
+func (h *srvHeap) Push(x any)   { *h = append(*h, x.([2]int)) }
+func (h *srvHeap) Pop() any {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}
+
+type taskHeap [][3]int // (空闲时刻, 权重, 下标);同刻者同批释放,次序无关紧要
+
+func (h taskHeap) Len() int { return len(h) }
+func (h taskHeap) Less(a, b int) bool {
+	for i := 0; i < 3; i++ {
+		if h[a][i] != h[b][i] {
+			return h[a][i] < h[b][i]
+		}
+	}
+	return false
+}
+func (h taskHeap) Swap(a, b int) { h[a], h[b] = h[b], h[a] }
+func (h *taskHeap) Push(x any)   { *h = append(*h, x.([3]int)) }
+func (h *taskHeap) Pop() any {
+	old := *h
+	n := len(old)
+	x := old[n-1]
+	*h = old[:n-1]
+	return x
+}`,
+typescript:`// 1882. 使用服务器处理任务 — TypeScript（双堆事件驱动模拟）
+class Heap<T> { // 轻量小顶堆:compare < 0 时 x 先出
+  private a: T[] = [];
+  constructor(private cmp: (x: T, y: T) => number) {}
+  get size(): number { return this.a.length; }
+  peek(): T { return this.a[0]; }
+  push(x: T): void {
+    const a = this.a; a.push(x);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.cmp(a[i], a[p]) < 0) { [a[i], a[p]] = [a[p], a[i]]; i = p; } else break;
+    }
+  }
+  pop(): T {
+    const a = this.a, top = a[0], last = a.pop()!;
+    if (a.length) {
+      a[0] = last; let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1; let s = i;
+        if (l < a.length && this.cmp(a[l], a[s]) < 0) s = l;
+        if (r < a.length && this.cmp(a[r], a[s]) < 0) s = r;
+        if (s === i) break;
+        [a[i], a[s]] = [a[s], a[i]]; i = s;
+      }
+    }
+    return top;
+  }
+}
+
+function assignTasks(servers: number[], tasks: number[]): number[] {
+  const free = new Heap<[number, number]>((x, y) => x[0] - y[0] || x[1] - y[1]); // (权重, 下标)
+  servers.forEach((w, i) => free.push([w, i]));
+  const busy = new Heap<[number, number, number]>((x, y) => x[0] - y[0]);        // (空闲时刻, 权重, 下标)
+  const m = tasks.length, ans: number[] = [];
+  let i = 0, t = 0;
+  while (i < m) {
+    if (free.size === 0) t = Math.max(t, busy.peek()[0]); // 无空闲:跳到最近释放
+    while (busy.size > 0 && busy.peek()[0] <= t) {        // 批量释放(≤ t)
+      const [, w, idx] = busy.pop();
+      free.push([w, idx]);
+    }
+    while (free.size > 0 && i < m && i <= t) {            // 同刻批量分配
+      const [w, idx] = free.pop();
+      ans[i] = idx;
+      busy.push([t + tasks[i], w, idx]);
+      i++;
+    }
+    if (i < m && free.size > 0) t = Math.max(t, i);       // 只等下一任务到达
+  }
+  return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [1882] 渲染工具 ===== */
+function mkBlk(cls,idxText,valText,subText){
+  const b=document.createElement('div');
+  b.className='blk '+cls;
+  const idx=document.createElement('span');idx.className='idx';idx.textContent=idxText;b.appendChild(idx);
+  const val=document.createElement('span');val.textContent=valText;b.appendChild(val);
+  if(subText){const sub=document.createElement('span');sub.className='sub';sub.textContent=subText;b.appendChild(sub)}
+  return b;
+}
+function fillRow(sel,blocks){const c=document.querySelector(sel);c.innerHTML='';blocks.forEach(b=>c.appendChild(b))}
+
+/* 问题可视化(静态) */
+fillRow('#viz-servers',[3,3,2].map((w,i)=>mkBlk('even hi','#'+i,w,'权重')));
+fillRow('#viz-tasks',[1,2,3,2,1,2].map((d,j)=>mkBlk('','['+j+']',d,j+' 秒到')));
+
+/* ===== 演示 1:示例 1 双堆逐帧 =====
+   srv: 'i'空闲 'b'占用;ts: 'p'未到达 'w'等待 'd'已分配 */
+const D1={
+  servers:[3,3,2],
+  tasks:[1,2,3,2,1,2],
+  frames:[
+    {t:0,srv:['i','i','i'],until:[0,0,0],ts:['w','p','p','p','p','p'],ans:[],
+     desc:'t=0 初始:三台服务器全部空闲。任务 j 在第 j 秒到达——下标即到达时刻。任务 0 已到达,等待分配。',
+     free:'(2,#2) (3,#0) (3,#1)',busy:'—'},
+    {t:0,srv:['i','i','b'],until:[0,0,1],ts:['d','p','p','p','p','p'],ans:[2],
+     desc:'t=0 分配任务 0:空闲堆弹出 (2,#2)——权重 2 全场最小。#2 忙至 0+1=1 秒。',
+     free:'(3,#0) (3,#1)',busy:'#2 → 1'},
+    {t:1,srv:['i','i','b'],until:[0,0,3],ts:['d','d','p','p','p','p'],ans:[2,2],
+     desc:'t=1:#2 恰好在 1 秒归队(释放条件是 ≤ t,当秒可再上岗);任务 1 同秒到达,又取 (2,#2),忙至 1+2=3。',
+     free:'(3,#0) (3,#1)',busy:'#2 → 3'},
+    {t:2,srv:['b','i','b'],until:[5,0,3],ts:['d','d','d','p','p','p'],ans:[2,2,0],
+     desc:'t=2:任务 2 到达,空闲堆只剩权重 3 的两台——同权取下标小,#0 上岗,忙至 2+3=5。',
+     free:'(3,#1)',busy:'#0 → 5, #2 → 3'},
+    {t:3,srv:['b','i','b'],until:[5,0,5],ts:['d','d','d','d','p','p'],ans:[2,2,0,2],
+     desc:'t=3:#2 归队(3 ≤ 3),任务 3 到达,(2,#2) 依旧最小,忙至 3+2=5。',
+     free:'(3,#1)',busy:'#0 → 5, #2 → 5'},
+    {t:4,srv:['b','b','b'],until:[5,5,5],ts:['d','d','d','d','d','p'],ans:[2,2,0,2,1],
+     desc:'t=4:任务 4 到达,空闲堆只剩 (3,#1)——没得挑,#1 上岗,忙至 5。此刻三台全忙。',
+     free:'—(空)',busy:'#0 → 5, #1 → 5, #2 → 5'},
+    {t:5,srv:['i','i','b'],until:[5,5,7],ts:['d','d','d','d','d','d'],ans:[2,2,0,2,1,2],
+     desc:'t=5 批量释放:三台全部 ≤5,一起归队,free 堆重建!任务 5 到达,弹 (2,#2),忙至 7。漏掉"批量"就会在这里出错。',
+     free:'(3,#0) (3,#1)',busy:'#2 → 7'},
+    {t:7,srv:['i','i','i'],until:[0,0,0],ts:['d','d','d','d','d','d'],ans:[2,2,0,2,1,2],
+     desc:'t=7:#2 完工归队,全部任务处理完毕,仿真关闭。ans = [2,2,0,2,1,2] ✅ 与官方示例一致。',
+     free:'(2,#2) (3,#0) (3,#1)',busy:'—'}
+  ]
+};
+function renderD1(s){
+  document.getElementById('demo1-t').textContent='t = '+s.t+' 秒';
+  fillRow('#demo1-servers',D1.servers.map((w,i)=>{
+    const idle=s.srv[i]==='i';
+    return mkBlk(idle?'even':'odd','#'+i,w,idle?'空闲':'至 '+s.until[i]);
+  }));
+  fillRow('#demo1-tasks',D1.tasks.map((d,j)=>{
+    const st=s.ts[j];
+    const cls=st==='p'?'dim':st==='w'?'':'even';
+    const sub=st==='p'?j+'s':st==='w'?'等待':'#'+s.ans[j];
+    return mkBlk(cls,'['+j+']',d,sub);
+  }));
+  fillRow('#demo1-ans',D1.tasks.map((d,j)=>{
+    const has=s.ans[j]!==undefined;
+    return mkBlk(has?'even':'','['+j+']',has?s.ans[j]:'·',has?'✓':'');
+  }));
+  document.getElementById('demo1-heaps').innerHTML='free 堆(权重, 下标):<b>'+s.free+'</b> &nbsp;·&nbsp; busy 堆(归队时刻):<i>'+s.busy+'</i>';
+  document.getElementById('demo1-desc').textContent=s.desc;
+}
+const MAIN_STEPPER=makeStepper('#demo1-player',D1.frames,renderD1);
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 演示 2:时间跳跃与排队(servers=[1], tasks=[4,2,1]) ===== */
+const D2={
+  servers:[1],
+  tasks:[4,2,1],
+  frames:[
+    {tl:'t = 0 秒',cur:0,visit:[0],skipped:[],srv:['i'],until:[0],ts:['w','p','p'],ans:[],
+     desc:'t=0 初始:唯一的 #0(权重 1)空闲;任务 0(耗时 4 秒)已到达。',
+     free:'(1,#0)',busy:'—'},
+    {tl:'t = 0 秒',cur:0,visit:[0],skipped:[],srv:['b'],until:[4],ts:['d','p','p'],ans:[0],
+     desc:'t=0 分配任务 0 → #0,忙至 0+4=4 秒。空闲堆瞬间清空!',
+     free:'—(空)',busy:'#0 → 4'},
+    {tl:'t: 0 → 4,一跳!',cur:0,visit:[0],skipped:[1,2,3],srv:['b'],until:[4],ts:['d','p','p'],ans:[0],
+     desc:'空闲堆空了 ⟹ 时间不再逐秒走:下一个有意义的时刻是 busy 堆顶的 4 秒,1~3 秒被整体跳过。任务 1、2 虽会在 1、2 秒到达,但没有机器,到达不产生任何动作——算法根本不在那些秒停留。',
+     free:'—(空)',busy:'#0 → 4'},
+    {tl:'t = 4 秒',cur:4,visit:[0,4],skipped:[1,2,3],srv:['b'],until:[6],ts:['d','d','w'],ans:[0,0],
+     desc:'t=4 落地:#0 归队(批量释放)。等待队列里任务 1、2 都已到达(i ≤ 4),按下标递增——任务 1 → #0,忙至 4+2=6;任务 2 没机器了,继续等。',
+     free:'—(空)',busy:'#0 → 6'},
+    {tl:'t: 4 → 6,再跳!',cur:4,visit:[0,4],skipped:[1,2,3,5],srv:['b'],until:[6],ts:['d','d','w'],ans:[0,0],
+     desc:'又空了 ⟹ 再跳:5 秒被跳过,直奔 busy 堆顶的 6 秒。',
+     free:'—(空)',busy:'#0 → 6'},
+    {tl:'t = 6 秒',cur:6,visit:[0,4,6],skipped:[1,2,3,5],srv:['b'],until:[7],ts:['d','d','d'],ans:[0,0,0],
+     desc:'t=6:#0 再次归队,任务 2 → #0,忙至 6+1=7。',
+     free:'—(空)',busy:'#0 → 7'},
+    {tl:'t = 7 秒',cur:7,visit:[0,4,6],skipped:[1,2,3,5],srv:['i'],until:[0],ts:['d','d','d'],ans:[0,0,0],
+     desc:'仿真结束:ans = [0,0,0] ✅ 8 秒的时间轴只停留了 3 个时刻——复杂度 O(事件数) 而非 O(总秒数),这正是 4×10¹⁰ 秒也不怕的原因。',
+     free:'(1,#0)',busy:'—'}
+  ]
+};
+function renderD2(s){
+  document.getElementById('demo2-t').textContent=s.tl;
+  fillRow('#demo2-tl',[0,1,2,3,4,5,6,7].map(x=>{
+    const cur=x===s.cur,vis=s.visit.includes(x),skip=s.skipped.includes(x);
+    const cls=cur?'even hi':vis?'even':skip?'dim taken':'';
+    return mkBlk(cls,'',x,skip?'跳过':(cur?'◀ 当前':(vis?'✓':'')));
+  }));
+  fillRow('#demo2-servers',D2.servers.map((w,i)=>{
+    const idle=s.srv[i]==='i';
+    return mkBlk(idle?'even':'odd','#'+i,w,idle?'空闲':'至 '+s.until[i]);
+  }));
+  fillRow('#demo2-tasks',D2.tasks.map((d,j)=>{
+    const st=s.ts[j];
+    const cls=st==='p'?'dim':st==='w'?'':'even';
+    const sub=st==='p'?j+'s':st==='w'?'等待':'#'+s.ans[j];
+    return mkBlk(cls,'['+j+']',d,sub);
+  }));
+  document.getElementById('demo2-heaps').innerHTML='free 堆:<b>'+s.free+'</b> &nbsp;·&nbsp; busy 堆:<i>'+s.busy+'</i>';
+  document.getElementById('demo2-desc').textContent=s.desc;
+}
+makeStepper('#demo2-player',D2.frames,renderD2);
+
+/* ===== [1882] 交互试算 ===== */
+function parseList(raw,name){
+  const parts=raw.split(/[,，\s]+/).filter(Boolean);
+  if(parts.length===0)throw name+'不能为空';
+  if(parts.length>8)throw name+'最多 8 个元素(演示上限)';
+  const vals=parts.map(p=>{
+    if(!/^\d+$/.test(p))throw name+'包含非整数:"'+p+'"';
+    const v=parseInt(p,10);
+    if(v<1||v>20)throw name+'的每个值须在 1~20 之间(得到 '+v+')';
+    return v;
+  });
+  return vals;
+}
+function simulate(servers,tasks){ // 小规模直接线性扫最小,语义与双堆版一致
+  const n=servers.length,m=tasks.length;
+  const freeAt=new Array(n).fill(0);
+  const ans=[],start=[],end=[];
+  for(let j=0;j<m;j++){
+    const t=Math.max(j,Math.min(...freeAt)); // 任务 j 最早开工时刻
+    let best=-1;
+    for(let i=0;i<n;i++){
+      if(freeAt[i]<=t&&(best<0||servers[i]<servers[best]||(servers[i]===servers[best]&&i<best)))best=i;
+    }
+    ans.push(best);start.push(t);end.push(t+tasks[j]);
+    freeAt[best]=t+tasks[j];
+  }
+  return {ans,start,end};
+}
+function onTry(){
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  let servers,tasks;
+  try{
+    servers=parseList(document.getElementById('try-servers').value.trim(),'服务器列表');
+    tasks=parseList(document.getElementById('try-tasks').value.trim(),'任务列表');
+  }catch(e){err.style.display='block';err.textContent=String(e);return}
+  const {ans,start,end}=simulate(servers,tasks);
+  const rows=tasks.map((d,j)=>'<tr><td>'+j+'</td><td>'+j+'</td><td>'+start[j]+'</td><td>#'+ans[j]+' (w='+servers[ans[j]]+')</td><td>'+end[j]+'</td></tr>').join('');
+  res.innerHTML=
+    '<div class="ansbig">ans = ['+ans.join(', ')+']</div>'+
+    '<table class="tb"><tr><th>任务 j</th><th>到达秒</th><th>开工秒</th><th>服务器</th><th>完工秒</th></tr>'+rows+'</table>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

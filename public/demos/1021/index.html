@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1021. 删除最外层的括号 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  章节顺序：问题可视化 → 核心洞察 → 原语与山峰(定制1) → 逐帧算法演示(定制2)
+           → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制(1021):小号字符块 / 当前指针态 / 输出块 / 深度栈 ===== */
+.blk.sm{width:46px;height:46px;font-size:17px}
+.blk.cur{background:var(--warn);color:#fff;border-color:var(--warn);box-shadow:0 0 0 4px var(--warn-soft);transform:translateY(-3px)}
+.blk.okc{background:var(--ok);color:#fff;border-color:var(--ok)}
+.dviz-label{font-size:11px;font-weight:600;color:var(--text-3);letter-spacing:.04em;text-align:center;margin:12px 0 6px}
+.dviz-mid{display:flex;gap:28px;align-items:flex-start;justify-content:center;margin-top:4px;flex-wrap:wrap}
+.dstack{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;min-height:92px;min-width:64px;padding:6px;border:1px dashed var(--border-strong);border-radius:var(--r-sm);background:var(--surface)}
+.sblk{width:44px;height:20px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:13px;border-radius:4px;background:var(--accent);color:var(--accent-contrast);border:1px solid var(--accent)}
+.dstack-empty{font-size:11px;color:var(--text-3);padding:6px 2px;align-self:center}
+#demo-out{min-height:52px}
+#demo-out:empty::after{content:"(尚无输出)";color:var(--text-3);font-size:12px}
+.viz-res{text-align:center;font-family:var(--font-mono);font-size:15px;font-weight:600;color:var(--ok);margin-top:14px}
+.viz-res .rm{color:var(--text-3);text-decoration:line-through;opacity:.55;letter-spacing:2px}
+.viz-res .keep{color:var(--text);letter-spacing:2px}
+/* 山峰图 */
+.mtn-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 6px}
+.mtn-svg{display:block;margin:0 auto;min-width:480px;width:100%;height:auto}
+/* 交互试算结果 */
+.try-detail{font-family:var(--font-mono);font-size:19px;letter-spacing:3px;margin:12px 0 4px;text-align:center;min-height:28px}
+.tk-k{color:var(--accent);font-weight:700}
+.tk-d{color:var(--text-3);text-decoration:line-through;opacity:.55}
+.try-meta{font-family:var(--font-mono);font-size:13px;color:var(--text-2);text-align:center;margin-top:8px}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-mountain">原语与山峰</a>
+    <a href="#sec-demo">逐帧算法演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 1021</span>
+      <h1>删除最外层的括号</h1>
+      <p class="en">Remove Outermost Parentheses</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>简单</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-10-08</span>
+        <span class="chip"><i class="dot"></i>#栈</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>括号要不要删，只看它是否"贴着深度 0 的水面"——<code>(</code> 从深度 0 起跳、<code>)</code> 让深度落回 0，都是原语的最外层括号。一遍扫描、一个计数器，O(1) 额外空间解决。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以官方示例 1 <code>s = "(()())(())"</code> 为例：原语化分解得到 <code>"(()())" + "(())"</code> 两座"山峰"，删去每座山峰的最外层括号（下方划线字符），剩下的拼起来就是答案。</p>
+      <div class="stage">
+        <div class="row" id="viz-blocks"></div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>原语 ① 内部(保留)</span>
+          <span><i style="background:var(--ok)"></i>原语 ② 内部(保留)</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border-strong);opacity:.5"></i>最外层括号(删除)</span>
+        </div>
+        <div class="viz-res" id="viz-res"></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：最外层 = 深度边界</h2></div>
+      <p class="sec-desc">沿用"字符深度 = 它左侧未闭合 <code>(</code> 的个数"这一事实，本题可以完全不去真的切分原语。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>扫描时维护计数器 <code>depth</code>。遇 <code>(</code> 时若 <code>depth == 0</code>，它不在任何括号内部，是某个原语的最外层左括号；遇 <code>)</code> 时先 <code>depth -= 1</code>，若减完 <code>depth == 0</code>，它恰好把最外层左括号闭合，是最外层右括号。两种情况都删，其余字符全保留。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>有效性保证 <code>depth</code> 永不为负、最终归零——每次"从 0 起跳"开启一个新原语，每次"跌回 0"结束它。原语边界不需要显式切分，一遍扫描边读边判即可；栈在本题退化为计数器，因为栈里只有同一种 <code>(</code>，需要的信息只是栈的大小。</div></div>
+      <div class="formula">保留字符 c ⟺ min(读 c 前的 depth, 读 c 后的 depth) &gt; 0<span class="small">即这一步的"斜边"不接触深度 0 水面：'(' 先判后加、')' 先减后判，判断的都是斜边的低端口</span></div>
+    </section>
+
+    <!-- ===== 定制演示 1：原语与山峰(静态图) ===== -->
+    <section class="sec" id="sec-mountain">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>原语与山峰：深度折线怎么看</h2></div>
+      <p class="sec-desc">把 <code>"(()())(())"</code> 的 <code>depth</code> 画成折线：每座不接触"水面"就断开的山峰是一个原语；<b>红色斜边</b>是从深度 0 起跳 / 落回 0 的两步，正是要删的最外层括号。</p>
+      <div class="mtn-wrap">
+        <svg class="mtn-svg" viewBox="0 0 540 208" role="img" aria-label="深度折线图:两座山峰代表两个原语,贴着深度0水面的红色斜边是最外层括号">
+          <!-- 原语底色 -->
+          <rect x="28" y="52" width="288" height="106" rx="6" fill="var(--accent-soft)"/>
+          <rect x="316" y="52" width="192" height="106" rx="6" fill="var(--ok-soft)"/>
+          <text x="172" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">原语 ① "(()())"</text>
+          <text x="412" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ok)">原语 ② "(())"</text>
+          <!-- 水面(深度0) -->
+          <line x1="20" y1="158" x2="516" y2="158" stroke="var(--text-3)" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <text x="22" y="172" font-size="11" fill="var(--text-3)">深度 0(水面)</text>
+          <!-- 深度轴 -->
+          <text x="24" y="122" text-anchor="end" font-size="11" fill="var(--text-3)" font-family="var(--font-mono)">1</text>
+          <text x="24" y="82" text-anchor="end" font-size="11" fill="var(--text-3)" font-family="var(--font-mono)">2</text>
+          <!-- 内部段(保留):accent -->
+          <polyline points="76,118 124,78 172,118 220,78 268,118" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+          <polyline points="364,118 412,78 460,118" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- 最外层段(删除):err -->
+          <polyline points="28,158 76,118" fill="none" stroke="var(--err)" stroke-width="3.5" stroke-linecap="round"/>
+          <polyline points="268,118 316,158" fill="none" stroke="var(--err)" stroke-width="3.5" stroke-linecap="round"/>
+          <polyline points="316,158 364,118" fill="none" stroke="var(--err)" stroke-width="3.5" stroke-linecap="round"/>
+          <polyline points="460,118 508,158" fill="none" stroke="var(--err)" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- 节点 -->
+          <circle cx="28" cy="158" r="4" fill="var(--err)"/>
+          <circle cx="76" cy="118" r="3" fill="var(--accent)"/>
+          <circle cx="124" cy="78" r="3" fill="var(--accent)"/>
+          <circle cx="172" cy="118" r="3" fill="var(--accent)"/>
+          <circle cx="220" cy="78" r="3" fill="var(--accent)"/>
+          <circle cx="268" cy="118" r="3" fill="var(--accent)"/>
+          <circle cx="316" cy="158" r="4" fill="var(--err)"/>
+          <circle cx="364" cy="118" r="3" fill="var(--ok)"/>
+          <circle cx="412" cy="78" r="3" fill="var(--ok)"/>
+          <circle cx="460" cy="118" r="3" fill="var(--ok)"/>
+          <circle cx="508" cy="158" r="4" fill="var(--err)"/>
+          <!-- 字符标签:删=err+删除线,留=text-2 -->
+          <g font-family="var(--font-mono)" font-size="14" font-weight="700" text-anchor="middle">
+            <text x="52"  y="192" fill="var(--err)">(</text>
+            <text x="100" y="192" fill="var(--text-2)">(</text>
+            <text x="148" y="192" fill="var(--text-2)">)</text>
+            <text x="196" y="192" fill="var(--text-2)">(</text>
+            <text x="244" y="192" fill="var(--text-2)">)</text>
+            <text x="292" y="192" fill="var(--err)">)</text>
+            <text x="340" y="192" fill="var(--err)">(</text>
+            <text x="388" y="192" fill="var(--text-2)">(</text>
+            <text x="436" y="192" fill="var(--text-2)">)</text>
+            <text x="484" y="192" fill="var(--err)">)</text>
+          </g>
+          <g stroke="var(--err)" stroke-width="1.5">
+            <line x1="44" y1="187" x2="60" y2="187"/>
+            <line x1="284" y1="187" x2="300" y2="187"/>
+            <line x1="332" y1="187" x2="348" y2="187"/>
+            <line x1="476" y1="187" x2="492" y2="187"/>
+          </g>
+        </svg>
+      </div>
+      <div class="leg">
+        <span><i style="background:var(--accent);height:4px"></i>原语 ① 内部段(保留)</span>
+        <span><i style="background:var(--ok);height:4px"></i>原语 ② 内部段(保留)</span>
+        <span><i style="background:var(--err);height:4px"></i>贴着水面的山脚段(删除)</span>
+      </div>
+      <div class="callout note" style="margin-top:16px"><svg><use href="#i-info"/></svg><div><b>读图：</b>山峰不接触水面就断开——谷底(红点)之间各是一座原语；剥掉每座山的"红色山脚"，剩下的绿色/蓝色内部折线就是输出 <code>"()()()"</code>。这张图也解释了为什么输出里括号仍然配对有效：内部段的升降是自平衡的。</div></div>
+    </section>
+
+    <!-- ===== 定制演示 2：逐帧算法演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧算法演示：计数器一遍扫描</h2></div>
+      <p class="sec-desc">以 <code>s = "(()())(())"</code> 为例逐步执行。点击 ▶ 自动播放，←/→ 单步。中间的竖排"深度栈"就是计数器 <code>depth</code> 的具象化：每个方块 = 一个未闭合的 <code>(</code>。</p>
+      <div class="stage">
+        <div class="dviz-label">输入 s(黄色 = 当前字符)</div>
+        <div class="row" id="demo-input"></div>
+        <div class="dviz-mid">
+          <div>
+            <div class="dviz-label">depth 栈(未闭合的 '(')</div>
+            <div class="dstack" id="demo-stack"></div>
+          </div>
+          <div>
+            <div class="dviz-label">输出 res(追加保留的字符)</div>
+            <div class="row" id="demo-out"></div>
+          </div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 12</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+        <div class="leg">
+          <span><i style="background:var(--warn)"></i>当前字符</span>
+          <span><i style="background:var(--accent)"></i>已保留(原语①)</span>
+          <span><i style="background:var(--ok)"></i>已保留(原语②)</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border-strong);opacity:.5"></i>已删除(最外层)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入任意有效括号串(仅 <code>(</code> 和 <code>)</code>，长度 ≤ 60)，立刻看到逐字符的保留/删除判定与最终输出。默认为官方示例 2。</p>
+      <div class="field">
+        <label for="try-input">有效括号串 s</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="(()())(())(()(()))" placeholder="例如 (()())(())">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">"()"</div><div class="out">→ ""(空串)</div><div class="why">最小原语：最外层就是仅有的一层，删完为空。输出空串是合法结果，不要特判"修复"。</div></div>
+        <div class="card ok"><div class="big">"((()))"</div><div class="out">→ "(())"</div><div class="why">纯嵌套单原语：只剥最外一层，内部嵌套原样保留——不是删所有层。</div></div>
+        <div class="card ok"><div class="big">"()()()"</div><div class="out">→ ""(空串)</div><div class="why">全并列：每个原语都是 "()"，三个都删空。并列不嵌套，删的也只有最外层。</div></div>
+        <div class="card ok"><div class="big">n = 10⁵</div><div class="out">→ 一次遍历</div><div class="why">Java 必须用 StringBuilder、Python 攒列表最后 join；用 String += 拼接会退化 O(n²)。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>最易写错：</b>'(' 与 ')' 的判断时机<b>不对称</b>——左括号"加一<b>前</b>判 depth&gt;0"，右括号"减一<b>后</b>判 depth&gt;0"。写反任何一处，最外层就会判成内部(或反之)。另外题目保证输入有效，无需校验负深度；若不保证，先做合法性判定。</div></div>
+    </section>
+
+    <!-- ===== 代码章节 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">计数器一遍扫描：时间 O(n)，额外空间 O(1)(不计输出)。四语言 + TypeScript 同一逻辑。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>计数器 = 栈的压缩</h4><p>单种括号且只关心"有多少个未闭合"时，栈里全是同一种 '('，唯一有用的信息是栈的大小——压成一个整型 depth 即可，空间从 O(n) 降到 O(1)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>原语 = 完整山峰</h4><p>原语化分解不是真的切字符串：depth 折线上每段"从 0 起跳、再落回 0"的山峰就是一个原语，谷底即切分点。本题只是在每个山脚剥一对括号。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>判断时机口诀</h4><p>"'(' 先判后加、')' 先减后判"，统一含义是"这条斜边的低端口还在水下吗"——低端深度 &gt; 0 说明外面还有括号包着，保留。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>有效性是前提</h4><p>算法依赖"depth 永不为负、终归零"。题目保证有效所以免校验；输入不保证时(如 921)同一计数器要额外统计穿底与余额。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>856. 括号的分数</b><br>同一原语/深度模型的加权版：1021 把每座山峰的山脚括号裁掉，856 在 '()' 原子闭合瞬间读深度并按 2^depth 定价——一个做几何裁剪，一个做深度加权。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1614. 括号的最大嵌套深度</b><br>完全同一个 depth 计数器：1614 取折线峰值，1021 取"贴着 0 水面"的边界字符并删除；两题共享"先加后判/先减后判"的时序细节。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1111. 有效括号的嵌套深度</b><br>复用同一深度定义做拆分：1021 按深度边界删字符，1111 按层奇偶把一个串拆成两个深度均衡的子序列。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>921. 使括号有效的最少添加</b><br>同一计数器走向非法串：1021 在合法串上利用"深度必不穿底"的保证做裁剪，921 统计穿底次数与终值余额求最少修复量。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>20. 有效的括号</b><br>计数器的边界情形：本题单种括号、输入保证有效，计数器即够；20 多种括号交错，必须显式栈记住最近未闭合的类型。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 1021 · 删除最外层的括号 · 每日一题 2026-10-08 · 栈 / 字符串 / 深度计数</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解（注释关键行）===== */
+const CODE={
+python:`# 1021. 删除最外层的括号 — Python(计数器一遍扫描)
+class Solution:
+    def removeOuterParentheses(self, s: str) -> str:
+        res, depth = [], 0
+        for c in s:
+            if c == '(':
+                if depth > 0:      # 深度>=1:外面已有括号包着,保留
+                    res.append(c)
+                depth += 1         # 无论保不保留,深度都要加一
+            else:
+                depth -= 1         # 先减:减完看是否落回水面
+                if depth > 0:      # 减完仍>0:闭合的不是最外层,保留
+                    res.append(c)
+        return ''.join(res)        # 列表 join,避免 O(n^2) 拼接`,
+java:`// 1021. 删除最外层的括号 — Java(计数器一遍扫描)
+class Solution {
+    public String removeOuterParentheses(String s) {
+        StringBuilder res = new StringBuilder();   // n 达 1e5,不能用 String +=
+        int depth = 0;
+        for (char c : s.toCharArray()) {
+            if (c == '(') {
+                if (depth > 0) res.append(c);      // 内部左括号,保留
+                ++depth;
+            } else {
+                --depth;
+                if (depth > 0) res.append(c);      // 内部右括号,保留
+            }
+        }
+        return res.toString();
+    }
+}`,
+cpp:`// 1021. 删除最外层的括号 — C++(计数器一遍扫描)
+class Solution {
+public:
+    string removeOuterParentheses(string s) {
+        string res;
+        res.reserve(s.size());            // 预分配,避免反复扩容
+        int depth = 0;
+        for (char c : s) {
+            if (c == '(') {
+                if (depth > 0) res.push_back(c);   // 内部左括号,保留
+                ++depth;
+            } else {
+                --depth;
+                if (depth > 0) res.push_back(c);   // 内部右括号,保留
+            }
+        }
+        return res;
+    }
+};`,
+go:`// 1021. 删除最外层的括号 — Go(计数器一遍扫描)
+func removeOuterParentheses(s string) string {
+\tres := make([]byte, 0, len(s)) // 预分配,append 不再反复扩容
+\tdepth := 0
+\tfor i := 0; i < len(s); i++ {
+\t\tc := s[i]
+\t\tif c == '(' {
+\t\t\tif depth > 0 { // 内部左括号,保留
+\t\t\t\tres = append(res, c)
+\t\t\t}
+\t\t\tdepth++
+\t\t} else {
+\t\t\tdepth--
+\t\t\tif depth > 0 { // 内部右括号,保留
+\t\t\t\tres = append(res, c)
+\t\t\t}
+\t\t}
+\t}
+\treturn string(res)
+}`,
+typescript:`// 1021. 删除最外层的括号 — TypeScript(计数器一遍扫描)
+function removeOuterParentheses(s: string): string {
+    const res: string[] = [];      // 攒数组最后 join,避免 O(n^2) 拼接
+    let depth = 0;
+    for (const c of s) {
+        if (c === '(') {
+            if (depth > 0) res.push(c);  // 内部左括号,保留
+            depth++;
+        } else {
+            depth--;
+            if (depth > 0) res.push(c);  // 内部右括号,保留
+        }
+    }
+    return res.join('');
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 通用:对括号串预计算每字符(keep / 处理后深度 / 原语归属) ===== */
+function analyze(s){
+  let depth=0,done=0;const keep=[],depthAfter=[],prim=[];
+  for(let i=0;i<s.length;i++){
+    const c=s[i];let k;
+    prim.push(done);              // 归属 = 处理该字符前已闭合的原语个数
+    if(c==='('){k=depth>0;depth++;}
+    else{depth--;k=depth>0;if(depth===0)done++;}
+    keep.push(k);depthAfter.push(depth);
+  }
+  return{keep,depthAfter,prim};
+}
+
+/* ===== 问题可视化(静态) ===== */
+(function(){
+  const S='(()())(())';
+  const {keep,prim}=analyze(S);
+  const c1=document.getElementById('viz-blocks');
+  S.split('').forEach((c,i)=>{
+    const b=document.createElement('div');
+    b.className='blk sm '+(keep[i]?(prim[i]===0?'even':'okc'):'taken');
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+i+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=c;b.appendChild(val);
+    c1.appendChild(b);
+  });
+  const res=document.getElementById('viz-res');
+  res.innerHTML='输出: "'+S.split('').map((c,i)=>keep[i]?`<span class="keep">${c}</span>`:`<span class="rm">${c}</span>`).join('')+'" → "()()()"';
+})();
+
+/* ===== 逐帧算法演示 ===== */
+(function(){
+  const S='(()())(())';
+  const {keep,depthAfter,prim}=analyze(S);
+  const primArr=prim;
+  // 建输入块
+  const inp=document.getElementById('demo-input');
+  S.split('').forEach((c)=>{
+    const b=document.createElement('div');b.className='blk sm';
+    const idx=document.createElement('span');idx.className='idx';idx.textContent='['+inp.children.length+']';b.appendChild(idx);
+    const val=document.createElement('span');val.textContent=c;b.appendChild(val);
+    inp.appendChild(b);
+  });
+  const steps=[{init:true,desc:'输入 "'+S+'"。规则:\'(\' 若 depth==0 则删,否则保留并 depth+1;\')\' 先 depth-1,若减完为 0 则删,否则保留。depth 栈初始为空。'}];
+  S.split('').forEach((c,i)=>{
+    const act=c==='('
+      ?(keep[i]?`depth>0 → 保留并追加,depth → ${depthAfter[i]}`:`depth==0,是最外层 '(' → 删除,depth → ${depthAfter[i]}`)
+      :(keep[i]?`先减一 depth=${depthAfter[i]}>0 → 保留并追加`:`先减一 depth==0,闭合的是最外层 ')' → 删除`);
+    steps.push({cur:i,desc:`s[${i}] = '${c}':${act}。`});
+  });
+  steps.push({done:true,desc:'扫描结束:10 个字符删 4 留 6,输出 "()()()" ✅(官方示例 1)。depth 归零,每个原语各剥掉了一对山脚括号。'});
+  function render(st){
+    const upto=st.init?-1:(st.done?S.length-1:st.cur);
+    [...inp.children].forEach((b,j)=>{
+      let cls='blk sm';
+      if(j<upto+1)cls+=keep[j]?' '+(primArr[j]===0?'even':'okc'):' taken';
+      else if(!st.done&&j===st.cur)cls+=' cur';
+      b.className=cls;
+    });
+    const d=st.init?0:(st.done?0:depthAfter[st.cur]);
+    const sk=document.getElementById('demo-stack');
+    sk.innerHTML=d===0?'<span class="dstack-empty">空(depth=0)</span>':Array(d).fill('<div class="sblk">(</div>').join('');
+    const out=document.getElementById('demo-out');let html='';
+    for(let j=0;j<=upto;j++){if(!keep[j])continue;
+      html+='<div class="blk sm okc"><span class="idx">['+j+']</span><span>'+S[j]+'</span></div>';}
+    out.innerHTML=html;
+    document.getElementById('demo-desc').textContent=st.desc;
+  }
+  window.MAIN_STEPPER=makeStepper('#demo-player',steps,render);
+})();
+
+/* ===== 交互试算逻辑 ===== */
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  if(!raw){err.style.display='block';err.textContent='请输入内容';return}
+  if(!/^[()]+$/.test(raw)){err.style.display='block';err.textContent='只允许 ( 和 ) 两个字符';return}
+  if(raw.length>60){err.style.display='block';err.textContent='演示上限 60 字符';return}
+  // 有效性校验:前缀不穿底 + 终点归零
+  let bal=0,maxd=0,primCnt=0,valid=true;
+  for(const c of raw){
+    if(c==='('){bal++;if(bal>maxd)maxd=bal;}
+    else{bal--;if(bal===0)primCnt++;if(bal<0){valid=false;break}}
+  }
+  if(!valid||bal!==0){err.style.display='block';err.textContent='不是有效括号串:右括号超前出现或左右数量不等';return}
+  // 计数器解法
+  let depth=0,out='';const spans=[];
+  for(const c of raw){
+    let k;
+    if(c==='('){k=depth>0;depth++}else{depth--;k=depth>0}
+    spans.push(k?`<span class="tk-k">${c}</span>`:`<span class="tk-d">${c}</span>`);
+    if(k)out+=c;
+  }
+  res.innerHTML='<div class="try-detail">'+spans.join('')+'</div>'
+    +'<div class="big-num">'+(out===''?'""(空串)':'"'+out+'"')+'</div>'
+    +'<div class="try-meta">原语 '+primCnt+' 个 · 最大深度 '+maxd+' · 删除 '+(raw.length-out.length)+' 个最外层括号</div>';
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0 -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

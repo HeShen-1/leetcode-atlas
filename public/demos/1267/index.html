@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1267. 统计参与通信的服务器 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含,零外部依赖(无 CDN / 无网络字体 / 无远程图片)
+  [KEEP]    保持原样:设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画
+  [REPLACE] 每题定制:标题、chips、核心结论 callout、各章节内容、帧数据、CODE 五语言代码
+  章节顺序固定:问题可视化 → 核心洞察 → 1~2 个定制演示章节(逐帧算法/证明/规则)
+               → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目(可省略) → footer
+  可视化模式与 CSS 组件速查见 references/viz-patterns.md
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== [REPLACE] 本题定制:服务器矩阵 + 行列计数 ===== */
+.gwrap{display:flex;justify-content:center}
+.gtab{border-collapse:separate;border-spacing:4px}
+.gtab td{min-width:42px;height:42px;text-align:center;vertical-align:middle;font-family:var(--font-mono);font-weight:700;font-size:15px;
+  border-radius:var(--r-xs);border:1px solid var(--border);background:var(--surface-3);color:var(--text-3);
+  transition:background .28s,color .28s,box-shadow .28s,transform .28s,border-color .28s,opacity .28s}
+.gtab td.srv{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}            /* 服务器(未判定) */
+.gtab td.sok{background:var(--ok);color:#fff;border-color:var(--ok)}                                     /* 判定可通信 */
+.gtab td.sbad{background:var(--err-soft);color:var(--err);border-color:var(--err-line);text-decoration:line-through}  /* 判定孤立 */
+.gtab td.cur{box-shadow:0 0 0 3px var(--warn-soft),0 0 0 1.5px var(--warn);transform:scale(1.1)}         /* 当前判定格 */
+.gtab td.lite{opacity:.5}                                                                                /* 焦点之外的未判定格 */
+.gtab td.cnt{background:var(--surface);color:var(--text-2);font-size:13.5px}                             /* 计数格 */
+.gtab td.cnt.hot{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}      /* 台数 ≥ 2 */
+.gtab td.corner{background:transparent;border-color:transparent;color:var(--text-3);font-size:12px}
+.sumcard.solo{max-width:320px;margin:16px auto 0}
+.official{max-width:min(200px,100%);display:block;border-radius:var(--r-sm);border:1px solid var(--border)}
+.imgrow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.imgrow figure{margin:0;text-align:center;max-width:210px}
+.imgrow figcaption{font-size:12px;color:var(--text-2);margin-top:6px;line-height:1.5}
+.preset{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.preset button{padding:6px 12px;border-radius:var(--r-sm);border:1px dashed var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12.5px}
+.preset button:hover{color:var(--accent);border-color:var(--accent)}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <!-- TOC 与下方章节一一对应 -->
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-why">为什么不用搜索</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <!-- 头部 -->
+    <header class="head">
+      <span class="num">LeetCode · 1267</span>
+      <h1>统计参与通信的服务器</h1>
+      <p class="en">Count Servers that Communicate</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 2026-11-08</span>
+        <span class="chip"><i class="dot"></i>#矩阵</span>
+        <span class="chip"><i class="dot"></i>#计数</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论:</b>一台服务器能否通信,只取决于<b>所在行或所在列是否还有另一台</b>。统计每行、每列的台数,逐格判定 <code>rows[i] ≥ 2 || cols[j] ≥ 2</code> 即得答案——两次遍历 O(mn),不需要 DFS/BFS/并查集。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">0/1 矩阵中 <b>1 是服务器</b>。同在一行或同在一列的两台互为「同伴」;要数的是<b>至少有一个同伴</b>的服务器。用示例 3 的 4×4 网格看清每台的处境——注意每行、每列右侧/下方的计数。</p>
+      <div class="stage">
+        <div class="gwrap" id="viz-grid"></div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>服务器 1</span>
+          <span><i style="background:var(--surface-3)"></i>空格 0</span>
+          <span><i style="background:var(--accent-soft);border:1px solid var(--accent-line)"></i>行/列台数(蓝 = ≥ 2)</span>
+        </div>
+        <div class="callout note" style="margin-bottom:0"><svg><use href="#i-info"/></svg>
+          <div>看什么:第 0 行 <b>2 台</b>互为同伴;第 2 列 <b>2 台</b>互为同伴;唯独右下角 (3,3),所在行、列的台数都只有 <b>1</b>(就是它自己)——谁也够不着。</div></div>
+        <div class="imgrow">
+          <figure><img class="official" src="assets/untitled-diagram-6.jpg" alt="示例 1 官方配图:两台服务器既不同行也不同列,互相无法通信"><figcaption>示例 1:两台不同行不同列,答案 0</figcaption></figure>
+          <figure><img class="official" src="assets/untitled-diagram-4-1.jpg" alt="示例 2 官方配图:三台服务器呈 L 形分布,每台都至少与另一台同行或同列"><figcaption>示例 2:L 形三台,答案 3</figcaption></figure>
+          <figure><img class="official" src="assets/untitled-diagram-1-3.jpg" alt="示例 3 官方配图:第一行两台同行互连,第三列两台同列互连,右下角一台孤立"><figcaption>示例 3:同行一对 + 同列一对,答案 4</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察:同伴存在性 → 行列计数</h2></div>
+      <p class="sec-desc">直觉是「找同伴」,但找同伴的方式(配对、连通)都不需要——只要「有没有」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察:</b>「第 i 行还有没有别的服务器」是<b>全局统计量</b>,与谁跟谁配对无关。rows[i] ≥ 2 说明除自己外至少还有一台(自己贡献了其中 1);cols 同理。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此:</b>一遍遍历统计 rows[]、cols[],第二遍逐格判定即可。答案也等价于 <b>总台数 − 孤立台数</b>(孤立 ⇔ 所在行、列台数都为 1)。</div></div>
+      <div class="formula">(i, j) 可通信 ⇔ rows[i] ≥ 2 ∨ cols[j] ≥ 2<span class="small">rows[i]、cols[j] = 第 i 行、第 j 列的服务器台数;答案 = Σ 台数 − #(孤立格)</span></div>
+      <div class="grid">
+        <div class="card"><div class="big">行/列计数(主推)</div><div class="out">时间 O(mn) / 空间 O(m+n)</div><div class="why">两个计数数组 + 两次遍历,只取「同伴存在性」这一个统计量,零多余信息。</div></div>
+        <div class="card"><div class="big">暴力扫描</div><div class="out">时间 O(mn(m+n)) / 空间 O(1)</div><div class="why">每台服务器扫一遍自己的行和列。250 规模约 3×10⁷ 次比较,C++ 能过、Python 有超时风险。</div></div>
+        <div class="card"><div class="big">DFS / BFS / 并查集</div><div class="out">时间 O(mn·α) / 空间 O(mn)</div><div class="why">同行同列连边、数 size ≥ 2 的连通块。答案正确,但连通性是题目不需要的额外信息,代码也更长。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示:逐帧算法 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐帧演示:计数 + 逐格判定</h2></div>
+      <p class="sec-desc">以示例 3 的 4×4 网格为例逐步执行。点击 ▶ 自动播放,← / → 单步。</p>
+      <div class="stage">
+        <div class="gwrap" id="demo-grid"></div>
+        <div class="leg">
+          <span><i style="background:var(--accent)"></i>未判定</span>
+          <span><i style="background:var(--ok)"></i>可通信 ✓</span>
+          <span><i style="background:var(--err-soft);border:1px solid var(--err-line)"></i>孤立 ✗</span>
+          <span><i style="background:var(--accent-soft);border:1px solid var(--accent-line)"></i>行/列台数</span>
+        </div>
+        <div class="sumcard even solo">
+          <div class="lab">可通信服务器</div>
+          <div class="val" id="demo-ans">0</div>
+          <div class="det" id="demo-phase">观察输入</div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示:为什么不用搜索 ===== -->
+    <section class="sec" id="sec-why">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>为什么不需要 DFS / 并查集</h2></div>
+      <p class="sec-desc">题目挂着搜索类标签,但「连边」会带来题目根本不用的传递性。用下面 3×3 的 A、B、C 看清这一步。</p>
+      <div class="stage">
+        <div class="gwrap" id="why-grid"></div>
+        <div class="leg">
+          <span><i style="background:var(--ok)"></i>三台全部可通信(答案 3)</span>
+          <span><i style="background:var(--surface-3)"></i>空格</span>
+        </div>
+        <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>传递性从哪来:</b>A(0,0) 与 B(0,2) 同行,B 与 C(2,2) 同列。若按「同行同列即连边」建图,并查集会把 A、B、C <b>并成一个块</b>——但 A 与 C 既不同行也不同列,本题里它们<b>互相并不通信</b>。连通块的「块内两两可达」是超出题意的额外信息。</div></div>
+        <div class="callout note" style="margin-bottom:0"><svg><use href="#i-info"/></svg><div><b>题目只要逐台的「有没有同伴」:</b>A 的同伴是 B,C 的同伴也是 B——A、C 之间不必有任何关系。行台数 [2,0,2]、列台数 [1,0,2] 直接给出三台全部 ✓,一次遍历都不用多走。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入你自己的小网格(每行一串 0/1,行间用逗号分隔,至多 6×6;1 = 服务器),看行列计数和逐格判定。</p>
+      <div class="field">
+        <label for="try-input">网格(0 = 空,1 = 服务器)</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="1100,0010,0010,0001" placeholder="例如 1100,0010,0010,0001">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="preset">
+          <button onclick="setPreset('10,01')">示例 1(2×2)</button>
+          <button onclick="setPreset('10,11')">示例 2(2×2)</button>
+          <button onclick="setPreset('1100,0010,0010,0001')">示例 3(4×4)</button>
+          <button onclick="setPreset('1011')">单行三台(1×4)</button>
+          <button onclick="setPreset('111,111,111')">全满(3×3)</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[[1]]</div><div class="out">→ 0</div><div class="why">全网格唯一一台:rows[0] = cols[0] = 1,台数里只有自己,孤立。</div></div>
+        <div class="card ok"><div class="big">[[1,1],[1,1]]</div><div class="out">→ 4</div><div class="why">每行每列台数都 ≥ 2,人人有同伴,全部可通信。</div></div>
+        <div class="card ok"><div class="big">[[1,0,1,1]]</div><div class="out">→ 3</div><div class="why">单行三台:行台数 3 即全部 ✓——列台数全是 1 也无所谓,行、列条件是「或」。</div></div>
+        <div class="card ok"><div class="big">250×250 全 1</div><div class="out">→ 62500</div><div class="why">规模上限:两次遍历共 6.25 万格,O(m+n) 计数数组毫无压力。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意:</b>别把「能通信」当成「连通块大小 ≥ 2」——连边会把不同行不同列的机器也并进同一块(传递性),判定必须逐台做 <code>rows[i] ≥ 2 || cols[j] ≥ 2</code>。另一个坑:阈值是 <b>≥ 2</b> 不是 ≥ 1,因为自己的那一台已经被计入。</div></div>
+    </section>
+
+    <!-- ===== 代码章节 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">行/列计数 + 逐格判定:时间 O(mn),空间 O(m+n)。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>行列计数预处理</h4><p>二维 0/1 网格上一切「同行/同列关系」类问题的通用预处理:把配对存在性压缩成两个 O(m+n) 统计量,不必真的找配对。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>标签 ≠ 解法</h4><p>本题挂着 DFS/BFS/并查集标签,但连通性超出题意。读题先问「答案到底需要多少信息」,再决定选不选搜索/并查集工具。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>孤立点刻画</h4><p>可通信 ⇔ rows[i] ≥ 2 或 cols[j] ≥ 2;答案 = 总台数 − 孤立台数。补集视角在计数题里常能让代码更短。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>复杂度账本</h4><p>暴力 O(mn(m+n)) 在 250 规模约 3×10⁷ 次比较,C++ 可过、Python 危险;O(mn) 计数全语言安全——规模上限就是解法提示。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1254. 统计封闭岛屿的数目</b><br>同标签对照题:那边必须真做 DFS/BFS 求连通块;本题证明行列计数即可。两题一起记:「先问需要多少信息,再选工具」。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3619. 总价值可以被 K 整除的岛屿数目</b><br>岛屿统计标准款,DFS 遍历连通块求和判整除;本题是「假岛屿题」——计数数组替代了整个遍历。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2747. 统计没有收到请求的服务器数目(11-06)</b><br>服务器三部曲之一:一维时间轴上用哈希 + 滑动窗口统计服务器,与本题的二维行列计数同为「计数预处理替代逐点暴力」。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1882. 使用服务器处理任务(11-07)</b><br>服务器三部曲之二:双堆贪心分配任务。同为「服务器」语境,一个要有序结构反复取最值,一个连搜索都不需要。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3963. 构造恰好一条路径的网格</b><br>矩阵家族的另一面:那边造图要论证连通唯一性,这边读图连 DFS 都省了——网格题的「造」与「数」两端。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 1267 · 统计参与通信的服务器 · 每日一题 2026-11-08 · 矩阵 / 计数 / 行列统计预处理</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 以下运行时(主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画)
+   除标注 [REPLACE] 的数据区外不要修改。零外部依赖 —— 不引入任何 CDN 脚本。
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter(替代 Prism;按行高亮,语言:python/java/cpp/go/typescript)
+   局限:不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE:五语言题解(注释关键行)===== */
+const CODE={
+python:`# 1267. 统计参与通信的服务器 — Python
+class Solution:
+    def countServers(self, grid: List[List[int]]) -> int:
+        m, n = len(grid), len(grid[0])
+        rows = [0] * m
+        cols = [0] * n
+        # 第一遍:统计每行、每列的服务器台数
+        for i in range(m):
+            for j in range(n):
+                if grid[i][j] == 1:
+                    rows[i] += 1
+                    cols[j] += 1
+        # 第二遍:所在行或列台数 >= 2 即可通信
+        return sum(
+            1
+            for i in range(m)
+            for j in range(n)
+            if grid[i][j] == 1 and (rows[i] >= 2 or cols[j] >= 2)
+        )`,
+java:`// 1267. 统计参与通信的服务器 — Java
+class Solution {
+    public int countServers(int[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        int[] rows = new int[m], cols = new int[n];
+        // 第一遍:统计每行、每列的服务器台数
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1) {
+                    rows[i]++;
+                    cols[j]++;
+                }
+            }
+        }
+        int ans = 0;
+        // 第二遍:所在行或列台数 >= 2 即可通信
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1 && (rows[i] >= 2 || cols[j] >= 2)) {
+                    ans++;
+                }
+            }
+        }
+        return ans;
+    }
+}`,
+cpp:`// 1267. 统计参与通信的服务器 — C++
+class Solution {
+public:
+    int countServers(vector<vector<int>>& grid) {
+        int m = grid.size(), n = grid[0].size();
+        vector<int> rows(m, 0), cols(n, 0);
+        // 第一遍:统计每行、每列的服务器台数
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1) {
+                    rows[i]++;
+                    cols[j]++;
+                }
+            }
+        }
+        int ans = 0;
+        // 第二遍:所在行或列台数 >= 2 即可通信
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1 && (rows[i] >= 2 || cols[j] >= 2)) {
+                    ans++;
+                }
+            }
+        }
+        return ans;
+    }
+};`,
+go:`// 1267. 统计参与通信的服务器 — Go
+func countServers(grid [][]int) int {
+	m, n := len(grid), len(grid[0])
+	rows := make([]int, m)
+	cols := make([]int, n)
+	// 第一遍:统计每行、每列的服务器台数
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 {
+				rows[i]++
+				cols[j]++
+			}
+		}
+	}
+	ans := 0
+	// 第二遍:所在行或列台数 >= 2 即可通信
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			if grid[i][j] == 1 && (rows[i] >= 2 || cols[j] >= 2) {
+				ans++
+			}
+		}
+	}
+	return ans
+}`,
+typescript:`// 1267. 统计参与通信的服务器 — TypeScript
+function countServers(grid: number[][]): number {
+    const m = grid.length, n = grid[0].length;
+    const rows = new Array(m).fill(0);
+    const cols = new Array(n).fill(0);
+    // 第一遍:统计每行、每列的服务器台数
+    for (let i = 0; i < m; i++) {
+        for (let j = 0; j < n; j++) {
+            if (grid[i][j] === 1) {
+                rows[i]++;
+                cols[j]++;
+            }
+        }
+    }
+    let ans = 0;
+    // 第二遍:所在行或列台数 >= 2 即可通信
+    for (let i = 0; i < m; i++) {
+        for (let j = 0; j < n; j++) {
+            if (grid[i][j] === 1 && (rows[i] >= 2 || cols[j] >= 2)) {
+                ans++;
+            }
+        }
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂(所有逐帧动画共用;HTML 结构见 .player 模板)===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [REPLACE] 本题定制:网格渲染 + 帧数据 =====
+   renderGrid:纯函数,依据传入状态重绘 (m+1)×(n+1) 表格——主网格 + 右侧行计数 + 下侧列计数 + 角标总台数 */
+const EXAMPLE3=[[1,1,0,0],[0,0,1,0],[0,0,1,0],[0,0,0,1]];
+function counts(G){
+  const m=G.length,n=G[0].length,rows=new Array(m).fill(0),cols=new Array(n).fill(0);
+  let total=0;
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++)if(G[i][j]===1){rows[i]++;cols[j]++;total++}
+  return{rows,cols,total};
+}
+function renderGrid(sel,G,opt){
+  const o=Object.assign({showCounts:false,ok:new Set(),iso:new Set(),cur:null,liteUndecided:false,labels:null},opt);
+  const{rows,cols,total}=counts(G);
+  const t=document.querySelector(sel);t.innerHTML='';
+  const tb=document.createElement('tbody');
+  for(let i=0;i<G.length;i++){
+    const tr=document.createElement('tr');
+    for(let j=0;j<G[0].length;j++){
+      const td=document.createElement('td');
+      const key=i+','+j,isSrv=G[i][j]===1;
+      let cls=isSrv?'srv':'';
+      if(o.ok.has(key))cls='sok';
+      else if(o.iso.has(key))cls='sbad';
+      else if(isSrv&&o.liteUndecided&&!(o.cur&&o.cur[0]===i&&o.cur[1]===j))cls='srv lite';
+      if(o.cur&&o.cur[0]===i&&o.cur[1]===j)cls+=' cur';
+      td.className=cls;
+      td.textContent=o.labels?o.labels[i][j]:G[i][j];
+      tr.appendChild(td);
+    }
+    const td=document.createElement('td');              // 行计数格
+    td.className='cnt'+(o.showCounts&&rows[i]>=2?' hot':'');
+    td.textContent=o.showCounts?rows[i]:'·';
+    tr.appendChild(td);
+    tb.appendChild(tr);
+  }
+  const tr=document.createElement('tr');                 // 列计数行
+  for(let j=0;j<G[0].length;j++){
+    const td=document.createElement('td');
+    td.className='cnt'+(o.showCounts&&cols[j]>=2?' hot':'');
+    td.textContent=o.showCounts?cols[j]:'·';
+    tr.appendChild(td);
+  }
+  const corner=document.createElement('td');
+  corner.className='corner';
+  corner.textContent=o.showCounts?'Σ '+total:'';
+  tr.appendChild(corner);
+  tb.appendChild(tr);
+  t.innerHTML='';                                        // 容器内重建 table
+  const table=document.createElement('table');
+  table.className='gtab';table.appendChild(tb);
+  t.appendChild(table);
+}
+
+/* 问题可视化:静态展示示例 3,计数全开 */
+renderGrid('#viz-grid',EXAMPLE3,{showCounts:true});
+
+/* 为什么不用搜索:静态 3×3 的 A/B/C */
+const WHY=[[1,0,1],[0,0,0],[0,0,1]];
+renderGrid('#why-grid',WHY,{labels:[['A','','B'],['','',''],['','','C']],ok:new Set(['0,0','0,2','2,2'])});
+
+/* 逐帧演示帧数据(示例 3;每帧是自洽快照,支持 ⏮/↺ 随机跳转) */
+const demoSteps=[
+  {ph:'观察输入',showR:false,showC:false,cur:null,ok:[],iso:[],
+   desc:'初始:4×4 网格共 5 台服务器。每台只问一句——同行或同列还有别的服务器吗?'},
+  {ph:'第 1 遍 · 统计行台数',showR:true,showC:false,cur:null,ok:[],iso:[],
+   desc:'第一遍遍历,数出每行台数 rows = [2,1,1,1]:第 0 行有 2 台,其余各行各 1 台。'},
+  {ph:'第 1 遍 · 统计列台数',showR:true,showC:true,cur:null,ok:[],iso:[],
+   desc:'同一遍顺带数出每列台数 cols = [1,1,2,1]:第 2 列 2 台,其余各列各 1 台。'},
+  {ph:'判定 (0,0)',showR:true,showC:true,cur:[0,0],ok:[[0,0]],iso:[],
+   desc:'判定 (0,0):rows[0] = 2 ≥ 2,第 0 行还有同伴 (0,1) → 可通信 ✓'},
+  {ph:'判定 (0,1)',showR:true,showC:true,cur:[0,1],ok:[[0,0],[0,1]],iso:[],
+   desc:'判定 (0,1):同样 rows[0] = 2 → ✓,与 (0,0) 同行互为同伴。'},
+  {ph:'判定 (1,2)',showR:true,showC:true,cur:[1,2],ok:[[0,0],[0,1],[1,2]],iso:[],
+   desc:'判定 (1,2):rows[1] = 1 不够,但 cols[2] = 2 ≥ 2,同列有 (2,2) → ✓'},
+  {ph:'判定 (2,2)',showR:true,showC:true,cur:[2,2],ok:[[0,0],[0,1],[1,2],[2,2]],iso:[],
+   desc:'判定 (2,2):cols[2] = 2 → ✓,与 (1,2) 同列。行条件、列条件满足其一即可。'},
+  {ph:'判定 (3,3)',showR:true,showC:true,cur:[3,3],ok:[[0,0],[0,1],[1,2],[2,2]],iso:[[3,3]],
+   desc:'判定 (3,3):rows[3] = 1 且 cols[3] = 1——行列都只有自己,孤立 ✗'},
+  {ph:'结论',showR:true,showC:true,cur:null,ok:[[0,0],[0,1],[1,2],[2,2]],iso:[[3,3]],
+   desc:'结论:5 台中 4 台可通信,答案 4 ✅(总台数 5 − 孤立 1 = 4,与逐格判定一致)'}
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s,i)=>{
+  renderGrid('#demo-grid',EXAMPLE3,{
+    showCounts:s.showR&&s.showC,liteUndecided:!!s.cur,
+    ok:new Set(s.ok.map(p=>p.join(','))),iso:new Set(s.iso.map(p=>p.join(','))),
+    cur:s.cur
+  });
+  document.getElementById('demo-ans').textContent=s.ok.length;
+  document.getElementById('demo-phase').textContent=s.ph;
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER; // 键盘 ←/→/空格 驱动主 stepper
+
+/* ===== [REPLACE] 交互试算逻辑 ===== */
+function setPreset(v){document.getElementById('try-input').value=v;onTry()}
+function parseGrid(raw){
+  const rows=raw.replace(/[,;;,]/g,',').split(',').map(r=>r.trim()).filter(r=>r.length>0);
+  if(rows.length===0)return{err:'请至少输入一行'};
+  if(rows.length>6)return{err:'演示上限为 6 行'};
+  for(const r of rows){
+    if(!/^[01]+$/.test(r))return{err:'每行只能包含 0 和 1(0 = 空,1 = 服务器)'};
+    if(r.length>6)return{err:'每行至多 6 个格子'};
+  }
+  if(new Set(rows.map(r=>r.length)).size>1)return{err:'各行长度必须一致'};
+  return{G:rows.map(r=>r.split('').map(Number))};
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  if(!raw){err.style.display='block';err.textContent='请输入网格';res.innerHTML='';return}
+  const p=parseGrid(raw);
+  if(p.err){err.style.display='block';err.textContent=p.err;res.innerHTML='';return}
+  err.style.display='none';
+  const G=p.G,{rows,cols,total}=counts(G);
+  const ok=new Set(),iso=new Set();
+  for(let i=0;i<G.length;i++)for(let j=0;j<G[0].length;j++){
+    if(G[i][j]!==1)continue;
+    (rows[i]>=2||cols[j]>=2?ok:iso).add(i+','+j);
+  }
+  const ans=ok.size;
+  res.innerHTML='<div class="big-num">'+ans+'</div>'+
+    '<p style="color:var(--text-2);font-size:13.5px;margin:8px 0 14px">'+total+' 台服务器 · '+ans+' 台可通信 · '+iso.size+' 台孤立</p>'+
+    '<div class="stage"><div class="gwrap" id="try-grid"></div></div>';
+  renderGrid('#try-grid',G,{showCounts:true,ok,iso});
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance(替代 anime.js;尊重 reduced-motion)===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

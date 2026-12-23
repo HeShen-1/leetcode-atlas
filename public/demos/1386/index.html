@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1386. 安排电影院座位 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.blk{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:17px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,outline-color .28s}
+.blk.on{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.blk.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.06)}
+.blk.sel{background:var(--surface);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.blk.merged{background:var(--warn);color:#fff;border-color:var(--warn)}
+.blk.err{background:var(--err);color:#fff;border-color:var(--err)}
+.blk.fam{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 2px 8px rgba(5,150,105,.25)}
+.blk .seat-no{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--text-3);font-weight:600;font-family:var(--font-mono)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:24px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* ===== cinema seat grid ===== */
+.cine{display:flex;flex-direction:column;gap:14px;align-items:center}
+.cine .crow{display:flex;align-items:center;gap:10px}
+.cine .rlabel{width:64px;text-align:right;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text-2)}
+.cine .seats{display:flex;align-items:center;gap:5px}
+.seat{width:34px;height:34px;border-radius:7px 7px 4px 4px;background:var(--surface);border:1.5px solid var(--border-strong);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text-3);
+  position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,border-color .28s,box-shadow .28s,transform .28s}
+.seat.rsv{background:var(--err);border-color:var(--err);color:#fff}
+.seat.fam{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 2px 8px rgba(5,150,105,.3)}
+.seat.chk{background:var(--surface);color:var(--warn);border-color:var(--warn);border-style:dashed;transform:scale(1.12);z-index:2}
+.seat.dead{background:var(--surface-3);color:var(--text-3);opacity:.55}
+.seat.edge{border-style:dotted}
+.seat .tag{position:absolute;top:-9px;right:-4px;font-size:9px;font-weight:800;font-family:var(--font-sans);color:#fff;
+  background:var(--err);border-radius:var(--r-pill);padding:0 5px;line-height:1.5}
+.aisle{width:14px;flex-shrink:0;text-align:center;color:var(--text-3);font-size:12px}
+.rsum{width:78px;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent)}
+.rsum.dim{color:var(--text-3)}
+.cine .cinema-screen{width:82%;max-width:440px;height:16px;border-radius:0 0 999px 999px/0 0 26px 26px;
+  background:linear-gradient(to bottom,var(--accent-soft),transparent);border:1.5px solid var(--accent-line);border-top:none;margin-bottom:4px}
+.cine .screen-cap{font-size:11px;letter-spacing:.4em;color:var(--text-3);text-transform:uppercase;margin-bottom:10px;text-align:center}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:18px}
+.tbl th,.tbl td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:17px;font-weight:700;letter-spacing:1px}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:200px;font-family:var(--font-mono);font-size:15px;letter-spacing:0;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result .big-num{font-size:44px;font-weight:800;color:var(--accent);font-family:var(--font-mono);line-height:1.1}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.samples button{padding:6px 12px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font-size:12px;font-family:var(--font-mono);cursor:pointer;transition:color .15s,border-color .15s}
+.samples button:hover{color:var(--accent);border-color:var(--accent)}
+.segs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.segs span{padding:4px 10px;border-radius:var(--r-pill);font-family:var(--font-mono);font-size:13px;font-weight:600;border:1px solid var(--border)}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.cine .rlabel{width:52px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">算法演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 1386</span>
+      <h1>安排电影院座位</h1>
+      <p class="en">Cinema Seat Allocation</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等 · 难度分 1637</span>
+        <span class="chip"><i class="dot"></i>第 22 场双周赛 Q2</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#位运算</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>一行 10 座中合法的 4 连座只有 左 2-5 / 中 4-7 / 右 6-9 三种，一行最多 2 个家庭；只有出现过预约的行需要逐行判定，其余空行固定贡献 2。答案 = (n − 有预约的行数) × 2 + Σ 每个预约行的 0/1/2。</div></div>
+    </header>
+
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">每行 10 个座位，两条过道把它切成 <code>1-3 | 4-7 | 8-10</code> 三段（3|4 之间、7|8 之间）。红色 = 被预约，绿色 = 已安排的 4 人家庭。以示例 1 的最优方案为例。</p>
+      <div class="stage">
+        <div class="cine" id="viz-cine"></div>
+        <div class="leg"><span><i style="background:var(--surface);border:1.5px solid var(--border-strong)"></i>空座</span><span><i style="background:var(--err)"></i>已预约</span><span><i style="background:var(--ok)"></i>4 人家庭</span><span><i style="background:var(--surface);border:1.5px dashed var(--warn)"></i>正在检查</span></div>
+      </div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div>行 1 只能安排 <b>1</b> 个（左区被 2、3 号占用、右区被 8 号占用，只有中区 4-7 可用）；行 2 只有左区可用（6 号卡死中、右区）；行 3 的 1、10 号是<b>过道外侧边缘座</b>，任何 4 连座都不可能包含它们 → 该行仍可安排 <b>2</b> 个。合计 1+1+2 = <b>4</b>。</div></div>
+    </section>
+
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：为什么候选区只有三个？</h2></div>
+      <p class="sec-desc">4 人家庭可以坐连续 4 座，也可以拆成过道两侧各 2 人（2+2）。把 7 种 4 连座摆法逐一判定：只有跨过道时<b>恰好 2+2</b> 或完全不跨的才合法。</p>
+      <div class="stage">
+        <div class="cine" id="insight-cine"></div>
+        <div class="player" id="insight-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <p style="text-align:center;color:var(--text-2);font-size:13px;margin-top:10px;min-height:20px" id="insight-desc"></p>
+      </div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键发现：</b>过道固定在 3|4 与 7|8。7 种 4 连座摆法中，1-4 / 3-6（3+1 跨 3|4）、5-8 / 7-10（3+1 或 1+3 跨 7|8）全被「只许 2+2」否决；剩下 <b>L=2-5（2+2 跨左过道）</b>、<b>M=4-7（中段内连续）</b>、<b>R=6-9（2+2 跨右过道）</b>。含 1 或 10 号的摆法必是 3+1 → 这两个边缘座永远无法参与家庭。L 与 R 不相交 → 一行最多 2 个家庭。</div></div>
+      <div class="formula">答案 = (n − 有预约的行数) × 2 + Σ<sub>预约行</sub> (L∧R ? 2 : (L∨R∨M ? 1 : 0))</div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>n ≤ 10⁹ 而预约 ≤ 10⁴：</b>绝不能逐行枚举。哈希表按行号分组后，只需处理出现过的行；空行的答案是平凡的 2，用乘法一步算完。</div></div>
+    </section>
+
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示</h2></div>
+      <p class="sec-desc">示例 1：<code>n = 3</code>，预约 <code>[[1,2],[1,3],[1,8],[2,6],[3,1],[3,10]]</code>。虚线放大 = 正在检查的候选区，绿色 = 该行最终安排的家庭。可视化、状态表、代码行三方同步。</p>
+      <div class="stage">
+        <div class="cine" id="algo-cine"></div>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 11</span>
+        </div>
+        <div class="speed">
+          <button data-spd="1600">0.5×</button><button class="on" data-spd="1000">1×</button><button data-spd="500">2×</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>阶段</th><th>行</th><th>mask</th><th>L 2-5</th><th>M 4-7</th><th>R 6-9</th><th>行贡献</th><th>ans</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div><b>mask 从哪来？</b> 把每行 2..9 号座位的占用压成位掩码（bit <code>c−1</code> 对应第 <code>c</code> 列）。行 1 预约 2、3、8 → <code>mask = 0b100000110</code>；再与 <code>MASK_L=30 / MASK_M=120 / MASK_R=480</code> 按位与，全 0 即该区可安排。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互式试算</h2></div>
+      <p class="sec-desc">输入 n 与预约列表（<code>行,列</code> 对，逗号分隔），实时查看每行的 mask 判定与最优安排。绿色 = 家庭，红色 = 预约，虚线 = 选中区。</p>
+      <div class="field">
+        <label for="try-n">行数 n（1 ~ 10⁹）</label>
+        <div class="inrow">
+          <input class="input" id="try-n" value="3" style="max-width:180px;flex:none" inputmode="numeric">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:4px">
+        <label for="try-input">预约列表 reservedSeats</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="[1,2],[1,3],[1,8],[2,6],[3,1],[3,10]" placeholder="如 [2,1],[1,8],[2,6]">
+        </div>
+        <div class="samples">
+          <button onclick="loadSample(0)">示例1</button>
+          <button onclick="loadSample(1)">示例2</button>
+          <button onclick="loadSample(2)">示例3</button>
+          <button onclick="loadSample(3)">仅边缘座 1/10</button>
+          <button onclick="loadSample(4)">三区全卡死</button>
+          <button onclick="loadSample(5)">大 n 十亿行</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+      <div class="cine" id="try-cine" style="margin-top:16px"></div>
+      <div class="segs" id="try-segs"></div>
+    </section>
+
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">n=1, [[1,4],[1,7]]</div><div class="out">→ 0</div><div class="why">4 号卡死 L 与 M，7 号卡死 M 与 R：三区全灭，该行 0 个家庭。</div></div>
+        <div class="card"><div class="big">n=1, [[1,1],[1,10]]</div><div class="out">→ 2</div><div class="why">1、10 号是过道外侧边缘座，任何 4 连座都不含它们 → 等价于全空行。</div></div>
+        <div class="card"><div class="big">n=1, [[1,5]]</div><div class="out">→ 1</div><div class="why">5 号卡死 L(2-5) 与 M(4-7)，只剩 R(6-9) 可用。</div></div>
+        <div class="card"><div class="big">n=1, [[1,6]]</div><div class="out">→ 1</div><div class="why">6 号卡死 M 与 R，只剩 L(2-5) 可用 —— 与上一张卡恰好镜像。</div></div>
+        <div class="card"><div class="big">n=1e9, [[1,10]]</div><div class="out">→ 2000000000</div><div class="why">答案上界 2n = 2×10⁹ 超 int32（≈2.1×10⁹ 边缘），C++ 须用 long long 累加。</div></div>
+        <div class="card"><div class="big">n=2, [[2,1],[1,8],[2,6]]</div><div class="out">→ 2</div><div class="why">示例 2：两行各 1 个（行 1 用 M，行 2 用 L）。注意每行都要「先看能否 2 个」。</div></div>
+        <div class="card"><div class="big">预约压同一行多次</div><div class="out">mask 按位或</div><div class="why">同一行可有多条预约：rows[r] |= 1&lt;&lt;(c-1) 聚合，不能覆盖。</div></div>
+        <div class="card"><div class="big">M 是唯一选项时</div><div class="out">+1 而非 +2</div><div class="why">M 与 L、R 都重叠（共 4-5 / 6-7 号），安排了 M 就不能再安排任何其它家庭。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">时间 O(m)（m = 预约数），空间 O(m)。内置高亮器自动高亮，代码面板跟随主题；算法演示推进时同步高亮 Python 当前执行行。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>离散化思维</h4><p>n 到 10⁹ 而数据点 ≤ 10⁴：只处理「出现过」的行，其余用乘法批量结算，O(n) → O(m)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>位掩码状态压缩</h4><p>一行 10 座压进一个 int 的低 9 位；三个候选区掩码由 MASK_L 依次左移 2 位派生，避免手写二进制出错。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>几何枚举候选</h4><p>过道固定 → 枚举所有 4 连座只有 7 种摆法，逐一排除非法的，剩 L/M/R 三个。先证「一行 ≤ 2」再贪心判定。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>边缘座观察</h4><p>座位 1 与 10 只有一侧被过道隔开，任何合法 4 连座都不包含它们 —— 预约在 1/10 可直接忽略。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>数值范围意识</h4><p>2n 上界 2×10⁹ 贴近 int32 极限：C++/Java 用 long long / 防御性转换，Python/JS 天然安全。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>哈希分组聚合</h4><p>rows[r] |= bit 聚合同一行的多条预约；merge / |= / setdefault 是四种语言的同一套路。</p></div>
+      </div>
+    </section>
+
+    <footer class="foot">LeetCode 1386 · 第 22 场双周赛 Q2 · 难度分 1637 · 生成于 2026-08-19</footer>
+  </main>
+</div>
+
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})()
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')
+
+/* ===== Code ===== */
+const CODE={
+python:`# 1386. 安排电影院座位
+class Solution:
+    def maxNumberOfFamilies(self, n: int, reservedSeats: List[List[int]]) -> int:
+        MASK_L = 0b11110                    # 座位 2-5（bit 1..4）
+        MASK_M = MASK_L << 2                # 座位 4-7（bit 3..6）
+        MASK_R = MASK_L << 4                # 座位 6-9（bit 5..8）
+
+        rows = {}                           # 行号 -> 2..9 号座位占用掩码
+        for r, c in reservedSeats:
+            if 2 <= c <= 9:                 # 1/10 号无法参与 4 连座，忽略
+                rows[r] = rows.get(r, 0) | (1 << (c - 1))
+
+        ans = (n - len(rows)) * 2           # 空行：L、R 各一个家庭
+        for mask in rows.values():
+            L = (mask & MASK_L) == 0
+            R = (mask & MASK_R) == 0
+            M = (mask & MASK_M) == 0
+            if L and R:
+                ans += 2                    # 左右两个家庭
+            elif L or R or M:
+                ans += 1                    # 三者取其一
+        return ans`,
+java:`// 1386. 安排电影院座位
+class Solution {
+    public int maxNumberOfFamilies(int n, int[][] reservedSeats) {
+        final int MASK_L = 0b11110;             // 座位 2-5
+        final int MASK_M = MASK_L << 2;         // 座位 4-7
+        final int MASK_R = MASK_L << 4;         // 座位 6-9
+
+        Map<Integer, Integer> rows = new HashMap<>();
+        for (int[] seat : reservedSeats) {
+            if (seat[1] >= 2 && seat[1] <= 9) { // 忽略 1/10 号边缘座
+                rows.merge(seat[0], 1 << (seat[1] - 1), (a, b) -> a | b);
+            }
+        }
+
+        int ans = (n - rows.size()) * 2;        // 空行固定贡献 2
+        for (int mask : rows.values()) {
+            boolean L = (mask & MASK_L) == 0;
+            boolean R = (mask & MASK_R) == 0;
+            boolean M = (mask & MASK_M) == 0;
+            if (L && R) ans += 2;
+            else if (L || R || M) ans += 1;
+        }
+        return ans;
+    }
+}`,
+cpp:`// 1386. 安排电影院座位
+class Solution {
+public:
+    int maxNumberOfFamilies(int n, vector<vector<int>>& reservedSeats) {
+        constexpr int MASK_L = 0b11110;         // 座位 2-5
+        constexpr int MASK_M = MASK_L << 2;     // 座位 4-7
+        constexpr int MASK_R = MASK_L << 4;     // 座位 6-9
+
+        unordered_map<int, int> rows;
+        for (auto& seat : reservedSeats) {
+            if (seat[1] >= 2 && seat[1] <= 9) { // 忽略 1/10 号边缘座
+                rows[seat[0]] |= 1 << (seat[1] - 1);
+            }
+        }
+
+        long long ans = (long long)(n - rows.size()) * 2;  // 防溢出
+        for (auto& [row, mask] : rows) {
+            bool L = (mask & MASK_L) == 0;
+            bool R = (mask & MASK_R) == 0;
+            bool M = (mask & MASK_M) == 0;
+            if (L && R) ans += 2;
+            else if (L || R || M) ans += 1;
+        }
+        return (int)ans;
+    }
+};`,
+go:`// 1386. 安排电影院座位
+func maxNumberOfFamilies(n int, reservedSeats [][]int) int {
+    maskL := 0b11110        // 座位 2-5
+    maskM := maskL << 2     // 座位 4-7
+    maskR := maskL << 4     // 座位 6-9
+
+    rows := map[int]int{}
+    for _, seat := range reservedSeats {
+        if seat[1] >= 2 && seat[1] <= 9 { // 忽略 1/10 号边缘座
+            rows[seat[0]] |= 1 << (seat[1] - 1)
+        }
+    }
+
+    ans := (n - len(rows)) * 2 // 空行固定贡献 2
+    for _, mask := range rows {
+        L := mask&maskL == 0
+        R := mask&maskR == 0
+        M := mask&maskM == 0
+        if L && R {
+            ans += 2
+        } else if L || R || M {
+            ans += 1
+        }
+    }
+    return ans
+}`,
+typescript:`// 1386. 安排电影院座位
+function maxNumberOfFamilies(n: number, reservedSeats: number[][]): number {
+    const MASK_L = 0b11110;        // 座位 2-5
+    const MASK_M = MASK_L << 2;    // 座位 4-7
+    const MASK_R = MASK_L << 4;    // 座位 6-9
+
+    const rows = new Map<number, number>();
+    for (const [r, c] of reservedSeats) {
+        if (c >= 2 && c <= 9) {    // 忽略 1/10 号边缘座
+            rows.set(r, (rows.get(r) || 0) | (1 << (c - 1)));
+        }
+    }
+
+    let ans = (n - rows.size) * 2; // 空行固定贡献 2
+    for (const mask of rows.values()) {
+        const L = (mask & MASK_L) === 0;
+        const R = (mask & MASK_R) === 0;
+        const M = (mask & MASK_M) === 0;
+        if (L && R) ans += 2;
+        else if (L || R || M) ans += 1;
+    }
+    return ans;
+}`
+};
+let curLang='python',curHl=0;
+function renderCode(lang,hlLine){
+  curLang=lang;curHl=hlLine||0;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n').map((l,i)=>
+    `<div class="ln${i+1===hlLine?' hl':''}">${(hl(l||' ',lang)||'&nbsp;')}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang,0)});
+renderCode('python',0);
+
+/* ===== Cinema grid helpers ===== */
+const MASK_L=0b11110, MASK_M=MASK_L<<2, MASK_R=MASK_L<<4;
+const BLOCKS={L:[2,5],M:[4,7],R:[6,9]};   // seat-number ranges of the 3 legal zones
+function rowMask(rs){let m=0;for(const c of rs)if(c>=2&&c<=9)m|=1<<(c-1);return m}
+function zoneOk(mask,z){return (mask&(z==='L'?MASK_L:z==='M'?MASK_M:MASK_R))===0}
+function bestZones(mask){                 // which zones does the greedy arrangement use
+  const L=zoneOk(mask,'L'),R=zoneOk(mask,'R'),M=zoneOk(mask,'M');
+  if(L&&R)return{zones:['L','R'],count:2};
+  if(L)return{zones:['L'],count:1};
+  if(R)return{zones:['R'],count:1};
+  if(M)return{zones:['M'],count:1};
+  return{zones:[],count:0};
+}
+/* build one cinema row: seats = array of {c, rsv(boolean)}; mark = {chk:[seatRange 'L'|'M'|'R'], fam:[zones], dead:[zones]} */
+function makeCineRow(id,rowLabel,rserved,mark,showSum){
+  const c=document.getElementById(id);
+  const wrap=document.createElement('div');wrap.className='crow';
+  const lab=document.createElement('span');lab.className='rlabel';lab.textContent=rowLabel;wrap.appendChild(lab);
+  const seats=document.createElement('div');seats.className='seats';
+  const famSeats=new Set();(mark?.fam||[]).forEach(z=>{for(let s=BLOCKS[z][0];s<=BLOCKS[z][1];s++)famSeats.add(s)});
+  const chkSeats=new Set();(mark?.chk?[mark.chk]:[]).forEach(z=>{for(let s=BLOCKS[z][0];s<=BLOCKS[z][1];s++)chkSeats.add(s)});
+  for(let s=1;s<=10;s++){
+    if(s===4||s===8){const a=document.createElement('span');a.className='aisle';a.textContent='|';a.setAttribute('aria-hidden','true');seats.appendChild(a)}
+    const d=document.createElement('div');let cls='seat';
+    if(rserved.includes(s))cls+=' rsv';
+    else if(famSeats.has(s))cls+=' fam';
+    else if(chkSeats.has(s))cls+=' chk';
+    if(s===1||s===10)cls+=' edge';
+    d.className=cls;d.textContent=s;d.setAttribute('role','img');
+    d.setAttribute('aria-label',`座位 ${s}${rserved.includes(s)?'，已预约':famSeats.has(s)?'，4人家庭':chkSeats.has(s)?'，检查中':''}`);
+    seats.appendChild(d);
+  }
+  wrap.appendChild(seats);
+  if(showSum!==undefined&&showSum!==null){
+    const sum=document.createElement('span');sum.className='rsum'+(showSum===''?' dim':'');
+    sum.textContent=showSum;wrap.appendChild(sum);
+  }
+  c.appendChild(wrap);
+  return wrap;
+}
+function clearCine(id){document.getElementById(id).innerHTML=''}
+function addScreen(id){const c=document.getElementById(id);
+  const sc=document.createElement('div');sc.className='cinema-screen';sc.setAttribute('aria-hidden','true');c.appendChild(sc);
+  const cap=document.createElement('div');cap.className='screen-cap';cap.textContent='银幕';c.appendChild(cap)}
+
+/* ===== Section: problem viz (example 1 optimal) ===== */
+addScreen('viz-cine');
+makeCineRow('viz-cine','行 1',[2,3,8],{fam:['M']},'+1');
+makeCineRow('viz-cine','行 2',[6],{fam:['L']},'+1');
+makeCineRow('viz-cine','行 3',[1,10],{fam:['L','R']},'+2');
+
+/* ===== Stepper factory ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1000;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);return{go}
+}
+
+/* ===== Section: insight — enumerate the 7 candidate 4-seat layouts ===== */
+/* candidate layouts s..s+3 (s=1..7); legal iff the split at each aisle is 0+4/2+2/4+0 */
+const CANDS=[1,2,3,4,5,6,7].map(s=>{
+  const leftA=Math.max(0,Math.min(4,4-s));                 // seats of layout left of aisle 3|4
+  const rightA=s+3>=8?Math.min(s+3,10)-7:0;                // seats right of aisle 7|8
+  const legal=(leftA===0||leftA===2)&&(rightA===0||rightA===2);
+  const zone=s===2?'L':s===4?'M':s===6?'R':null;
+  return{s,legal,zone,leftA,rightA};
+});
+const insightSteps=[
+ {desc:'一行 10 座，两条过道固定在 3|4 与 7|8 之间。4 人家庭要坐同一行内连续 4 座 —— 但允许拆成过道两侧各 2 人（2+2）。',hot:null},
+ ...CANDS.map(c=>({hot:c.s,
+   desc:c.legal
+     ?`${c.s}-${c.s+3} ✓ 合法 → ${c.zone==='L'?'左区 L（2+2 跨左过道）':c.zone==='M'?'中区 M（中段内连续 4 座）':'右区 R（2+2 跨右过道）'}`
+     :(c.leftA>0&&c.rightA===0
+        ?`${c.s}-${c.s+3} ✗ 非法：跨 3|4 过道拆成 ${c.leftA}+${4-c.leftA}，不是 2+2`
+        :`${c.s}-${c.s+3} ✗ 非法：跨 7|8 过道拆成 ${4-c.rightA}+${c.rightA}，不是 2+2`)})),
+ {desc:'7 种摆法只剩 L=2-5、M=4-7、R=6-9。L 与 R 不相交 → 一行最多同时安排 2 个家庭；座位 1、10（点状边框）永远无法参与任何家庭。',hot:null,fam:['L','M','R']},
+];
+function renderInsight(s){
+  clearCine('insight-cine');
+  addScreen('insight-cine');
+  const hot=new Set(s.hot==null?[]:[s.hot,s.hot+1,s.hot+2,s.hot+3]);
+  const famZones=s.fam||[];
+  const wrap=makeCineRow('insight-cine','布局',[],{fam:famZones},'');
+  if(hot.size){[...wrap.querySelectorAll('.seat')].forEach(d=>{
+    const num=+d.textContent;
+    if(hot.has(num)&&!d.classList.contains('fam'))d.classList.add('chk');
+  })}
+  document.getElementById('insight-desc').textContent=s.desc;
+}
+makeStepper('#insight-player',insightSteps,renderInsight);
+
+/* ===== Section: algo walkthrough on example 1 ===== */
+/* rows of example 1: row1 {2,3,8} row2 {6} row3 {1,10} */
+const EX1={n:3,rows:{1:[2,3,8],2:[6],3:[1,10]}};
+const algoSteps=(()=>{
+  const out=[];let ans=0;const used=Object.keys(EX1.rows).length;
+  out.push({phase:'初始化',row:'—',mask:'—',L:'—',M:'—',R:'—',gain:0,ans:0,markRow:-1,mark:{},codeLine:10,
+    desc:`空行 = n − ${used} = ${EX1.n-used} 行，每行 2 个 → ans = ${(EX1.n-used)*2}`});
+  // base is NOT pre-added here; we narrate it first
+  ans=(EX1.n-used)*2;
+  out.push({phase:'空行结算',row:'1..3 中无预约',mask:'—',L:'—',M:'—',R:'—',gain:(EX1.n-used)*2,ans,markRow:-1,mark:{},codeLine:14,
+    desc:`ans = (3 − 3) × 2 = 0（本例三行全有预约，空行贡献 0）`});
+  const verdict=(mask,z)=>zoneOk(mask,z)?'✓':'✗';
+  const order=[1,2,3];
+  for(const r of order){
+    const rs=EX1.rows[r];const mask=rowMask(rs);
+    const b=bestZones(mask);
+    // three check steps then verdict
+    out.push({phase:'检查 L',row:r,mask:'0b'+mask.toString(2).padStart(9,'0'),L:verdict(mask,'L'),M:'—',R:'—',gain:null,ans,markRow:r,mark:{chk:'L'},codeLine:17,
+      desc:`行 ${r}：mask & MASK_L（30）= ${mask&MASK_L} ${mask&MASK_L===0?'→ L 空':'→ L 被占'}`});
+    out.push({phase:'检查 R',row:r,mask:'0b'+mask.toString(2).padStart(9,'0'),L:verdict(mask,'L'),M:'—',R:verdict(mask,'R'),gain:null,ans,markRow:r,mark:{chk:'R'},codeLine:18,
+      desc:`行 ${r}：mask & MASK_R（480）= ${mask&MASK_R} ${mask&MASK_R===0?'→ R 空':'→ R 被占'}`});
+    out.push({phase:'判定',row:r,mask:'0b'+mask.toString(2).padStart(9,'0'),L:verdict(mask,'L'),M:verdict(mask,'M'),R:verdict(mask,'R'),gain:b.count,ans,markRow:r,mark:{},codeLine:19,
+      desc:`行 ${r}：L${verdict(mask,'L')} M${verdict(mask,'M')} R${verdict(mask,'R')} → ${b.count===2?'L+R 两个家庭':b.count===1?'只有 '+b.zones[0]+' 区 → 1 个':'三区全被占 → 0 个'}`});
+    ans+=b.count;
+    out.push({phase:'安排',row:r,mask:'0b'+mask.toString(2).padStart(9,'0'),L:verdict(mask,'L'),M:verdict(mask,'M'),R:verdict(mask,'R'),gain:b.count,ans,markRow:r,mark:{fam:b.zones},codeLine:b.count===2?20:21,
+      desc:`行 ${r} 安排 ${b.count} 个家庭，ans = ${ans}`});
+  }
+  out.push({phase:'结果',row:'—',mask:'—',L:'—',M:'—',R:'—',gain:null,ans,markRow:-1,mark:{},codeLine:23,
+    desc:`✅ 答案 = ${ans}（空行 0 + 行1×1 + 行2×1 + 行3×2）`});
+  return out;
+})();
+const algoTb=document.getElementById('algo-tbody');
+function renderAlgoCine(step){
+  clearCine('algo-cine');
+  addScreen('algo-cine');
+  const rows=[1,2,3];
+  let acc=(EX1.n-rows.length)*2;
+  rows.forEach(r=>{
+    const rs=EX1.rows[r];const mask=rowMask(rs);const b=bestZones(mask);
+    const isCur=step.markRow===r;
+    // accumulate up to (but excluding) current row unless its 安排 step done
+    let fam=null,chk=null;
+    if(isCur){chk=step.mark.chk||null;fam=step.mark.fam||null}
+    else{
+      // rows before the current row are "done" if their index < current processing row
+      if(step.markRow===-1||r<step.markRow)fam=b.zones;
+    }
+    const doneSum=(step.markRow===-1||r<step.markRow)?`+${b.count}`:(isCur?(step.phase==='安排'?`+${b.count}`:''):'');
+    makeCineRow('algo-cine','行 '+r,rs,{fam:fam||[],chk},doneSum);
+    acc+=0;
+  });
+}
+makeStepper('#algo-player',algoSteps,(s,idx)=>{
+  renderAlgoCine(s);
+  algoTb.innerHTML=algoSteps.map((r,i)=>`<tr class="${i===idx?'cur':''}">
+    <td>${r.phase}</td><td>${r.row}</td><td>${r.mask}</td>
+    <td>${r.L}</td><td>${r.M}</td><td>${r.R}</td>
+    <td class="k">${r.gain===null?'—':r.gain}</td><td>${r.ans}</td></tr>`).join('');
+  renderCode(curLang, curLang==='python'?s.codeLine:0);
+  if(s.mark.chk){
+    const seats=[...document.querySelectorAll('#algo-cine .seat')];
+    anime({targets:seats.filter(x=>x.classList.contains('chk')),scale:[1,1.12],duration:380,easing:'easeInOutQuad',direction:'alternate'});
+  }
+});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();document.querySelector('#algo-player [data-act=next]').click()}});
+
+/* ===== Section: interactive ===== */
+const SAMPLES=[
+ {n:3,rs:'[1,2],[1,3],[1,8],[2,6],[3,1],[3,10]'},
+ {n:2,rs:'[2,1],[1,8],[2,6]'},
+ {n:4,rs:'[4,3],[1,4],[4,6],[1,7]'},
+ {n:1,rs:'[1,1],[1,10]'},
+ {n:1,rs:'[1,4],[1,7]'},
+ {n:1000000000,rs:'[1,10]'},
+];
+function loadSample(i){const s=SAMPLES[i];
+  document.getElementById('try-n').value=s.n;document.getElementById('try-input').value=s.rs;onTry()}
+function solveRows(n,pairs){
+  const rows=new Map();
+  for(const [r,c] of pairs)if(c>=2&&c<=9)rows.set(r,(rows.get(r)||0)|(1<<(c-1)));
+  let ans=(n-rows.size)*2;const details=[];
+  for(const [r,mask] of rows){
+    const b=bestZones(mask);
+    ans+=b.count;
+    details.push({r,mask,count:b.count,zones:b.zones});
+  }
+  return{ans,emptyRows:n-rows.size,details};
+}
+function onTry(){
+  const nv=document.getElementById('try-n').value.trim();
+  const v=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err');
+  const bad=msg=>{err.style.display='block';err.textContent=msg;
+    document.getElementById('try-result').innerHTML='';clearCine('try-cine');document.getElementById('try-segs').innerHTML=''};
+  if(!/^\d+$/.test(nv))return bad('n 必须是正整数');
+  const n=+nv;
+  const pairRe=/\[\s*\d+\s*,\s*\d+\s*\]/g;
+  if(!v)return bad('请输入预约列表');
+  const found=v.match(pairRe);
+  const rest=v.replace(pairRe,'').replace(/[\s,]/g,'');
+  if(rest)return bad('格式：形如 [2,1],[1,8],[2,6] 的列表');
+  if(!found)return bad('未找到任何 [行,列] 对');
+  const pairs=found.map(s=>s.replace(/[\[\]\s]/g,'').split(',').map(Number));
+  if(pairs.some(([r,c])=>r<1||r>n||c<1||c>10))return bad(`座位须满足 1 ≤ 行 ≤ n(${n})、1 ≤ 列 ≤ 10`);
+  const seat=new Set(pairs.map(p=>p.join(',')));
+  if(seat.size!==pairs.length)return bad('存在重复的座位');
+  err.style.display='none';
+  const{ans,emptyRows,details}=solveRows(n,pairs);
+  document.getElementById('try-result').innerHTML=`<div class="big-num" id="try-num">0</div>
+    <div style="color:var(--text-2);font-size:14px;margin-top:4px">空行 ${emptyRows} × 2 + 预约行 ${details.map(d=>d.count).join(' + ')||'0'} = <b>${ans}</b></div>`;
+  anime({targets:'#try-num',innerHTML:[0,ans],round:1,duration:700,easing:'easeOutExpo',
+    update:a=>{document.getElementById('try-num').textContent=Math.round(a.animations[0].currentValue)}});
+  // render up to 6 highest row numbers present (or first 6)
+  const shown=details.slice(0,6);
+  clearCine('try-cine');
+  if(details.length){
+    addScreen('try-cine');
+    shown.forEach(d=>{
+      const rs=pairs.filter(p=>p[0]===d.r).map(p=>p[1]);
+      makeCineRow('try-cine','行 '+d.r,rs,{fam:d.zones},`+${d.count}`);
+    });
+    if(details.length>shown.length){
+      const more=document.createElement('div');more.style.cssText='font-size:12px;color:var(--text-3);text-align:center';
+      more.textContent=`…其余 ${details.length-shown.length} 个预约行同理（每行 O(1) 判定）`;
+      document.getElementById('try-cine').appendChild(more);
+    }
+    if(emptyRows>0){
+      const er=document.createElement('div');er.style.cssText='font-size:12px;color:var(--ok);text-align:center;margin-top:4px';
+      er.textContent=`另有 ${emptyRows.toLocaleString()} 个空行 × 2 = ${(emptyRows*2).toLocaleString()} 个家庭（乘法批量结算）`;
+      document.getElementById('try-cine').appendChild(er);
+    }
+  }
+  document.getElementById('try-segs').innerHTML=details.slice(0,10).map(d=>{
+    const ok=d.count>0;
+    return`<span style="${ok?'color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)':'color:var(--err);border-color:var(--err-line);background:var(--err-soft)'}">行${d.r} mask=0b${d.mask.toString(2).padStart(9,'0')} → ${d.count}</span>`}).join('');
+}
+onTry();
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== entrance ===== */
+anime({targets:'.head, .sec',opacity:[0,1],translateY:[16,0],duration:500,easing:'easeOutQuad',delay:anime.stagger(60)});
+</script>
+</body>
+</html>

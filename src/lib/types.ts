@@ -1,0 +1,49 @@
+export type Difficulty = '简单' | '中等' | '困难';
+
+export type StudyStatus = 'unstarted' | 'review' | 'mastered';
+
+export interface ProblemProgress {
+  status: StudyStatus;
+  bookmarked: boolean;
+  updatedAt?: string;
+}
+
+export type ProgressMap = Record<string, ProblemProgress>;
+
+export interface ProblemIndexItem {
+  id: number;
+  title: string;
+  englishTitle: string;
+  difficulty: Difficulty;
+  tags: string[];
+  source: string;
+  sourceGroup: string;
+  date: string;
+  url: string;
+  insight: string;
+  hasDemo: boolean;
+  hasAssets: boolean;
+  approachCount: number;
+  relatedCount: number;
+}
+
+export interface TagIndexItem {
+  name: string;
+  count: number;
+  easy: number;
+  medium: number;
+  hard: number;
+  problemIds: number[];
+}
+
+export function diffClass(difficulty: Difficulty): string {
+  if (difficulty === '简单') return 'diff-badge diff-easy';
+  if (difficulty === '困难') return 'diff-badge diff-hard';
+  return 'diff-badge diff-medium';
+}
+
+export function diffRank(difficulty: Difficulty): number {
+  if (difficulty === '简单') return 1;
+  if (difficulty === '中等') return 2;
+  return 3;
+}

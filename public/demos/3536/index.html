@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3536. 两个数字的最大乘积 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border)}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.easy{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}.chip.easy .dot{background:var(--ok)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:22px;border-radius:var(--r-xs);background:var(--surface);color:var(--text);border:1px solid var(--border-strong);transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s}
+.blk small{font-size:9px;font-weight:500;opacity:.6;margin-top:1px}
+.blk.cur{background:var(--warn);color:#fff;border-color:var(--warn);transform:scale(1.06);box-shadow:0 2px 8px rgba(180,83,9,.25)}
+.blk.sel{background:var(--surface);color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:20px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:13px;margin-top:16px}
+.tbl th,.tbl td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.tbl th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);font-weight:600;background:var(--surface-2)}
+.tbl tr.cur td{background:var(--warn-soft);font-weight:700;color:var(--text)}
+.tbl tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl td.k{color:var(--accent);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap.bare{border-radius:var(--r-md);border-top:1px solid var(--border)}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.codewrap .ln{padding:0 18px;white-space:pre}
+.codewrap .ln.hl{background:var(--syn-line-bg);box-shadow:inset 2px 0 0 var(--syn-line)}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.input{flex:1;min-width:200px;font-family:var(--font-mono);font-size:16px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.small{max-width:200px}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.result .big-num{font-size:44px;font-weight:800;color:var(--accent);font-family:var(--font-mono);line-height:1.1;margin-top:6px}
+.breakdown{margin-top:14px;font-family:var(--font-mono);font-size:14px;color:var(--text-2);line-height:1.9}
+.breakdown b{color:var(--accent);font-weight:700}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">算法演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3536</span>
+      <h1>两个数字的最大乘积</h1>
+      <p class="en">Maximum Product of Two Digits</p>
+      <div class="chips">
+        <span class="chip easy"><i class="dot"></i>简单 · 第 448 场周赛</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+        <span class="chip"><i class="dot"></i>#排序</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>最大乘积 = <b>最大数字 × 次大数字</b>。一次遍历维护这两个值即可，<code>O(位数)</code> 时间、<code>O(1)</code> 空间，无需排序。</div></div>
+    </header>
+
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">在 <code>n</code> 的十进制数字中任取两位（按位置，可重复值）相乘，求最大乘积。以示例 3 <code>n = 124</code> 为例，数字为 <code>[1, 2, 4]</code>。</p>
+      <div class="stage">
+        <div class="row" id="viz-digits"></div>
+        <div class="leg"><span><i style="background:var(--surface);box-shadow:0 0 0 2px var(--border-strong)"></i>数字</span><span><i style="background:var(--accent);opacity:.15"></i><i style="background:var(--surface);box-shadow:0 0 0 2px var(--accent)"></i>选中的两位</span></div>
+        <div class="callout note" style="margin-top:18px"><svg><use href="#i-info"/></svg><div>候选乘积：<code>1×2=2</code>、<code>1×4=4</code>、<code>2×4=8</code>。最大为 <b>8</b>，正是<b>最大的两个数字 4 与 2</b> 之积。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：两个最大的数字</h2></div>
+      <p class="sec-desc">所有数字都是 <code>0..9</code> 的非负数。两个非负数相乘，两个因子都尽量大时乘积最大。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键发现：</b>把数字降序排列 <code>d₁ ≥ d₂ ≥ … ≥ dₖ</code>。任意两位之积 <code>dᵢ·dⱼ ≤ d₁·d₂</code>，所以最大乘积就是<b>最大数字与次大数字之积</b>。</div></div>
+      <div class="formula">answer = max(数字) × 次大(数字)</div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>两个细节：</b>①「同一数字出现多次可多次使用」即按<b>位置</b>取两位，降序后的 <code>d₁, d₂</code>（可能相等，如 <code>22 → 2,2</code>）正好对应两个位置；②约束 <code>n ≥ 10</code> 保证至少两位，无单数字边界。</div></div>
+    </section>
+
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>算法逐帧演示（n = 124）</h2></div>
+      <p class="sec-desc">从最低位开始逐位取出，维护最大 <code>a</code> 与次大 <code>b</code>。点击 ▶ 或步进：数字块、状态表、代码行<b>三方同步</b>。</p>
+      <div class="stage">
+        <div class="row" id="algo-digits"></div>
+        <div class="leg"><span><i style="background:var(--surface);box-shadow:0 0 0 2px var(--border-strong)"></i>数字</span><span><i style="background:var(--warn)"></i>当前取出的位</span><span><i style="background:var(--surface);box-shadow:0 0 0 2px var(--accent)"></i>最终选中的两位</span></div>
+        <p style="text-align:center;color:var(--text);font-size:13.5px;margin-top:16px;min-height:44px;max-width:78ch;margin-left:auto;margin-right:auto" id="algo-desc"></p>
+        <table class="tbl">
+          <thead><tr><th>步</th><th>当前位 d</th><th>a (最大)</th><th>b (次大)</th></tr></thead>
+          <tbody id="algo-tbody"></tbody>
+        </table>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i id="algo-fill"></i></div>
+          <span class="pinfo" id="algo-info">1 / 5</span>
+        </div>
+        <div class="speed" id="algo-speed">
+          <button data-spd="1600">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="550">2×</button>
+        </div>
+        <div class="codewrap bare" style="margin-top:18px"><pre id="algo-pre"></pre></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入正整数 <code>n</code>（<code>10 ≤ n ≤ 10⁹</code>）。实时给出最大乘积，并高亮数字中<b>最大的两位</b>。</p>
+      <div class="field">
+        <label for="try-n">n</label>
+        <div class="inrow">
+          <input class="input small" id="try-n" type="number" value="124" min="10" max="1000000000">
+          <button class="btn" onclick="onTry()">计算</button>
+          <button class="btn ghost" onclick="document.getElementById('try-n').value=987654321;onTry()">987654321</button>
+        </div>
+      </div>
+      <div class="result" id="try-result"></div>
+      <div class="row" id="try-digits" style="margin-top:14px"></div>
+    </section>
+
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">n = 10</div><div class="out">→ 0</div><div class="why">数字 [1,0]，1×0 = 0；含 0 时乘积可能为 0。</div></div>
+        <div class="card"><div class="big">n = 22</div><div class="out">→ 4</div><div class="why">数字 [2,2]，按位置取两位 → 2×2 = 4。</div></div>
+        <div class="card"><div class="big">n = 31</div><div class="out">→ 3</div><div class="why">数字 [3,1]，仅一种组合 3×1 = 3。</div></div>
+        <div class="card"><div class="big">n = 99</div><div class="out">→ 81</div><div class="why">两个 9 → 9×9 = 81，单数字最大乘积。</div></div>
+        <div class="card"><div class="big">n = 124</div><div class="out">→ 8</div><div class="why">最大两位 4 与 2 → 4×2 = 8。</div></div>
+        <div class="card"><div class="big">n = 987654321</div><div class="out">→ 72</div><div class="why">最大两位 9 与 8 → 9×8 = 72。</div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">一次遍历维护最大与次大。内置高亮器自动高亮，代码面板跟随主题。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>贪心 / 数学</h4><p>非负数两两相乘，最大乘积即「最大的两个数之积」——把问题降为找 top-2。</p></div>
+        <div class="card know"><h4><svg><use href="#i-grid"/></svg>top-2 单遍历</h4><p>用一个 <code>if/elif</code> 同时维护最大 <code>a</code> 与次大 <code>b</code>，<code>O(n)</code> 时间 <code>O(1)</code> 空间，优于排序。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>数字提取</h4><p><code>d = n % 10</code> 取最低位，<code>n //= 10</code> 去掉，从右向左遍历各位。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>边界由约束保证</h4><p><code>n ≥ 10</code> 保证至少两位数字，无需单独处理单数字情况。</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>同构题：1464. 数组中两元素的最大乘积</b><br>核心都是「找最大的两个数」。本题在数字位上、返回 <code>max1·max2</code>；1464 在数组元素上、返回 <code>(max1-1)·(max2-1)</code>，算法完全一致。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3536 · 第 448 场周赛 · 简单 · 生成于 2026-07-27</footer>
+  </main>
+</div>
+
+<script>
+/* ===== mini-anime（替代 anime.js CDN；实现本库用到的子集：
+   targets: 选择器/元素/元素数组；属性 scale/scaleY/translateY/opacity/innerHTML 支持标量或
+   [from,to] 及多关键帧数组；duration/delay(数字或 anime.stagger(n))/round；easing 统一按 easeOutQuad 近似；
+   尊重 prefers-reduced-motion（直接跳到终态）===== */
+window.anime=(function(){
+  const KEYS=['scale','scaleY','translateY','opacity','innerHTML'];
+  const DEF={scale:1,scaleY:1,translateY:0,opacity:1,innerHTML:0};
+  function targets(t){
+    if(t==null)return[];
+    if(typeof t==='string')return[...document.querySelectorAll(t)];
+    if(t instanceof Element)return[t];
+    if(typeof t.length==='number')return[...t];   // NodeList / 元素数组
+    return[t];
+  }
+  function lerp(arr,x){                            // 多关键帧线性插值
+    const seg=arr.length-1;
+    if(seg<=0)return arr[0];
+    const p=Math.max(0,Math.min(1,x))*seg;
+    const i=Math.min(seg-1,Math.floor(p));
+    return arr[i]+(arr[i+1]-arr[i])*(p-i);
+  }
+  return function(o){
+    const els=targets(o.targets),dur=o.duration||500,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const keys=KEYS.filter(k=>o[k]!==undefined);
+    els.forEach((el,i)=>{
+      const d=typeof o.delay==='function'?o.delay(i):(o.delay||0);
+      const specs=keys.map(k=>({k,a:Array.isArray(o[k])?o[k]:[DEF[k],o[k]]}));
+      const set=x=>{
+        let tf='';
+        for(const s of specs){
+          const v=lerp(s.a,x);
+          if(s.k==='opacity')el.style.opacity=v;
+          else if(s.k==='innerHTML')el.innerHTML=o.round?Math.round(v):v;
+          else if(s.k==='scale')tf+=`scale(${v})`;
+          else if(s.k==='scaleY')tf+=`scaleY(${v})`;
+          else tf+=`translateY(${v}px)`;
+        }
+        if(tf)el.style.transform=tf;
+      };
+      if(rm||dur<=0){set(1);return}
+      const t0=performance.now()+d;
+      (function fr(now){
+        const p=(now-t0)/dur;
+        if(p<0){requestAnimationFrame(fr);return}
+        if(p>=1){set(1);return}
+        set(1-(1-p)*(1-p));                          // easeOutQuad
+        requestAnimationFrame(fr);
+      })(performance.now());
+    });
+  };
+})();
+window.anime.stagger=ms=>i=>i*ms;
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})()
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')
+
+/* ===== helpers ===== */
+function makeDigits(id,arr){const c=document.getElementById(id);c.innerHTML='';arr.forEach((v,i)=>{const b=document.createElement('div');b.className='blk';b.innerHTML=`${v}<small>位 ${i}</small>`;c.appendChild(b)})}
+function paintDigits(id,cur,sel){const s=new Set(sel||[]);[...document.getElementById(id).children].forEach((b,i)=>{let cls='blk';if(cur&&cur.includes(i))cls+=' cur';if(s.has(i))cls+=' sel';b.className=cls})}
+function maxProduct(n){let a=0,b=0,m=n;while(m>0){const d=m%10;if(d>a){b=a;a=d}else if(d>b){b=d}m=Math.floor(m/10)}return a*b}
+/* positions of the two largest digits (by value, tie → lower index) */
+function topTwoPositions(digits){const idx=digits.map((v,i)=>({v,i})).sort((p,q)=>q.v-p.v||p.i-q.i);return [idx[0].i,idx[1].i]}
+
+/* ===== Section 1: problem viz (n=124) ===== */
+const VIZ=[1,2,4];
+makeDigits('viz-digits',VIZ); paintDigits('viz-digits',[],topTwoPositions(VIZ));
+
+/* ===== Algorithm demo (n=124) ===== */
+const ALGO_DIGITS=[1,2,4]; /* displayed left→right; processed right→left: d=4(idx2),2(idx1),1(idx0) */
+makeDigits('algo-digits',ALGO_DIGITS);
+const steps=[
+ {lab:'初始',d:'—',a:0,b:0,cur:[],sel:[],codeLine:1,
+  desc:'n = 124，数字为 [1, 2, 4]。初始化最大 a = 次大 b = 0。'},
+ {lab:1,d:4,a:4,b:0,cur:[2],sel:[],codeLine:6,
+  desc:'取最低位 d = 4：4 > a(0) → 先 b = a(0)，再 a = 4。'},
+ {lab:2,d:2,a:4,b:2,cur:[1],sel:[],codeLine:8,
+  desc:'取下一位 d = 2：2 > a(4)? 否；2 > b(0)? 是 → b = 2。'},
+ {lab:3,d:1,a:4,b:2,cur:[0],sel:[],codeLine:7,
+  desc:'取下一位 d = 1：1 > a(4)? 否；1 > b(2)? 否。a、b 不变。'},
+ {lab:'结果',d:'a·b',a:4,b:2,cur:[],sel:[1,2],codeLine:10,
+  desc:'答案 = a · b = 4 · 2 = 8。选中的最大两位即 4 与 2。'},
+];
+const ALGO_PY=`a = b = 0                  # 最大 a，次大 b
+while n:                   # 逐位处理
+    d = n % 10             # 取最低位
+    if d > a:              # 新的最大
+        b = a
+        a = d
+    elif d > b:            # 新的次大
+        b = d
+    n //= 10               # 去掉最低位
+return a * b               # 两最大数字之积`;
+function renderAlgo(hlLine){
+  document.getElementById('algo-pre').innerHTML=ALGO_PY.split('\n').map((l,i)=>
+    `<div class="ln${i+1===hlLine?' hl':''}">${(hl(l||' ','python')||'&nbsp;')}</div>`).join('')}
+
+let idx=0,timer=null,speed=1100;
+const tbody=document.getElementById('algo-tbody');
+function renderStep(){
+  const s=steps[idx];
+  paintDigits('algo-digits',s.cur,s.sel);
+  document.getElementById('algo-desc').textContent=s.desc;
+  tbody.innerHTML=steps.map((r,i)=>`<tr class="${i===idx?'cur':''}">
+    <td>${r.lab}</td><td class="k">${r.d}</td><td>${r.a}</td><td>${r.b}</td></tr>`).join('');
+  document.getElementById('algo-fill').style.width=((idx+1)/steps.length*100)+'%';
+  document.getElementById('algo-info').textContent=(idx+1)+' / '+steps.length;
+  renderAlgo(s.codeLine);
+}
+function clamp(i){return Math.max(0,Math.min(steps.length-1,i))}
+function go(i){idx=clamp(i);renderStep()}
+function stop(){if(timer){clearInterval(timer);timer=null}document.querySelector('#algo-player [data-act=play] svg').innerHTML='<use href="#i-play"></use>'}
+function play(){if(timer){stop();return}document.querySelector('#algo-player [data-act=play] svg').innerHTML='<use href="#i-pause"></use>';
+  timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+document.getElementById('algo-player').addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+  if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+document.getElementById('algo-speed').addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+  speed=+b.dataset.spd;document.querySelectorAll('#algo-speed button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'){go(idx+1)}else if(e.key==='ArrowLeft'){go(idx-1)}else if(e.key===' '){e.preventDefault();play()}});
+renderStep();
+
+/* ===== Interactive tester ===== */
+function onTry(){
+  const n=Number(document.getElementById('try-n').value);
+  const resEl=document.getElementById('try-result'),digEl=document.getElementById('try-digits');
+  if(!Number.isInteger(n)||n<10||n>1e9){
+    resEl.innerHTML='<div class="breakdown" style="color:var(--err)">请输入 10 ≤ n ≤ 10⁹ 的整数</div>';digEl.innerHTML='';return}
+  const ans=maxProduct(n);
+  const digits=String(n).split('').map(Number);
+  const sel=topTwoPositions(digits);
+  const sorted=[...digits].sort((x,y)=>y-x);
+  resEl.innerHTML=
+    `<div class="breakdown">位数 = <b>${digits.length}</b> &nbsp;|&nbsp; 最大数字 = <b>${sorted[0]}</b> &nbsp;|&nbsp; 次大数字 = <b>${sorted[1]}</b></div>
+     <div class="big-num">${ans}</div>
+     <div style="color:var(--text-2);font-size:13px">${sorted[0]} × ${sorted[1]} = ${ans}</div>`;
+  makeDigits('try-digits',digits); paintDigits('try-digits',[],sel);
+  if(window.anime)anime({targets:'#try-digits .blk',scale:[.8,1],duration:300,easing:'easeOutBack',delay:anime.stagger(40)});
+}
+onTry();
+
+/* ===== Code tabs ===== */
+const CODE={ python:`class Solution:
+    def maxProduct(self, n: int) -> int:
+        a = b = 0                  # a=最大数字, b=次大数字
+        while n:
+            d = n % 10             # 取最低位
+            if d > a:
+                b = a              # 旧的最大降为次大
+                a = d
+            elif d > b:
+                b = d
+            n //= 10
+        return a * b               # 两最大数字之积即最大乘积`,
+java:`class Solution {
+    public int maxProduct(int n) {
+        int a = 0, b = 0;          // a=最大数字, b=次大数字
+        while (n > 0) {
+            int d = n % 10;        // 取最低位
+            if (d > a) { b = a; a = d; }   // 旧的最大降为次大
+            else if (d > b) b = d;
+            n /= 10;
+        }
+        return a * b;              // 两最大数字之积
+    }
+}`,
+cpp:`class Solution {
+public:
+    int maxProduct(int n) {
+        int a = 0, b = 0;          // a=最大数字, b=次大数字
+        while (n) {
+            int d = n % 10;        // 取最低位
+            if (d > a) { b = a; a = d; }   // 旧的最大降为次大
+            else if (d > b) b = d;
+            n /= 10;
+        }
+        return a * b;              // 两最大数字之积
+    }
+};`,
+go:`func maxProduct(n int) int {
+    a, b := 0, 0                  // a=最大数字, b=次大数字
+    for n > 0 {
+        d := n % 10               // 取最低位
+        if d > a {
+            b = a                 // 旧的最大降为次大
+            a = d
+        } else if d > b {
+            b = d
+        }
+        n /= 10
+    }
+    return a * b                  // 两最大数字之积
+}`,
+typescript:`function maxProduct(n: number): number {
+    let a = 0, b = 0;             // a=最大数字, b=次大数字
+    while (n > 0) {
+        const d = n % 10;         // 取最低位
+        if (d > a) { b = a; a = d; }      // 旧的最大降为次大
+        else if (d > b) b = d;
+        n = Math.floor(n / 10);
+    }
+    return a * b;                 // 两最大数字之积
+}`};
+let curLang='python';
+function renderCode(lang){curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n').map(l=>`<div class="ln">${(hl(l||' ',lang)||'&nbsp;')}</div>`).join('')}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== TOC scroll-spy + entrance ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+if(window.anime)anime({targets:'.head, .sec',opacity:[0,1],translateY:[16,0],duration:500,easing:'easeOutQuad',delay:anime.stagger(60)});
+</script>
+</body>
+</html>

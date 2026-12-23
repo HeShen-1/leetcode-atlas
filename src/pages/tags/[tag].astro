@@ -1,0 +1,278 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import tagsRaw from '../../data/tags.json';
+import problemsRaw from '../../data/problems.json';
+import { diffClass, type ProblemIndexItem, type TagIndexItem } from '../../lib/types';
+
+export function getStaticPaths() {
+  const tags = tagsRaw as TagIndexItem[];
+  const problems = problemsRaw as ProblemIndexItem[];
+  const byId = new Map(problems.map((p) => [p.id, p]));
+
+  return tags.map((tag) => ({
+    params: { tag: tag.name },
+    props: {
+      tag,
+      problems: tag.problemIds
+        .map((id) => byId.get(id))
+        .filter((p): p is ProblemIndexItem => Boolean(p)),
+    },
+  }));
+}
+
+interface Props {
+  tag: TagIndexItem;
+  problems: ProblemIndexItem[];
+}
+
+const { tag, problems } = Astro.props;
+const tagProblemIds = problems.map((p) => p.id);
+---
+
+<BaseLayout
+  title={`${tag.name} — 考点专题 — LeetCode Atlas`}
+  description={`「${tag.name}」算法专题精讲，共收录 ${tag.count} 道题（简单 ${tag.easy} / 中等 ${tag.medium} / 困难 ${tag.hard}）。`}
+  activeNav="tags"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <!-- Breadcrumb -->
+    <nav class="text-xs flex items-center gap-2" style="color: var(--text-muted);" aria-label="面包屑导航">
+      <a href="/" class="hover:underline" style="color: var(--text-secondary);">题库总览</a>
+      <span>/</span>
+      <a href="/tags/" class="hover:underline" style="color: var(--text-secondary);">考点图谱</a>
+      <span>/</span>
+      <span style="color: var(--text-primary);">{tag.name}</span>
+    </nav>
+
+    <!-- Tag Summary -->
+    <section class="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h1 class="text-2xl font-bold tracking-tight">{tag.name}</h1>
+            <span
+              class="text-xs font-semibold px-2.5 py-0.5 rounded-full"
+              style="background: var(--bg-subtle); color: var(--text-secondary);"
+            >
+              共 {tag.count} 题
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="diff-badge diff-easy">简单 {tag.easy}</span>
+            <span class="diff-badge diff-medium">中等 {tag.medium}</span>
+            <span class="diff-badge diff-hard">困难 {tag.hard}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="tag-random-btn"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
+            style="background: var(--text-primary); color: var(--bg-page);"
+          >
+            本专题随机抽题
+          </button>
+          <a
+            href={`/tags/`}
+            class="px-3 py-2 rounded-xl text-sm font-medium border no-underline"
+            style="border-color: var(--border-strong); color: var(--text-secondary);"
+          >
+            返回全部考点
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t space-y-2" style="border-color: var(--border);">
+        <div class="flex items-center justify-between text-xs">
+          <span style="color: var(--text-muted);">本专题掌握进度</span>
+          <span id="tag-progress-text" class="font-semibold" style="color: var(--text-primary);">
+            0 / {tag.count} (0%)
+          </span>
+        </div>
+        <div class="h-2 rounded-full overflow-hidden" style="background: var(--border);">
+          <div
+            id="tag-progress-bar"
+            class="h-full rounded-full transition-all duration-300"
+            style="width: 0%; background: var(--diff-easy-text);"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Problems Grid -->
+    <div id="tag-problem-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      {problems.map((p) => (
+        <article
+          class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-all hover:-translate-y-0.5"
+          data-id={p.id}
+        >
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span
+                  class="font-mono text-xs font-bold px-2 py-0.5 rounded-md"
+                  style="background: var(--bg-subtle); color: var(--text-secondary);"
+                >
+                  #{p.id}
+                </span>
+                <span class={diffClass(p.difficulty)}>{p.difficulty}</span>
+                {p.hasDemo && (
+                  <span
+                    class="text-[11px] font-medium px-2 py-0.5 rounded-full"
+                    style="background: var(--accent-soft); color: var(--accent);"
+                  >
+                    交互演示
+                  </span>
+                )}
+              </div>
+              <span class="text-[11px]" style="color: var(--text-muted);">{p.date}</span>
+            </div>
+
+            <div>
+              <a
+                href={`/problems/${p.id}/`}
+                class="text-base font-bold leading-snug hover:underline block"
+                style="color: var(--text-primary);"
+              >
+                {p.title}
+              </a>
+              {p.englishTitle && (
+                <div class="text-xs mt-0.5 truncate" style="color: var(--text-muted);">
+                  {p.englishTitle}
+                </div>
+              )}
+            </div>
+
+            <p class="text-[13px] leading-relaxed line-clamp-3" style="color: var(--text-secondary);">
+              {p.insight}
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t" style="border-color: var(--border);">
+            <div class="flex flex-wrap gap-1.5">
+              {p.tags.slice(0, 4).map((t) => (
+                <a
+                  href={`/tags/${encodeURIComponent(t)}/`}
+                  class="text-[11px] px-2 py-0.5 rounded-md no-underline"
+                  style={t === tag.name
+                    ? 'background: var(--accent-soft); color: var(--accent); font-weight: 600;'
+                    : 'background: var(--bg-subtle); color: var(--text-secondary);'}
+                >
+                  {t}
+                </a>
+              ))}
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  class="status-pill tag-status-btn text-[11px] font-medium px-2.5 py-1 rounded-lg border cursor-pointer"
+                  style="border-color: var(--border); color: var(--text-muted);"
+                  data-problem-id={p.id}
+                  data-kind="mastered"
+                  data-active="false"
+                >
+                  已掌握
+                </button>
+                <button
+                  type="button"
+                  class="status-pill tag-status-btn text-[11px] font-medium px-2.5 py-1 rounded-lg border cursor-pointer"
+                  style="border-color: var(--border); color: var(--text-muted);"
+                  data-problem-id={p.id}
+                  data-kind="review"
+                  data-active="false"
+                >
+                  待复习
+                </button>
+                <button
+                  type="button"
+                  class="status-pill tag-bookmark-btn text-[11px] font-medium px-2 py-1 rounded-lg border cursor-pointer"
+                  style="border-color: var(--border); color: var(--text-muted);"
+                  data-problem-id={p.id}
+                  data-kind="bookmark"
+                  data-active="false"
+                  aria-label="收藏此题"
+                >
+                  ★
+                </button>
+              </div>
+              <a
+                href={`/problems/${p.id}/`}
+                class="text-xs font-semibold hover:underline"
+                style="color: var(--accent-link);"
+              >
+                精讲 →
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ tagProblemIds }}>
+    window.__TAG_PROBLEM_IDS__ = tagProblemIds;
+  </script>
+  <script>
+    import {
+      getProblemProgress,
+      loadProgress,
+      pickRandomProblemId,
+      setProblemStatus,
+      toggleProblemBookmark,
+    } from '../../lib/progress';
+
+    const grid = document.getElementById('tag-problem-grid') as HTMLElement;
+    const ids: number[] = (window as unknown as { __TAG_PROBLEM_IDS__?: number[] }).__TAG_PROBLEM_IDS__ || [];
+
+    function syncProgress() {
+      const progress = loadProgress();
+      let mastered = 0;
+      for (const id of ids) {
+        const p = getProblemProgress(progress, id);
+        if (p.status === 'mastered') mastered++;
+        const card = grid.querySelector<HTMLElement>(`[data-id="${id}"]`);
+        if (!card) continue;
+        const mBtn = card.querySelector<HTMLButtonElement>('[data-kind="mastered"]');
+        const rBtn = card.querySelector<HTMLButtonElement>('[data-kind="review"]');
+        const bBtn = card.querySelector<HTMLButtonElement>('[data-kind="bookmark"]');
+        if (mBtn) mBtn.dataset.active = String(p.status === 'mastered');
+        if (rBtn) rBtn.dataset.active = String(p.status === 'review');
+        if (bBtn) bBtn.dataset.active = String(p.bookmarked);
+      }
+
+      const pct = ids.length > 0 ? Math.round((mastered / ids.length) * 100) : 0;
+      const textEl = document.getElementById('tag-progress-text');
+      const barEl = document.getElementById('tag-progress-bar');
+      if (textEl) textEl.textContent = `${mastered} / ${ids.length} (${pct}%)`;
+      if (barEl) barEl.style.width = `${pct}%`;
+    }
+
+    grid.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const statusBtn = target.closest<HTMLButtonElement>('.tag-status-btn');
+      if (statusBtn) {
+        setProblemStatus(statusBtn.dataset.problemId || '', statusBtn.dataset.kind as 'mastered' | 'review');
+        syncProgress();
+        return;
+      }
+      const bookmarkBtn = target.closest<HTMLButtonElement>('.tag-bookmark-btn');
+      if (bookmarkBtn) {
+        toggleProblemBookmark(bookmarkBtn.dataset.problemId || '');
+        syncProgress();
+      }
+    });
+
+    document.getElementById('tag-random-btn')?.addEventListener('click', () => {
+      const picked = pickRandomProblemId(ids, loadProgress(), true);
+      if (picked !== null) {
+        window.location.href = `/problems/${picked}/`;
+      }
+    });
+
+    syncProgress();
+  </script>
+</BaseLayout>

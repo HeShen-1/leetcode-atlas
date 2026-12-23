@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2086. 喂食仓鼠的最小食物桶数 — 解题演示</title>
+<!--
+  ============================================================================
+  LeetCode 2086. 喂食仓鼠的最小食物桶数 — 单文件自包含,零外部依赖
+  章节顺序:问题可视化 → 核心洞察 → 贪心逐帧演示 → 为什么放右边(交换论证)
+           → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --on-warn:#fff;--on-ok:#fff;
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+  --on-warn:#0b1120;--on-ok:#0b1120;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== [2086 题目定制] 街道格子 ===== */
+.street{display:flex;align-items:flex-start;justify-content:center;gap:7px;flex-wrap:wrap;padding:14px 0 26px}
+.cell{width:62px;height:62px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-xs);
+  border:1px solid var(--border);background:var(--surface-3);color:var(--text-2);position:relative;
+  font-size:26px;line-height:1;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,border-color .28s}
+.cell.sm{width:46px;height:46px;font-size:19px}
+.cell .idx{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;font-family:var(--font-sans);color:var(--text-3);font-weight:600}
+.cell .tag{position:absolute;top:-9px;right:-8px;font-size:10px;font-weight:700;border-radius:var(--r-pill);padding:1px 6px;line-height:1.5}
+.cell.h{background:var(--warn);border-color:var(--warn);color:var(--on-warn)}            /* 仓鼠:没吃到 */
+.cell.h .tag{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-line)}
+.cell.h.fed{background:var(--ok);border-color:var(--ok)}                                   /* 仓鼠:吃到 ✓ */
+.cell.h.fed .tag{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-line)}
+.cell.h.dead{background:var(--err);border-color:var(--err);color:#fff}                    /* 仓鼠:无解 ✗ */
+.cell.h.dead .tag{background:var(--err-soft);color:var(--err);border:1px solid var(--err-line)}
+.cell.b{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}  /* 食物桶 */
+.cell.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.25);transform:translateY(-6px)}
+.cell.h.hi{box-shadow:0 0 0 4px var(--warn-soft),0 4px 12px rgba(180,83,9,.28)}
+.astatus{font-family:var(--font-mono);font-size:12.5px;color:var(--text-2);text-align:center;margin-top:4px}
+.loglist{max-width:560px;margin:14px auto 0;font-family:var(--font-mono);font-size:12.5px;color:var(--text-2);list-style:none}
+.loglist li{padding:3px 0;border-bottom:1px dashed var(--border)}
+.loglist li:last-child{border-bottom:none}
+.loglist .ok{color:var(--ok)}.loglist .err{color:var(--err)}.loglist .ac{color:var(--accent)}
+.ans-line{text-align:center;font-size:14px;color:var(--text-2);margin-top:10px}
+.ans-line b{font-family:var(--font-mono);font-size:22px;color:var(--ok)}
+.ans-line b.bad{color:var(--err)}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-algo">贪心逐帧演示</a>
+    <a href="#sec-why">为什么放右边</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2086</span>
+      <h1>喂食仓鼠的最小食物桶数</h1>
+      <p class="en">Minimum Number of Food Buckets to Feed the Hamsters</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 2026-12-07</span>
+        <span class="chip"><i class="dot"></i>#贪心</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>从左到右扫描，遇到「左边没有桶」的仓鼠就放一个桶，<b>优先放右侧</b>（能顺带喂到下一只仓鼠）；两侧都放不了返回 <code>-1</code>。一趟扫描，时间 <code>O(n)</code>、空间 <code>O(1)</code>。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">街道是一排格子：<code>H</code> 是仓鼠，<code>.</code> 是空位。食物桶<b>只能放在空位</b>上，且只喂<b>左右相邻</b>的一格。以示例 2 <code>".H.H."</code> 为例：一个放在下标 2 的桶，同时喂到下标 1 和 3 的两只仓鼠。</p>
+      <div class="stage">
+        <div class="street" id="viz-street"></div>
+        <div class="leg">
+          <span><i style="background:var(--warn)"></i>仓鼠（还没吃到）</span>
+          <span><i style="background:var(--surface-3);border:1px solid var(--border-strong)"></i>空位（可放桶）</span>
+          <span><i style="background:var(--accent)"></i>食物桶</span>
+          <span><i style="background:var(--ok)"></i>仓鼠（吃到 ✓）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：桶放右边永远不亏</h2></div>
+      <p class="sec-desc">一个桶至多喂两只仓鼠（左右各一格）。扫描到下标 <code>i</code> 的仓鼠时，它左边的仓鼠都已喂饱——此时「为它放桶」这一步，放左和放右的差别只在<b>将来</b>。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>左侧桶 <code>i-1</code> 的服务范围是 <code>{i-2, i}</code>，但 <code>i-2</code> 已经喂饱，所以它此刻的「剩余价值」只有 <code>{i}</code>；右侧桶 <code>i+1</code> 的服务范围是 <code>{i, i+2}</code>——除了喂 <code>i</code>，还可能白捡 <code>i+2</code>。</div></div>
+      <div class="formula">放右的服务集 {i, i+2} ⊇ 放左的必要服务集 {i}<span class="small">服务集只增不减 ⇒ 交换论证：任何最优解里的“左桶”都能安全右移，答案不变差</span></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>无解判定：</b>仓鼠 <code>i</code> 能被喂 ⇔ <code>i-1</code> 或 <code>i+1</code> 至少一个是 <code>'.'</code>。因此连续三只仓鼠 <code>HHH</code>（中间那只必死）、贴边的 <code>HH</code> 直接无解；反之贪心每步都放得下桶，必然成功。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>DP 兜底：</b>不放心贪心可用状态机 DP——状态 <code>(位置 i-1 有桶?, 位置 i 有桶?)</code>，从 <code>i</code> 转移到 <code>i+1</code> 时敲定仓鼠 <code>i</code> 的死活。一维状态<b>不够</b>：仓鼠 <code>i</code> 的食物来自 <code>i±1</code> 两个方向，必须记两位历史。同为 <code>O(n)</code>，详见笔记。</div></div>
+    </section>
+
+    <!-- ===== 贪心逐帧演示 ===== -->
+    <section class="sec" id="sec-algo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>贪心逐帧演示</h2></div>
+      <p class="sec-desc">以示例 2 <code>".H.H."</code> 为例执行贪心。变量 <code>last</code> = 最近一个桶的下标，<code>ans</code> = 已放桶数。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="street" id="algo-street"></div>
+        <div class="astatus" id="algo-status">last = -2 · ans = 0</div>
+        <div class="player" id="algo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 7</span>
+        </div>
+        <div class="speed" id="algo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="algo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 为什么放右边(交换论证) ===== -->
+    <section class="sec" id="sec-why">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>为什么桶要放右边：交换论证</h2></div>
+      <p class="sec-desc">同一个决策点——<code>".H.H."</code> 的仓鼠 1，左右都是空位，桶放哪边？两种选择一步分出高下：</p>
+      <div class="grid">
+        <div class="card">
+          <div class="big" style="text-align:center">方案 A：桶放左边 [0]</div>
+          <div class="street" id="why-left" style="padding:18px 0 24px"></div>
+          <div class="out" style="text-align:center">仓鼠 3 没人喂 → 还得再放一个桶 → 总数 2</div>
+          <div class="why">左桶 [0] 只喂到仓鼠 1；仓鼠 3 的左邻 [2] 被空着，只能另起一个桶。</div>
+        </div>
+        <div class="card ok">
+          <div class="big" style="text-align:center">方案 B：桶放右边 [2] ✓</div>
+          <div class="street" id="why-right" style="padding:18px 0 24px"></div>
+          <div class="out" style="text-align:center">一个桶同时喂仓鼠 1 和 3 → 总数 1</div>
+          <div class="why">右桶 [2] 喂到 1 和 3 两只——扫描继续到仓鼠 3 时发现 <code>last == i-1</code>，白吃一份。</div>
+        </div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-bulb"/></svg><div><b>交换论证：</b>任何最优方案若在此处把桶放在 <code>i-1</code>，把这只桶右移到 <code>i+1</code>（是空位）后：仓鼠 <code>i</code> 依然被喂，<code>i+2</code> 只多不少——没有任何仓鼠受害。所以「优先放右」得到的解 ≤ 任意最优解，即它本身就是最优。</div></div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入任意街道（仅 <code>H</code> 和 <code>.</code>，长度 1–40），实时运行贪心：显示每个桶的位置、每只仓鼠的进食情况和放置日志。</p>
+      <div class="field">
+        <label for="try-input">街道字符串（H = 仓鼠，. = 空位）</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value=".H..H..HH." maxlength="40" placeholder="如 .H.H. 或 .HHH.">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">"H"</div><div class="out">→ -1</div><div class="why">单只仓鼠，两侧都越界，无处放桶。</div></div>
+        <div class="card"><div class="big">".HHH."</div><div class="out">→ -1</div><div class="why">连续三只仓鼠，中间那只两侧都是 H，必死。</div></div>
+        <div class="card"><div class="big">"HH" / "HH." / ".HH"</div><div class="out">→ -1</div><div class="why">贴边的双连仓鼠：外侧仓鼠一侧越界、一侧是 H。</div></div>
+        <div class="card ok"><div class="big">"H.H"</div><div class="out">→ 1</div><div class="why">一个桶喂两只——贪心放右侧的红利。</div></div>
+        <div class="card ok"><div class="big">"H." / ".H"</div><div class="out">→ 1</div><div class="why">贴边单只仓鼠只能往内侧放桶。</div></div>
+        <div class="card ok"><div class="big">"..."</div><div class="out">→ 0</div><div class="why">没有仓鼠，一个桶都不用放。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>易错点：</b>① 判断「已喂食」只看 <code>last == i-1</code>，不要重扫整个前缀；② 优先级不能反——先放左侧会破坏共享（<code>".H.H."</code> 会答 2）；③ 无解的仓鼠不一定连续三连，贴边 <code>HH</code> 同样致死，<code>else return -1</code> 必须有。</div></div>
+    </section>
+
+    <!-- ===== 多语言代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">贪心一趟扫描：时间 O(n)，空间 O(1)。内置高亮，代码面板跟随主题。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>一维相邻覆盖模型</h4><p>桶是「半径 1 的覆盖单元」，只能覆盖左右邻。这类一维覆盖 / 安排问题，先想贪心扫描，再想状态机 DP。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>交换论证</h4><p>证明贪心不劣的标准武器：把任意最优解中的决策换成贪心决策（左桶 → 右桶），证明没有任何对象受损，则贪心解 ≤ 最优解。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>无解判定先行</h4><p>仓鼠两侧皆非空位（越界或 H）即 -1：三连仓鼠、贴边双连都致死。写代码时用「右 → 左 → else return -1」三分支一气呵成。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>状态机 DP 的状态位数</h4><p>当前决策影响范围是 ±1 时，一维状态记不住历史——本题需 (i-1, i) 两位共 4 个状态。先问「依赖往前够到几格」再定状态。</p></div>
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>贪心优先级 = 服务集大小</h4><p>多个可行放置位时，优先选「未来还能顺带服务更多对象」的位置——与 1386 安排电影院座位(优先能满足两组邻居的座位)同一信条。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>复杂度</h4><p>贪心与 DP 均为时间 O(n)、空间 O(1)；贪心一趟扫描常数更小。n ≤ 10^5 下两者都轻松通过。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>921. 使括号有效的最少添加</b><br>同款「线性扫描 + 遇缺口当场最小补足」的贪心骨架：921 扫到括号欠账就计数补一个，本题扫到仓鼠没吃就放一个桶——都是一趟 O(n) 的最小补足。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1386. 安排电影院座位</b><br>同为「在空位上安排资源满足相邻约束」：1386 给家庭优先安排能同时喂饱两组邻居的座位，本题把桶优先放右侧——优先选服务范围更大的位置。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1541. 平衡括号字符串的最少插入次数</b><br>最少插入类贪心，扫描时同时盯住当前位置与相邻影响；本题的桶同样影响左右两只仓鼠，串首/串尾越界导致的边界处理同理。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2086 · 喂食仓鼠的最小食物桶数 · 每日一题 2026-12-07 · 贪心 / 字符串 / 动态规划</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE：五语言题解 ===== */
+const CODE={
+python:`# 2086. 喂食仓鼠的最小食物桶数 — Python(贪心)
+class Solution:
+    def minimumBuckets(self, hamsters: str) -> int:
+        n = len(hamsters)
+        last, ans = -2, 0                # last: 最近一个食物桶的位置
+        for i, c in enumerate(hamsters):
+            if c != 'H':
+                continue
+            if i - 1 == last:            # 左边已有桶 → 已被喂食
+                continue
+            if i + 1 < n and hamsters[i + 1] == '.':
+                last, ans = i + 1, ans + 1   # 优先右侧:还能顺带喂 i+2
+            elif i - 1 >= 0 and hamsters[i - 1] == '.':
+                last, ans = i - 1, ans + 1   # 右侧放不了,退而放左侧
+            else:
+                return -1                # 两侧都不是空位 → 无解
+        return ans`,
+java:`// 2086. 喂食仓鼠的最小食物桶数 — Java(贪心)
+class Solution {
+    public int minimumBuckets(String hamsters) {
+        int n = hamsters.length(), last = -2, ans = 0;
+        for (int i = 0; i < n; i++) {
+            if (hamsters.charAt(i) != 'H') continue;
+            if (i - 1 == last) continue;                 // 左边已有桶,已被喂食
+            if (i + 1 < n && hamsters.charAt(i + 1) == '.') {
+                last = i + 1;                            // 优先右侧,还能喂 i+2
+                ans++;
+            } else if (i - 1 >= 0 && hamsters.charAt(i - 1) == '.') {
+                last = i - 1;                            // 退而求其次放左侧
+                ans++;
+            } else {
+                return -1;                               // 两侧都放不了 → 无解
+            }
+        }
+        return ans;
+    }
+}`,
+cpp:`// 2086. 喂食仓鼠的最小食物桶数 — C++(贪心)
+class Solution {
+public:
+    int minimumBuckets(string hamsters) {
+        int n = hamsters.size(), last = -2, ans = 0;
+        for (int i = 0; i < n; i++) {
+            if (hamsters[i] != 'H') continue;
+            if (i - 1 == last) continue;      // 左边已有桶 → 已被喂食
+            if (i + 1 < n && hamsters[i + 1] == '.') {
+                last = i + 1;                 // 优先右侧:还能喂 i+2
+                ans++;
+            } else if (i - 1 >= 0 && hamsters[i - 1] == '.') {
+                last = i - 1;                 // 右侧不行,退而放左侧
+                ans++;
+            } else {
+                return -1;                    // 两侧都无法放桶
+            }
+        }
+        return ans;
+    }
+};`,
+go:`// 2086. 喂食仓鼠的最小食物桶数 — Go(贪心)
+func minimumBuckets(hamsters string) int {
+	n := len(hamsters)
+	last, ans := -2, 0
+	for i := 0; i < n; i++ {
+		if hamsters[i] != 'H' {
+			continue
+		}
+		if i-1 == last { // 左边已有桶 → 已被喂食
+			continue
+		}
+		if i+1 < n && hamsters[i+1] == '.' {
+			last, ans = i+1, ans+1 // 优先右侧:还能顺带喂 i+2 的仓鼠
+		} else if i-1 >= 0 && hamsters[i-1] == '.' {
+			last, ans = i-1, ans+1 // 右侧放不了,退而放左侧
+		} else {
+			return -1 // 两侧都不是空位 → 无解
+		}
+	}
+	return ans
+}`,
+typescript:`// 2086. 喂食仓鼠的最小食物桶数 — TypeScript(贪心)
+function minimumBuckets(hamsters: string): number {
+    const n = hamsters.length;
+    let last = -2, ans = 0;              // last: 最近一个食物桶的位置
+    for (let i = 0; i < n; i++) {
+        if (hamsters[i] !== 'H') continue;
+        if (i - 1 === last) continue;    // 左边已有桶 → 已被喂食
+        if (i + 1 < n && hamsters[i + 1] === '.') {
+            last = i + 1; ans++;         // 优先右侧:还能顺带喂 i+2
+        } else if (i - 1 >= 0 && hamsters[i - 1] === '.') {
+            last = i - 1; ans++;         // 右侧放不了,退而放左侧
+        } else {
+            return -1;                   // 两侧都不是空位 → 无解
+        }
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [2086] 街道渲染器 ===== */
+const HAM='🐹',BUCKET='🪣',EMPTY='·';
+function renderStreet(id,s,opt){
+  opt=opt||{};
+  const c=document.getElementById(id);c.innerHTML='';
+  const buckets=opt.buckets||[],fed=opt.fed||[],dead=opt.dead,hi=opt.hi,sm=opt.sm;
+  for(let i=0;i<s.length;i++){
+    const d=document.createElement('div');
+    let cls='cell'+(sm?' sm':'');
+    let inner='',tag='';
+    if(buckets.includes(i)){cls+=' b';inner=BUCKET}
+    else if(s[i]==='H'){
+      if(dead===i){cls+=' h dead';inner=HAM;tag='<span class="tag">✗</span>'}
+      else if(fed.includes(i)){cls+=' h fed';inner=HAM;tag='<span class="tag">✓</span>'}
+      else{cls+=' h';inner=HAM;tag='<span class="tag">饿</span>'}
+    }else{inner=EMPTY}
+    if(hi===i)cls+=' hi';
+    d.className=cls;
+    d.innerHTML=inner+tag+'<span class="idx">['+i+']</span>';
+    c.appendChild(d);
+  }
+}
+
+/* 问题可视化:静态展示 ".H.H." 的最优解 */
+renderStreet('viz-street','.H.H.',{buckets:[2],fed:[1,3]});
+
+/* 为什么放右边:两个静态方案 */
+renderStreet('why-left','.H.H.',{buckets:[0,4],fed:[1,3],sm:true});
+renderStreet('why-right','.H.H.',{buckets:[2],fed:[1,3],sm:true});
+
+/* ===== [2086] 贪心逐帧演示 ===== */
+const DEMO_S='.H.H.';
+const algoSteps=[
+ {pos:-1,last:-2,ans:0,buckets:[],fed:[],desc:'初始:街道 ".H.H."。last=-2(还没有桶),ans=0。指针即将从下标 0 出发,从左到右扫描。'},
+ {pos:0,last:-2,ans:0,buckets:[],fed:[],desc:'i=0:是空位 ".",跳过——桶只在"需要喂仓鼠"的那一刻才放,不会提前放。'},
+ {pos:1,last:-2,ans:0,buckets:[],fed:[],hungry:true,desc:'i=1:是仓鼠。检查 last(=-2)≠ 0 → 左边没有桶,它还饿着。必须为它新放一个桶,放哪边?'},
+ {pos:1,last:2,ans:1,buckets:[2],fed:[1],desc:'i=1:右侧 s[2]="." 是空位 → 优先放右!桶放到下标 2,ans=1,last=2。仓鼠 1 吃到 ✓(桶 [2] 的服务范围还罩着 [3])。'},
+ {pos:3,last:2,ans:1,buckets:[2],fed:[1,3],desc:'i=3:是仓鼠。last=2 = i-1 → 左边已有桶,白吃 ✓,不新增桶——这就是上一帧放右侧赚到的红利。'},
+ {pos:4,last:2,ans:1,buckets:[2],fed:[1,3],desc:'i=4:空位,跳过。扫描结束:所有仓鼠都吃到了。'},
+ {pos:5,last:2,ans:1,buckets:[2],fed:[1,3],done:true,desc:'答案 = 1 ✅ 一个桶(下标 2)同时喂了仓鼠 1 和仓鼠 3。若第 1 步把桶放在 [0],这里就得答 2。'}
+];
+const MAIN_STEPPER=makeStepper('#algo-player',algoSteps,(s,i)=>{
+  renderStreet('algo-street',DEMO_S,{buckets:s.buckets,fed:s.fed,hi:(s.pos>=0&&s.pos<DEMO_S.length)?s.pos:-1});
+  document.getElementById('algo-status').textContent='last = '+s.last+' · ans = '+s.ans;
+  document.getElementById('algo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== [2086] 交互试算 ===== */
+function greedyRun(s){
+  const n=s.length,acts=[];let last=-2,ans=0;
+  for(let i=0;i<n;i++){
+    if(s[i]!=='H')continue;
+    if(i-1===last){acts.push({i,t:'free'});continue}
+    if(i+1<n&&s[i+1]==='.'){last=i+1;ans++;acts.push({i,t:'right',b:i+1})}
+    else if(i-1>=0&&s[i-1]==='.'){last=i-1;ans++;acts.push({i,t:'left',b:i-1})}
+    else{acts.push({i,t:'dead'});return{ans:-1,acts,dead:i}}
+  }
+  return{ans,acts,dead:-1};
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';
+  if(!/^[H.]{1,40}$/.test(raw)){
+    err.style.display='block';err.textContent='输入只能包含 H 和 . ,长度 1–40(示例:".H.H."、".HHH."、"H..H..H")';
+    res.innerHTML='';return;
+  }
+  const r=greedyRun(raw);
+  const buckets=r.acts.filter(a=>a.b!==undefined).map(a=>a.b);
+  const fed=r.acts.filter(a=>a.t==='free'||a.t==='right'||a.t==='left').map(a=>a.i);
+  let html='<div class="stage" style="margin-top:6px"><div class="street" id="try-street"></div>';
+  html+='<div class="ans-line">最少食物桶数 = <b class="'+(r.ans===-1?'bad':'')+'">'+(r.ans===-1?'-1(无解)':r.ans)+'</b></div>';
+  html+='<ul class="loglist">';
+  for(const a of r.acts){
+    if(a.t==='free')html+='<li><span class="ok">仓鼠['+a.i+']: 左侧 ['+(a.i-1)+'] 已有桶 → 白吃 ✓</span></li>';
+    else if(a.t==='right'){
+      const bonus=a.i+2<raw.length&&raw[a.i+2]==='H'?'(顺带喂到 ['+(a.i+2)+'] 的仓鼠!)':'';
+      html+='<li><span class="ac">仓鼠['+a.i+']: 右侧 ['+(a.i+1)+'] 是空位 → 桶放 ['+(a.i+1)+']</span> '+bonus+'</li>';
+    }
+    else if(a.t==='left')html+='<li><span class="ac">仓鼠['+a.i+']: 右侧不可放,左侧 ['+(a.i-1)+'] 是空位 → 桶放 ['+(a.i-1)+']</span></li>';
+    else html+='<li><span class="err">仓鼠['+a.i+']: 两侧都不是空位 → 无解,返回 -1 ✗</span></li>';
+  }
+  html+='</ul></div>';
+  res.innerHTML=html;
+  renderStreet('try-street',raw,{buckets,fed,dead:r.dead,sm:raw.length>14});
+}
+onTry();
+document.getElementById('try-input').addEventListener('keydown',e=>{if(e.key==='Enter')onTry()});
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

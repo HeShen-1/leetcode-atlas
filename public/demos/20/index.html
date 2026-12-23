@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20. 有效的括号 — 解题演示</title>
+<!--
+  ============================================================================
+  LeetCode 20. 有效的括号 — 单文件自包含，零外部依赖（无 CDN / 网络字体 / 远程图片）
+  可视化模式：viz-patterns 模式 4（栈/队列）+ 同类括号弧线配对
+  章节顺序：问题可视化 → 核心洞察 → 栈匹配逐帧 → 失败现场 → 交互试算
+            → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制：括号字符块按类型配色 / 栈容器 / 弧线 ===== */
+.row.narrow{gap:6px}
+.cblk{width:40px;height:52px;font-size:17px}
+.cblk .idx{font-size:9px}
+.cblk.round{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.cblk.square{background:var(--ok);color:var(--accent-contrast);border-color:var(--ok)}
+.cblk.curly{background:var(--warn);color:var(--accent-contrast);border-color:var(--warn)}
+.cblk.cur{box-shadow:0 0 0 3px var(--accent-soft),0 5px 14px rgba(15,23,42,.25);transform:translateY(-4px);z-index:2}
+.cblk.bad{outline:3px solid var(--err);transform:translateY(-4px);z-index:2}
+.stack-cap{display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);margin-top:8px;font-family:var(--font-mono);min-width:300px}
+.arcbox svg{width:100%;height:auto;display:block}
+.arcbox .arc-label{font-size:12.5px;font-weight:700;text-align:center;margin:2px 0 4px}
+.verdict{font-size:15px;font-weight:700;text-align:center;margin-top:14px}
+.errline{color:var(--err);font-weight:600}
+.okline{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">栈匹配逐帧演示</a>
+    <a href="#sec-fail">失败现场</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 20</span>
+      <h1>有效的括号</h1>
+      <p class="en">Valid Parentheses</p>
+      <div class="chips">
+        <span class="chip" style="color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)"><i class="dot" style="background:var(--ok)"></i>简单</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-10-01</span>
+        <span class="chip"><i class="dot"></i>#栈</span>
+        <span class="chip"><i class="dot"></i>#字符串</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>每个右括号必须与<b>最近一个尚未闭合的左括号</b>同类型配对——"最近未闭合"正是栈顶的语义。左括号入栈、右括号查栈顶弹出，一趟扫描 + 结束验栈空即可，O(n) 时间、O(n) 空间。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化：同类括号弧线配对 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">把同类括号用弧线连起来：<b>合法串的弧线全部嵌套或并列、互不交叉；非法串一定出现交叉</b>。"交叉"就是"顺序错误"的几何形态——<code>([)]</code> 里 <code>(</code> 想关在 <code>[</code> 外面，<code>[</code> 又想关在 <code>(</code> 外面，谁也关不上。</p>
+      <div class="stage">
+        <div class="arcbox">
+          <div class="arc-label okline">s = "([]{})" —— 弧线只嵌套、不交叉 → 有效 ✓</div>
+          <svg id="arc-good" viewBox="0 0 560 130" role="img" aria-label="字符串 ([]{}) 的同类括号配对弧线：三条弧线互不交叉"></svg>
+        </div>
+        <div class="arcbox" style="margin-top:14px">
+          <div class="arc-label errline">s = "([)]" —— 弧线交叉（顺序错误）→ 无效 ✗</div>
+          <svg id="arc-bad" viewBox="0 0 560 130" role="img" aria-label="字符串 ([)] 的同类括号配对弧线：两条弧线交叉"></svg>
+        </div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>圆括号 ( )</span><span><i style="background:var(--ok)"></i>方括号 [ ]</span><span><i style="background:var(--warn)"></i>花括号 { }</span></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：配对是后进先出的</h2></div>
+      <p class="sec-desc">为什么偏偏是栈？因为"正确顺序闭合"翻译成数据结构语言，就是后进先出。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>扫描到某个右括号时，能与它配对的只可能是<b>它左边最近一个还没闭合的左括号</b>——若中间还隔着未闭合的左括号，顺序就不合法。而"最近的未闭合者"恰好是<b>栈顶</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>左括号一律入栈"等待自己的右括号"；右括号到来时检查栈顶——<b>栈空</b>（没有左括号可配）或<b>类型不符</b>（配错了对象）都立即判假；扫描顺利走完后还必须<b>栈空</b>（没有剩余未闭合的左括号）。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>为什么计数器不够？</b>单种括号时"多少个未闭合"一个整数就能回答（1614 的深度计数器）；本题三种括号交错，还必须回答"最近未闭合的是<b>哪个</b>"——<code>([)]</code> 的两类计数各自平衡，但类型对不上。类型序列必须按序保存，这正是栈存在的理由。</div></div>
+      <div class="formula">有效 ⟺ 每个右括号 c 满足 pop() == pairs[c] &nbsp;∧&nbsp; 扫描结束栈为空<span class="small">pairs: )→( &nbsp; ]→[ &nbsp; }→{ ；奇数长度可直接判假（括号必两两配对）</span></div>
+    </section>
+
+    <!-- ===== 定制演示 1：栈匹配逐帧（主播放器） ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>栈匹配逐帧演示</h2></div>
+      <p class="sec-desc">以 <code>"([{}])"</code> 为例：三种括号全部登场，栈经历了 3 次入栈、3 次配对弹出。点击 ▶ 自动播放，← / → 单步，空格播放/暂停。下方一行是栈（左底右顶），刚被弹出的元素以划线幽灵块显示。</p>
+      <div class="stage">
+        <div class="row narrow" id="demo-chars"></div>
+        <div class="row narrow" id="demo-stack" style="margin-top:16px;min-height:56px"></div>
+        <div class="stack-cap" style="margin-left:auto;margin-right:auto;width:fit-content"><span>← 栈底</span><span>栈顶 →</span></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：失败现场 ===== -->
+    <section class="sec" id="sec-fail">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>失败现场：三种死法</h2></div>
+      <p class="sec-desc">算法只在三个地方说"不"。先看最常见的<b>类型不匹配</b>：<code>"([)]"</code> 扫到第 3 个字符就暴露问题——栈顶是 <code>[</code>，来的却是 <code>)</code>。</p>
+      <div class="stage">
+        <div class="row narrow" id="fail-chars"></div>
+        <div class="row narrow" id="fail-stack" style="margin-top:16px;min-height:56px"></div>
+        <div class="stack-cap" style="margin-left:auto;margin-right:auto;width:fit-content"><span>← 栈底</span><span>栈顶 →</span></div>
+        <div class="player" id="fail-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 4</span>
+        </div>
+        <div class="speed" id="fail-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="fail-desc"></p>
+      </div>
+      <div class="grid" style="margin-top:18px">
+        <div class="card"><div class="big">"]" 、")("</div><div class="out errline">→ 死法一：空栈遇右括号</div><div class="why">第一个字符就是右括号，栈里没有任何左括号可配——取栈顶前必须先判空，否则直接越界/异常。</div></div>
+        <div class="card"><div class="big">"(]" 、"([)]"</div><div class="out errline">→ 死法二：类型不匹配</div><div class="why">栈非空，但栈顶类型对不上来者。左右数量平衡也没用，<b>顺序和类型都要对</b>。</div></div>
+        <div class="card"><div class="big">"(((" 、"({"</div><div class="out errline">→ 死法三：结束栈非空</div><div class="why">全程没遇到右括号，扫描"顺利"走完但栈里还压着未闭合的左括号——最后一行 <code>return 栈空</code> 不能写成 <code>return true</code>。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入任意只含 <code>()[]{}</code> 的字符串（长度 ≤ 40），即时判定合法性：有效串画出配对弧线并给出最大嵌套深度；无效串指出第一个失败位置与原因。</p>
+      <div class="field">
+        <label for="try-input">字符串 s</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="([{}])" placeholder="如:{[()]}(()">
+          <button class="btn" onclick="onTry()">校验</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">"("</div><div class="out errline">→ false</div><div class="why">最小输入：单个左括号，扫描结束栈非空。也提醒奇数长度可 O(1) 剪枝。</div></div>
+        <div class="card"><div class="big">")"</div><div class="out errline">→ false</div><div class="why">第一个字符就是右括号：空栈遇右，判空必须在取栈顶之前。</div></div>
+        <div class="card"><div class="big">"(("</div><div class="out errline">→ false</div><div class="why">长度是偶数照样非法——奇偶剪枝只排除一类必然失败，不是充分条件。</div></div>
+        <div class="card ok"><div class="big">"()[]{}"</div><div class="out">→ true</div><div class="why">三对并列（非嵌套）：每次配对时栈恰好只剩它一个，弹出后立刻归空。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>两个最经典的 bug——① 只写了循环内的失败判断，忘了结尾 <code>栈空</code> 检查，<code>"((("</code> 蒙混过关；② 匹配表方向写反（左括号做键），遇到右括号查不到表。先判空、再比类型，两个条件缺一不可。</div></div>
+    </section>
+
+    <!-- ===== 代码章节 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">栈匹配解法：O(n) 时间、O(n) 空间。四语言思路完全一致，TypeScript 版展示了空栈 <code>pop()</code> 返回 <code>undefined</code> 的语言技巧。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>栈 = "最近未闭合"的数据化</h4><p>括号匹配的本质是 LIFO：右括号永远找最近的未闭合左括号。栈顶即"最近未闭合者"，这是所有括号题的公共骨架。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>三种失败信号</h4><p>① 空栈遇右括号；② 栈顶类型不匹配；③ 扫描结束栈非空。三处检查写全，正确性就有了完整保证。</p></div>
+        <div class="card know"><h4><svg><use href="#i-info"/></svg>剪枝：奇数长度</h4><p>括号两两配对，有效串长度必为偶数。一个 <code>if</code> 提前返回，省掉整趟扫描——面试里顺手写出是加分项。</p></div>
+        <div class="card know"><h4><svg><use href="#i-code"/></svg>对照解法：反复消对</h4><p>每轮把 <code>()</code>/<code>[]</code>/<code>{}</code> 替换成空串直到不变，消空即有效。与栈法同构（消掉的正是"入栈即弹"的最内层对），但每轮重建字符串，最坏 O(n²)。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1614. 括号的最大嵌套深度</b><br>姊妹题但前提相反：1614 默认输入已经合法，单种括号只需一个计数器求深度；本题判定合法性本身，且三种括号交错迫使用显式栈。两者合看正好覆盖"计数器何时够用、何时必须栈"。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1111. 有效括号的嵌套深度</b><br>在"合法"前提上做拆分：把一个有效括号串按层奇偶分成深度均衡的两个子序列——先会判合法（本题），才谈得上拆分。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2267. 检查是否有合法括号字符串路径</b><br>把括号平衡从一维扫描升维成网格路径 DP 的约束维度：单括号场景一个平衡度计数器就够，与本题的栈在单类型下等价；多类型（本题）则必须栈。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 20 · 有效的括号 · 每日一题 2026-10-01 · 栈 / 字符串 / 括号序列</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解 ===== */
+const CODE={
+python:`# 20. 有效的括号 — Python
+class Solution:
+    def isValid(self, s: str) -> bool:
+        if len(s) % 2 == 1:                       # 奇数长度必无法两两配对,提前剪枝
+            return False
+        pairs = {')': '(', ']': '[', '}': '{'}    # 右括号 -> 期待的栈顶
+        stack = []
+        for c in s:
+            if c in pairs:                        # 右括号:检查最近的未闭合左括号
+                if not stack or stack.pop() != pairs[c]:
+                    return False                  # 栈空(无左可配)或类型不匹配
+            else:                                 # 左括号:入栈等待自己的右括号
+                stack.append(c)
+        return not stack                          # 栈空 = 全部配对完成`,
+java:`// 20. 有效的括号 — Java
+class Solution {
+    public boolean isValid(String s) {
+        if (s.length() % 2 == 1) return false;       // 奇数长度直接否
+        Map<Character, Character> pairs = Map.of(    // 右括号 -> 期待的栈顶
+                ')', '(', ']', '[', '}', '{');
+        Deque<Character> stack = new ArrayDeque<>();
+        for (char c : s.toCharArray()) {
+            if (pairs.containsKey(c)) {              // 右括号:查最近未闭合的左括号
+                if (stack.isEmpty() || stack.pop() != pairs.get(c)) {
+                    return false;                    // 栈空或类型不匹配
+                }
+            } else {                                 // 左括号:入栈
+                stack.push(c);
+            }
+        }
+        return stack.isEmpty();                      // 栈空 = 全部配对
+    }
+}`,
+cpp:`// 20. 有效的括号 — C++
+class Solution {
+public:
+    bool isValid(string s) {
+        if (s.size() % 2 == 1) return false;         // 奇数长度直接否
+        unordered_map<char, char> pairs{              // 右括号 -> 期待的栈顶
+            {')', '('}, {']', '['}, {'}', '{'}};
+        vector<char> stack;
+        for (char c : s) {
+            if (pairs.count(c)) {                    // 右括号:查最近未闭合的左括号
+                if (stack.empty() || stack.back() != pairs[c]) {
+                    return false;                    // 栈空或类型不匹配
+                }
+                stack.pop_back();
+            } else {                                 // 左括号:入栈
+                stack.push_back(c);
+            }
+        }
+        return stack.empty();                        // 栈空 = 全部配对
+    }
+};`,
+go:`// 20. 有效的括号 — Go
+func isValid(s string) bool {
+	if len(s)%2 == 1 { // 奇数长度直接否
+		return false
+	}
+	pairs := map[byte]byte{')': '(', ']': '[', '}': '{'} // 右括号 -> 期待的栈顶
+	stack := []byte{}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if open, isClose := pairs[c]; isClose { // 右括号:查最近未闭合的左括号
+			n := len(stack)
+			if n == 0 || stack[n-1] != open {
+				return false // 栈空或类型不匹配
+			}
+			stack = stack[:n-1] // 弹出配对的左括号
+		} else { // 左括号:入栈
+			stack = append(stack, c)
+		}
+	}
+	return len(stack) == 0 // 栈空 = 全部配对
+}`,
+typescript:`// 20. 有效的括号 — TypeScript
+function isValid(s: string): boolean {
+  if (s.length % 2 === 1) return false;            // 奇数长度直接否
+  const pairs: Record<string, string> = {
+    ')': '(', ']': '[', '}': '{'                   // 右括号 -> 期待的栈顶
+  };
+  const stack: string[] = [];
+  for (const c of s) {
+    const open = pairs[c];
+    if (open === undefined) {                      // 左括号:入栈
+      stack.push(c);
+    } else if (stack.pop() !== open) {             // 右括号:栈顶必须恰是配对左括号
+      return false;                                // 空栈 pop() 得 undefined,同样命中
+    }
+  }
+  return stack.length === 0;                       // 栈空 = 全部配对
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 本题定制：类型配色 / 弧线 / 帧数据 / 渲染 ===== */
+const PAIRS={')':'(',']':'[','}':'{'};
+const TYPE={'(':'round',')':'round','[':'square',']':'square','{':'curly','}':'curly'};
+const TYPE_COLOR={'round':'var(--accent)','square':'var(--ok)','curly':'var(--warn)'};
+
+/* 括号字符块工厂:按类型配色,kind: 'in'(栈内/已扫) 'taken'(刚弹出) */
+function parenBlock(c,idxText){
+  const b=document.createElement('div');
+  b.className='blk cblk '+TYPE[c];
+  const idx=document.createElement('span');idx.className='idx';idx.textContent=idxText;b.appendChild(idx);
+  const val=document.createElement('span');val.textContent=c;b.appendChild(val);
+  return b;
+}
+
+/* 弧线绘制:s + 配对列表 pairsArr [[左下标,右下标],...];嵌套层数决定弧高,自适应宽度 */
+function drawArcs(svgId,s,pairsArr){
+  const svg=document.getElementById(svgId);
+  const n=s.length,W=560,H=130,y0=112;
+  const cell=Math.min(64,Math.floor((W-40)/Math.max(n,1)));
+  const x0=(W-n*cell)/2+cell/2;
+  const level=p=>pairsArr.reduce((l,q)=>l+(q[0]<p[0]&&q[1]>p[1]?1:0),0);   // 被几条弧包住
+  let maxLevel=0;pairsArr.forEach(p=>{maxLevel=Math.max(maxLevel,level(p))});
+  const unit=maxLevel>0?Math.min(20,(y0-36)/maxLevel):0;                    // 深串压缩弧距,保证不出画布
+  let g='';
+  pairsArr.forEach(([i,j])=>{
+    const h=14+level([i,j])*unit;
+    const x1=x0+i*cell,x2=x0+j*cell,mx=(x1+x2)/2,my=y0-h-14;
+    g+=`<path d="M ${x1} ${y0-12} Q ${mx} ${my} ${x2} ${y0-12}" fill="none" stroke="${TYPE_COLOR[TYPE[s[i]]]}" stroke-width="2.5" stroke-linecap="round" opacity=".92"/>`;
+  });
+  const chars=[...s].map((c,i)=>`<text x="${x0+i*cell}" y="${y0}" text-anchor="middle" font-size="${Math.min(22,Math.floor(cell*.55))}" font-weight="700" fill="var(--text)" font-family="var(--font-mono)">${escHTML(c)}</text>`).join('');
+  svg.innerHTML=g+chars;
+}
+
+/* 问题可视化(静态):合法串配对 = 栈算法产物;非法串 = 同类就近强行连线(必然交叉) */
+drawArcs('arc-good','([]{})',[[0,3],[1,2],[4,5]]);
+drawArcs('arc-bad','([)]',[[0,2],[1,3]]);
+
+/* 重演前 pos 个字符 → {stack, popped, mismatch}(自洽快照,不依赖上一帧)
+   右括号:栈顶同类 → 弹出配对;栈空或类型不符 → 记 mismatch,不弹(帧停在现场) */
+function replay(s,pos){
+  const stack=[],popped=[];let mismatch=null;
+  for(let i=0;i<=pos;i++){
+    const c=s[i],open=PAIRS[c];
+    if(open===undefined){stack.push(c);continue}
+    if(stack.length===0||stack[stack.length-1]!==open){
+      mismatch={pos:i,top:stack[stack.length-1]||null,c};
+      break;
+    }
+    popped.push(stack.pop());
+  }
+  return{stack,popped,mismatch};
+}
+
+/* 渲染:字符行 + 栈行(底→顶) + 刚弹出幽灵块;mismatch 时栈顶与来括号标红 */
+function renderScan(charsId,stackId,s,pos){
+  const cbox=document.getElementById(charsId),sbox=document.getElementById(stackId);
+  cbox.innerHTML='';sbox.innerHTML='';
+  const {stack,popped,mismatch}=replay(s,pos);
+  [...s].forEach((c,i)=>{
+    const b=parenBlock(c,String(i));
+    if(pos<0||i>pos)b.classList.add('dim');       // 未扫到
+    else if(i===pos)b.classList.add(mismatch&&mismatch.pos===i?'bad':'cur');  // 当前字符
+    cbox.appendChild(b);
+  });
+  stack.forEach((c,k)=>{
+    const b=parenBlock(c,'');
+    if(mismatch&&k===stack.length-1)b.classList.add('bad');   // 配错对的栈顶
+    sbox.appendChild(b);
+  });
+  if(popped.length){                              // 刚弹出的配对成功者:幽灵块
+    const gb=parenBlock(popped[popped.length-1],'');
+    gb.classList.add('taken');
+    sbox.appendChild(gb);
+  }
+  if(stack.length===0&&!popped.length){           // 空栈占位
+    const ph=document.createElement('div');
+    ph.className='blk cblk';ph.style.cssText='background:transparent;border:1px dashed var(--border-strong);color:var(--text-3)';
+    ph.textContent='空';
+    sbox.appendChild(ph);
+  }
+}
+
+/* 主播放器帧:演示串 "([{}])"(有效,走完全程) */
+const S1='([{}])';
+const FRAMES=[
+  {pos:-1,desc:'初始:空栈。规则——左括号一律入栈"等待";右括号到来时,栈顶必须恰是它的同类左括号,弹出配对。'},
+  {pos:0, desc:'位置 0 "(":左括号,入栈等待自己的右括号。栈(底→顶):(　｜　栈深 1'},
+  {pos:1, desc:'位置 1 "[":又来一个左括号,继续入栈。栈:( [　｜　栈深 2 —— [ 期待的 ] 还没到'},
+  {pos:2, desc:'位置 2 "{":第三种左括号入栈,栈:( [ {　｜　栈深 3(也是本串的最大嵌套深度)'},
+  {pos:3, desc:'位置 3 "}":右括号!查栈顶——恰是 {,类型一致 ✓ 弹出配对(幽灵块)。栈:( ['},
+  {pos:4, desc:'位置 4 "]":查栈顶——恰是 [,类型一致 ✓ 弹出。栈只剩 ( —— 最外层等着收尾'},
+  {pos:5, desc:'位置 5 ")":查栈顶——恰是 (,类型一致 ✓ 弹出。栈空,但先别急着下结论……'},
+  {pos:6, desc:'扫描结束,栈为空 → 三个"死法"一个没踩 ✓✅ 判定:有效'},
+];
+const MAIN_STEPPER=makeStepper('#demo-player',FRAMES,(s)=>{
+  renderScan('demo-chars','demo-stack',S1,Math.min(s.pos,S1.length-1));
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* 失败播放器帧:演示串 "([)]"(类型不匹配,第 3 字符暴雷) */
+const S2='([)]';
+const FFRAMES=[
+  {pos:-1,desc:'同一个算法,喂一个非法串 "([)]"。前两步和刚才一模一样……'},
+  {pos:0, desc:'位置 0 "(":入栈。栈:('},
+  {pos:1, desc:'位置 1 "[":入栈。栈:( [ —— 注意栈顶现在是 [ ,它比 ( 更"新"'},
+  {pos:2, desc:'位置 2 ")":右括号到来,查栈顶——是 [,不是 ( !类型不匹配 ✗ 立即返回 false ❌ ( 里侧的 [ 还没关上,) 想先关 ( ,弧线交叉'},
+];
+makeStepper('#fail-player',FFRAMES,(s)=>{
+  renderScan('fail-chars','fail-stack',S2,Math.min(s.pos,S2.length-1));
+  document.getElementById('fail-desc').textContent=s.desc;
+});
+
+/* ===== 交互试算 ===== */
+function runCheck(s){
+  const stack=[];                                 // 存 [字符, 下标]:配对要记录字符串位置
+  const pairs=[];let maxDepth=0;
+  for(let i=0;i<s.length;i++){
+    const c=s[i],open=PAIRS[c];
+    if(open===undefined){stack.push([c,i]);maxDepth=Math.max(maxDepth,stack.length);continue}
+    if(!stack.length||stack[stack.length-1][0]!==open){
+      return{ok:false,pos:i,why:stack.length===0?'栈已空,没有左括号可配':'栈顶是 "'+stack[stack.length-1][0]+'",与 "'+c+'" 类型不匹配'};
+    }
+    pairs.push([stack[stack.length-1][1],i]);     // 配对 = (左括号下标, 右括号下标)
+    stack.pop();
+  }
+  if(stack.length)return{ok:false,pos:-1,why:'扫描结束仍有 '+stack.length+' 个左括号未闭合('+stack.map(x=>x[0]).join(' ')+')'};
+  return{ok:true,pairs,maxDepth:Math.max(maxDepth,1)};
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  err.style.display='none';res.innerHTML='';
+  if(!raw){err.style.display='block';err.textContent='请输入括号字符串';return}
+  if(raw.length>40){err.style.display='block';err.textContent='太长了:演示上限 40 个字符';return}
+  if([...raw].some(c=>!'()[]{}'.includes(c))){err.style.display='block';err.textContent='含有非括号字符:只允许 ( ) [ ] { }';return}
+  const r=runCheck(raw);
+  if(r.ok){
+    res.innerHTML='<div class="big-num">✓ 有效</div>'
+      +'<div class="verdict okline">最大嵌套深度 '+r.maxDepth+' · '+r.pairs.length+' 对括号全部配对</div>'
+      +'<div class="arcbox" style="margin-top:10px"><svg id="try-arc" viewBox="0 0 560 130" role="img" aria-label="输入串的配对弧线"></svg></div>';
+    drawArcs('try-arc',raw,r.pairs);
+  }else{
+    const marks=[...raw].map((c,i)=>i===r.pos?'<b style="color:var(--err);border-bottom:3px solid var(--err)">'+escHTML(c)+'</b>':escHTML(c)).join(' ');
+    res.innerHTML='<div class="big-num" style="color:var(--err)">✗ 无效</div>'
+      +'<div class="verdict errline">'+(r.pos>=0?'第 '+(r.pos+1)+' 个字符出错:':'收尾出错:')+r.why+'</div>'
+      +'<div style="text-align:center;font-family:var(--font-mono);font-size:17px;letter-spacing:2px;margin-top:8px">'+marks+'</div>';
+  }
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

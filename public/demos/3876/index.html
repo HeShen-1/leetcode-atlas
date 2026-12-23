@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3876. 构造奇偶一致的数组 II — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 无网络字体 / 无远程图片）
+  [KEEP]    保持原样：设计系统 CSS、SVG 图标、主题切换、播放器、内置高亮器、TOC、入场动画
+  [REPLACE] 每题定制：标题、chips、核心结论 callout、各章节内容、帧数据、CODE 五语言代码
+  章节顺序固定：问题可视化 → 核心洞察 → 1~2 个定制演示章节（逐帧算法/证明/规则）
+               → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目(可省略) → footer
+  可视化模式与 CSS 组件速查见 references/viz-patterns.md
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks (数组/通用格子) */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+/* sum panels (对比卡片) */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+/* ===== 本题定制组件 ===== */
+.optrow{display:flex;gap:24px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:18px}
+.optcol{display:flex;flex-direction:column;align-items:center;gap:10px}
+.opts{display:flex;flex-direction:column;gap:6px;min-width:170px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 12px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--surface);font-family:var(--font-mono);font-size:13px;color:var(--text-2)}
+.opt .tag{font-size:11px;font-family:var(--font-sans);color:var(--text-3)}
+.opt.pe{border-color:var(--accent-line);background:var(--accent-soft)}.opt.pe b{color:var(--accent)}
+.opt.po{border-color:var(--ok-line);background:var(--ok-soft)}.opt.po b{color:var(--ok)}
+.opt.dead{border-color:var(--err-line);background:var(--err-soft);color:var(--err)}
+.blk.anchor{box-shadow:0 0 0 4px var(--warn-soft),0 4px 12px rgba(180,83,9,.35);border-color:var(--warn)}
+.blk.bad{box-shadow:0 0 0 4px var(--err-soft),0 4px 12px rgba(225,29,72,.35);border-color:var(--err)}
+.blk.sm{width:46px;height:46px;font-size:15px}.blk.sm .idx{font-size:9px}
+.status{display:flex;justify-content:center;margin-top:16px;min-height:30px}
+.chip2{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip2.ok{border-color:var(--ok-line);background:var(--ok-soft);color:var(--ok)}
+.chip2.err{border-color:var(--err-line);background:var(--err-soft);color:var(--err)}
+.chip2.info{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.ptable{border-collapse:collapse;margin:14px auto;font-size:13.5px}
+.ptable th,.ptable td{border:1px solid var(--border);padding:7px 16px;text-align:center}
+.ptable th{background:var(--surface-2);color:var(--text-2);font-weight:600}
+.ptable td{font-family:var(--font-mono);font-size:12.5px;color:var(--text-2)}
+.verdict{font-family:var(--font-mono);font-size:38px;font-weight:800;line-height:1.15}
+.verdict.ok{color:var(--ok)}.verdict.err{color:var(--err)}
+.meta{font-size:13px;color:var(--text-2);margin-top:8px;line-height:1.8}
+.meta code{font-size:12px}
+.tryrow{margin-top:14px}
+.trylab{font-size:11.5px;font-weight:600;color:var(--text-3);text-align:center;margin-bottom:8px;letter-spacing:.04em}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-sun"/></svg></button>
+
+<div class="shell">
+  <!-- TOC 条目与下方章节一一对应 -->
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-stuck">卡死论证（判 false）</a>
+    <a href="#sec-build">锚点构造（判 true）</a>
+    <a href="#sec-cases">判据全景</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <!-- 头部 -->
+    <header class="head">
+      <span class="num">LeetCode · 3876</span>
+      <h1>构造奇偶一致的数组 II</h1>
+      <p class="en">Construct Uniform Parity Array II</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-09-03</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>answer ⟺ 最小值为奇数，或全为偶数。奇偶混合时等价于「最小奇数 m &lt; 最小偶数 e」——全局最小值是奇数才能构造。减偶不变、减奇翻转；全局最小值没有合法减数，它的奇偶被永久卡死。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化：[2,3] 的选项枚举 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">用示例 2 的 <code>[2, 3]</code> 拆开看：每个位置能取到的值只有「自身」和「自身减一个<b>比自己小</b>的数」。把两个位置的可选值全部列出，奇偶冲突就藏不住了。</p>
+      <div class="stage">
+        <div class="row">
+          <div class="blk even"><span class="idx">[0]</span><span>2</span></div>
+          <div class="blk odd"><span class="idx">[1]</span><span>3</span></div>
+        </div>
+        <div class="optrow">
+          <div class="optcol">
+            <div class="opts">
+              <div class="opt pe"><b>2</b><span class="tag">保留 · 偶</span></div>
+              <div class="opt dead"><b>无减数可用</b><span class="tag">没有更小的值</span></div>
+            </div>
+          </div>
+          <div class="optcol">
+            <div class="opts">
+              <div class="opt po"><b>3</b><span class="tag">保留 · 奇</span></div>
+              <div class="opt po"><b>3 − 2 = 1</b><span class="tag">减 2 · 奇</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="leg"><span><i style="background:var(--accent)"></i>偶数</span><span><i style="background:var(--ok)"></i>奇数</span><span><i style="background:var(--err-soft);border:1px solid var(--err-line)"></i>该侧无法翻转到对侧奇偶</span></div>
+        <div class="callout insight" style="text-align:left"><svg><use href="#i-alert"/></svg>
+          <div><b>冲突现场：</b>位置 [0] 的可选值<b>全是偶数</b>，位置 [1] 的可选值<b>全是奇数</b>——两个位置的奇偶永远无法一致，answer = <code>false</code>。而在 I 版里 2 还能减 3 得 −1（奇），所以 I 版是 <code>true</code>：「差 ≥ 1」这条新约束恰好砍掉了那条边。</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：减偶不变，减奇翻转</h2></div>
+      <p class="sec-desc">与 I 版相同，差的奇偶只由两数奇偶决定；新约束只限制「能不能减」，不改变「减了会怎样」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察：</b>想翻转某个位置的奇偶，<b>必须减去一个比自己小的奇数</b>——保留不翻转，减偶数也不翻转。「差 ≥ 1」把「比自己小」变成硬门槛：越小的位置越难翻转。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此：</b>两种选择都只读 <code>nums1</code>、不消耗任何值（同一减数可被反复借用，nums2 也允许重复），各位置互不干扰——全局可行就坍缩成「每个位置各自能否到达目标奇偶」。</div></div>
+      <div class="formula"><code>parity(a − b) = parity(a) ⊕ parity(b)</code><span class="small">减偶不变、减奇翻转，与数值大小无关；方向约束只决定「有没有减数可用」</span></div>
+      <table class="ptable">
+        <tr><th>减数 b 的奇偶</th><th>被减数奇偶</th><th>例子</th></tr>
+        <tr><td>偶</td><td>不变</td><td>7 − 2 = 5（奇→奇）　8 − 2 = 6（偶→偶）</td></tr>
+        <tr><td>奇</td><td>翻转</td><td>8 − 1 = 7（偶→奇）　7 − 3 = 4（奇→偶）</td></tr>
+      </table>
+      <div class="formula"><code>answer ⟺ min(nums1) 为奇数 ∨ nums1 全为偶数</code><span class="small">奇偶混合时等价于：最小奇数 m &lt; 最小偶数 e，即全局最小值是奇数</span></div>
+    </section>
+
+    <!-- ===== 定制演示 1：卡死论证（判 false） ===== -->
+    <section class="sec" id="sec-stuck">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>卡死论证：<code style="font-size:16px">[10, 4, 7, 2]</code> 判 false</h2></div>
+      <p class="sec-desc">奇偶混合 + 最小值为偶数——判据里唯一的 false 情形。看两个「卡死位」如何把全奇、全偶两个目标先后否决。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="row" id="stuck-blocks"></div>
+        <div class="status" id="stuck-status"></div>
+        <div class="player" id="stuck-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 4</span>
+        </div>
+        <div class="speed" id="stuck-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="stuck-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示 2：锚点构造（判 true） ===== -->
+    <section class="sec" id="sec-build">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>锚点构造：<code style="font-size:16px">[8, 1, 4, 11]</code> 判 true</h2></div>
+      <p class="sec-desc">最小值为奇数时，它就是万能锚点：作为全局最小值，每个偶数位都比它大、都能减它。第二个播放器同样支持单步。</p>
+      <div class="stage">
+        <div class="row" id="build-blocks"></div>
+        <div class="status" id="build-status"></div>
+        <div class="player" id="build-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 4</span>
+        </div>
+        <div class="speed" id="build-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="build-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 判据全景 ===== -->
+    <section class="sec" id="sec-cases">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>判据全景：三种情形全覆盖</h2></div>
+      <p class="sec-desc">整个判据只用到两个信息：最小值的奇偶、数组里有没有奇数。三种情形互斥且全覆盖。</p>
+      <div class="grid">
+        <div class="card ok"><div class="big">全偶（没有奇数）</div><div class="out">→ true</div><div class="why">全部保留自身，nums2 = nums1，天然全偶。对应示例 3 的 [4, 6]。</div></div>
+        <div class="card ok"><div class="big">最小值为奇数</div><div class="out">→ true</div><div class="why">奇数位保留自身；偶数位一律减最小奇数 mn：差 ≥ 1 且 偶−奇=奇 → 全奇。对应示例 1 的 [1, 4, 7]。</div></div>
+        <div class="card"><div class="big">混合 + 最小值为偶数</div><div class="out" style="color:var(--err)">→ false</div><div class="why">最小值 mn 没有任何合法减数，卡死在偶；最小奇数 m 下方只有偶数，卡死在奇——两位置永异。对应示例 2 的 [2, 3]。</div></div>
+      </div>
+      <div class="callout note" style="margin-top:16px"><svg><use href="#i-info"/></svg><div><b>为什么全偶目标「有奇数就死」：</b>最小奇数 m 想变偶必须减一个比自己小的奇数——但它是<b>最小</b>奇数，下面只有偶数；减偶不翻转，保留也不翻转。m 永远是奇，全偶目标被它一人否决。</div></div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入一组互不相同的正整数（1 ~ 12 个，元素 1 ~ 10^9，逗号或空格分隔）。判定 + 生成一组可行的 nums2，或指出卡死位置。</p>
+      <div class="field">
+        <label for="try-input">nums1 =</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="8, 1, 4, 11" placeholder="如：2, 3 或 1, 4, 7">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[5]</div><div class="out">→ true</div><div class="why">n = 1：第二种选择根本不存在（没有 j ≠ i），单元素天然奇偶一致。</div></div>
+        <div class="card ok"><div class="big">[4, 6]</div><div class="out">→ true</div><div class="why">全偶原样保留（示例 3）；全奇同理，两条路都通。</div></div>
+        <div class="card"><div class="big">[2, 3]</div><div class="out" style="color:var(--err)">→ false</div><div class="why">I 版 true、II 版 false 的翻转现场（示例 2）：2 找不到比自己小的奇数可减。</div></div>
+        <div class="card ok"><div class="big">[999999999,<br>1000000000]</div><div class="out">→ true</div><div class="why">最小值为奇；差恰好为 1：1000000000 − 999999999 = 1。值再大也不影响——判据只看奇偶。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意：</b>nums2 允许重复（[1, 2] → [1, 1] 合法）；II 版的 nums2 <b>全为正数</b>——自身 ≥ 1、差 ≥ 1，不会再出现 I 版的负数。判据与数组长度、数值大小全部无关，10^5 规模一遍扫描即过。</div></div>
+    </section>
+
+    <!-- ===== 代码章节 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">判据 O(n) 时间 / O(1) 空间：先求最小值，再按「最小值为奇 / 全偶」两分支返回。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>奇偶不变量</h4><p>parity(a − b) = parity(a) ⊕ parity(b)：减偶不变、减奇翻转。奇偶在加减法下的传播规律是许多「结论一行」题的引擎。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>位置独立 → 判定坍缩</h4><p>选择只读不消耗、nums2 允许重复 ⇒ 各位置互不干扰。全局构造题坍缩成逐位置判定，再坍缩成两个极值位置的奇偶。</p></div>
+        <div class="card know"><h4><svg><use href="#i-search"/></svg>极值卡死</h4><p>全局最小值没有合法减数（奇偶冻结）；最小奇数下方只有偶数（永远翻不成偶）。盯住极值位置，往往一击致命。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>I / II 系列套路</h4><p>II 版把「减任意数」收紧成「减比自己小的数」，砍掉负差构造，恒真失效。见到续作先问：哪条自由度被砍了？</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3875. 构造奇偶一致的数组 I（前作，简单）</b><br>去掉「差 ≥ 1」约束后，混合情形可用「减大奇数得负奇数」的锚点构造，答案恒 true。本题收紧方向后锚点只能是最小奇数：恒真塌缩成「最小值为奇或全偶」的判据，[2, 3] 从 true 翻转为 false。两题签名相同，解法从一句 return True 变成货真价实的 O(n)。</div></div>
+      <div class="grid" style="margin-top:14px">
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>3345 / 3348 最小可整除数位乘积</h4><p>「I 松 II 紧」同型系列：I 小范围枚举秒杀，II 约束升级需贪心数位构造——与 3875/3876 的关系完全平行。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>3513 / 3514 不同 XOR 三元组的数目</h4><p>数组 + 数学的性质结论题：由结构推出闭式/判据，先证性质再一步出答案。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>877. 石子游戏</h4><p>证明型结论题：奇偶染色证先手必胜 vs 奇偶卡死证可行性——结论一行，功夫全在证明。</p></div>
+        <div class="card know"><h4><svg><use href="#i-link"/></svg>628. 三个数的最大乘积</h4><p>数组 + 数学的分类讨论：按符号分布分支取 max；本题按最小值奇偶分支给结论，同构。</p></div>
+      </div>
+    </section>
+
+    <footer class="foot">LeetCode 3876 · 构造奇偶一致的数组 II · 每日一题 · 数组 / 数学 / 奇偶不变量 / 极值卡死</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时（主题 / 内置高亮 / 代码 Tab / 播放器 / 键盘 / TOC / 入场动画）
+   除标注 [REPLACE] 的数据区外不要修改。零外部依赖 —— 不引入任何 CDN 脚本。
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter（替代 Prism；按行高亮，语言：python/java/cpp/go/typescript）
+   局限：不处理跨行字符串与跨行块注释——算法代码避免即可 ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',                                  // 1 comment
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',       // 2 string
+    '\\b(\\d[\\w.]*)\\b',                                                                 // 3 number
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',                          // 4 keyword
+    '([A-Za-z_]\\w*)(?=\\s*\\()',                                                          // 5 function
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'                                                           // 6 class-name
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++; // 安全阀
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE：五语言题解（注释关键行）===== */
+const CODE={
+python:`# 3876. 构造奇偶一致的数组 II — Python
+class Solution:
+    def uniformArray(self, nums1: List[int]) -> bool:
+        mn = min(nums1)
+        # 最小值为奇：偶数位一律减它（差 >= 1 且为奇）→ 全奇
+        if mn % 2 == 1:
+            return True
+        # 最小值为偶：它没有任何合法减数，奇偶卡死在偶；
+        # 若数组里还有奇数（也卡死在奇），两位置奇偶永异 → 只剩全偶一条路
+        return all(x % 2 == 0 for x in nums1)`,
+java:`// 3876. 构造奇偶一致的数组 II — Java
+class Solution {
+    public boolean uniformArray(int[] nums1) {
+        int mn = Integer.MAX_VALUE;
+        for (int x : nums1) mn = Math.min(mn, x);
+        // 最小值为奇：偶数位一律减它（偶-奇=奇，差>=1）→ 全奇
+        if (mn % 2 == 1) return true;
+        // 最小值为偶：卡死在偶；仍有奇数则其卡死在奇 → 只剩全偶一条路
+        for (int x : nums1) {
+            if (x % 2 == 1) return false;
+        }
+        return true;
+    }
+}`,
+cpp:`// 3876. 构造奇偶一致的数组 II — C++
+class Solution {
+public:
+    bool uniformArray(vector<int>& nums1) {
+        int mn = INT_MAX;
+        for (int x : nums1) mn = min(mn, x);
+        // 最小值为奇：偶数位一律减它（偶-奇=奇，差>=1）→ 全奇
+        if (mn % 2 == 1) return true;
+        // 最小值为偶：卡死在偶；仍有奇数则其卡死在奇 → 只剩全偶一条路
+        for (int x : nums1) {
+            if (x % 2 == 1) return false;
+        }
+        return true;
+    }
+};`,
+go:`// 3876. 构造奇偶一致的数组 II — Go
+func uniformArray(nums1 []int) bool {
+	mn := nums1[0]
+	for _, x := range nums1 {
+		if x < mn {
+			mn = x
+		}
+	}
+	// 最小值为奇：偶数位一律减它（偶-奇=奇，差>=1）→ 全奇
+	if mn%2 == 1 {
+		return true
+	}
+	// 最小值为偶：卡死在偶；仍有奇数则其卡死在奇 → 只剩全偶一条路
+	for _, x := range nums1 {
+		if x%2 == 1 {
+			return false
+		}
+	}
+	return true
+}`,
+typescript:`// 3876. 构造奇偶一致的数组 II — TypeScript
+function uniformArray(nums1: number[]): boolean {
+    let mn = Infinity;
+    let hasOdd = false;
+    for (const x of nums1) {
+        if (x < mn) mn = x;
+        if (x % 2 === 1) hasOdd = true;
+    }
+    // 最小值为奇：偶数位一律减它（偶-奇=奇，差>=1）→ 全奇
+    if (mn % 2 === 1) return true;
+    // 最小值为偶且仍有奇数：两个卡死位奇偶永异 → false
+    return !hasOdd;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂（所有逐帧动画共用）===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== [REPLACE] 本题动画与交互 ===== */
+
+/* 通用块渲染：spec = [{v, sub, cls}]，奇偶按显示值 v 自动着色 */
+function drawBlocks(el,spec){
+  el.innerHTML='';
+  spec.forEach((s,i)=>{
+    const b=document.createElement('div');
+    b.className='blk '+(s.v%2===0?'even':'odd')+(s.sm?' sm':'')+(s.cls?' '+s.cls:'');
+    const sub=document.createElement('span');sub.className='idx';sub.textContent=s.sub!==undefined?s.sub:'['+i+']';b.appendChild(sub);
+    const val=document.createElement('span');val.textContent=s.v;b.appendChild(val);
+    el.appendChild(b);
+  });
+}
+function setStatus(id,st){
+  const el=document.getElementById(id);el.innerHTML='';
+  if(!st)return;
+  const c=document.createElement('span');c.className='chip2 '+st.k;c.textContent=st.t;el.appendChild(c);
+}
+
+/* ---- 演示 1：卡死论证（主 stepper，键盘驱动）---- */
+const STUCK=[10,4,7,2];
+const stuckSteps=[
+  {desc:'初始状态：[10, 4, 7, 2] 奇偶混合（偶：10、4、2；奇：7）。每个位置只能「保留自身」或「减一个比自己小的数」，目标是让 nums2 全奇或全偶。',
+   st:{t:'目标：全奇 / 全偶 —— 逐个检验',k:'info'}},
+  {desc:'检验「全奇」：偶数位必须减一个比自己小的奇数。看全局最小值 2——它是数组里最小的，下面没有任何值，连一个合法减数都没有，只能保留 2（偶）。全奇宣告失败。',
+   bad:[3],st:{t:'目标全奇：2 卡死在偶 ✗',k:'err'}},
+  {desc:'检验「全偶」：奇数位 7 需要减一个比自己小的奇数来翻转。比 7 小的只有 2 和 4，全是偶数——减偶不翻转奇偶，7 卡死在奇。全偶宣告失败。',
+   bad:[2],st:{t:'目标全偶：7 卡死在奇 ✗',k:'err'}},
+  {desc:'两个目标全部失败：2 永远是偶、7 永远是奇，两个位置的奇偶永远无法一致 → false。这正是判据的第三种情形：奇偶混合 且 最小值为偶数。',
+   bad:[2,3],st:{t:'answer = false（混合 + 最小值为偶）',k:'err'}}
+];
+const MAIN_STEPPER=makeStepper('#stuck-player',stuckSteps,(s)=>{
+  drawBlocks(document.getElementById('stuck-blocks'),
+    STUCK.map((v,i)=>({v,cls:s.bad&&s.bad.includes(i)?'bad':(s.bad?'dim':'')})));
+  setStatus('stuck-status',s.st);
+  document.getElementById('stuck-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER; // 键盘 ←/→/空格 驱动主 stepper
+
+/* ---- 演示 2：锚点构造 ---- */
+const BUILD=[8,1,4,11];
+const buildSteps=[
+  {desc:'初始状态：[8, 1, 4, 11] 奇偶混合（偶：8、4；奇：1、11）。第一步：求全局最小值 mn。',
+   st:{t:'求全局最小值 mn …',k:'info'}},
+  {desc:'mn = 1，是奇数！它就是天然的锚点：作为全局最小值，它比所有偶数位都小——每个偶数位减它都满足「差 ≥ 1」。判据直接给出 true，下面看构造。',
+   anchor:[1],st:{t:'mn = 1 为奇数 → true',k:'ok'}},
+  {desc:'偶数位一律减锚点：8 − 1 = 7（奇）、4 − 1 = 3（奇）。被减数是偶、减数是奇，差必为奇。',
+   vals:{0:7,2:3},sub:{0:'8−1=7',2:'4−1=3'},anchor:[1],st:{t:'偶 − 奇 = 奇',k:'ok'}},
+  {desc:'奇数位保留自身。nums2 = [7, 1, 3, 11] 全部为奇 → 构造完成，answer = true。',
+   vals:{0:7,2:3},sub:{0:'8−1=7',2:'4−1=3'},st:{t:'nums2 = [7, 1, 3, 11] 全奇 ✓',k:'ok'}}
+];
+makeStepper('#build-player',buildSteps,(s)=>{
+  drawBlocks(document.getElementById('build-blocks'),
+    BUILD.map((v,i)=>{
+      const shown=(s.vals&&i in s.vals)?s.vals[i]:v;
+      const sub=(s.sub&&i in s.sub)?s.sub[i]:'['+i+']';
+      let cls='';
+      if(s.bad&&s.bad.includes(i))cls='bad';
+      else if(s.anchor&&s.anchor.includes(i))cls='anchor';
+      return {v:shown,sub,cls};
+    }));
+  setStatus('build-status',s.st);
+  document.getElementById('build-desc').textContent=s.desc;
+});
+
+/* ---- 交互试算 ---- */
+function tryErr(msg){
+  const err=document.getElementById('try-err');
+  err.style.display='block';err.textContent=msg;
+  document.getElementById('try-result').innerHTML='';
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const res=document.getElementById('try-result');
+  document.getElementById('try-err').style.display='none';
+  if(!raw){tryErr('请输入由逗号或空格分隔的整数数组');return}
+  const parts=raw.split(/[\s,，、]+/).filter(Boolean);
+  if(parts.length>12){tryErr('演示上限 12 个元素（题目本身支持 10^5）');return}
+  const arr=[];
+  for(const p of parts){
+    if(!/^\d+$/.test(p)){tryErr('「'+p+'」不是正整数');return}
+    const v=+p;
+    if(v<1||v>1e9){tryErr('元素需在 1 ~ 10^9 之间');return}
+    arr.push(v);
+  }
+  if(new Set(arr).size!==arr.length){tryErr('元素必须互不相同（题目约束）');return}
+
+  // 判据：最小值为奇 或 全偶
+  const mn=Math.min(...arr);
+  let m=null,e=null;                      // 最小奇数 / 最小偶数
+  arr.forEach(x=>{if(x%2===1){if(m===null||x<m)m=x}else if(e===null||x<e)e=x});
+  const mixed=(m!==null&&e!==null);
+  const ok=mn%2===1||m===null;
+
+  let html='<div class="verdict '+(ok?'ok':'err')+'">answer = '+(ok?'true':'false')+'</div>';
+  html+='<div class="meta">最小值 <code>mn = '+mn+'</code>（'+(mn%2===0?'偶':'奇')+'）'
+    +' · 最小奇数 <code>m = '+(m===null?'不存在':m)+'</code>'
+    +' · 最小偶数 <code>e = '+(e===null?'不存在':e)+'</code><br>';
+  if(!mixed){
+    html+='情形：全部同奇偶（'+(m===null?'全偶':'全奇')+'）—— 原样保留即是解';
+  }else if(mn%2===1){
+    html+='情形：混合 + 最小值为奇 —— 奇数位保留，偶数位一律减 mn（偶−奇=奇，差 ≥ 1）';
+  }else{
+    html+='情形：混合 + 最小值为偶 —— mn 卡死在偶、m 卡死在奇，两位置奇偶永异';
+  }
+  html+='</div>';
+
+  // 输入块
+  html+='<div class="tryrow"><div class="trylab">NUMS1（按奇偶着色'+(ok?(mixed&&mn%2===1?'，锚点高亮':''):'，卡死位标红')+'）</div><div class="row" id="try-in-row"></div></div>';
+  res.innerHTML=html;
+  drawBlocks(document.getElementById('try-in-row'),
+    arr.map(x=>{
+      let cls='';
+      if(ok&&mixed&&mn%2===1&&x===mn)cls='anchor';
+      if(!ok){if(x===mn||x===m)cls='bad';else cls='dim'}
+      return {v:x,cls,sm:arr.length>8};
+    }));
+
+  if(ok){
+    // 构造 nums2：最小值为奇 → 奇保留、偶减 mn；全偶 → 原样保留
+    const nums2=(mn%2===1)?arr.map(x=>x%2===1?x:x-mn):arr.slice();
+    const row=document.createElement('div');row.className='tryrow';
+    row.innerHTML='<div class="trylab">构造出的 NUMS2（全'+(m===null?'偶':'奇')+'）</div>';
+    const r=document.createElement('div');r.className='row';
+    row.appendChild(r);res.appendChild(row);
+    drawBlocks(r,nums2.map((v,i)=>({
+      v,sm:arr.length>8,
+      sub:(mn%2===1&&arr[i]%2===0)?arr[i]+'−'+mn+'='+v:'['+i+']'
+    })));
+  }else{
+    const note=document.createElement('div');
+    note.className='callout insight';note.style.marginTop='14px';
+    note.innerHTML='<svg><use href="#i-alert"/></svg><div><b>卡死位置：</b><code>'+mn+'</code> 是全局最小值，没有任何合法减数，永远是偶；<code>'+m+'</code> 是最小奇数，比它小的只有偶数（减偶不翻转），永远是奇——两个位置永远无法同奇偶。</div>';
+    res.appendChild(note);
+  }
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance（替代 anime.js；尊重 reduced-motion）===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

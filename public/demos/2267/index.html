@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2267. 检查是否有合法括号字符串路径 — 解题演示</title>
+<!--
+  ============================================================================
+  leetcode-daily HTML 模板 — 单文件自包含，零外部依赖（无 CDN / 网络字体 / 远程图片）
+  章节顺序：问题可视化 → 核心洞察 → 定制演示×2（DP 逐格推进 / 平衡度折线）
+           → 交互试算 → 边界情况 → 多语言代码 → 知识点总结 → 相关题目 → footer
+  ============================================================================
+-->
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-xs);background:var(--surface-3);color:var(--text-2);
+  border:1px solid var(--border);position:relative;transition:background .28s cubic-bezier(.16,1,.3,1),color .28s,box-shadow .28s,transform .28s,opacity .28s,border-color .28s}
+.blk .idx{font-size:10px;font-weight:600;opacity:.6;font-family:var(--font-sans);margin-bottom:2px}
+.blk.even{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.blk.even.hi{box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.3);transform:translateY(-4px)}
+.blk.odd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.odd.hi{box-shadow:0 0 0 4px var(--ok-soft),0 4px 12px rgba(5,150,105,.3);transform:translateY(-4px)}
+.blk.dim{opacity:.3}
+.blk.taken{opacity:.2;text-decoration:line-through}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:22px}
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard.win{border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:30px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:11.5px;color:var(--text-3);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--surface);color:var(--text-2);border-color:var(--border-strong)}
+.btn.ghost:hover{color:var(--accent);border-color:var(--accent);background:var(--surface)}
+.result .big-num{font-size:40px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+/* ===== 本题定制:括号网格 / 集合徽标 / 平衡度折线 / 题面插图 ===== */
+.pgrid{display:grid;gap:8px;justify-content:center;margin:0 auto}
+.pc{width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-family:var(--font-mono);font-weight:800;font-size:24px;border-radius:var(--r-sm);
+    background:var(--surface);border:1.5px solid var(--border-strong);color:var(--text);
+    position:relative;transition:all .28s cubic-bezier(.16,1,.3,1);user-select:none}
+.pc .set{font-size:10px;font-weight:600;color:var(--text-3);font-family:var(--font-mono);line-height:1.2;min-height:12px}
+.pc.done{background:var(--surface-3);border-color:var(--border);color:var(--text-2)}
+.pc.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);transform:translateY(-3px);
+    box-shadow:0 0 0 4px var(--accent-soft),0 6px 14px rgba(37,99,235,.25)}
+.pc.from{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.pc.pa{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pc.pb{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pc.pboth{background:linear-gradient(135deg,var(--accent-soft) 50%,var(--ok-soft) 50%);border-color:var(--accent-line)}
+.pc.clickable{cursor:pointer}
+.pc.clickable:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.dp-detail{margin-top:16px;padding:12px 16px;border-radius:var(--r-md);background:var(--surface);border:1px dashed var(--border-strong);
+    font-family:var(--font-mono);font-size:14px;text-align:center;color:var(--text);min-height:46px;line-height:1.8}
+.dp-detail .ok{color:var(--ok);font-weight:700}.dp-detail .bad{color:var(--err);font-weight:700}
+.dp-detail .arr{color:var(--text-3)}
+.balwrap{padding:14px 12px 8px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);text-align:center}
+.balwrap .bstr{font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:2px;margin-bottom:2px}
+.balwrap .bverdict{font-size:12px;font-weight:600;margin-top:2px}
+.balwrap svg{display:block;margin:4px auto}
+.figrow{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:18px 0}
+.figrow img{width:100%;height:auto;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);display:block}
+.figcap{font-size:12px;color:var(--text-2);text-align:center;margin-top:6px}
+@media (max-width:900px){.figrow{grid-template-columns:1fr}.pc{width:60px;height:60px;font-size:19px}#try-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-theme="light">
+<!-- [KEEP] SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<!-- [KEEP] 阅读进度条 + 主题切换 -->
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">DP 逐格推进</a>
+    <a href="#sec-balance">平衡度折线</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 2267</span>
+      <h1>检查是否有合法括号字符串路径</h1>
+      <p class="en">Check if There Is a Valid Parentheses String Path</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>困难</span>
+        <span class="chip"><i class="dot"></i>每日一题 2026-09-29</span>
+        <span class="chip"><i class="dot"></i>#动态规划</span>
+        <span class="chip"><i class="dot"></i>#矩阵</span>
+        <span class="chip"><i class="dot"></i>#括号序列</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>把「路径拼出的括号串的前缀平衡度 <i>b</i>」编进路径 DP 的状态：<code>dp[i][j][b]</code> 表示能否走到 (i,j) 且平衡度恰为 <i>b</i>。转移就是集合整体 ±1、丢弃负值；答案看终点是否含 <i>b</i>=0。路径长 m+n−1 为奇数时恒为 <code>false</code>。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">从左上角出发，每步只能<b>向右</b>或<b>向下</b>，走到右下角；路径经过的格子按顺序拼成一个括号串，问是否存在一条路径拼出<b>合法括号串</b>。以示例 1 的 4×3 网格为例，它有两条合法路径：</p>
+      <div class="stage">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px" id="viz-paths"></div>
+        <div class="leg"><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>路径 A：拼出 "()(())"</span><span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>路径 B：拼出 "((()))"</span><span><i style="background:var(--surface);border:1px solid var(--border-strong)"></i>不在路径上的格子</span></div>
+      </div>
+      <div class="figrow">
+        <div><img src="assets/example1drawio.png" alt="示例 1 官方插图:4×3 括号网格中的两条合法路径,分别拼出 (()(()) 与 ((()))"><div class="figcap">官方示例 1:两条路径都合法 → 返回 true</div></div>
+        <div><img src="assets/example2drawio.png" alt="示例 2 官方插图:2×2 网格中仅有的两条路径,分别拼出 ))( 与 )(("><div class="figcap">官方示例 2:仅有的两条路径都不合法 → 返回 false</div></div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：把约束编进状态</h2></div>
+      <p class="sec-desc">暴力枚举 C(m+n−2, m−1) 条路径必然超时。三步把问题压到 O(m·n·(m+n)):</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>观察一(定长奇偶)：</b>所有路径长度恒为 L = m+n−1。合法括号串里两种括号数量相等 ⇒ L 必须是偶数。<b>m、n 同奇偶(如 100×100)时答案恒为 false</b>;且起点必须是 <code>'('</code>、终点必须是 <code>')'</code>。</div></div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>观察二(计数器判定)：</b>只有一种括号时不需要栈——记平衡度 b = #'(' − #')',串合法 ⟺ <b>每个前缀 b ≥ 0 且整串 b = 0</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>因此(状态设计)：</b>普通路径 DP 的 (i,j) 只知道"到没到过",不知道路径拼出的串;把平衡度加为第三维,约束就进了状态。</div></div>
+      <div class="formula">dp[i][j][b] = dp[i−1][j][b−d] ∨ dp[i][j−1][b−d],&nbsp; d = ±1, b ≥ 0<span class="small">d 由 grid[i][j] 决定('(' 取 +1);负平衡度的转移直接丢弃 = 前缀合法性;答案 = dp[m−1][n−1][0]</span></div>
+    </section>
+
+    <!-- ===== 定制演示一:DP 逐格推进 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>DP 逐格推进:平衡度集合的传播</h2></div>
+      <p class="sec-desc">以示例 1 的 4×3 网格为例,按行优先序逐格填 S(i,j)(到达该格的<b>可达平衡度集合</b>)。点击 ▶ 自动播放,← / → 单步。<b>绿框</b>是当前格的来源(上方 / 左侧格子)。</p>
+      <div class="stage">
+        <div class="pgrid" id="demo-grid"></div>
+        <div class="dp-detail" id="dp-detail"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 14</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="2600">0.5×</button><button class="on" data-spd="1500">1×</button><button data-spd="800">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 定制演示二:平衡度折线 ===== -->
+    <section class="sec" id="sec-balance">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>平衡度折线:为什么"非负 + 归零"就是合法性</h2></div>
+      <p class="sec-desc">把一条路径拼出的串逐前缀画成平衡度折线:合法串的折线<b>全程不低于 0 轴</b>且<b>终点恰好回到 0</b>;任何一步跌破 0 轴,前缀里 <code>)</code> 就比 <code>(</code> 多,立即非法。这正是 DP 里"丢弃负平衡度"的含义。</p>
+      <div class="grid" id="bal-charts"></div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算:编辑你自己的括号网格</h2></div>
+      <p class="sec-desc">行数、列数各可选 2~6;<b>点击格子</b>在 <code>(</code> / <code>)</code> 之间切换。每次修改即时重算 DP,格子里显示该格的可达平衡度集合,右侧给出判定与原因。</p>
+      <div class="field">
+        <label for="try-rows">行数 m / 列数 n</label>
+        <div class="inrow">
+          <select class="input" id="try-rows" style="flex:0 0 110px;min-width:110px"></select>
+          <select class="input" id="try-cols" style="flex:0 0 110px;min-width:110px"></select>
+          <button class="btn ghost" onclick="loadExample()">载入示例 1</button>
+          <button class="btn ghost" onclick="fillAll('(')">全部填 '('</button>
+          <button class="btn ghost" onclick="fillAll(')')">全部填 ')'</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start" id="try-layout">
+        <div class="pgrid" id="try-grid" style="grid-template-columns:repeat(var(--cols),76px)"></div>
+        <div class="result" id="try-result"></div>
+      </div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card"><div class="big">1×1,任意字符</div><div class="out">→ false</div><div class="why">路径长度为 1(奇数),单个 '(' 或 ')' 都拼不出合法串。</div></div>
+        <div class="card"><div class="big">m、n 同奇偶(如 100×100)</div><div class="out">→ false</div><div class="why">路径长 m+n−1 恒为奇数,两种括号永远无法配平——无需跑 DP。</div></div>
+        <div class="card ok"><div class="big">[["(",")"]]</div><div class="out">→ true</div><div class="why">唯一路径拼出 "()",最小的合法情形。</div></div>
+        <div class="card"><div class="big">grid[0][0] == ')'</div><div class="out">→ false</div><div class="why">第一个前缀平衡度就是 −1,任何路径第一步都非法(会被 DP 的负值剪枝自然剪掉)。</div></div>
+        <div class="card"><div class="big">grid[m−1][n−1] == '('</div><div class="out">→ false</div><div class="why">终点前平衡度 ≥ 0,再 +1 不可能归零;终点必须是 ')'(DP 自然覆盖)。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>注意:</b>布尔数组实现里,起点来源必须写成「<code>i=0 ∧ j=0 ∧ b=0</code>」——漏掉 <code>b=0</code> 会让"任意平衡度都可作起点",实测会数组越界或假阳性;集合写法 <code>src = {0}</code> 天然没这个问题。</div></div>
+    </section>
+
+    <!-- ===== 代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">滚动数组解法:O(m·n·(m+n)) 时间、O(n·(m+n)) 空间;C++ 展示位掩码优化版(集合移位代替逐元素平移,O(m·n·(m+n)/w))。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>把约束编进状态</h4><p>当「走到哪」不足以概括局面时(还需知道路径拼出的串),就给 DP 状态加一个携带约束的维度——本题是平衡度 b,背包是剩余容量,博弈是攻守方。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>单括号合法性 = 一个计数器</h4><p>b = #'(' − #')':每个前缀 b ≥ 0 且整串 b=0。不需要栈;负值剪枝(或位掩码右移丢位)就是合法性判断的本体。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>定长路径的奇偶剪枝</h4><p>只能向右/向下的路径长度恒为 m+n−1。合法括号串长度必为偶 ⇒ m、n 同奇偶直接返回 false;顺带推出起点必 '('、终点必 ')'。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>滚动数组的行内依赖</h4><p>同行左侧来源必须读「本行刚算好的」<code>ndp[j−1]</code>,误用上一行 <code>dp[j−1]</code> 会丢掉"向右走"的转移——与 0-1 背包一维滚动同理。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>集合即位图</h4><p>可达平衡度是 [0, m+n−1] 上的 0/1 向量,压成整数后:'(' 左移(+1)、')' 右移(−1,天然丢弃 0→−1)、来源合并按位或。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1614. 括号的最大嵌套深度</b><br>同一个平衡度计数器:1614 沿一维串取其峰值,本题把它升维成网格路径 DP 的状态维度,要求逐前缀非负且终值归零。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>115. 不同的子序列</b><br>同款「把进度编进二维 DP 状态」:115 把"匹配到 t 的第几位"做状态维度,本题把"前缀平衡度"做状态维度。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3310. 移除可疑的方法</b><br>同为可达性判定:3310 在有向图上用 DFS/BFS,本题在网格上用带约束的 DP——当节点本身不足以概括局面时,遍历就升级为按状态的 DP。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 2267 · 检查是否有合法括号字符串路径 · 每日一题 2026-09-29 · 网格 DP / 括号平衡度 / 位掩码</footer>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+   [KEEP] 运行时(主题 / 高亮 / Tab / 播放器 / 键盘 / TOC / 入场动画)
+   ============================================================================ */
+
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== [REPLACE] CODE:五语言题解 ===== */
+const CODE={
+python:`# 2267. 检查是否有合法括号字符串路径 — Python(滚动数组 + 集合)
+class Solution:
+    def hasValidPath(self, grid: List[List[str]]) -> bool:
+        m, n = len(grid), len(grid[0])
+        if (m + n - 1) % 2:                  # 路径长为奇数,不可能配平
+            return False
+        dp = [set() for _ in range(n)]       # dp[j]:上一行到达 (i-1,j) 的可达平衡度集合
+        for i in range(m):
+            ndp = [set() for _ in range(n)]
+            for j in range(n):
+                if i == 0 and j == 0:
+                    src = {0}                # 起点:空前缀平衡度为 0
+                else:
+                    src = set()
+                    if i > 0:
+                        src |= dp[j]         # 从上方格子走来
+                    if j > 0:
+                        src |= ndp[j - 1]    # 从左侧格子走来(本行已算好)
+                d = 1 if grid[i][j] == '(' else -1
+                ndp[j] = {b + d for b in src if b + d >= 0}  # 平移并剪掉负平衡度
+            dp = ndp                         # 滚动到下一行
+        return 0 in dp[n - 1]                # 终点需以平衡度 0 收尾`,
+java:`// 2267. 检查是否有合法括号字符串路径 — Java(滚动布尔数组)
+class Solution {
+    public boolean hasValidPath(char[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        if ((m + n - 1) % 2 == 1) return false;      // 路径长为奇数,必然无法配平
+        int maxB = m + n - 1;                        // 平衡度上界 = 路径长度
+        boolean[][] dp = new boolean[n][maxB + 1];   // dp[j][b]:上一行到达 (i-1,j) 时 b 是否可达
+        for (int i = 0; i < m; i++) {
+            boolean[][] ndp = new boolean[n][maxB + 1];
+            for (int j = 0; j < n; j++) {
+                int d = grid[i][j] == '(' ? 1 : -1;  // 本格对平衡度的增量
+                for (int b = 0; b <= maxB; b++) {
+                    boolean src = (i == 0 && j == 0 && b == 0) // 起点来源恰是 b=0,勿漏!
+                            || (i > 0 && dp[j][b])             // 从上方格子走来
+                            || (j > 0 && ndp[j - 1][b]);       // 从左侧格子走来(本行已算好)
+                    if (src && b + d >= 0) ndp[j][b + d] = true; // 剪掉负平衡度
+                }
+            }
+            dp = ndp;                                 // 滚动到下一行
+        }
+        return dp[n - 1][0];                          // 终点需以平衡度 0 收尾
+    }
+}`,
+cpp:`// 2267. 检查是否有合法括号字符串路径 — C++(bitset 位掩码优化)
+class Solution {
+public:
+    bool hasValidPath(vector<vector<char>>& grid) {
+        int m = grid.size(), n = grid[0].size();
+        if ((m + n - 1) & 1) return false;           // 路径长为奇数,必然无法配平
+        vector<bitset<200>> dp(n);                   // dp[j] 的第 b 位:上一行到达 (i-1,j) 时 b 可达
+        for (int i = 0; i < m; ++i) {
+            vector<bitset<200>> ndp(n);
+            for (int j = 0; j < n; ++j) {
+                bitset<200> src;
+                if (i == 0 && j == 0) src[0] = 1;    // 起点:空前缀平衡度为 0
+                else {
+                    if (i > 0) src |= dp[j];         // 从上方格子走来(按位或 = 集合并)
+                    if (j > 0) src |= ndp[j - 1];    // 从左侧格子走来(本行已算好)
+                }
+                if (grid[i][j] == '(') ndp[j] = src << 1; // '(':平衡度整体 +1
+                else                 ndp[j] = src >> 1; // ')':整体 -1,右移天然丢弃 0→-1
+            }
+            dp = move(ndp);                          // 滚动到下一行
+        }
+        return dp[n - 1][0];                         // 终点需以平衡度 0 收尾
+    }
+};`,
+go:`// 2267. 检查是否有合法括号字符串路径 — Go(滚动布尔数组)
+func hasValidPath(grid [][]byte) bool {
+	m, n := len(grid), len(grid[0])
+	if (m+n-1)%2 == 1 { // 路径长为奇数,必然无法配平
+		return false
+	}
+	maxB := m + n - 1 // 平衡度上界 = 路径长度
+	dp := make([][]bool, n) // dp[j][b]:上一行到达 (i-1,j) 时 b 是否可达
+	for j := range dp {
+		dp[j] = make([]bool, maxB+1)
+	}
+	for i := 0; i < m; i++ {
+		ndp := make([][]bool, n)
+		for j := range ndp {
+			ndp[j] = make([]bool, maxB+1)
+		}
+		for j := 0; j < n; j++ {
+			d := 1
+			if grid[i][j] == ')' {
+				d = -1
+			}
+			for b := 0; b <= maxB; b++ {
+				src := (i == 0 && j == 0 && b == 0) || // 起点来源恰是 b=0,勿漏!
+					(i > 0 && dp[j][b]) || // 从上方格子走来
+					(j > 0 && ndp[j-1][b]) // 从左侧格子走来(本行已算好)
+				if src && b+d >= 0 { // 剪掉负平衡度(非法前缀)
+					ndp[j][b+d] = true
+				}
+			}
+		}
+		dp = ndp // 滚动到下一行
+	}
+	return dp[n-1][0] // 终点需以平衡度 0 收尾
+}`,
+typescript:`// 2267. 检查是否有合法括号字符串路径 — TypeScript(滚动数组 + Set)
+function hasValidPath(grid: string[][]): boolean {
+  const m = grid.length, n = grid[0].length;
+  if ((m + n - 1) % 2 === 1) return false;        // 路径长为奇数,不可能配平
+  let dp: Set<number>[] = Array.from({ length: n }, () => new Set<number>());
+  for (let i = 0; i < m; i++) {
+    const ndp: Set<number>[] = Array.from({ length: n }, () => new Set<number>());
+    for (let j = 0; j < n; j++) {
+      const src = new Set<number>();
+      if (i === 0 && j === 0) src.add(0);            // 起点:空前缀平衡度为 0
+      if (i > 0) dp[j].forEach(b => src.add(b));     // 从上方格子走来
+      if (j > 0) ndp[j - 1].forEach(b => src.add(b)); // 从左侧格子走来(本行已算好)
+      const d = grid[i][j] === '(' ? 1 : -1;
+      src.forEach(b => {                             // 平移并剪掉负平衡度
+        if (b + d >= 0) ndp[j].add(b + d);
+      });
+    }
+    dp = ndp;                                        // 滚动到下一行
+  }
+  return dp[n - 1].has(0);                           // 终点需以平衡度 0 收尾
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ============================================================================
+   本题定制:数据 + 渲染
+   ============================================================================ */
+const EX1=[['(','(','('],[')','(',')'],['(','(',')'],['(','(',')']];   // 示例 1:答案 true
+/* 每格的可达平衡度集合(逐帧推导结果,与 DP 一致) */
+const SETS=[['{1}','{2}','{3}'],['{0}','{1,3}','{0,2}'],['{1}','{2,4}','{1,3}'],['{2}','{3,5}','{0,2,4}']];
+const PATH_A=[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]];   // 拼出 "()(())"
+const PATH_B=[[0,0],[0,1],[0,2],[1,2],[2,2],[3,2]];   // 拼出 "((()))"
+const key=(i,j)=>i+','+j;
+const pathStr=(g,path)=>path.map(([i,j])=>g[i][j]).join('');
+
+/* ---- 问题可视化:两条合法路径 ---- */
+function renderVizPath(containerId,g,path,cls,label){
+  const m=g.length,n=g[0].length;
+  const c=document.getElementById(containerId);
+  const wrap=document.createElement('div');
+  const pg=document.createElement('div');
+  pg.className='pgrid';
+  pg.style.gridTemplateColumns='repeat('+n+',64px)';
+  const onPath=new Set(path.map(p=>key(p[0],p[1])));
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    const cell=document.createElement('div');
+    cell.className='pc '+(onPath.has(key(i,j))?cls:'');
+    cell.style.width='64px';cell.style.height='64px';cell.style.fontSize='20px';
+    cell.textContent=g[i][j];
+    pg.appendChild(cell);
+  }
+  wrap.appendChild(pg);
+  const cap=document.createElement('div');
+  cap.className='figcap';
+  cap.innerHTML=label;
+  wrap.appendChild(cap);
+  c.appendChild(wrap);
+}
+(function(){
+  const host=document.getElementById('viz-paths');
+  host.innerHTML='';
+  renderVizPath.call(null,'viz-paths',EX1,PATH_A,'pa','路径 A:字符串 <b>"()(())"</b> — 逐前缀平衡 1,0,1,2,1,0 ✓');
+  renderVizPath.call(null,'viz-paths',EX1,PATH_B,'pb','路径 B:字符串 <b>"((()))"</b> — 逐前缀平衡 1,2,3,2,1,0 ✓');
+})();
+
+/* ---- 平衡度折线(SVG 手绘) ---- */
+function drawWalk(str,ok){
+  const W=260,H=130,pad=26;
+  const n=str.length,step=(W-2*pad)/n;
+  const maxAbs=Math.max(2,...prefixBal(str).map(Math.abs));
+  const y0=pad+(H-2*pad)*(maxAbs/(2*maxAbs));   // 0 轴位置(允许负值显示)
+  const sy=b=>y0-(H-2*pad)*(b/(2*maxAbs));
+  let bars='',dots='',labels='';
+  let b=0;
+  for(let k=0;k<n;k++){
+    b+=str[k]==='('?1:-1;
+    const x=pad+step*(k+0.5);
+    bars+=`<rect x="${x-step*0.28}" y="${Math.min(sy(b),y0)}" width="${step*0.56}" height="${Math.abs(sy(b)-y0)}" rx="2" fill="${b>=0?'var(--accent)':'var(--err)'}" opacity="${ok||b>=0?0.9:0.55}"/>`;
+    dots+=`<circle cx="${x}" cy="${sy(b)}" r="3" fill="${b>=0?'var(--accent)':'var(--err)'}"/>`;
+    labels+=`<text x="${x}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--text-3)" font-family="var(--font-mono)">${str[k]}</text>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">
+    <line x1="${pad-8}" y1="${y0}" x2="${W-pad+8}" y2="${y0}" stroke="var(--text-3)" stroke-dasharray="4 3" stroke-width="1"/>
+    <text x="${pad-14}" y="${y0+4}" text-anchor="end" font-size="10" fill="var(--text-3)">0</text>
+    ${bars}${dots}${labels}</svg>`;
+}
+function prefixBal(str){const a=[];let b=0;for(const ch of str){b+=ch==='('?1:-1;a.push(b)}return a}
+(function(){
+  const charts=[
+    {str:'()(())',ok:true, note:'合法:全程 ≥ 0 且终点归 0'},
+    {str:'((()))',ok:true, note:'合法:先升到 3 再回到 0'},
+    {str:'))((',  ok:false,note:'非法:第 1 步就跌破 0 轴,前缀 ")" 无法配对'},
+  ];
+  document.getElementById('bal-charts').innerHTML=charts.map(c=>`
+    <div class="balwrap">
+      <div class="bstr">"${c.str}"</div>
+      ${drawWalk(c.str,c.ok)}
+      <div class="bverdict" style="color:${c.ok?'var(--ok)':'var(--err)'}">${c.ok?'✓ ':'✗ '}${c.note}</div>
+    </div>`).join('');
+})();
+
+/* ---- 定制演示一:DP 逐格推进(主播放器) ---- */
+function buildDemoGrid(){
+  const host=document.getElementById('demo-grid');
+  host.style.gridTemplateColumns='repeat(3,76px)';
+  host.innerHTML='';
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+    const cell=document.createElement('div');
+    cell.className='pc';
+    cell.id='dc-'+i+'-'+j;
+    cell.innerHTML=`<span>${EX1[i][j]}</span><span class="set"></span>`;
+    host.appendChild(cell);
+  }
+}
+buildDemoGrid();
+const demoSteps=[{k:-1}];
+for(let i=0;i<4;i++)for(let j=0;j<3;j++)demoSteps.push({k:i*3+j,i,j});
+demoSteps.push({k:12});
+const CELL_DESC=[
+  ['(0,0) = \'(\':起点,空前缀平衡度为 0,进入本格后 +1 → S = {1}。','起点注入的是 b=0,再由本格字符平移——这就是"来源恰是 b=0"的含义。'],
+  ['(0,1) = \'(\':来源仅左侧 {1},+1 → S = {2}。','第一行没有上方格子,来源只剩左邻。'],
+  ['(0,2) = \'(\':来源仅左侧 {2},+1 → S = {3}。','开局三个 (,平衡度一路升到 3——必须在剩余 3 步内全部降回 0。'],
+  ['(1,0) = \')\':来源仅上方 {1},−1 → S = {0}。','第一列没有左侧格子,来源只剩上邻。'],
+  ['(1,1) = \'(\':来源 = 上方{2} ∪ 左侧{0} = {0,2},+1 → S = {1,3}。','两条路到此的平衡度不同,DP 同时携带两种可能——这就是第三维的作用。'],
+  ['(1,2) = \')\':来源 = 上方{3} ∪ 左侧{1,3} = {1,3},−1 → S = {0,2}。','上方的 {1,2} 列集合与左侧 (1,1) 的集合并起来,再整体 −1。'],
+  ['(2,0) = \'(\':来源仅上方 {0},+1 → S = {1}。'],
+  ['(2,1) = \'(\':来源 = 上方{1,3} ∪ 左侧{1} = {1,3},+1 → S = {2,4}。'],
+  ['(2,2) = \')\':来源 = 上方{0,2} ∪ 左侧{2,4} = {0,2,4},−1 → {−1,1,3},负值被剪 → S = {1,3}。','0−1 = −1 对应"前缀里 ) 多于 ("的非法路径,直接丢弃——观察二落地的地方。'],
+  ['(3,0) = \'(\':来源仅上方 {1},+1 → S = {2}。'],
+  ['(3,1) = \'(\':来源 = 上方{2,4} ∪ 左侧{2} = {2,4},+1 → S = {3,5}。'],
+  ['(3,2) = \')\':来源 = 上方{1,3} ∪ 左侧{3,5} = {1,3,5},−1 → S = {0,2,4}。','终点是必经格 \')\',来源里恰有 1,降为 0。'],
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s)=>{
+  const cur=s.k;   // cur = 已填到第几个格子(-1 初始,0..11 单元格,12 结论)
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+    const cell=document.getElementById('dc-'+i+'-'+j);
+    const idx=i*3+j;
+    let cls='pc';
+    if(idx<cur){cls+=' done';cell.querySelector('.set').textContent='S='+SETS[i][j];}
+    else cell.querySelector('.set').textContent='';
+    if(s.i!==undefined&&idx===cur)cls+=' cur';
+    // 来源高亮:当前格的上方与左侧
+    if(s.i!==undefined&&idx===cur){
+      if(i>0)document.getElementById('dc-'+(i-1)+'-'+j).classList.add('from');
+      if(j>0)document.getElementById('dc-'+i+'-'+(j-1)).classList.add('from');
+    }
+    cell.className=cls;
+  }
+  const d=document.getElementById('dp-detail');
+  if(cur===-1){
+    d.innerHTML='每格将记录 <b>S(i,j)</b>:到达该格的所有可能前缀平衡度。初始全部为空。';
+    document.getElementById('demo-desc').textContent='初始状态:按行优先序逐格填表,绿色框标记当前格的来源(上方 / 左侧)。';
+  }else if(s.i!==undefined){
+    const [main,extra]=CELL_DESC[cur];
+    d.innerHTML=`<span style="color:var(--accent);font-weight:700">S(${s.i},${s.j})</span> = ${SETS[s.i][s.j]}${extra?'<br><span style="color:var(--text-2);font-size:12.5px">'+extra+'</span>':''}`;
+    document.getElementById('demo-desc').textContent=main;
+  }else{
+    document.getElementById('dc-3-2').classList.add('cur');
+    d.innerHTML='终点 S(3,2) = {0,2,4} 含 <span class="ok">0</span> ⇒ 存在以平衡度 0 收尾的路径';
+    document.getElementById('demo-desc').textContent='终点集合含 0 → 返回 true ✅(对应路径 "()(())" 与 "((()))")。若不含 0 则为 false——整张表只扫了一遍,复杂度 O(mn(m+n))。';
+  }
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ---- 交互试算:可编辑网格 ---- */
+let G=EX1.map(r=>r.slice());
+function initSelects(){
+  const rs=document.getElementById('try-rows'),cs=document.getElementById('try-cols');
+  for(let k=2;k<=6;k++){rs.add(new Option(k+' 行',k));cs.add(new Option(k+' 列',k));}
+  rs.value='4';cs.value='3';
+  rs.onchange=()=>resize(+rs.value,+cs.value);
+  cs.onchange=()=>resize(+rs.value,+cs.value);
+}
+function resize(m,n){
+  const ng=Array.from({length:m},(_,i)=>Array.from({length:n},(_,j)=>(G[i]&&G[i][j])||'('));
+  G=ng;renderTry();
+}
+function loadExample(){G=EX1.map(r=>r.slice());document.getElementById('try-rows').value='4';document.getElementById('try-cols').value='3';renderTry();}
+function fillAll(ch){G=G.map(r=>r.map(()=>ch));renderTry();}
+/* DP 主逻辑(与题解一致):返回每格集合与判定 */
+function solveGrid(g){
+  const m=g.length,n=g[0].length;
+  const odd=(m+n-1)%2===1;
+  const dp=Array.from({length:m},()=>Array.from({length:n},()=>new Set()));
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    const src=new Set();
+    if(i===0&&j===0)src.add(0);
+    if(i>0)dp[i-1][j].forEach(b=>src.add(b));
+    if(j>0)dp[i][j-1].forEach(b=>src.add(b));
+    const d=g[i][j]==='('?1:-1;
+    src.forEach(b=>{if(b+d>=0)dp[i][j].add(b+d)});
+  }
+  return {sets:dp,odd,ans:!odd&&dp[m-1][n-1].has(0)};
+}
+function renderTry(){
+  const host=document.getElementById('try-grid');
+  const m=G.length,n=G[0].length;
+  host.style.setProperty('--cols',n);
+  host.style.gridTemplateColumns='repeat('+n+',64px)';
+  host.innerHTML='';
+  const {sets,odd,ans}=solveGrid(G);
+  const zeroPath=odd?false:sets[m-1][n-1].has(0);
+  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
+    const cell=document.createElement('div');
+    cell.className='pc clickable';
+    cell.style.width='64px';cell.style.height='64px';cell.style.fontSize='19px';
+    const st=odd?null:Array.from(sets[i][j]).sort((a,b)=>a-b).join(',');
+    cell.innerHTML=`<span>${G[i][j]}</span><span class="set">${st===null?'—':(st?('S={'+st+'}'):'S=∅')}</span>`;
+    cell.title='点击切换 ( / )';
+    cell.onclick=()=>{G[i][j]=G[i][j]==='('?')':'(';renderTry();};
+    host.appendChild(cell);
+  }
+  const res=document.getElementById('try-result');
+  const L=m+n-1;
+  let reason;
+  if(odd)reason=`路径长 m+n−1 = ${L} 为<b style="color:var(--err)">奇数</b>,两种括号永远无法配平——无需 DP,恒为 false。`;
+  else if(G[0][0]===')')reason=`起点是 ')':第一个前缀平衡度即 −1,任何路径第一步就非法(表已全空)。`;
+  else if(G[m-1][n-1]==='(')reason=`终点是 '('：平衡度在终点还要 +1,不可能归零(终点集合不含 0)。`;
+  else if(zeroPath)reason=`终点集合含 <b>0</b>:存在一条路径逐前缀平衡度非负、且恰好归零。`;
+  else reason=`终点集合 ${'{'+Array.from(sets[m-1][n-1]).sort((a,b)=>a-b).join(',')+'}'} 不含 0:每条路径要么中途跌破 0,要么终点平衡度非 0。`;
+  res.innerHTML=`
+    <div class="big-num" style="color:${ans?'var(--ok)':'var(--err)'}">${ans}</div>
+    <p style="color:var(--text-2);font-size:13.5px;margin-top:8px">${reason}</p>
+    <p style="color:var(--text-3);font-size:12px;font-family:var(--font-mono);margin-top:10px">m=${m}, n=${n}, 路径长 L=${L}(${L%2?'奇':'偶'}), 状态数 ≈ m·n·(m+n) = ${(m*n*(m+n)).toLocaleString()}</p>`;
+}
+initSelects();
+renderTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>
