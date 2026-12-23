@@ -11,37 +11,73 @@ interface LegacyDemoCollapsibleProps {
   problemTitle: string;
 }
 
+function attachDemo(iframe: HTMLIFrameElement | null) {
+  if (!iframe) return;
+
+  let observer: ResizeObserver | undefined;
+  const syncTheme = () => {
+    const doc = iframe.contentDocument;
+    if (!doc?.body) return;
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    doc.documentElement.dataset.theme = theme;
+    doc.body.dataset.theme = theme;
+  };
+
+  const onLoad = () => {
+    observer?.disconnect();
+    const doc = iframe.contentDocument;
+    if (!doc?.body) return;
+    syncTheme();
+    const style = doc.createElement('style');
+    style.id = 'atlas-embed-style';
+    style.textContent = `
+      body { padding-block: 12px 20px; }
+      .shell { padding-bottom: 0; }
+      .hero .badges, .hero .sub, .theme-btn, footer { display: none !important; }
+      .hero { padding-top: 8px !important; padding-bottom: 12px !important; margin-bottom: 12px !important; }
+      /* Keep both ends of centered grids reachable when wider than the column. */
+      .stage { overflow-x: auto; }
+      .stage > div { min-width: min-content; }
+      .sec > :is(.cine, .grid3, .track, #try-layout), .result .mx {
+        max-width: 100%; overflow-x: auto;
+        align-items: safe center; justify-content: safe center;
+      }
+      .result .target-tag { max-width: 100%; flex-wrap: wrap; }
+      @media (max-width: 600px) {
+        .shell, .stage { padding-inline: 12px; }
+        .sec table { display: block; max-width: 100%; overflow-x: auto; }
+        .formula { overflow-wrap: anywhere; }
+      }
+      @media (max-width: 320px) {
+        .sec > .grid, .svgpair { grid-template-columns: minmax(0, 1fr) !important; }
+      }
+    `;
+    doc.head.appendChild(style);
+
+    // The root scrollHeight is at least the current iframe height and cannot measure shrinkage.
+    const fitContent = () => {
+      const height = Math.ceil(doc.body.getBoundingClientRect().height);
+      if (height > 0 && iframe.height !== String(height)) iframe.height = String(height);
+    };
+    fitContent();
+    observer = new ResizeObserver(fitContent);
+    observer.observe(doc.body, { box: 'border-box' });
+  };
+
+  iframe.addEventListener('load', onLoad);
+  window.addEventListener('lc-theme-change', syncTheme);
+  return () => {
+    observer?.disconnect();
+    iframe.removeEventListener('load', onLoad);
+    window.removeEventListener('lc-theme-change', syncTheme);
+  };
+}
+
 export default function LegacyDemoCollapsible({
   demoUrl,
   problemTitle,
 }: LegacyDemoCollapsibleProps) {
   const [open, setOpen] = React.useState(false);
-  const iframeRef = React.useRef<HTMLIFrameElement | null>(null);
-
-  const syncIframeTheme = React.useCallback(() => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-    const theme =
-      document.documentElement.getAttribute('data-theme') === 'dark'
-        ? 'dark'
-        : 'light';
-    try {
-      const doc = iframe.contentDocument;
-      if (doc?.documentElement) {
-        doc.documentElement.setAttribute('data-theme', theme);
-      }
-      if (doc?.body) {
-        doc.body.setAttribute('data-theme', theme);
-      }
-    } catch {
-      // ignore cross-origin restrictions
-    }
-  }, []);
-
-  React.useEffect(() => {
-    window.addEventListener('lc-theme-change', syncIframeTheme);
-    return () => window.removeEventListener('lc-theme-change', syncIframeTheme);
-  }, [syncIframeTheme]);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
@@ -103,12 +139,12 @@ export default function LegacyDemoCollapsible({
           <div className="border-t" style={{ borderColor: 'var(--hairline)' }}>
             {open && (
               <iframe
-                ref={iframeRef}
+                ref={attachDemo}
                 src={demoUrl}
-                onLoad={syncIframeTheme}
                 title={`${problemTitle} 交互式算法演示`}
                 className="block w-full border-0"
-                style={{ height: '640px', background: 'var(--canvas)' }}
+                height={640}
+                style={{ background: 'var(--canvas)' }}
               />
             )}
           </div>

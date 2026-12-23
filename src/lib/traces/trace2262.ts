@@ -143,13 +143,8 @@ export interface Trace2262Step {
   visual: Trace2262Visual;
 }
 
-export function sanitizeInput2262(raw: string): string {
-  const cleaned = raw.toLowerCase().replace(/[^a-z]/g, '').slice(0, 9);
-  return cleaned.length > 0 ? cleaned : 'abbca';
-}
-
-export function generateTrace2262(rawInput: string): Trace2262Step[] {
-  const s = sanitizeInput2262(rawInput);
+export function generateTrace2262(s: string): Trace2262Step[] {
+  if (!/^[a-z]{1,9}$/.test(s)) return [];
   const steps: Trace2262Step[] = [];
   const lastMap: Record<string, number> = {};
   let ending = 0;

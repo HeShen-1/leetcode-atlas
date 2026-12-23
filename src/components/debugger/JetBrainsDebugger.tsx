@@ -118,22 +118,26 @@ export default function JetBrainsDebugger({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [safeIndex, steps.length, onStepChange]);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const container = codeContainerRef.current;
     if (!container) return;
     const activeRow = container.querySelector<HTMLElement>('[data-active-line="true"]');
     if (!activeRow) return;
-    const rowTop = activeRow.offsetTop;
-    const rowBottom = rowTop + activeRow.offsetHeight;
-    const viewTop = container.scrollTop;
-    const viewBottom = viewTop + container.clientHeight;
-    if (rowTop < viewTop + 28 || rowBottom > viewBottom - 28) {
-      container.scrollTo({
-        top: Math.max(0, rowTop - container.clientHeight / 2 + activeRow.offsetHeight / 2),
-        behavior: 'smooth',
-      });
-    }
-  }, [activeLineNumber, activeLang]);
+
+    // Measure both in viewport coordinates and scroll only the editor.
+    const followLine = () => {
+      const row = activeRow.getBoundingClientRect();
+      const top = row.top - container.getBoundingClientRect().top - container.clientTop;
+      const height = container.clientHeight;
+      if (top < 28 || top + row.height > height - 28) {
+        container.scrollTop += top + (row.height - height) / 2;
+      }
+    };
+    followLine();
+    const observer = new ResizeObserver(followLine);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [activeLineNumber, activeLang, safeIndex]);
 
   const handleCopy = async () => {
     if (!activeFile) return;

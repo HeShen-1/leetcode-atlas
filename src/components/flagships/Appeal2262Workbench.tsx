@@ -4,10 +4,7 @@ import gsap from 'gsap';
 import JetBrainsDebugger from '../debugger/JetBrainsDebugger';
 import { Math as KatexMath, MathText } from '../ui/Math';
 import type { HighlightedLanguageFile } from '../debugger/types';
-import {
-  generateTrace2262,
-  sanitizeInput2262,
-} from '../../lib/traces/trace2262';
+import { generateTrace2262 } from '../../lib/traces/trace2262';
 
 interface Appeal2262WorkbenchProps {
   files: HighlightedLanguageFile[];
@@ -19,13 +16,12 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
   const [rawInput, setRawInput] = React.useState('abbca');
   const [stepIndex, setStepIndex] = React.useState(0);
 
-  const sanitized = React.useMemo(() => sanitizeInput2262(rawInput), [rawInput]);
-  const trace = React.useMemo(() => generateTrace2262(sanitized), [sanitized]);
+  const trace = React.useMemo(() => generateTrace2262(rawInput), [rawInput]);
   const debugSteps = React.useMemo(() => trace.map((t) => t.debug), [trace]);
 
   const safeIdx = Math.min(stepIndex, Math.max(0, trace.length - 1));
   const current = trace[safeIdx];
-  const vis = current.visual;
+  const vis = current?.visual;
 
   const arcPathRef = React.useRef<SVGPathElement | null>(null);
   const tilesRowRef = React.useRef<HTMLDivElement | null>(null);
@@ -39,6 +35,7 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
   };
 
   React.useEffect(() => {
+    if (!vis) return;
     const obj = counterState.current;
     gsap.to(obj, {
       ending: vis.ending,
@@ -54,21 +51,21 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
         }
       },
     });
-  }, [vis.ending, vis.total]);
+  }, [vis?.ending, vis?.total]);
 
   React.useEffect(() => {
     const pathEl = arcPathRef.current;
-    if (!pathEl || !vis.highlightArc || vis.p === null || vis.p < 0) return;
+    if (!pathEl || !vis?.highlightArc || vis.p === null || vis.p < 0) return;
     const len = pathEl.getTotalLength();
     gsap.fromTo(
       pathEl,
       { strokeDasharray: len, strokeDashoffset: len, opacity: 0.35 },
       { strokeDashoffset: 0, opacity: 1, duration: 0.42, ease: 'power2.out' }
     );
-  }, [safeIdx, vis.highlightArc, vis.p, vis.r]);
+  }, [safeIdx, vis?.highlightArc, vis?.p, vis?.r]);
 
   React.useEffect(() => {
-    if (!tilesRowRef.current) return;
+    if (!tilesRowRef.current || !vis) return;
     const allTiles = tilesRowRef.current.querySelectorAll('[data-zone]');
     if (!vis.highlightGain) {
       gsap.to(allTiles, { y: 0, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
@@ -86,16 +83,16 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
         { y: -4, duration: 0.28, stagger: 0.035, ease: 'back.out(2)', overwrite: 'auto' }
       );
     }
-  }, [safeIdx, vis.highlightGain]);
+  }, [safeIdx, vis?.highlightGain]);
 
-  const n = vis.s.length;
+  const n = rawInput.length;
   const tileW = n <= 6 ? 62 : 52;
   const gap = 8;
   const totalW = n * tileW + Math.max(0, n - 1) * gap;
   const centerX = (idx: number) => idx * (tileW + gap) + tileW / 2;
 
   const showArc =
-    vis.highlightArc && vis.p !== null && vis.p >= 0 && vis.r >= 0 && vis.r < n;
+    vis?.highlightArc && vis.p !== null && vis.p >= 0 && vis.r >= 0 && vis.r < n;
   const arcX1 = showArc && vis.p !== null ? centerX(vis.p) : 0;
   const arcX2 = showArc ? centerX(vis.r) : 0;
   const arcSpan = Math.abs(arcX2 - arcX1);
@@ -104,7 +101,7 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
     ? `M ${arcX1} 52 Q ${(arcX1 + arcX2) / 2} ${arcPeakY} ${arcX2} 52`
     : '';
 
-  const seenChars = Object.keys(vis.lastMap).sort();
+  const seenChars = Object.keys(vis?.lastMap ?? {}).sort();
 
   return (
     <div
@@ -127,14 +124,19 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
             >
               s =
             </label>
-            <input
+            <textarea
               id="input-2262"
-              type="text"
+              rows={1}
+              wrap="off"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              aria-invalid={!vis}
+              aria-describedby="input-hint-2262"
               value={rawInput}
-              maxLength={9}
               onChange={(e) => handleSelectInput(e.target.value)}
               placeholder="输入小写字母"
-              className="w-32 rounded-md border px-2.5 py-1 font-mono text-[13.5px] outline-none focus:border-[var(--sky-border)]"
+              className="w-32 resize-none rounded-md border px-2.5 py-1 font-mono text-[13.5px] outline-none focus:border-[var(--sky-border)]"
               style={{
                 borderColor: 'var(--hairline-strong)',
                 background: 'var(--canvas)',
@@ -145,7 +147,7 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
 
           <div className="flex flex-wrap items-center gap-1.5">
             {PRESETS.map((preset) => {
-              const active = sanitized === preset;
+              const active = rawInput === preset;
               return (
                 <button
                   key={preset}
@@ -163,10 +165,18 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
               );
             })}
           </div>
+          <p
+            id="input-hint-2262"
+            role={vis ? undefined : 'alert'}
+            className="w-full type-meta"
+            style={{ color: vis ? 'var(--muted)' : 'var(--diff-hard-ink)' }}
+          >
+            {!vis && '输入无效，演示已停止。'}演示支持 1–9 个小写英文字母（a–z）。
+          </p>
         </div>
 
         {/* Main Animation Canvas */}
-        <div
+        {vis && <div
           className="drafting-grid flex flex-1 flex-col justify-between rounded-lg border p-5 space-y-5"
           style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
         >
@@ -407,18 +417,18 @@ export default function Appeal2262Workbench({ files }: Appeal2262WorkbenchProps)
               <MathText text={current.debug.caption} />
             </p>
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* Right: JetBrains New UI + One Dark Pro Full-Lifecycle Debugger */}
-      <div className="min-w-0">
+      {vis && <div className="min-w-0">
         <JetBrainsDebugger
           files={files}
           steps={debugSteps}
           stepIndex={safeIdx}
           onStepChange={setStepIndex}
         />
-      </div>
+      </div>}
     </div>
   );
 }

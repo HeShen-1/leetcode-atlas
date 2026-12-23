@@ -25,12 +25,13 @@ export default function StoneGame1140Workbench({
 
   const safeIdx = Math.min(stepIndex, Math.max(0, trace.length - 1));
   const current = trace[safeIdx];
-  const vis = current.visual;
+  const vis = current?.visual;
 
   const dpTableRef = React.useRef<HTMLTableElement | null>(null);
   const pilesStripRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
+    if (!vis) return;
     if (dpTableRef.current && vis.activeI !== null && vis.activeM !== null) {
       const cell = dpTableRef.current.querySelector(
         `[data-dp-cell="${vis.activeI}-${vis.activeM}"]`
@@ -57,15 +58,15 @@ export default function StoneGame1140Workbench({
         );
       }
     }
-  }, [safeIdx, vis.activeI, vis.activeM]);
+  }, [safeIdx, vis?.activeI, vis?.activeM]);
 
   const handleApplyInput = (text: string) => {
     setRawInput(text);
     setStepIndex(0);
   };
 
-  const n = vis.piles.length;
-  const maxPile = Math.max(...vis.piles, 1);
+  const n = piles.length;
+  const maxPile = Math.max(...piles, 1);
 
   return (
     <div
@@ -80,21 +81,27 @@ export default function StoneGame1140Workbench({
           className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-4 py-2.5"
           style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <label
               htmlFor="input-1140"
-              className="type-meta font-mono"
+              className="shrink-0 type-meta font-mono"
               style={{ color: 'var(--muted)' }}
             >
               piles =
             </label>
-            <input
+            <textarea
               id="input-1140"
-              type="text"
+              rows={1}
+              wrap="off"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              aria-invalid={!vis}
+              aria-describedby="input-hint-1140"
               value={rawInput}
               onChange={(e) => handleApplyInput(e.target.value)}
               placeholder="2, 7, 9, 4, 4"
-              className="w-40 rounded-md border px-2.5 py-1 font-mono text-[13.5px] outline-none focus:border-[var(--sky-border)]"
+              className="w-48 min-w-0 resize-none rounded-md border px-2.5 py-1 font-mono text-[13.5px] outline-none focus:border-[var(--sky-border)]"
               style={{
                 borderColor: 'var(--hairline-strong)',
                 background: 'var(--canvas)',
@@ -123,10 +130,18 @@ export default function StoneGame1140Workbench({
               );
             })}
           </div>
+          <p
+            id="input-hint-1140"
+            role={vis ? undefined : 'alert'}
+            className="w-full type-meta"
+            style={{ color: vis ? 'var(--muted)' : 'var(--diff-hard-ink)' }}
+          >
+            {!vis && '输入无效，演示已停止。'}演示支持 1–7 堆，每堆为 1–10000 的整数，用逗号或空白分隔。
+          </p>
         </div>
 
         {/* Visual Stage: Piles + 2D DP Table */}
-        <div
+        {vis && <div
           className="drafting-grid flex flex-1 flex-col justify-between rounded-lg border p-5 space-y-5"
           style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
         >
@@ -342,18 +357,18 @@ export default function StoneGame1140Workbench({
               <MathText text={current.debug.caption} />
             </p>
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* Right: JetBrains New UI + One Dark Pro Full-Lifecycle Debugger */}
-      <div className="min-w-0">
+      {vis && <div className="min-w-0">
         <JetBrainsDebugger
           files={files}
           steps={debugSteps}
           stepIndex={safeIdx}
           onStepChange={setStepIndex}
         />
-      </div>
+      </div>}
     </div>
   );
 }

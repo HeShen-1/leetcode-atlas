@@ -186,17 +186,21 @@ export interface Trace1140Step {
   visual: Trace1140Visual;
 }
 
+function validPiles(piles: number[]): boolean {
+  return piles.length >= 1 && piles.length <= 7 &&
+    piles.every(n => Number.isInteger(n) && n >= 1 && n <= 10000);
+}
+
 export function parsePilesInput1140(raw: string): number[] {
-  const nums = raw
-    .split(/[\s,，]+/)
-    .map((s) => Number.parseInt(s.trim(), 10))
-    .filter((v) => Number.isFinite(v) && v >= 1 && v <= 10000)
-    .slice(0, 7);
-  return nums.length > 0 ? nums : [2, 7, 9, 4, 4];
+  const parts = raw.trim().split(/\s*[,，]\s*|\s+/);
+  if (!parts.every(part => /^\d+$/.test(part))) return [];
+  const piles = parts.map(Number);
+  return validPiles(piles) ? piles : [];
 }
 
 export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
-  const piles = inputPiles.length > 0 ? inputPiles.slice(0, 7) : [2, 7, 9, 4, 4];
+  if (!validPiles(inputPiles)) return [];
+  const piles = [...inputPiles];
   const n = piles.length;
   const suffix = Array<number>(n + 1).fill(0);
   const dp: (number | null)[][] = Array.from({ length: n }, () =>
