@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,21 +8,34 @@ import YAML from 'yaml';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
+const CONTENT = 'src/content/problems';
+const DEMOS = 'public/demos';
+const ASSETS = 'public/assets/problems';
+const PROBLEMS = 'src/data/problems.json';
+const TAGS = 'src/data/tags.json';
+const GRAPH = 'src/data/graph.json';
+const OUTPUT_DIRS = [CONTENT, DEMOS, ASSETS];
+const OUTPUT_FILES = [PROBLEMS, TAGS, GRAPH];
 
 function parseArgs(argv) {
   let source = process.env.OBSIDIAN_LEETCODE_DIR || '';
+  let allowDelete;
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--source' && argv[i + 1]) {
-      source = argv[i + 1];
-      i++;
-    } else if (argv[i].startsWith('--source=')) {
-      source = argv[i].slice('--source='.length);
+    const arg = argv[i];
+    if (arg === '--') continue;
+    if (arg === '--source' || arg.startsWith('--source=')) {
+      source = arg === '--source' ? argv[++i] : arg.slice('--source='.length);
+      if (!source?.trim() || source.startsWith('--')) throw new Error('--source 需要指定源目录');
+    } else if (arg.startsWith('--allow-delete=')) {
+      allowDelete = arg.slice('--allow-delete='.length);
+    } else {
+      throw new Error(`未知参数 ${arg}`);
     }
   }
   if (!source) {
     source = path.join(os.homedir(), 'ObsidianNote', 'work', 'leetcode');
   }
-  return { source: path.resolve(source) };
+  return { source: path.resolve(source), allowDelete };
 }
 
 function repairFrontmatter(rawYaml) {
@@ -68,7 +82,7 @@ function extractFrontmatter(rawMd, folderName) {
   }
   const repaired = repairFrontmatter(match[1]);
   const data = YAML.parse(repaired);
-  if (!data || typeof data !== 'object') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error(`Invalid YAML frontmatter object in ${folderName}`);
   }
   return { data, body: match[2] };
@@ -341,32 +355,20 @@ function copyDirRecursive(src, dest) {
       count += copyDirRecursive(srcPath, destPath);
     } else if (entry.isFile()) {
       fs.copyFileSync(srcPath, destPath);
+      if (!fs.statSync(destPath).size) {
+        throw new Error(`配图文件为空 ${srcPath}`);
+      }
       count++;
     }
   }
   return count;
 }
 
-function cleanStaleEntries(dir, validNames) {
-  if (!fs.existsSync(dir)) return;
-  for (const entry of fs.readdirSync(dir)) {
-    if (!validNames.has(entry)) {
-      fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
-    }
-  }
-}
-
-function main() {
-  const { source } = parseArgs(process.argv.slice(2));
-  if (!fs.existsSync(source)) {
-    console.error(`Error: Obsidian source directory not found: ${source}`);
-    process.exit(1);
-  }
-
-  const contentProblemsDir = path.join(ROOT_DIR, 'src', 'content', 'problems');
-  const dataDir = path.join(ROOT_DIR, 'src', 'data');
-  const publicDemosDir = path.join(ROOT_DIR, 'public', 'demos');
-  const publicAssetsDir = path.join(ROOT_DIR, 'public', 'assets', 'problems');
+function generate(source, stage) {
+  const contentProblemsDir = path.join(stage, CONTENT);
+  const dataDir = path.join(stage, 'src', 'data');
+  const publicDemosDir = path.join(stage, DEMOS);
+  const publicAssetsDir = path.join(stage, ASSETS);
 
   fs.mkdirSync(contentProblemsDir, { recursive: true });
   fs.mkdirSync(dataDir, { recursive: true });
@@ -394,6 +396,7 @@ function main() {
     }
 
     const id = Number(idMatch[1]);
+    if (!Number.isSafeInteger(id) || id <= 0) throw new Error(`无效题号 ${entry.name}`);
     const mdPath = path.join(folderPath, mdFiles[0]);
     const htmlPath = htmlFiles.length > 0 ? path.join(folderPath, htmlFiles[0]) : null;
     const assetsSrc = path.join(folderPath, 'assets');
@@ -448,6 +451,8 @@ function main() {
 
   rawProblems.sort((a, b) => a.id - b.id);
   const syncedById = new Map(rawProblems.map((p) => [p.id, p]));
+  if (!rawProblems.length) throw new Error(`源目录没有可同步的题目，拒绝清空题库。请检查 ${source}`);
+  if (syncedById.size !== rawProblems.length) throw new Error('源目录存在重复题号，无法安全同步');
 
   // Build bidirectional related links map
   // For each problem, map targetId -> { id, title, reason, direct }
@@ -487,10 +492,7 @@ function main() {
     }
   }
 
-  const validMdFiles = new Set();
-  const validDemoDirs = new Set();
-  const validAssetDirs = new Set();
-
+  let totalAssetDirs = 0;
   let totalAssetsCopied = 0;
   let totalDemosCopied = 0;
   let totalProblemsWithoutDemo = 0;
@@ -503,14 +505,12 @@ function main() {
 
   for (const p of rawProblems) {
     const idStr = String(p.id);
-    validMdFiles.add(`${idStr}.md`);
 
     // Copy interactive HTML demo
     if (p.htmlPath) {
       const destDemoDir = path.join(publicDemosDir, idStr);
       fs.mkdirSync(destDemoDir, { recursive: true });
       fs.copyFileSync(p.htmlPath, path.join(destDemoDir, 'index.html'));
-      validDemoDirs.add(idStr);
       totalDemosCopied++;
     } else {
       totalProblemsWithoutDemo++;
@@ -520,15 +520,13 @@ function main() {
     let assetCount = 0;
     if (p.assetsSrc) {
       const destNoteAssets = path.join(publicAssetsDir, idStr);
-      fs.rmSync(destNoteAssets, { recursive: true, force: true });
       assetCount = copyDirRecursive(p.assetsSrc, destNoteAssets);
-      validAssetDirs.add(idStr);
+      totalAssetDirs++;
       totalAssetsCopied += assetCount;
 
       if (p.htmlPath) {
         const destDemoAssets = path.join(publicDemosDir, idStr, 'assets');
-        fs.rmSync(destDemoAssets, { recursive: true, force: true });
-        copyDirRecursive(p.assetsSrc, destDemoAssets);
+        copyDirRecursive(destNoteAssets, destDemoAssets);
       }
     }
 
@@ -566,6 +564,7 @@ function main() {
 
     // Rewrite body markdown cleanly
     const cleanBody = rewriteBodyMarkdown(p.rawBody, p.id, syncedById);
+    if (!cleanBody.trim()) throw new Error(`#${p.id} 笔记正文为空`);
     const normalizedFm = {
       id: p.id,
       title: p.title,
@@ -634,28 +633,27 @@ function main() {
     }
   }
 
-  // Clean stale synced files from previous runs
-  cleanStaleEntries(contentProblemsDir, validMdFiles);
-  cleanStaleEntries(publicDemosDir, validDemoDirs);
-  cleanStaleEntries(publicAssetsDir, validAssetDirs);
-
   const tagsJson = [...tagMap.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'));
 
-  fs.writeFileSync(path.join(dataDir, 'problems.json'), JSON.stringify(problemsJson, null, 2) + '\n', 'utf-8');
-  fs.writeFileSync(path.join(dataDir, 'tags.json'), JSON.stringify(tagsJson, null, 2) + '\n', 'utf-8');
-  fs.writeFileSync(
-    path.join(dataDir, 'graph.json'),
-    JSON.stringify({ nodes: graphNodes, edges: graphEdges }, null, 2) + '\n',
-    'utf-8'
-  );
+  fs.writeFileSync(path.join(stage, PROBLEMS), JSON.stringify(problemsJson, null, 2) + '\n', 'utf-8');
+  fs.writeFileSync(path.join(stage, TAGS), JSON.stringify(tagsJson, null, 2) + '\n', 'utf-8');
 
-  // Print concise sync summary
+  fs.writeFileSync(path.join(stage, GRAPH), JSON.stringify({ nodes: graphNodes, edges: graphEdges }, null, 2) + '\n', 'utf-8');
+
+  return {
+    totalDemosCopied, totalProblemsWithoutDemo, totalAssetsCopied, totalAssetDirs, skipped,
+    problems: problemsJson.length, tags: tagsJson.length, edges: graphEdgesSet.size,
+  };
+}
+
+function printSummary(summary) {
+  const { totalDemosCopied, totalProblemsWithoutDemo, totalAssetsCopied, totalAssetDirs, skipped } = summary;
   console.log('=== LeetCode Atlas Sync Complete ===');
-  console.log(`Synced problems : ${rawProblems.length}`);
+  console.log(`Synced problems : ${summary.problems}`);
   console.log(`Interactive demos: ${totalDemosCopied} (missing demo: ${totalProblemsWithoutDemo})`);
-  console.log(`Problem images  : ${totalAssetsCopied} files across ${validAssetDirs.size} problems`);
-  console.log(`Unique tags     : ${tagsJson.length}`);
-  console.log(`Related edges   : ${graphEdges.length} (bidirectional)`);
+  console.log(`Problem images  : ${totalAssetsCopied} files across ${totalAssetDirs} problems`);
+  console.log(`Unique tags     : ${summary.tags}`);
+  console.log(`Related edges   : ${summary.edges} (bidirectional)`);
   if (skipped.length > 0) {
     console.log(`Skipped folders : ${skipped.length}`);
     for (const s of skipped) {
@@ -664,4 +662,167 @@ function main() {
   }
 }
 
-main();
+function checkOutputPaths(source) {
+  // lstat each parent before accessing children so replacements cannot follow a link out of the project.
+  for (const dir of ['src', 'src/content', 'src/data', 'public', 'public/assets', ...OUTPUT_DIRS]) {
+    const stat = fs.lstatSync(path.join(ROOT_DIR, dir), { throwIfNoEntry: false });
+    if (stat && !stat.isDirectory()) throw new Error(`输出路径不是普通目录 ${dir}`);
+  }
+  for (const file of OUTPUT_FILES) {
+    const stat = fs.lstatSync(path.join(ROOT_DIR, file), { throwIfNoEntry: false });
+    if (stat && !stat.isFile()) throw new Error(`输出路径不是普通文件 ${file}`);
+  }
+  const realSource = fs.realpathSync(source);
+  for (const dir of OUTPUT_DIRS) {
+    const dest = path.join(ROOT_DIR, dir);
+    if (realSource === dest || realSource.startsWith(dest + path.sep)) {
+      throw new Error(`源目录位于同步输出路径内 ${dir}`);
+    }
+  }
+}
+
+function readIndex(root, name) {
+  const file = path.join(root, name);
+  if (root === ROOT_DIR && !fs.existsSync(file)) return [];
+  const entries = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!Array.isArray(entries)) throw new Error(`索引格式错误 ${file}`);
+  return entries;
+}
+
+function readGraph(root) {
+  const file = path.join(root, GRAPH);
+  if (root === ROOT_DIR && !fs.existsSync(file)) return { nodes: [], edges: [] };
+  const graph = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!Array.isArray(graph?.nodes) || !Array.isArray(graph.edges) ||
+      !graph.nodes.every(node => Number.isSafeInteger(node?.id))) {
+    throw new Error(`图谱格式错误 ${file}`);
+  }
+  return graph;
+}
+
+function checkChanges(stage, summary, { source, allowDelete }) {
+  const next = new Map(readIndex(stage, PROBLEMS).map((p) => [p.id, p]));
+  const graph = readGraph(stage);
+  if (next.size !== summary.problems || readIndex(stage, TAGS).length !== summary.tags ||
+      graph.nodes.length !== next.size || graph.nodes.some(node => !next.has(node.id)) ||
+      graph.edges.length !== summary.edges || graph.edges.some(edge => !next.has(edge.source) || !next.has(edge.target))) {
+    throw new Error('生成的索引与源题目不一致');
+  }
+  for (const p of next.values()) {
+    const note = path.join(stage, CONTENT, `${p.id}.md`);
+    const demo = path.join(stage, DEMOS, String(p.id), 'index.html');
+    if (!fs.statSync(note).size || (p.hasDemo && !fs.readFileSync(demo, 'utf8').trim())) {
+      throw new Error(`#${p.id} 生成的文件为空`);
+    }
+  }
+
+  // An interrupted older sync may have lost files but retained their index entries.
+  const old = readIndex(ROOT_DIR, PROBLEMS);
+  const ids = new Set(old.map((p) => p.id));
+  for (const tag of readIndex(ROOT_DIR, TAGS)) {
+    for (const id of tag.problemIds) ids.add(id);
+  }
+  for (const node of readGraph(ROOT_DIR).nodes) ids.add(node.id);
+  const removed = [];
+  for (const id of ids) {
+    if (!next.has(id)) removed.push(`题目 #${id}`);
+  }
+  for (const p of old) {
+    const replacement = next.get(p.id);
+    if (!replacement) continue;
+    if (p.hasDemo && !replacement.hasDemo) removed.push(`演示 #${p.id}`);
+    if (p.hasAssets && !replacement.hasAssets) removed.push(`配图 #${p.id}`);
+  }
+
+  // Compare files even inside retained problems. Keep unrelated files in place
+  // in the new tree, e.g. public/demos/README.md or a hand-written demo helper.
+  const digest = createHash('sha256').update(source);
+  function compare(relative) {
+    const current = path.join(ROOT_DIR, relative);
+    const candidate = path.join(stage, relative);
+    const stat = fs.lstatSync(current, { throwIfNoEntry: false });
+    if (!stat) return;
+    if (stat.isDirectory()) {
+      for (const name of fs.readdirSync(current).sort()) compare(`${relative}/${name}`);
+      return;
+    }
+    if (!stat.isFile()) throw new Error(`拒绝替换链接或特殊文件 ${relative}`);
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return;
+    if (!/^src\/content\/problems\/\d+\.md$/.test(relative) &&
+        !/^public\/demos\/\d+\/(index\.html$|assets\/)/.test(relative) &&
+        !/^public\/assets\/problems\/\d+\//.test(relative)) {
+      fs.mkdirSync(path.dirname(candidate), { recursive: true });
+      fs.copyFileSync(current, candidate);
+      return;
+    }
+    removed.push(relative);
+    digest.update(String(stat.size)).update('\0').update(fs.readFileSync(current));
+  }
+  for (const output of OUTPUT_DIRS) compare(output);
+  if (!removed.length) return;
+
+  const token = digest.update(JSON.stringify(removed)).digest('hex').slice(0, 16);
+  console.error(`源目录 ${source}，题目 ${ids.size} → ${next.size}，以下内容将删除：`);
+  for (const item of removed) console.error(`  - ${item}`);
+  if (allowDelete !== token) {
+    const quoted = source.replaceAll("'", "'\\''");
+    throw new Error(`已阻止删除。请检查源目录是否完整，确认清单无误后才可执行\npnpm sync -- --source '${quoted}' --allow-delete=${token}`);
+  }
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (!fs.statSync(args.source).isDirectory()) throw new Error(`源路径不是目录 ${args.source}`);
+  checkOutputPaths(args.source);
+  const work = path.join(ROOT_DIR, '.sync-obsidian');
+  const stage = path.join(work, 'next');
+  // A second writer or an interrupted replacement must not overwrite backups.
+  if (fs.existsSync(work)) throw new Error(`另有同步正在运行或上次同步未完成，请检查 ${work}`);
+  fs.mkdirSync(work);
+  const undo = [];
+  let cleanup = true;
+  let summary;
+  try {
+    summary = generate(args.source, stage);
+    checkChanges(stage, summary, args);
+    for (const output of [...OUTPUT_DIRS, ...OUTPUT_FILES]) {
+      const current = path.join(ROOT_DIR, output);
+      const candidate = path.join(stage, output);
+      const backup = path.join(work, 'previous', output);
+      if (fs.existsSync(current)) {
+        fs.mkdirSync(path.dirname(backup), { recursive: true });
+        fs.renameSync(current, backup);
+        undo.push(() => fs.renameSync(backup, current));
+      }
+      fs.mkdirSync(path.dirname(current), { recursive: true });
+      fs.renameSync(candidate, current);
+      undo.push(() => fs.renameSync(current, candidate));
+    }
+  } catch (error) {
+    for (const restore of undo.reverse()) {
+      try {
+        restore();
+      } catch (failure) {
+        cleanup = false;
+        console.error(`回滚失败，已保留备份，请手动检查 ${work}。`, failure.message);
+      }
+    }
+    throw error;
+  } finally {
+    if (cleanup) {
+      try {
+        fs.rmSync(work, { recursive: true, force: true });
+      } catch (error) {
+        console.error(`无法清理临时目录，请检查 ${work}。`, error.message);
+      }
+    }
+  }
+  printSummary(summary);
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(`同步失败：${error.message}`);
+  process.exitCode = 1;
+}

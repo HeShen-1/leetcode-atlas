@@ -57,13 +57,20 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
   const [difficulty, setDifficulty] = React.useState<Difficulty | ''>('');
   const [masteryFilter, setMasteryFilter] = React.useState<MasteryFilter>('all');
   const [query, setQuery] = React.useState('');
-  const [progress, setProgress] = React.useState<ProgressMap>({});
+  const [storedProgress, setProgress] = React.useState<ProgressMap | null>({});
+  const progress = storedProgress ?? {};
+  const [pendingImport, setPendingImport] = React.useState<{
+    text: string;
+    ids: string[];
+    snapshot: string;
+  } | null>(null);
   const [importFeedback, setImportFeedback] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const activeFile = React.useRef<File | null>(null);
 
   React.useEffect(() => {
     setProgress(loadProgress());
-    const onProgressChange = () => setProgress(loadProgress());
+    const onProgressChange = (event: Event) => setProgress((event as CustomEvent<ProgressMap>).detail);
     window.addEventListener('lc-progress-change', onProgressChange);
     return () => window.removeEventListener('lc-progress-change', onProgressChange);
   }, []);
@@ -98,14 +105,25 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
   }, [problems, scope, selectedTag, difficulty, masteryFilter, query, progress]);
 
   const cycleMastery = (id: number) => {
+    if (!storedProgress) return window.alert('无法读取本地进度，请检查浏览器存储后刷新。');
     const curr = getProblemProgress(progress, id).status;
     const next = NEXT_STATUS[curr];
-    const updated = setProblemStatusDirect(id, next);
-    setProgress({ ...updated });
+    try {
+      setProblemStatusDirect(id, next);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : '未保存学习进度。');
+    }
   };
 
   const handleExport = () => {
-    const json = exportProgressJson();
+    setImportFeedback(null);
+    let json: string;
+    try {
+      json = exportProgressJson();
+    } catch (err) {
+      setImportFeedback(err instanceof Error ? err.message : '导出失败。');
+      return;
+    }
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -115,18 +133,39 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
     URL.revokeObjectURL(url);
   };
 
-  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const text = await file.text();
-    const res = importProgressJson(text);
-    if (res.ok) {
-      setProgress(loadProgress());
-      setImportFeedback(`已导入 ${res.count} 条学习记录。`);
+  const importRecords = (text: string, choice?: 'local' | 'backup') => {
+    const res = importProgressJson(text, choice && pendingImport
+      ? { choice, snapshot: pendingImport.snapshot } : undefined);
+    setPendingImport(null);
+    if (!res.ok && res.conflict) {
+      setPendingImport({ text, ...res.conflict });
+    } else if (!res.ok) {
+      setImportFeedback(`导入失败：${res.error}`);
     } else {
-      setImportFeedback(`导入失败：${res.error || '文件格式不正确'}`);
+      setImportFeedback(res.count ? `已合并 ${res.count} 条学习记录。` : '本地进度未变更。');
     }
-    e.target.value = '';
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+    input.value = '';
+    activeFile.current = file;
+    setImportFeedback(null);
+    setPendingImport(null);
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      if (activeFile.current !== file) return;
+      activeFile.current = null;
+      setImportFeedback('读取文件失败，请重新选择文件。');
+      return;
+    }
+    if (activeFile.current !== file) return;
+    activeFile.current = null;
+    if (input.isConnected) importRecords(text);
   };
 
   const handleRandomReview = () => {
@@ -239,7 +278,11 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
               />
             </div>
 
-            <Dialog>
+            <Dialog onOpenChange={() => {
+              activeFile.current = null;
+              setPendingImport(null);
+              setImportFeedback(null);
+            }}>
               <DialogTrigger asChild>
                 <button
                   type="button"
@@ -253,22 +296,22 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" style={{ color: 'var(--muted)' }} />
                   <span>
-                    {stats.mastered}/{stats.total}
+                    {storedProgress ? `${stats.mastered}/${stats.total}` : '无法读取进度'}
                   </span>
                 </button>
               </DialogTrigger>
 
-              <DialogContent className="rounded-xl p-6 space-y-5">
+              <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-xl p-6 space-y-5">
                 <div className="space-y-1.5">
                   <DialogTitle className="type-h2">
                     本地学习进度
                   </DialogTitle>
                   <DialogDescription className="type-meta" style={{ color: 'var(--muted)' }}>
-                    进度保存在本地浏览器中，支持随时导出 JSON 备份或恢复。
+                    进度保存在本地浏览器中。导入会合并新题，保留本地独有的记录。
                   </DialogDescription>
                 </div>
 
-                <div
+                {!storedProgress ? <p role="alert">无法读取本地进度，请检查浏览器存储权限或本地数据。</p> : <div
                   className="grid grid-cols-3 divide-x border text-center"
                   style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
                 >
@@ -290,7 +333,7 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                     </div>
                     <div className="type-meta" style={{ color: 'var(--muted)' }}>未开始</div>
                   </div>
-                </div>
+                </div>}
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
@@ -326,8 +369,24 @@ export default function HomeDirectory({ problems, topTags }: HomeDirectoryProps)
                   />
                 </div>
 
+                {pendingImport && (
+                  <div className="space-y-3 type-meta">
+                    <p role="alert">
+                      {pendingImport.ids.length} 道题的状态或收藏有冲突（#{pendingImport.ids.slice(0, 5).join('、#')}
+                      {pendingImport.ids.length > 5 ? ' 等' : ''}）。请选择保留哪一方的冲突记录，其他新题将一并导入。
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" className="pill-primary px-3 py-2 cursor-pointer"
+                        onClick={() => importRecords(pendingImport.text, 'local')}>保留本地</button>
+                      <button type="button" className="pill-ghost px-3 py-2 cursor-pointer"
+                        onClick={() => importRecords(pendingImport.text, 'backup')}>使用备份覆盖冲突项</button>
+                      <button type="button" className="pill-ghost px-3 py-2 cursor-pointer"
+                        onClick={() => setPendingImport(null)}>取消导入</button>
+                    </div>
+                  </div>
+                )}
                 {importFeedback && (
-                  <p className="type-meta font-medium" style={{ color: 'var(--emerald-ink)' }}>
+                  <p role="status" className="type-meta font-medium">
                     {importFeedback}
                   </p>
                 )}

@@ -333,19 +333,24 @@ const demoUrl = `/demos/${p.id}/index.html`;
     );
 
     function syncDetailStatus() {
-      const p = getProblemProgress(loadProgress(), problemId);
+      const progress = loadProgress();
+      const p = progress && getProblemProgress(progress, problemId);
       for (const btn of statusBtns) {
-        btn.dataset.active = String(btn.dataset.status === p.status);
+        btn.dataset.active = String(btn.dataset.status === p?.status);
       }
     }
 
     statusBtns.forEach((btn) =>
       btn.addEventListener('click', () => {
-        setProblemStatusDirect(
-          problemId,
-          (btn.dataset.status || 'unstarted') as StudyStatus
-        );
-        syncDetailStatus();
+        try {
+          setProblemStatusDirect(
+            problemId,
+            (btn.dataset.status || 'unstarted') as StudyStatus
+          );
+          syncDetailStatus();
+        } catch (err) {
+          window.alert(err instanceof Error ? err.message : '未保存学习进度。');
+        }
       })
     );
 

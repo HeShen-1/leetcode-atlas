@@ -118,6 +118,12 @@ const problems = problemsRaw as ProblemIndexItem[];
 
     function hydrateMastery() {
       const progress = loadProgress();
+      if (!progress) {
+        for (const label of grid.querySelectorAll('.tag-mastery-label')) {
+          label.textContent = '无法读取进度';
+        }
+        return;
+      }
       for (const cell of cells) {
         const ids = (cell.dataset.ids || '').split(',').filter(Boolean);
         let mastered = 0;

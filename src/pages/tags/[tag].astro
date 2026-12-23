@@ -166,6 +166,11 @@ const tagProblemIds = problems.map((p) => p.id);
 
     function syncProgress() {
       const progress = loadProgress();
+      const textEl = document.getElementById('tag-progress-text');
+      if (!progress) {
+        if (textEl) textEl.textContent = '无法读取本地进度';
+        return;
+      }
       let mastered = 0;
       for (const id of ids) {
         const st = getProblemProgress(progress, id).status;
@@ -191,7 +196,6 @@ const tagProblemIds = problems.map((p) => p.id);
       }
 
       const pct = ids.length > 0 ? Math.round((mastered / ids.length) * 100) : 0;
-      const textEl = document.getElementById('tag-progress-text');
       const barEl = document.getElementById('tag-progress-bar');
       if (textEl) textEl.textContent = `${mastered} / ${ids.length} (${pct}%)`;
       if (barEl) barEl.style.width = `${pct}%`;
@@ -200,13 +204,21 @@ const tagProblemIds = problems.map((p) => p.id);
     listEl.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.tag-mastery-dot');
       if (!btn?.dataset.problemId) return;
-      const curr = getProblemProgress(loadProgress(), btn.dataset.problemId).status;
-      setProblemStatusDirect(btn.dataset.problemId, NEXT[curr]);
-      syncProgress();
+      const progress = loadProgress();
+      if (!progress) return window.alert('无法读取本地进度，未保存更改。');
+      const curr = getProblemProgress(progress, btn.dataset.problemId).status;
+      try {
+        setProblemStatusDirect(btn.dataset.problemId, NEXT[curr]);
+        syncProgress();
+      } catch (err) {
+        window.alert(err instanceof Error ? err.message : '未保存学习进度。');
+      }
     });
 
     document.getElementById('tag-random-btn')?.addEventListener('click', () => {
-      const picked = pickRandomProblemId(ids, loadProgress(), true);
+      const progress = loadProgress();
+      if (!progress) return window.alert('无法读取本地进度。');
+      const picked = pickRandomProblemId(ids, progress, true);
       if (picked !== null) window.location.href = `/problems/${picked}/`;
     });
 
