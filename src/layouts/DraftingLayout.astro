@@ -1,0 +1,240 @@
+---
+import '../styles/global.css';
+import problemsRaw from '../data/problems.json';
+import tagsRaw from '../data/tags.json';
+import CommandPalette from '../components/CommandPalette';
+import type { ProblemIndexItem, TagIndexItem } from '../lib/types';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'home' | 'tags' | 'flagship' | 'problem';
+  canonicalPath?: string;
+}
+
+const {
+  title,
+  description = '鞭辟入里、通俗易懂的 LeetCode 算法精讲图谱，提供原生交互动画与 JetBrains One Dark 全程单步调试器。',
+  activeNav = 'home',
+  canonicalPath,
+} = Astro.props;
+
+const siteBase = Astro.site?.toString().replace(/\/$/, '') || 'https://atlas.riverkits.com';
+const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteBase).toString();
+
+const problems = (problemsRaw as ProblemIndexItem[]).map((p) => ({
+  id: p.id,
+  title: p.title,
+  englishTitle: p.englishTitle,
+  difficulty: p.difficulty,
+  tags: p.tags,
+}));
+const tags = (tagsRaw as TagIndexItem[]).map((t) => ({
+  name: t.name,
+  count: t.count,
+}));
+const allProblemIds = problems.map((p) => p.id);
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title="LeetCode Atlas RSS" href="/rss.xml" />
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('lc-theme');
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Whisper-Quiet Topbar (Full-bleed 1px hairline) -->
+    <header
+      class="sticky top-0 z-40 border-b backdrop-blur-md"
+      style="background: color-mix(in srgb, var(--canvas) 90%, transparent); border-color: var(--hairline);"
+    >
+      <div class="mx-auto flex h-14 max-w-[1264px] items-center justify-between gap-4 px-4 sm:px-6 xl:px-10">
+        <div class="flex items-center gap-6">
+          <a href="/" class="flex items-center gap-2.5 no-underline group">
+            <span
+              class="inline-flex h-6 w-6 items-center justify-center rounded-[5px] text-[11px] font-mono font-bold tracking-tighter"
+              style="background: var(--ink); color: var(--ink-inverse);"
+              aria-hidden="true"
+            >
+              LA
+            </span>
+            <span class="text-sm font-semibold tracking-tight" style="color: var(--ink);">
+              LeetCode Atlas
+            </span>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-1" aria-label="主导航">
+            <a
+              href="/"
+              class="rounded-md px-2.5 py-1 text-[13px] font-medium no-underline transition-colors"
+              style={activeNav === 'home'
+                ? 'color: var(--ink); background: var(--canvas-soft);'
+                : 'color: var(--muted);'}
+            >
+              题库
+            </a>
+            <a
+              href="/tags/"
+              class="rounded-md px-2.5 py-1 text-[13px] font-medium no-underline transition-colors"
+              style={activeNav === 'tags'
+                ? 'color: var(--ink); background: var(--canvas-soft);'
+                : 'color: var(--muted);'}
+            >
+              算法模型
+            </a>
+            <a
+              href="/#flagships"
+              class="rounded-md px-2.5 py-1 text-[13px] font-medium no-underline transition-colors inline-flex items-center gap-1.5"
+              style={activeNav === 'flagship'
+                ? 'color: var(--ink); background: var(--canvas-soft);'
+                : 'color: var(--muted);'}
+            >
+              <span>标杆精讲</span>
+              <span
+                class="font-mono text-[10px] px-1.5 py-0.5 rounded-full"
+                style="background: var(--sky-surface); color: var(--sky-ink);"
+              >
+                v2
+              </span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <CommandPalette client:load problems={problems} tags={tags} />
+
+          <button
+            type="button"
+            id="theme-toggle"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full border cursor-pointer transition-colors"
+            style="border-color: var(--hairline); background: var(--canvas); color: var(--muted);"
+            aria-label="切换浅色画纸 / 深色石墨主题"
+            title="切换浅色画纸 / 深色石墨主题"
+          >
+            <svg id="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="theme-icon-sun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile sub-nav strip -->
+      <nav
+        class="flex md:hidden items-center gap-4 border-t px-4 py-1.5 text-xs"
+        style="border-color: var(--hairline); background: var(--canvas-soft);"
+        aria-label="移动端导航"
+      >
+        <a href="/" class="no-underline font-medium" style={activeNav === 'home' ? 'color: var(--ink);' : 'color: var(--muted);'}>题库</a>
+        <a href="/tags/" class="no-underline font-medium" style={activeNav === 'tags' ? 'color: var(--ink);' : 'color: var(--muted);'}>算法模型</a>
+        <a href="/#flagships" class="no-underline font-medium" style={activeNav === 'flagship' ? 'color: var(--ink);' : 'color: var(--muted);'}>标杆精讲 v2</a>
+      </nav>
+    </header>
+
+    <!-- Tailwind v4 Signature Drafting Sheet Frame (Left Rail · Center Editorial Column · Right Rail) -->
+    <div class="flex-1 w-full">
+      <div class="mx-auto grid min-h-[calc(100vh-8.5rem)] max-w-[1264px] grid-cols-1 xl:grid-cols-[32px_minmax(0,1fr)_32px]">
+        <!-- Left Diagonal-Hatched Margin Rail -->
+        <div
+          class="hidden xl:block drafting-hatch border-x"
+          style="border-color: var(--hairline);"
+          aria-hidden="true"
+        />
+
+        <!-- Center Content Column -->
+        <main class="min-w-0">
+          <slot />
+        </main>
+
+        <!-- Right Diagonal-Hatched Margin Rail -->
+        <div
+          class="hidden xl:block drafting-hatch border-x"
+          style="border-color: var(--hairline);"
+          aria-hidden="true"
+        />
+      </div>
+    </div>
+
+    <!-- Restrained Editorial Footer -->
+    <footer class="border-t" style="border-color: var(--hairline); background: var(--canvas);">
+      <div class="mx-auto flex max-w-[1264px] flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 xl:px-10 py-6 text-xs" style="color: var(--muted);">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold" style="color: var(--ink);">LeetCode Atlas</span>
+          <span style="color: var(--ghost);">/</span>
+          <span>算法直觉画纸 · 原生动画与 JetBrains 单步调试</span>
+        </div>
+        <div class="flex items-center gap-5">
+          <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
+          <a href="/tags/" class="no-underline hover:underline" style="color: var(--muted);">算法模型</a>
+          <a href="/problems/2262/" class="no-underline hover:underline" style="color: var(--muted);">#2262</a>
+          <a href="/problems/1254/" class="no-underline hover:underline" style="color: var(--muted);">#1254</a>
+          <a href="/problems/1140/" class="no-underline hover:underline" style="color: var(--muted);">#1140</a>
+          <a href="/rss.xml" class="no-underline hover:underline" style="color: var(--muted);">RSS</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline define:vars={{ allProblemIds }}>
+      window.__ATLAS_PROBLEM_IDS__ = allProblemIds;
+    </script>
+    <script>
+      import { THEME_STORAGE_KEY } from '../lib/progress';
+
+      function syncThemeIcons(theme: string) {
+        const sun = document.getElementById('theme-icon-sun');
+        const moon = document.getElementById('theme-icon-moon');
+        if (!sun || !moon) return;
+        if (theme === 'dark') {
+          sun.classList.remove('hidden');
+          moon.classList.add('hidden');
+        } else {
+          sun.classList.add('hidden');
+          moon.classList.remove('hidden');
+        }
+      }
+
+      function applyTheme(theme: 'light' | 'dark') {
+        document.documentElement.setAttribute('data-theme', theme);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, theme);
+        } catch {}
+        syncThemeIcons(theme);
+        window.dispatchEvent(new CustomEvent('lc-theme-change', { detail: { theme } }));
+      }
+
+      const initialTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      syncThemeIcons(initialTheme);
+
+      const toggleBtn = document.getElementById('theme-toggle');
+      toggleBtn?.addEventListener('click', () => {
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(curr === 'dark' ? 'light' : 'dark');
+      });
+    </script>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
@@ -12,6 +13,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   integrations: [
+    react(),
     sitemap({
       filter: (page) => !page.includes('/404'),
     }),
@@ -23,10 +25,7 @@ export default defineConfig({
       rehypePedagogy,
     ],
     shikiConfig: {
-      themes: {
-        light: 'github-light',
-        dark: 'github-dark-dimmed',
-      },
+      theme: 'one-dark-pro',
       wrap: false,
     },
   },

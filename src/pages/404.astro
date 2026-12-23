@@ -1,34 +1,25 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import DraftingLayout from '../layouts/DraftingLayout.astro';
 ---
 
-<BaseLayout title="页面未找到 — LeetCode Atlas" description="请求的页面不存在。">
-  <div class="max-w-xl mx-auto px-4 py-20 text-center space-y-5">
-    <div
-      class="inline-flex items-center justify-center w-16 h-16 rounded-2xl font-mono text-2xl font-bold"
-      style="background: var(--accent-soft); color: var(--accent);"
-    >
+<DraftingLayout title="404 — LeetCode Atlas" description="请求的页面不存在。">
+  <div class="drafting-grid px-6 py-24 text-center space-y-5">
+    <div class="font-mono text-4xl font-bold tracking-tighter" style="color: var(--ghost);">
       404
     </div>
-    <h1 class="text-2xl font-bold" style="color: var(--text-primary);">这道题似乎还没收录进图谱</h1>
-    <p class="text-sm" style="color: var(--text-secondary);">
-      你可以返回题库总览搜索其他题目，或前往考点图谱按算法模型浏览。
+    <h1 class="text-xl font-semibold" style="color: var(--ink);">
+      这道题似乎还没收录进图谱
+    </h1>
+    <p class="text-sm max-w-md mx-auto" style="color: var(--muted);">
+      可以返回题库目录检索全部题目，或前往算法模型图谱按数据结构与范式浏览。
     </p>
-    <div class="flex items-center justify-center gap-3 pt-2">
-      <a
-        href="/"
-        class="px-4 py-2.5 rounded-xl text-sm font-semibold no-underline"
-        style="background: var(--text-primary); color: var(--bg-page);"
-      >
-        返回题库总览
+    <div class="flex items-center justify-center gap-2.5 pt-2">
+      <a href="/" class="pill-primary px-4 py-2 text-xs no-underline">
+        返回题库目录
       </a>
-      <a
-        href="/tags/"
-        class="px-4 py-2.5 rounded-xl text-sm font-semibold border no-underline"
-        style="border-color: var(--border-strong); color: var(--text-primary);"
-      >
-        浏览考点图谱
+      <a href="/tags/" class="pill-ghost px-4 py-2 text-xs no-underline">
+        浏览算法模型
       </a>
     </div>
   </div>
-</BaseLayout>
+</DraftingLayout>

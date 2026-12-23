@@ -22,16 +22,14 @@ function parseCodeLangHeading(text) {
     rawLang.toLowerCase() === 'c++'
       ? 'cpp'
       : rawLang.toLowerCase();
-  const display =
-    normalized === 'python'
-      ? 'Python'
-      : normalized === 'java'
-        ? 'Java'
-        : normalized === 'cpp'
-          ? 'C++'
-          : 'Go';
+  const meta = {
+    python: { display: 'Python', filename: 'solution.py', badge: 'PY' },
+    java: { display: 'Java', filename: 'Solution.java', badge: 'JAVA' },
+    cpp: { display: 'C++', filename: 'solution.cpp', badge: 'C++' },
+    go: { display: 'Go', filename: 'solution.go', badge: 'GO' },
+  }[normalized];
   const note = match[2] ? match[2].trim() : '';
-  return { lang: normalized, display, note };
+  return { lang: normalized, ...meta, note };
 }
 
 function el(tagName, properties = {}, children = []) {
@@ -53,8 +51,6 @@ function groupCodeTabs(tree) {
     if (node.type === 'element' && node.tagName === 'h3') {
       const langInfo = parseCodeLangHeading(getText(node));
       if (langInfo) {
-        // Look ahead for consecutive language sections:
-        // h3[Python|Java|C++|Go] followed by all body nodes until next h3/h2 (must include >= 1 <pre>)
         const group = [];
         let cursor = i;
 
@@ -102,7 +98,12 @@ function groupCodeTabs(tree) {
                 'aria-selected': idx === 0 ? 'true' : 'false',
                 'data-lang': item.lang,
               },
-              [{ type: 'text', value: item.display }]
+              [
+                el('span', { className: ['code-tab-badge', `lang-${item.lang}`] }, [
+                  { type: 'text', value: item.badge },
+                ]),
+                el('span', { className: ['code-tab-file'] }, [{ type: 'text', value: item.filename }]),
+              ]
             )
           );
 
@@ -160,6 +161,39 @@ function groupCodeTabs(tree) {
   tree.children = next;
 }
 
+const PITFALL_RE = /易错点|边界情况|边界与易错点|边界验证|注意事项/;
+
+function wrapNestedPitfalls(nodes) {
+  const wrapped = [];
+  let j = 0;
+  while (j < nodes.length) {
+    const c = nodes[j];
+    if (c.type === 'element' && c.tagName === 'h3' && PITFALL_RE.test(getText(c))) {
+      const callout = [c];
+      let k = j + 1;
+      while (k < nodes.length) {
+        if (nodes[k].type === 'element' && (nodes[k].tagName === 'h2' || nodes[k].tagName === 'h3')) {
+          break;
+        }
+        callout.push(nodes[k]);
+        k++;
+      }
+      wrapped.push(
+        el(
+          'aside',
+          { className: ['pedagogy-callout', 'pedagogy-pitfall'], 'data-pedagogy': 'pitfall' },
+          callout
+        )
+      );
+      j = k;
+      continue;
+    }
+    wrapped.push(c);
+    j++;
+  }
+  return wrapped;
+}
+
 function wrapPedagogicalSections(tree) {
   const children = tree.children || [];
   const next = [];
@@ -182,18 +216,18 @@ function wrapPedagogicalSections(tree) {
         el(
           'section',
           { className: ['pedagogy-section', 'pedagogy-insight'], 'data-pedagogy': 'insight' },
-          sectionNodes
+          wrapNestedPitfalls(sectionNodes)
         )
       );
       i = cursor;
       continue;
     }
 
-    // Wrap `## 易错点` / `### 易错点` / `### 边界与易错点`
+    // Wrap `## 易错点` / `### 易错点` / `### 边界情况` / `### 边界与易错点` / `### 边界验证`
     if (
       node.type === 'element' &&
       (node.tagName === 'h2' || node.tagName === 'h3') &&
-      /易错点|边界与易错点|注意事项/.test(getText(node))
+      PITFALL_RE.test(getText(node))
     ) {
       const stopTags = node.tagName === 'h2' ? new Set(['h2']) : new Set(['h2', 'h3']);
       const calloutNodes = [node];
@@ -217,49 +251,6 @@ function wrapPedagogicalSections(tree) {
 
     next.push(node);
     i++;
-  }
-
-  // Also wrap nested `### 易错点` / `### 边界与易错点` inside pedagogy-insight sections
-  for (const topNode of next) {
-    if (
-      topNode.type === 'element' &&
-      topNode.tagName === 'section' &&
-      Array.isArray(topNode.children)
-    ) {
-      const inner = topNode.children;
-      const wrappedInner = [];
-      let j = 0;
-      while (j < inner.length) {
-        const c = inner[j];
-        if (
-          c.type === 'element' &&
-          c.tagName === 'h3' &&
-          /易错点|边界与易错点/.test(getText(c))
-        ) {
-          const callout = [c];
-          let k = j + 1;
-          while (k < inner.length) {
-            if (inner[k].type === 'element' && (inner[k].tagName === 'h2' || inner[k].tagName === 'h3')) {
-              break;
-            }
-            callout.push(inner[k]);
-            k++;
-          }
-          wrappedInner.push(
-            el(
-              'aside',
-              { className: ['pedagogy-callout', 'pedagogy-pitfall'], 'data-pedagogy': 'pitfall' },
-              callout
-            )
-          );
-          j = k;
-          continue;
-        }
-        wrappedInner.push(c);
-        j++;
-      }
-      topNode.children = wrappedInner;
-    }
   }
 
   tree.children = next;

@@ -1,82 +1,108 @@
-@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
 @import "katex/dist/katex.min.css";
+@import "tailwindcss";
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg-page: #faf8f4;
-  --bg-card: #ffffff;
-  --bg-subtle: #f3efe6;
-  --bg-elevated: #fcfbf8;
-  --text-primary: #1c1917;
-  --text-secondary: #57534e;
-  --text-muted: #78716c;
-  --border: #e7e1d6;
-  --border-strong: #d4cbbd;
-  --accent: #b45309;
-  --accent-hover: #92400e;
-  --accent-soft: #fef3c7;
-  --accent-link: #1d4ed8;
-  --insight-bg: #f8f5ec;
-  --insight-border: #d97706;
-  --pitfall-bg: #fffbeb;
-  --pitfall-border: #f59e0b;
-  --pitfall-title: #92400e;
-  --code-bg: #f6f4ee;
-  --code-bar-bg: #efeae0;
-  --diff-easy-text: #047857;
-  --diff-easy-bg: #ecfdf5;
-  --diff-easy-border: #a7f3d0;
-  --diff-med-text: #b45309;
-  --diff-med-bg: #fffbeb;
-  --diff-med-border: #fde68a;
-  --diff-hard-text: #be123c;
-  --diff-hard-bg: #fff1f2;
-  --diff-hard-border: #fecdd3;
-  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
-  --shadow-md: 0 6px 20px rgba(28, 25, 23, 0.06);
+  /* Drafting Sheet Canvas & Ink */
+  --canvas: #ffffff;
+  --canvas-soft: #fafafa;
+  --grid-line: #f2f3f5;
+  --hatch-stroke: #ebedf0;
+  --hairline: #e5e7eb;
+  --hairline-strong: #d1d5db;
+  --ink: #030712;
+  --ink-inverse: #ffffff;
+  --body: #364153;
+  --muted: #6a7282;
+  --ghost: #99a1af;
+
+  /* Surgical Algorithm Semantics */
+  --sky-surface: #e6f8ff;
+  --sky-border: #00a6f4;
+  --sky-ink: #0284c7;
+  --pink-surface: #fdf2f8;
+  --pink-border: #db2777;
+  --pink-ink: #be185d;
+  --emerald-surface: #ecfdf5;
+  --emerald-border: #059669;
+  --emerald-ink: #047857;
+
+  /* Subtle Editorial Difficulty Ink */
+  --diff-easy-ink: #059669;
+  --diff-med-ink: #b45309;
+  --diff-hard-ink: #db2777;
+
+  /* JetBrains One Dark Pro Embedded IDE */
+  --ide-editor: #282c34;
+  --ide-chrome: #21252b;
+  --ide-border: #181a1f;
+  --ide-line-active: #2c313c;
+  --ide-line-return: rgba(16, 185, 129, 0.14);
+  --ide-gutter: #545d6e;
+  --ide-breakpoint: #e06c75;
+  --ide-tab-accent: #00a6f4;
+  --ide-text: #abb2bf;
+  --ide-muted: #7f848e;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-page: #0f1419;
-  --bg-card: #161d24;
-  --bg-subtle: #1d2630;
-  --bg-elevated: #1b232c;
-  --text-primary: #e6edf3;
-  --text-secondary: #b0c0d0;
-  --text-muted: #93a4b8;
-  --border: #26323f;
-  --border-strong: #37485b;
-  --accent: #f59e0b;
-  --accent-hover: #fbbf24;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --accent-link: #60a5fa;
-  --insight-bg: #17202a;
-  --insight-border: #f59e0b;
-  --pitfall-bg: rgba(245, 158, 11, 0.08);
-  --pitfall-border: #d97706;
-  --pitfall-title: #fbbf24;
-  --code-bg: #121820;
-  --code-bar-bg: #1a232e;
-  --diff-easy-text: #34d399;
-  --diff-easy-bg: rgba(16, 185, 129, 0.14);
-  --diff-easy-border: rgba(52, 211, 153, 0.32);
-  --diff-med-text: #fbbf24;
-  --diff-med-bg: rgba(245, 158, 11, 0.14);
-  --diff-med-border: rgba(251, 191, 36, 0.32);
-  --diff-hard-text: #fb7185;
-  --diff-hard-bg: rgba(244, 63, 94, 0.14);
-  --diff-hard-border: rgba(251, 113, 133, 0.32);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.32);
+  /* Restrained Graphite — Zero Neon Slop */
+  --canvas: #0b0e14;
+  --canvas-soft: #10141d;
+  --grid-line: #151a25;
+  --hatch-stroke: #181e2a;
+  --hairline: #1f2533;
+  --hairline-strong: #2e374a;
+  --ink: #f3f4f6;
+  --ink-inverse: #030712;
+  --body: #c0c7d4;
+  --muted: #858fa3;
+  --ghost: #5a6478;
+
+  /* Surgical Algorithm Semantics (Dark) */
+  --sky-surface: rgba(0, 166, 244, 0.14);
+  --sky-border: #00a6f4;
+  --sky-ink: #38bdf8;
+  --pink-surface: rgba(219, 39, 119, 0.14);
+  --pink-border: #f472b6;
+  --pink-ink: #f472b6;
+  --emerald-surface: rgba(5, 150, 105, 0.16);
+  --emerald-border: #10b981;
+  --emerald-ink: #34d399;
+
+  /* Subtle Editorial Difficulty Ink */
+  --diff-easy-ink: #34d399;
+  --diff-med-ink: #fbbf24;
+  --diff-hard-ink: #f472b6;
+
+  /* JetBrains One Dark Pro Embedded IDE */
+  --ide-editor: #282c34;
+  --ide-chrome: #21252b;
+  --ide-border: #181a1f;
+  --ide-line-active: #2c313c;
+  --ide-line-return: rgba(16, 185, 129, 0.16);
+  --ide-gutter: #545d6e;
+  --ide-breakpoint: #e06c75;
+  --ide-tab-accent: #00a6f4;
+  --ide-text: #abb2bf;
+  --ide-muted: #7f848e;
 }
 
 @layer base {
   html {
-    background-color: var(--bg-page);
-    color: var(--text-primary);
-    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -85,63 +111,96 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--bg-page);
-    color: var(--text-primary);
-    line-height: 1.7;
+    background-color: var(--canvas);
+    color: var(--ink);
+    line-height: 1.65;
   }
 
-  code, pre, kbd {
-    font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  code, pre, kbd, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 }
 
-/* Difficulty pills */
-.diff-badge {
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tailwind v4 Signature Drafting Rails & Subtle Grid */
+.drafting-hatch {
+  background-image: repeating-linear-gradient(
+    315deg,
+    var(--hatch-stroke) 0,
+    var(--hatch-stroke) 1px,
+    transparent 0,
+    transparent 50%
+  );
+  background-size: 10px 10px;
+}
+
+.drafting-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Pill Buttons */
+.pill-primary {
   display: inline-flex;
   align-items: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-  padding: 0.28rem 0.55rem;
+  justify-content: center;
+  gap: 0.4rem;
   border-radius: 9999px;
-  border: 1px solid transparent;
+  background: var(--ink);
+  color: var(--ink-inverse);
+  font-weight: 500;
+  transition: opacity 140ms ease;
+}
+.pill-primary:hover {
+  opacity: 0.88;
+}
+
+.pill-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  color: var(--body);
+  font-weight: 500;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.pill-ghost:hover {
+  border-color: var(--hairline-strong);
+  color: var(--ink);
+  background: var(--canvas-soft);
+}
+
+/* Difficulty Typographic Text */
+.diff-text {
+  font-size: 0.75rem;
+  font-weight: 500;
   white-space: nowrap;
 }
 .diff-easy {
-  color: var(--diff-easy-text);
-  background: var(--diff-easy-bg);
-  border-color: var(--diff-easy-border);
+  color: var(--diff-easy-ink);
 }
 .diff-medium {
-  color: var(--diff-med-text);
-  background: var(--diff-med-bg);
-  border-color: var(--diff-med-border);
+  color: var(--diff-med-ink);
 }
 .diff-hard {
-  color: var(--diff-hard-text);
-  background: var(--diff-hard-bg);
-  border-color: var(--diff-hard-border);
+  color: var(--diff-hard-ink);
 }
 
-/* Editorial surfaces */
-.surface-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-}
-
-/* Shiki dual-theme support */
-[data-theme="dark"] .astro-code,
-[data-theme="dark"] .astro-code span {
-  color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
-}
-
-/* Pedagogical Markdown Prose */
+/* ============================================================
+   Editorial Prose for Legacy & Collapsible Markdown Content
+   ============================================================ */
 .atlas-prose {
-  color: var(--text-primary);
-  font-size: 1rem;
-  line-height: 1.85;
+  color: var(--body);
+  font-size: 0.95rem;
+  line-height: 1.82;
   word-break: break-word;
 }
 
@@ -150,44 +209,46 @@
 }
 
 .atlas-prose h2 {
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 600;
   line-height: 1.35;
-  margin-top: 2.25rem;
+  color: var(--ink);
+  margin-top: 2.4rem;
   margin-bottom: 0.9rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--border);
-  scroll-margin-top: 5.5rem;
-  letter-spacing: -0.01em;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--hairline);
+  scroll-margin-top: 4.5rem;
+  letter-spacing: -0.02em;
 }
 
 .atlas-prose h3 {
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 1.02rem;
+  font-weight: 600;
   line-height: 1.45;
   margin-top: 1.5rem;
-  margin-bottom: 0.65rem;
-  scroll-margin-top: 5.5rem;
-  color: var(--text-primary);
+  margin-bottom: 0.6rem;
+  scroll-margin-top: 4.5rem;
+  color: var(--ink);
 }
 
 .atlas-prose h4 {
-  font-size: 0.98rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  margin-top: 1.2rem;
-  margin-bottom: 0.5rem;
+  margin-top: 1.1rem;
+  margin-bottom: 0.45rem;
+  color: var(--ink);
 }
 
 .atlas-prose p {
   margin-top: 0;
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
 }
 
 .atlas-prose ul,
 .atlas-prose ol {
   margin-top: 0.25rem;
-  margin-bottom: 1.1rem;
-  padding-left: 1.5rem;
+  margin-bottom: 1.05rem;
+  padding-left: 1.4rem;
 }
 
 .atlas-prose ul {
@@ -199,36 +260,35 @@
 }
 
 .atlas-prose li {
-  margin-bottom: 0.42rem;
+  margin-bottom: 0.38rem;
 }
 
 .atlas-prose li > p {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.38rem;
 }
 
 .atlas-prose strong {
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .atlas-prose a {
-  color: var(--accent-link);
+  color: var(--sky-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
 
 .atlas-prose a:hover {
-  opacity: 0.82;
+  opacity: 0.8;
 }
 
 .atlas-prose blockquote {
   margin: 1.1rem 0;
-  padding: 0.85rem 1.15rem;
-  border-left: 3.5px solid var(--accent);
-  background: var(--bg-subtle);
-  border-radius: 0 0.6rem 0.6rem 0;
-  color: var(--text-primary);
+  padding: 0.8rem 1.1rem;
+  border-left: 2px solid var(--ink);
+  background: var(--canvas-soft);
+  color: var(--body);
 }
 
 .atlas-prose blockquote > :last-child {
@@ -236,23 +296,24 @@
 }
 
 .atlas-prose :not(pre) > code {
-  font-size: 0.86em;
-  padding: 0.14rem 0.4rem;
-  border-radius: 0.35rem;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
+  font-size: 0.84em;
+  padding: 0.12rem 0.38rem;
+  border-radius: 0.25rem;
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
 }
 
-.atlas-prose pre {
-  margin: 1rem 0;
+/* Shiki One Dark Pro Single Code Blocks */
+.atlas-prose pre.astro-code {
+  margin: 1.1rem 0;
   padding: 1rem 1.15rem;
-  border-radius: 0.7rem;
-  border: 1px solid var(--border);
-  background: var(--code-bg);
+  border-radius: 0.5rem;
+  border: 1px solid var(--ide-border);
+  background: var(--ide-editor) !important;
   overflow-x: auto;
-  font-size: 0.86rem;
-  line-height: 1.62;
+  font-size: 0.84rem;
+  line-height: 1.65;
 }
 
 .atlas-prose pre code {
@@ -266,31 +327,27 @@
 .atlas-prose .pedagogy-insight {
   margin: 1.75rem 0;
   padding: 1.25rem 1.4rem;
-  background: var(--insight-bg);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--insight-border);
-  border-radius: 0.85rem;
+  background: var(--canvas-soft);
+  border: 1px solid var(--hairline);
+  border-left: 2px solid var(--sky-border);
 }
 
 .atlas-prose .pedagogy-insight > h2 {
   margin-top: 0;
-  border-bottom-color: var(--border);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  border-bottom-color: var(--hairline);
 }
 
 .atlas-prose .pedagogy-insight > :last-child {
   margin-bottom: 0;
 }
 
-/* Pedagogical Pitfall Callout (`### 易错点` / `### 边界与易错点`) */
+/* Pedagogical Pitfall / Boundary Callout (`### 易错点` / `### 边界情况` / `### 边界验证`) */
 .atlas-prose .pedagogy-pitfall {
   margin: 1.35rem 0;
   padding: 1rem 1.25rem;
-  background: var(--pitfall-bg);
-  border: 1px solid var(--pitfall-border);
-  border-radius: 0.75rem;
+  background: var(--pink-surface);
+  border: 1px solid var(--hairline);
+  border-left: 2px solid var(--pink-border);
 }
 
 .atlas-prose .pedagogy-pitfall > h2,
@@ -298,7 +355,7 @@
   margin-top: 0;
   border-bottom: 0;
   padding-bottom: 0;
-  color: var(--pitfall-title);
+  color: var(--pink-ink);
 }
 
 .atlas-prose .pedagogy-pitfall > :last-child {
@@ -309,32 +366,31 @@
 .atlas-prose .table-scroll {
   width: 100%;
   overflow-x: auto;
-  margin: 1.15rem 0;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--bg-card);
+  margin: 1.1rem 0;
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
 }
 
 .atlas-prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
-  line-height: 1.6;
+  font-size: 0.88rem;
+  line-height: 1.55;
 }
 
 .atlas-prose thead th {
   text-align: left;
   font-weight: 600;
-  background: var(--bg-subtle);
-  padding: 0.65rem 0.9rem;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-primary);
+  background: var(--canvas-soft);
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
   white-space: nowrap;
 }
 
 .atlas-prose tbody td {
-  padding: 0.62rem 0.9rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.58rem 0.9rem;
+  border-bottom: 1px solid var(--hairline);
   vertical-align: top;
 }
 
@@ -348,88 +404,102 @@
   max-width: 100%;
   height: auto;
   margin: 1.15rem auto;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline);
   background: #ffffff;
   padding: 0.5rem;
-  box-shadow: var(--shadow-sm);
 }
 
-/* Multi-language Code Tabs */
+/* JetBrains One Dark Pro Multi-language Static Code Tabs */
 .atlas-prose .code-tabs {
   margin: 1.25rem 0 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
+  border: 1px solid var(--ide-border);
+  border-radius: 0.5rem;
   overflow: hidden;
-  background: var(--code-bg);
-  box-shadow: var(--shadow-sm);
+  background: var(--ide-editor);
 }
 
 .atlas-prose .code-tabs-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.45rem 0.65rem;
-  background: var(--code-bar-bg);
-  border-bottom: 1px solid var(--border);
+  gap: 0.5rem;
+  padding: 0 0.65rem 0 0;
+  background: var(--ide-chrome);
+  border-bottom: 1px solid var(--ide-border);
   flex-wrap: wrap;
 }
 
 .atlas-prose .code-tabs-list {
   display: flex;
-  align-items: center;
-  gap: 0.3rem;
+  align-items: stretch;
   flex-wrap: wrap;
 }
 
 .atlas-prose .code-tab-btn {
   appearance: none;
-  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-right: 1px solid var(--ide-border);
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 0.32rem 0.75rem;
-  border-radius: 0.5rem;
+  color: var(--ide-muted);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 0.58rem 0.85rem;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .atlas-prose .code-tab-btn:hover {
-  color: var(--text-primary);
-  background: var(--bg-card);
+  color: #e5e7eb;
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .atlas-prose .code-tab-btn.is-active {
-  color: var(--text-primary);
-  background: var(--bg-card);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
+  color: #f3f4f6;
+  background: var(--ide-editor);
+  border-bottom-color: var(--ide-tab-accent);
 }
+
+.atlas-prose .code-tab-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.2rem;
+  background: rgba(255, 255, 255, 0.07);
+  color: #abb2bf;
+}
+.atlas-prose .code-tab-badge.lang-go { color: #38bdf8; }
+.atlas-prose .code-tab-badge.lang-python { color: #e5c07b; }
+.atlas-prose .code-tab-badge.lang-cpp { color: #c678dd; }
+.atlas-prose .code-tab-badge.lang-java { color: #e06c75; }
 
 .atlas-prose .code-copy-btn {
   appearance: none;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.3rem 0.7rem;
-  border-radius: 0.5rem;
+  border: 1px solid #353b45;
+  background: #282c34;
+  color: #abb2bf;
+  font-family: "Inter", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.26rem 0.65rem;
+  border-radius: 0.35rem;
   cursor: pointer;
-  transition: all 140ms ease;
+  transition: border-color 140ms ease, color 140ms ease;
 }
 
 .atlas-prose .code-copy-btn:hover {
-  color: var(--text-primary);
-  border-color: var(--accent);
+  color: #f3f4f6;
+  border-color: #545d6e;
 }
 
 .atlas-prose .code-copy-btn.is-copied {
-  color: var(--diff-easy-text);
-  border-color: var(--diff-easy-border);
-  background: var(--diff-easy-bg);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.5);
 }
 
 .atlas-prose .code-tab-panel {
@@ -442,75 +512,72 @@
 
 .atlas-prose .code-tab-note {
   padding: 0.45rem 1rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  background: var(--bg-subtle);
-  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: #9da5b4;
+  background: #242830;
+  border-bottom: 1px solid var(--ide-border);
 }
 
-.atlas-prose .code-tab-panel pre {
+.atlas-prose .code-tab-panel pre.astro-code {
   margin: 0;
   border: 0;
   border-radius: 0;
 }
 
 .atlas-prose .code-tab-panel pre + pre {
-  border-top: 1px solid var(--border);
-}
-
-.atlas-prose .code-tab-panel > p,
-.atlas-prose .code-tab-panel > h4 {
-  margin: 0;
-  padding: 0.55rem 1rem;
-  font-size: 0.84rem;
-  background: var(--bg-subtle);
-  border-bottom: 1px solid var(--border);
-  color: var(--text-secondary);
-}
-
-.atlas-prose .code-tab-panel > pre + p,
-.atlas-prose .code-tab-panel > pre + h4 {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ide-border);
 }
 
 /* KaTeX math readability */
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.4rem 0;
-  margin: 0.9rem 0;
+  padding: 0.35rem 0;
+  margin: 0.85rem 0;
 }
 .katex {
-  font-size: 1.04em;
+  font-size: 1.02em;
 }
 
-/* Status button active states */
-.status-pill[data-active="true"][data-kind="mastered"] {
-  background: var(--diff-easy-bg);
-  color: var(--diff-easy-text);
-  border-color: var(--diff-easy-border);
+/* Utility clamps */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.status-pill[data-active="true"][data-kind="review"] {
-  background: var(--diff-med-bg);
-  color: var(--diff-med-text);
-  border-color: var(--diff-med-border);
-}
-.status-pill[data-active="true"][data-kind="bookmark"] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-/* Utility line clamps */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+
+/* Command Palette Styling */
+[cmdk-root] {
+  width: 100%;
+}
+[cmdk-group-heading] {
+  padding: 0.5rem 0.75rem 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ghost);
+}
+[cmdk-item] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.84rem;
+  cursor: pointer;
+  color: var(--body);
+  transition: background-color 100ms ease, color 100ms ease;
+}
+[cmdk-item][data-selected="true"] {
+  background: var(--canvas-soft);
+  color: var(--ink);
 }

@@ -1,845 +1,142 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import DraftingLayout from '../layouts/DraftingLayout.astro';
+import HomeDirectory from '../components/HomeDirectory';
 import problemsRaw from '../data/problems.json';
 import tagsRaw from '../data/tags.json';
-import { diffClass, diffRank, type ProblemIndexItem, type TagIndexItem } from '../lib/types';
+import { FLAGSHIP_LIST } from '../data/flagships';
+import type { ProblemIndexItem, TagIndexItem } from '../lib/types';
 
 const problems = problemsRaw as ProblemIndexItem[];
 const tags = tagsRaw as TagIndexItem[];
+const byId = new Map(problems.map((p) => [p.id, p]));
 
-const totalCount = problems.length;
-const easyCount = problems.filter((p) => p.difficulty === '简单').length;
-const mediumCount = problems.filter((p) => p.difficulty === '中等').length;
-const hardCount = problems.filter((p) => p.difficulty === '困难').length;
-const demoCount = problems.filter((p) => p.hasDemo).length;
-const topTags = tags.slice(0, 14);
-const sourceGroups = ['每日一题', '周赛 / 双周赛', '手动补题'];
+const flagshipShowcase = FLAGSHIP_LIST.map((f) => {
+  const item = byId.get(f.id);
+  return {
+    ...f,
+    title: item?.title ?? '',
+    difficulty: item?.difficulty ?? '中等',
+  };
+});
+
+const topTags = tags.slice(0, 8).map((t) => ({ name: t.name, count: t.count }));
 ---
 
-<BaseLayout
-  title="LeetCode Atlas — 算法精讲与交互式演示图谱"
-  description={`收录 ${totalCount} 道 LeetCode 深度算法精讲笔记与交互式分步演示，涵盖 ${tags.length} 个核心算法考点。`}
+<DraftingLayout
+  title="LeetCode Atlas — 算法直觉画纸与全程单步调试图谱"
+  description={`收录 ${problems.length} 道 LeetCode 深度精讲与 ${tags.length} 个算法模型，全新 v2 标杆精讲提供滚动渐进思维阶梯、GSAP 互动动画与 JetBrains One Dark 全程单步调试器。`}
   activeNav="home"
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
-    <!-- Learning Summary Console -->
-    <section class="surface-card rounded-2xl p-5 sm:p-6">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div class="space-y-1.5">
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight" style="color: var(--text-primary);">
-              算法学习控制台
-            </h1>
-            <span
-              class="text-xs font-semibold px-2.5 py-0.5 rounded-full"
-              style="background: var(--accent-soft); color: var(--accent);"
-            >
-              {totalCount} 题 · {demoCount} 个交互演示
-            </span>
-          </div>
-          <p class="text-sm" style="color: var(--text-secondary);">
-            每道题都沉淀了核心直觉、多解权衡、易错边界、四语言代码与交互式分步动画，帮助你把算法模型真正学透。
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="hero-random-btn"
-            class="px-3.5 py-2 rounded-xl text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5 transition-opacity hover:opacity-90"
-            style="background: var(--text-primary); color: var(--bg-page);"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="16 3 21 3 21 8" />
-              <line x1="4" y1="20" x2="21" y2="3" />
-              <polyline points="21 16 21 21 16 21" />
-              <line x1="15" y1="15" x2="21" y2="21" />
-            </svg>
-            待复习优先抽题
-          </button>
-          <button
-            type="button"
-            id="open-backup-btn"
-            class="px-3 py-2 rounded-xl text-sm font-medium border cursor-pointer transition-colors"
-            style="border-color: var(--border-strong); background: var(--bg-card); color: var(--text-secondary);"
-          >
-            进度备份 / 导入
-          </button>
-        </div>
-      </div>
-
-      <!-- Metrics Strip -->
-      <div class="mt-5 pt-5 border-t grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3" style="border-color: var(--border);">
-        <div class="rounded-xl p-3" style="background: var(--bg-subtle);">
-          <div class="text-xs" style="color: var(--text-muted);">题库分布</div>
-          <div class="mt-1 flex items-baseline gap-1.5 text-sm font-semibold">
-            <span style="color: var(--diff-easy-text);">简 {easyCount}</span>
-            <span style="color: var(--text-muted);">/</span>
-            <span style="color: var(--diff-med-text);">中 {mediumCount}</span>
-            <span style="color: var(--text-muted);">/</span>
-            <span style="color: var(--diff-hard-text);">难 {hardCount}</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl p-3" style="background: var(--bg-subtle);">
-          <div class="text-xs" style="color: var(--text-muted);">已掌握</div>
-          <div class="mt-1 flex items-baseline gap-1.5">
-            <span id="stat-mastered" class="text-lg font-bold" style="color: var(--diff-easy-text);">0</span>
-            <span class="text-xs" style="color: var(--text-muted);">/ {totalCount}</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl p-3" style="background: var(--bg-subtle);">
-          <div class="text-xs" style="color: var(--text-muted);">待复习</div>
-          <div class="mt-1 flex items-baseline gap-1.5">
-            <span id="stat-review" class="text-lg font-bold" style="color: var(--diff-med-text);">0</span>
-            <span class="text-xs" style="color: var(--text-muted);">题</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl p-3" style="background: var(--bg-subtle);">
-          <div class="text-xs" style="color: var(--text-muted);">收藏夹</div>
-          <div class="mt-1 flex items-baseline gap-1.5">
-            <span id="stat-bookmarked" class="text-lg font-bold" style="color: var(--accent);">0</span>
-            <span class="text-xs" style="color: var(--text-muted);">题</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl p-3 col-span-2 flex flex-col justify-center" style="background: var(--bg-subtle);">
-          <div class="flex items-center justify-between text-xs mb-1.5">
-            <span style="color: var(--text-muted);">整体掌握进度</span>
-            <span id="stat-percent" class="font-semibold" style="color: var(--text-primary);">0%</span>
-          </div>
-          <div class="h-2 rounded-full overflow-hidden" style="background: var(--border);">
-            <div
-              id="stat-progress-bar"
-              class="h-full rounded-full transition-all duration-300"
-              style="width: 0%; background: var(--diff-easy-text);"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Search & Multi-Facet Filter Bar -->
-    <section class="surface-card rounded-2xl p-4 sm:p-5 space-y-4">
-      <div class="flex flex-col md:flex-row gap-3">
-        <!-- Search input -->
-        <div class="relative flex-1">
-          <svg
-            class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            style="color: var(--text-muted);"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input
-            id="search-input"
-            type="search"
-            placeholder="搜索题号、中英文标题、算法标签或核心直觉关键词（按 / 快速聚焦）..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm outline-none transition-colors"
-            style="background: var(--bg-page); border-color: var(--border-strong); color: var(--text-primary);"
-          />
-        </div>
-
-        <!-- Dropdown selectors -->
-        <div class="flex flex-wrap sm:flex-nowrap gap-2">
-          <select
-            id="filter-source"
-            aria-label="按来源筛选"
-            class="px-3 py-2.5 rounded-xl border text-sm outline-none cursor-pointer"
-            style="background: var(--bg-page); border-color: var(--border-strong); color: var(--text-primary);"
-          >
-            <option value="">全部来源</option>
-            {sourceGroups.map((s) => <option value={s}>{s}</option>)}
-          </select>
-
-          <select
-            id="filter-tag-select"
-            aria-label="按全部标签筛选"
-            class="px-3 py-2.5 rounded-xl border text-sm outline-none cursor-pointer max-w-[165px]"
-            style="background: var(--bg-page); border-color: var(--border-strong); color: var(--text-primary);"
-          >
-            <option value="">全部标签 ({tags.length})</option>
-            {tags.map((t) => <option value={t.name}>{t.name} ({t.count})</option>)}
-          </select>
-
-          <select
-            id="sort-select"
-            aria-label="排序方式"
-            class="px-3 py-2.5 rounded-xl border text-sm outline-none cursor-pointer"
-            style="background: var(--bg-page); border-color: var(--border-strong); color: var(--text-primary);"
-          >
-            <option value="id-asc">题号升序</option>
-            <option value="id-desc">题号降序</option>
-            <option value="date-desc">最新收录</option>
-            <option value="diff-asc">难度：简单 → 困难</option>
-            <option value="diff-desc">难度：困难 → 简单</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Difficulty & Status Pills -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center rounded-xl p-1 border" style="background: var(--bg-subtle); border-color: var(--border);" role="group" aria-label="难度筛选">
-            {['全部', '简单', '中等', '困难'].map((d) => (
-              <button
-                type="button"
-                class="filter-diff-btn px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-                data-diff={d === '全部' ? '' : d}
-                data-selected={d === '全部' ? 'true' : 'false'}
-              >
-                {d}
-              </button>
-            ))}
-          </div>
-
-          <div class="inline-flex items-center rounded-xl p-1 border" style="background: var(--bg-subtle); border-color: var(--border);" role="group" aria-label="学习状态筛选">
-            {[
-              { label: '全部状态', value: '' },
-              { label: '未学', value: 'unstarted' },
-              { label: '待复习', value: 'review' },
-              { label: '已掌握', value: 'mastered' },
-              { label: '仅看收藏', value: 'bookmarked' },
-            ].map((item) => (
-              <button
-                type="button"
-                class="filter-status-btn px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-                data-status-filter={item.value}
-                data-selected={item.value === '' ? 'true' : 'false'}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 text-xs" style="color: var(--text-muted);">
-          <span>显示 <strong id="visible-count" style="color: var(--text-primary);">{totalCount}</strong> / {totalCount} 题</span>
-          <button
-            type="button"
-            id="reset-filters-btn"
-            class="hidden px-2 py-1 rounded-md border cursor-pointer font-medium"
-            style="border-color: var(--border-strong); color: var(--accent);"
-          >
-            重置筛选
-          </button>
-        </div>
-      </div>
-
-      <!-- Popular Tags Quick Filter Strip -->
-      <div class="flex items-center gap-1.5 flex-wrap pt-1">
-        <span class="text-xs font-medium mr-1" style="color: var(--text-muted);">高频考点：</span>
-        {topTags.map((t) => (
-          <button
-            type="button"
-            class="quick-tag-btn text-xs px-2.5 py-1 rounded-full border cursor-pointer transition-colors"
-            data-tag={t.name}
-            data-selected="false"
-          >
-            {t.name} <span class="opacity-65">{t.count}</span>
-          </button>
-        ))}
-        <a
-          href="/tags/"
-          class="text-xs font-semibold px-2.5 py-1 rounded-full hover:underline"
-          style="color: var(--accent);"
-        >
-          全部 {tags.length} 个考点 →
-        </a>
-      </div>
-    </section>
-
-    <!-- Problem Grid -->
-    <section aria-label="题目列表">
-      <div id="problem-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {problems.map((p) => (
-          <article
-            class="problem-card surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-all hover:-translate-y-0.5"
-            data-id={p.id}
-            data-title={p.title.toLowerCase()}
-            data-en={p.englishTitle.toLowerCase()}
-            data-diff={p.difficulty}
-            data-diff-rank={diffRank(p.difficulty)}
-            data-source-group={p.sourceGroup}
-            data-date={p.date}
-            data-tags={p.tags.join('|')}
-            data-search={`${p.id} ${p.title} ${p.englishTitle} ${p.tags.join(' ')} ${p.insight} ${p.source}`.toLowerCase()}
-          >
-            <div class="space-y-2.5">
-              <!-- Top row: ID + Diff + Demo badge -->
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span
-                    class="font-mono text-xs font-bold px-2 py-0.5 rounded-md shrink-0"
-                    style="background: var(--bg-subtle); color: var(--text-secondary);"
-                  >
-                    #{p.id}
-                  </span>
-                  <span class={diffClass(p.difficulty)}>{p.difficulty}</span>
-                  {p.hasDemo && (
-                    <span
-                      class="text-[11px] font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0"
-                      style="background: var(--accent-soft); color: var(--accent);"
-                    >
-                      <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent);" />
-                      交互演示
-                    </span>
-                  )}
-                </div>
-                <span class="text-[11px] shrink-0" style="color: var(--text-muted);">{p.date}</span>
-              </div>
-
-              <!-- Title -->
-              <div>
-                <a
-                  href={`/problems/${p.id}/`}
-                  class="text-base font-bold leading-snug hover:underline block"
-                  style="color: var(--text-primary);"
-                >
-                  {p.title}
-                </a>
-                {p.englishTitle && (
-                  <div class="text-xs mt-0.5 truncate" style="color: var(--text-muted);">
-                    {p.englishTitle}
-                  </div>
-                )}
-              </div>
-
-              <!-- Core Insight -->
-              <p class="text-[13px] leading-relaxed line-clamp-3" style="color: var(--text-secondary);">
-                {p.insight}
-              </p>
-            </div>
-
-            <div class="space-y-3 pt-2 border-t" style="border-color: var(--border);">
-              <!-- Tags -->
-              <div class="flex flex-wrap gap-1.5">
-                {p.tags.slice(0, 4).map((tag) => (
-                  <button
-                    type="button"
-                    class="card-tag-chip text-[11px] px-2 py-0.5 rounded-md cursor-pointer transition-colors"
-                    style="background: var(--bg-subtle); color: var(--text-secondary);"
-                    data-tag={tag}
-                  >
-                    {tag}
-                  </button>
-                ))}
-                {p.tags.length > 4 && (
-                  <span class="text-[11px] px-1.5 py-0.5" style="color: var(--text-muted);">
-                    +{p.tags.length - 4}
-                  </span>
-                )}
-              </div>
-
-              <!-- Quick Status Toggles -->
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    class="status-pill card-status-btn text-[11px] font-medium px-2.5 py-1 rounded-lg border cursor-pointer transition-colors"
-                    style="border-color: var(--border); color: var(--text-muted); background: transparent;"
-                    data-problem-id={p.id}
-                    data-kind="mastered"
-                    data-active="false"
-                  >
-                    已掌握
-                  </button>
-                  <button
-                    type="button"
-                    class="status-pill card-status-btn text-[11px] font-medium px-2.5 py-1 rounded-lg border cursor-pointer transition-colors"
-                    style="border-color: var(--border); color: var(--text-muted); background: transparent;"
-                    data-problem-id={p.id}
-                    data-kind="review"
-                    data-active="false"
-                  >
-                    待复习
-                  </button>
-                  <button
-                    type="button"
-                    class="status-pill card-bookmark-btn text-[11px] font-medium px-2 py-1 rounded-lg border cursor-pointer transition-colors"
-                    style="border-color: var(--border); color: var(--text-muted); background: transparent;"
-                    data-problem-id={p.id}
-                    data-kind="bookmark"
-                    data-active="false"
-                    aria-label="收藏此题"
-                    title="收藏"
-                  >
-                    ★
-                  </button>
-                </div>
-
-                <a
-                  href={`/problems/${p.id}/`}
-                  class="text-xs font-semibold hover:underline"
-                  style="color: var(--accent-link);"
-                >
-                  精讲 →
-                </a>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <!-- Empty State -->
-      <div id="empty-state" class="hidden surface-card rounded-2xl p-12 text-center space-y-3">
-        <div class="text-base font-semibold" style="color: var(--text-primary);">没有找到匹配的题目</div>
-        <p class="text-sm" style="color: var(--text-muted);">尝试换一个关键词，或清空当前的难度、标签与状态筛选条件。</p>
-        <button
-          type="button"
-          id="empty-reset-btn"
-          class="px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer"
-          style="background: var(--text-primary); color: var(--bg-page);"
-        >
-          显示全部题目
-        </button>
-      </div>
-    </section>
-  </div>
-
-  <!-- Local Progress Backup / Import Modal -->
-  <dialog
-    id="backup-dialog"
-    class="rounded-2xl p-0 max-w-lg w-[calc(100%-2rem)] border m-auto"
-    style="background: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary);"
+  <!-- Restrained Editorial Header (Full-bleed 1px hairline) -->
+  <section
+    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-10 sm:py-12"
+    style="border-color: var(--hairline);"
   >
-    <div class="p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold">学习进度本地备份与恢复</h2>
-        <button
-          type="button"
-          id="close-backup-btn"
-          class="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
-          style="background: var(--bg-subtle); color: var(--text-secondary);"
-          aria-label="关闭"
-        >
-          ✕
-        </button>
+    <div class="max-w-3xl space-y-4">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-widest" style="color: var(--muted);">
+        <span>LEETCODE ATLAS · V2 DRAFTING SHEET</span>
+        <span style="color: var(--ghost);">/</span>
+        <span class="tabular-nums">{problems.length} 题 · {tags.length} 算法模型</span>
       </div>
-      <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
-        学习状态（已掌握 / 待复习 / 收藏）默认保存在当前浏览器的 <code>localStorage</code> 中，不会上传任何服务器。你可以通过 JSON 文件随时跨设备迁移。
+
+      <h1
+        class="text-2xl sm:text-4xl font-semibold tracking-tight leading-[1.18]"
+        style="color: var(--ink);"
+      >
+        把每一道算法题，拆成看得见的直觉与逐行执行轨迹。
+      </h1>
+
+      <p class="text-sm sm:text-[15px] leading-relaxed" style="color: var(--body);">
+        没有花哨仪表盘与标签堆砌。从暴力直觉、瓶颈定位、核心不变量到实时可编辑沙盒与 JetBrains One Dark 全生命周期单步调试器，直达算法本质。
       </p>
 
-      <div class="flex flex-wrap gap-2">
-        <button
-          type="button"
-          id="export-json-btn"
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-          style="background: var(--text-primary); color: var(--bg-page);"
-        >
-          下载 JSON 备份文件
-        </button>
-        <label
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
-          style="border-color: var(--border-strong); color: var(--text-primary);"
-        >
-          从文件导入 JSON
-          <input id="import-file-input" type="file" accept="application/json,.json" class="hidden" />
-        </label>
-      </div>
-
-      <div class="space-y-1.5">
-        <label for="backup-textarea" class="text-xs font-medium block" style="color: var(--text-muted);">
-          或直接粘贴 / 复制 JSON：
-        </label>
-        <textarea
-          id="backup-textarea"
-          rows="6"
-          class="w-full rounded-xl border p-3 font-mono text-xs outline-none"
-          style="background: var(--bg-page); border-color: var(--border-strong); color: var(--text-primary);"
-        />
-      </div>
-
-      <div class="flex items-center justify-between gap-2">
-        <span id="backup-feedback" class="text-xs" style="color: var(--diff-easy-text);"></span>
-        <button
-          type="button"
-          id="import-text-btn"
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-          style="background: var(--accent); color: #ffffff;"
-        >
-          应用粘贴的 JSON
-        </button>
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <a href="/problems/2262/" class="pill-primary px-4 py-2 text-xs no-underline">
+          从标杆题 #2262 开始 →
+        </a>
+        <a href="/tags/" class="pill-ghost px-4 py-2 text-xs no-underline">
+          浏览 {tags.length} 个算法模型
+        </a>
       </div>
     </div>
-  </dialog>
+  </section>
 
-  <style>
-    .filter-diff-btn[data-selected="true"],
-    .filter-status-btn[data-selected="true"] {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-    }
-    .filter-diff-btn[data-selected="false"],
-    .filter-status-btn[data-selected="false"] {
-      color: var(--text-secondary);
-    }
-    .quick-tag-btn {
-      border-color: var(--border);
-      background: var(--bg-card);
-      color: var(--text-secondary);
-    }
-    .quick-tag-btn[data-selected="true"] {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .card-tag-chip:hover {
-      color: var(--accent) !important;
-      background: var(--accent-soft) !important;
-    }
-    dialog::backdrop {
-      background: rgba(15, 20, 25, 0.55);
-      backdrop-filter: blur(3px);
-    }
-  </style>
+  <!-- Compact 3-Item Flagship Showcase Strip (v2 原生动画 + 全程 Debug) -->
+  <section
+    id="flagships"
+    class="border-b"
+    style="border-color: var(--hairline);"
+    aria-labelledby="flagships-heading"
+  >
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-b px-5 sm:px-8 lg:px-10 py-3"
+      style="border-color: var(--hairline); background: var(--canvas-soft);"
+    >
+      <div class="flex items-center gap-2">
+        <span
+          class="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
+          style="background: var(--sky-surface); color: var(--sky-ink);"
+        >
+          V2 FLAGSHIP
+        </span>
+        <h2 id="flagships-heading" class="text-xs font-semibold tracking-wide" style="color: var(--ink);">
+          标杆精讲（v2 原生动画 + 全程 Debug）
+        </h2>
+      </div>
+      <span class="font-mono text-[11px]" style="color: var(--ghost);">
+        3 大跨原型示范 · 滚动渐进 01→04 · Go / Py / C++ / Java
+      </span>
+    </div>
 
-  <script>
-    import {
-      exportProgressJson,
-      getProblemProgress,
-      importProgressJson,
-      loadProgress,
-      pickRandomProblemId,
-      setProblemStatus,
-      toggleProblemBookmark,
-    } from '../lib/progress';
+    <div
+      class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x"
+      style="border-color: var(--hairline);"
+    >
+      {flagshipShowcase.map((f) => (
+        <a
+          href={`/problems/${f.id}/`}
+          class="group flex flex-col justify-between gap-4 px-5 sm:px-6 lg:px-8 py-6 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
+          style="border-color: var(--hairline);"
+        >
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold tabular-nums" style="color: var(--sky-ink);">
+                #{f.id} · {f.archetype}
+              </span>
+              <span
+                class:list={[
+                  'diff-text',
+                  f.difficulty === '简单'
+                    ? 'diff-easy'
+                    : f.difficulty === '困难'
+                      ? 'diff-hard'
+                      : 'diff-medium',
+                ]}
+              >
+                {f.difficulty}
+              </span>
+            </div>
 
-    const grid = document.getElementById('problem-grid') as HTMLElement;
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.problem-card'));
-    const searchInput = document.getElementById('search-input') as HTMLInputElement;
-    const sourceSelect = document.getElementById('filter-source') as HTMLSelectElement;
-    const tagSelect = document.getElementById('filter-tag-select') as HTMLSelectElement;
-    const sortSelect = document.getElementById('sort-select') as HTMLSelectElement;
-    const visibleCountEl = document.getElementById('visible-count') as HTMLElement;
-    const emptyState = document.getElementById('empty-state') as HTMLElement;
-    const resetBtn = document.getElementById('reset-filters-btn') as HTMLButtonElement;
-    const emptyResetBtn = document.getElementById('empty-reset-btn') as HTMLButtonElement;
-    const diffBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-diff-btn'));
-    const statusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-status-btn'));
-    const quickTagBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.quick-tag-btn'));
+            <div class="text-base font-semibold tracking-tight group-hover:underline" style="color: var(--ink);">
+              {f.title}
+            </div>
 
-    const state = {
-      query: '',
-      diff: '',
-      statusFilter: '',
-      sourceGroup: '',
-      tag: '',
-      sort: 'id-asc',
-    };
+            <p class="text-xs leading-relaxed" style="color: var(--body);">
+              {f.summary}
+            </p>
+          </div>
 
-    // Hydrate initial filters from URL params if any (e.g. /?tag=动态规划)
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('tag')) {
-      state.tag = params.get('tag') || '';
-      tagSelect.value = state.tag;
-    }
-    if (params.get('q')) {
-      state.query = params.get('q') || '';
-      searchInput.value = state.query;
-    }
+          <div class="flex items-center justify-between pt-2 text-[11px] font-mono tabular-nums" style="color: var(--muted);">
+            <span>{f.timeComplexity} · {f.spaceComplexity}</span>
+            <span class="font-sans font-medium" style="color: var(--ink);">
+              进入调试沙盒 →
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
 
-    function updateProgressUI() {
-      const progressMap = loadProgress();
-      let mastered = 0;
-      let review = 0;
-      let bookmarked = 0;
-
-      for (const card of cards) {
-        const id = card.dataset.id || '';
-        const p = getProblemProgress(progressMap, id);
-        if (p.status === 'mastered') mastered++;
-        if (p.status === 'review') review++;
-        if (p.bookmarked) bookmarked++;
-
-        const masteredBtn = card.querySelector<HTMLButtonElement>('[data-kind="mastered"]');
-        const reviewBtn = card.querySelector<HTMLButtonElement>('[data-kind="review"]');
-        const bookmarkBtn = card.querySelector<HTMLButtonElement>('[data-kind="bookmark"]');
-        if (masteredBtn) masteredBtn.dataset.active = String(p.status === 'mastered');
-        if (reviewBtn) reviewBtn.dataset.active = String(p.status === 'review');
-        if (bookmarkBtn) bookmarkBtn.dataset.active = String(p.bookmarked);
-      }
-
-      const total = cards.length;
-      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
-      const statMastered = document.getElementById('stat-mastered');
-      const statReview = document.getElementById('stat-review');
-      const statBookmarked = document.getElementById('stat-bookmarked');
-      const statPercent = document.getElementById('stat-percent');
-      const statBar = document.getElementById('stat-progress-bar');
-
-      if (statMastered) statMastered.textContent = String(mastered);
-      if (statReview) statReview.textContent = String(review);
-      if (statBookmarked) statBookmarked.textContent = String(bookmarked);
-      if (statPercent) statPercent.textContent = `${pct}%`;
-      if (statBar) statBar.style.width = `${pct}%`;
-    }
-
-    function syncFilterControls() {
-      for (const btn of diffBtns) {
-        btn.dataset.selected = String((btn.dataset.diff || '') === state.diff);
-      }
-      for (const btn of statusBtns) {
-        btn.dataset.selected = String((btn.dataset.statusFilter || '') === state.statusFilter);
-      }
-      for (const btn of quickTagBtns) {
-        btn.dataset.selected = String((btn.dataset.tag || '') === state.tag);
-      }
-      tagSelect.value = state.tag;
-      sourceSelect.value = state.sourceGroup;
-      sortSelect.value = state.sort;
-    }
-
-    function applyFilterAndSort() {
-      const progressMap = loadProgress();
-      const q = state.query.trim().toLowerCase();
-      const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-
-      // Sort DOM cards when order changes
-      const sorted = [...cards].sort((a, b) => {
-        const idA = Number(a.dataset.id);
-        const idB = Number(b.dataset.id);
-        const rankA = Number(a.dataset.diffRank);
-        const rankB = Number(b.dataset.diffRank);
-        const dateA = a.dataset.date || '';
-        const dateB = b.dataset.date || '';
-
-        if (state.sort === 'id-desc') return idB - idA;
-        if (state.sort === 'date-desc') return dateB.localeCompare(dateA) || idB - idA;
-        if (state.sort === 'diff-asc') return rankA - rankB || idA - idB;
-        if (state.sort === 'diff-desc') return rankB - rankA || idA - idB;
-        return idA - idB;
-      });
-
-      const frag = document.createDocumentFragment();
-      let visible = 0;
-
-      for (const card of sorted) {
-        const id = card.dataset.id || '';
-        const diff = card.dataset.diff || '';
-        const src = card.dataset.sourceGroup || '';
-        const cardTags = (card.dataset.tags || '').split('|');
-        const searchBlob = card.dataset.search || '';
-        const p = getProblemProgress(progressMap, id);
-
-        let show = true;
-        if (state.diff && diff !== state.diff) show = false;
-        if (show && state.sourceGroup && src !== state.sourceGroup) show = false;
-        if (show && state.tag && !cardTags.includes(state.tag)) show = false;
-        if (show && state.statusFilter) {
-          if (state.statusFilter === 'bookmarked' && !p.bookmarked) show = false;
-          else if (state.statusFilter !== 'bookmarked' && p.status !== state.statusFilter) show = false;
-        }
-        if (show && tokens.length > 0) {
-          for (const tok of tokens) {
-            if (!searchBlob.includes(tok)) {
-              show = false;
-              break;
-            }
-          }
-        }
-
-        card.classList.toggle('hidden', !show);
-        if (show) visible++;
-        frag.appendChild(card);
-      }
-
-      grid.appendChild(frag);
-      visibleCountEl.textContent = String(visible);
-      emptyState.classList.toggle('hidden', visible > 0);
-
-      const hasActiveFilter = Boolean(
-        state.query || state.diff || state.statusFilter || state.sourceGroup || state.tag
-      );
-      resetBtn.classList.toggle('hidden', !hasActiveFilter);
-    }
-
-    function resetFilters() {
-      state.query = '';
-      state.diff = '';
-      state.statusFilter = '';
-      state.sourceGroup = '';
-      state.tag = '';
-      searchInput.value = '';
-      syncFilterControls();
-      applyFilterAndSort();
-    }
-
-    searchInput.addEventListener('input', () => {
-      state.query = searchInput.value;
-      applyFilterAndSort();
-    });
-
-    sourceSelect.addEventListener('change', () => {
-      state.sourceGroup = sourceSelect.value;
-      applyFilterAndSort();
-    });
-
-    tagSelect.addEventListener('change', () => {
-      state.tag = tagSelect.value;
-      syncFilterControls();
-      applyFilterAndSort();
-    });
-
-    sortSelect.addEventListener('change', () => {
-      state.sort = sortSelect.value;
-      applyFilterAndSort();
-    });
-
-    diffBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        state.diff = btn.dataset.diff || '';
-        syncFilterControls();
-        applyFilterAndSort();
-      })
-    );
-
-    statusBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        state.statusFilter = btn.dataset.statusFilter || '';
-        syncFilterControls();
-        applyFilterAndSort();
-      })
-    );
-
-    quickTagBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const clicked = btn.dataset.tag || '';
-        state.tag = state.tag === clicked ? '' : clicked;
-        syncFilterControls();
-        applyFilterAndSort();
-      })
-    );
-
-    resetBtn.addEventListener('click', resetFilters);
-    emptyResetBtn.addEventListener('click', resetFilters);
-
-    // Event delegation inside problem grid
-    grid.addEventListener('click', (ev) => {
-      const target = ev.target as HTMLElement | null;
-      if (!target) return;
-
-      const statusBtn = target.closest<HTMLButtonElement>('.card-status-btn');
-      if (statusBtn) {
-        const id = statusBtn.dataset.problemId || '';
-        const kind = statusBtn.dataset.kind as 'mastered' | 'review';
-        setProblemStatus(id, kind);
-        updateProgressUI();
-        if (state.statusFilter) applyFilterAndSort();
-        return;
-      }
-
-      const bookmarkBtn = target.closest<HTMLButtonElement>('.card-bookmark-btn');
-      if (bookmarkBtn) {
-        const id = bookmarkBtn.dataset.problemId || '';
-        toggleProblemBookmark(id);
-        updateProgressUI();
-        if (state.statusFilter === 'bookmarked') applyFilterAndSort();
-        return;
-      }
-
-      const tagChip = target.closest<HTMLButtonElement>('.card-tag-chip');
-      if (tagChip) {
-        const tag = tagChip.dataset.tag || '';
-        state.tag = state.tag === tag ? '' : tag;
-        syncFilterControls();
-        applyFilterAndSort();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    });
-
-    // Keyboard shortcut `/` to focus search
-    window.addEventListener('keydown', (e) => {
-      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        searchInput.focus();
-      }
-    });
-
-    // Hero random recall button (picks from currently visible problems if filtered, else all)
-    document.getElementById('hero-random-btn')?.addEventListener('click', () => {
-      const visibleIds = cards
-        .filter((c) => !c.classList.contains('hidden'))
-        .map((c) => Number(c.dataset.id));
-      const pool = visibleIds.length > 0 ? visibleIds : cards.map((c) => Number(c.dataset.id));
-      const picked = pickRandomProblemId(pool, loadProgress(), true);
-      if (picked !== null) {
-        window.location.href = `/problems/${picked}/`;
-      }
-    });
-
-    // Backup / Import Dialog
-    const dialog = document.getElementById('backup-dialog') as HTMLDialogElement;
-    const textarea = document.getElementById('backup-textarea') as HTMLTextAreaElement;
-    const feedback = document.getElementById('backup-feedback') as HTMLElement;
-
-    document.getElementById('open-backup-btn')?.addEventListener('click', () => {
-      textarea.value = exportProgressJson();
-      feedback.textContent = '';
-      dialog.showModal();
-    });
-
-    document.getElementById('close-backup-btn')?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
-
-    document.getElementById('export-json-btn')?.addEventListener('click', () => {
-      const json = exportProgressJson();
-      textarea.value = json;
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `leetcode-atlas-progress-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      feedback.textContent = '已导出 JSON 备份文件。';
-    });
-
-    document.getElementById('import-file-input')?.addEventListener('change', async (e) => {
-      const input = e.target as HTMLInputElement;
-      const file = input.files?.[0];
-      if (!file) return;
-      const text = await file.text();
-      textarea.value = text;
-      const res = importProgressJson(text);
-      if (res.ok) {
-        feedback.textContent = `导入成功，共恢复 ${res.count} 条记录。`;
-        updateProgressUI();
-        applyFilterAndSort();
-      } else {
-        feedback.textContent = `导入失败：${res.error}`;
-      }
-    });
-
-    document.getElementById('import-text-btn')?.addEventListener('click', () => {
-      const res = importProgressJson(textarea.value);
-      if (res.ok) {
-        feedback.textContent = `导入成功，共恢复 ${res.count} 条记录。`;
-        updateProgressUI();
-        applyFilterAndSort();
-      } else {
-        feedback.textContent = `导入失败：${res.error}`;
-      }
-    });
-
-    // Initial render
-    updateProgressUI();
-    syncFilterControls();
-    applyFilterAndSort();
-  </script>
-</BaseLayout>
+  <!-- Quiet Filter Bar + Pure Typographic Hairline Directory -->
+  <HomeDirectory client:load problems={problems} topTags={topTags} />
+</DraftingLayout>

@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import DraftingLayout from '../../layouts/DraftingLayout.astro';
 import tagsRaw from '../../data/tags.json';
 import problemsRaw from '../../data/problems.json';
 import type { ProblemIndexItem, TagIndexItem } from '../../lib/types';
@@ -8,150 +8,127 @@ const tags = tagsRaw as TagIndexItem[];
 const problems = problemsRaw as ProblemIndexItem[];
 ---
 
-<BaseLayout
-  title="考点图谱 — LeetCode Atlas"
-  description={`按 ${tags.length} 个核心算法考点系统梳理 ${problems.length} 道 LeetCode 精讲题目，实时追踪薄弱模块掌握进度。`}
+<DraftingLayout
+  title="算法模型图谱 — LeetCode Atlas"
+  description={`按 ${tags.length} 个算法模型与数据结构索引全部 ${problems.length} 道精讲题，实时追踪每个模型的本地掌握进度。`}
   activeNav="tags"
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
-    <!-- Header -->
-    <section class="surface-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div class="space-y-1.5">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">算法考点图谱</h1>
-          <span
-            class="text-xs font-semibold px-2.5 py-0.5 rounded-full"
-            style="background: var(--accent-soft); color: var(--accent);"
-          >
-            {tags.length} 个考点 · {problems.length} 题
-          </span>
+  <!-- Editorial Header -->
+  <section
+    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-9"
+    style="border-color: var(--hairline);"
+  >
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-2 max-w-2xl">
+        <div class="font-mono text-[11px] uppercase tracking-widest" style="color: var(--muted);">
+          TOPIC ATLAS · {tags.length} MODELS · {problems.length} PROBLEMS
         </div>
-        <p class="text-sm" style="color: var(--text-secondary);">
-          按算法模型与数据结构聚合同类题型，直观查看每个考点的难度配比与你的本地掌握度，优先攻克薄弱专题。
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight" style="color: var(--ink);">
+          算法模型图谱
+        </h1>
+        <p class="text-sm leading-relaxed" style="color: var(--body);">
+          按核心数据结构与算法范式归类全部题解。直观对比各模型题量、难度分布与你的本地掌握度。
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          id="atlas-recall-btn"
-          class="px-3.5 py-2 rounded-xl text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
-          style="background: var(--text-primary); color: var(--bg-page);"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="16 3 21 3 21 8" />
-            <line x1="4" y1="20" x2="21" y2="3" />
-            <polyline points="21 16 21 21 16 21" />
-            <line x1="15" y1="15" x2="21" y2="21" />
-          </svg>
-          随机抽题（待复习优先）
-        </button>
-      </div>
-    </section>
-
-    <!-- Controls -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-      <div class="relative flex-1 max-w-md">
+      <div class="flex items-center gap-2">
         <input
           id="tag-search-input"
           type="search"
-          placeholder="搜索算法考点名称，例如：动态规划、前缀和、图、单调栈..."
-          class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
-          style="background: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary);"
+          placeholder="筛选算法模型..."
+          class="h-8 w-44 sm:w-52 rounded-full border px-3 text-xs outline-none"
+          style="border-color: var(--hairline-strong); background: var(--canvas); color: var(--ink);"
         />
-      </div>
-
-      <div class="flex items-center gap-2">
-        <label for="tag-sort-select" class="text-xs" style="color: var(--text-muted);">排序：</label>
         <select
           id="tag-sort-select"
-          class="px-3 py-2 rounded-xl border text-sm outline-none cursor-pointer"
-          style="background: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary);"
+          class="h-8 rounded-full border px-3 text-xs outline-none cursor-pointer"
+          style="border-color: var(--hairline-strong); background: var(--canvas); color: var(--body);"
+          aria-label="算法模型排序方式"
         >
-          <option value="count-desc">按题量从多到少</option>
-          <option value="mastery-asc">按掌握度从低到高（薄弱优先）</option>
-          <option value="mastery-desc">按掌握度从高到低</option>
-          <option value="name-asc">按名称排序</option>
+          <option value="count-desc">按题量</option>
+          <option value="mastery-asc">薄弱优先</option>
+          <option value="mastery-desc">已掌握优先</option>
+          <option value="name-asc">按名称</option>
         </select>
       </div>
     </div>
+  </section>
 
-    <!-- Tag Cards Grid -->
-    <div id="tags-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      {tags.map((t) => {
-        const easyPct = (t.easy / t.count) * 100;
-        const medPct = (t.medium / t.count) * 100;
-        const hardPct = (t.hard / t.count) * 100;
-        return (
-          <a
-            href={`/tags/${encodeURIComponent(t.name)}/`}
-            class="tag-card surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 no-underline transition-all hover:-translate-y-0.5"
-            data-name={t.name}
-            data-count={t.count}
-            data-ids={t.problemIds.join(',')}
-            data-mastery="0"
-          >
-            <div class="space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <h2 class="text-base font-bold leading-snug" style="color: var(--text-primary);">
-                  {t.name}
-                </h2>
-                <span
-                  class="font-mono text-xs font-bold px-2 py-0.5 rounded-md shrink-0"
-                  style="background: var(--bg-subtle); color: var(--text-secondary);"
-                >
-                  {t.count} 题
-                </span>
-              </div>
-
-              <!-- Difficulty Mix Bar -->
-              <div class="space-y-1.5">
-                <div class="h-1.5 rounded-full overflow-hidden flex" style="background: var(--bg-subtle);">
-                  {t.easy > 0 && <div style={`width:${easyPct}%; background: var(--diff-easy-text);`} />}
-                  {t.medium > 0 && <div style={`width:${medPct}%; background: var(--diff-med-text);`} />}
-                  {t.hard > 0 && <div style={`width:${hardPct}%; background: var(--diff-hard-text);`} />}
-                </div>
-                <div class="flex items-center gap-2.5 text-[11px]" style="color: var(--text-muted);">
-                  <span>简 {t.easy}</span>
-                  <span>中 {t.medium}</span>
-                  <span>难 {t.hard}</span>
-                </div>
-              </div>
+  <!-- Restrained Drafting-Grid Index of All 63 Algorithm Tags -->
+  <div
+    id="tags-grid"
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b"
+    style="border-color: var(--hairline);"
+  >
+    {tags.map((t) => {
+      const easyPct = (t.easy / t.count) * 100;
+      const medPct = (t.medium / t.count) * 100;
+      const hardPct = (t.hard / t.count) * 100;
+      return (
+        <a
+          href={`/tags/${encodeURIComponent(t.name)}/`}
+          class="tag-cell group flex flex-col justify-between gap-4 border-b border-r px-5 sm:px-6 py-5 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
+          style="border-color: var(--hairline);"
+          data-name={t.name}
+          data-count={t.count}
+          data-ids={t.problemIds.join(',')}
+          data-mastery="0"
+        >
+          <div class="space-y-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <h2 class="text-sm font-semibold group-hover:underline" style="color: var(--ink);">
+                {t.name}
+              </h2>
+              <span class="font-mono text-xs tabular-nums" style="color: var(--muted);">
+                {t.count} 题
+              </span>
             </div>
 
-            <!-- Per-Tag Mastery Progress -->
-            <div class="pt-3 border-t space-y-1.5" style="border-color: var(--border);">
-              <div class="flex items-center justify-between text-xs">
-                <span style="color: var(--text-muted);">掌握进度</span>
-                <span class="tag-mastery-label font-semibold" style="color: var(--text-secondary);">
-                  0 / {t.count}
-                </span>
+            <!-- Difficulty Mix Micro-Bar -->
+            <div class="flex items-center gap-3">
+              <div class="h-1 flex-1 overflow-hidden flex" style="background: var(--hairline);">
+                {t.easy > 0 && <div style={`width:${easyPct}%; background: var(--diff-easy-ink);`} />}
+                {t.medium > 0 && <div style={`width:${medPct}%; background: var(--diff-med-ink);`} />}
+                {t.hard > 0 && <div style={`width:${hardPct}%; background: var(--diff-hard-ink);`} />}
               </div>
-              <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--border);">
-                <div
-                  class="tag-mastery-bar h-full rounded-full transition-all duration-300"
-                  style="width: 0%; background: var(--diff-easy-text);"
-                />
-              </div>
+              <span class="font-mono text-[10px] tabular-nums shrink-0" style="color: var(--ghost);">
+                简{t.easy} 中{t.medium} 难{t.hard}
+              </span>
             </div>
-          </a>
-        );
-      })}
-    </div>
+          </div>
+
+          <!-- Per-Tag Mastery Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono tabular-nums">
+              <span style="color: var(--ghost);">掌握度</span>
+              <span class="tag-mastery-label" style="color: var(--muted);">
+                0 / {t.count}
+              </span>
+            </div>
+            <div class="h-1 w-full overflow-hidden" style="background: var(--hairline);">
+              <div
+                class="tag-mastery-bar h-full transition-all duration-300"
+                style="width: 0%; background: var(--emerald-border);"
+              />
+            </div>
+          </div>
+        </a>
+      );
+    })}
   </div>
 
   <script>
-    import { getProblemProgress, loadProgress, pickRandomProblemId } from '../../lib/progress';
+    import { getProblemProgress, loadProgress } from '../../lib/progress';
 
     const grid = document.getElementById('tags-grid') as HTMLElement;
-    const cards = Array.from(grid.querySelectorAll<HTMLAnchorElement>('.tag-card'));
+    const cells = Array.from(grid.querySelectorAll<HTMLAnchorElement>('.tag-cell'));
     const searchInput = document.getElementById('tag-search-input') as HTMLInputElement;
     const sortSelect = document.getElementById('tag-sort-select') as HTMLSelectElement;
 
     function hydrateMastery() {
       const progress = loadProgress();
-      for (const card of cards) {
-        const ids = (card.dataset.ids || '').split(',').filter(Boolean);
+      for (const cell of cells) {
+        const ids = (cell.dataset.ids || '').split(',').filter(Boolean);
         let mastered = 0;
         let review = 0;
         for (const id of ids) {
@@ -160,12 +137,13 @@ const problems = problemsRaw as ProblemIndexItem[];
           else if (p.status === 'review') review++;
         }
         const ratio = ids.length > 0 ? mastered / ids.length : 0;
-        card.dataset.mastery = String(ratio);
+        cell.dataset.mastery = String(ratio);
 
-        const label = card.querySelector<HTMLElement>('.tag-mastery-label');
-        const bar = card.querySelector<HTMLElement>('.tag-mastery-bar');
+        const label = cell.querySelector<HTMLElement>('.tag-mastery-label');
+        const bar = cell.querySelector<HTMLElement>('.tag-mastery-bar');
         if (label) {
-          label.textContent = review > 0 ? `${mastered} / ${ids.length} · 待复习 ${review}` : `${mastered} / ${ids.length}`;
+          label.textContent =
+            review > 0 ? `${mastered}/${ids.length} · 复习 ${review}` : `${mastered}/${ids.length}`;
         }
         if (bar) {
           bar.style.width = `${Math.round(ratio * 100)}%`;
@@ -177,7 +155,7 @@ const problems = problemsRaw as ProblemIndexItem[];
       const q = searchInput.value.trim().toLowerCase();
       const sortMode = sortSelect.value;
 
-      const sorted = [...cards].sort((a, b) => {
+      const sorted = [...cells].sort((a, b) => {
         const countA = Number(a.dataset.count);
         const countB = Number(b.dataset.count);
         const mA = Number(a.dataset.mastery);
@@ -192,10 +170,10 @@ const problems = problemsRaw as ProblemIndexItem[];
       });
 
       const frag = document.createDocumentFragment();
-      for (const card of sorted) {
-        const name = (card.dataset.name || '').toLowerCase();
-        card.classList.toggle('hidden', Boolean(q && !name.includes(q)));
-        frag.appendChild(card);
+      for (const cell of sorted) {
+        const name = (cell.dataset.name || '').toLowerCase();
+        cell.classList.toggle('hidden', Boolean(q && !name.includes(q)));
+        frag.appendChild(cell);
       }
       grid.appendChild(frag);
     }
@@ -203,15 +181,7 @@ const problems = problemsRaw as ProblemIndexItem[];
     searchInput.addEventListener('input', applyFilterAndSort);
     sortSelect.addEventListener('change', applyFilterAndSort);
 
-    document.getElementById('atlas-recall-btn')?.addEventListener('click', () => {
-      const ids: number[] = (window as unknown as { __ATLAS_PROBLEM_IDS__?: number[] }).__ATLAS_PROBLEM_IDS__ || [];
-      const picked = pickRandomProblemId(ids, loadProgress(), true);
-      if (picked !== null) {
-        window.location.href = `/problems/${picked}/`;
-      }
-    });
-
     hydrateMastery();
     applyFilterAndSort();
   </script>
-</BaseLayout>
+</DraftingLayout>

@@ -36,10 +36,16 @@ export interface TagIndexItem {
   problemIds: number[];
 }
 
+export const FLAGSHIP_IDS = [2262, 1254, 1140] as const;
+
+export function isFlagshipId(id: number): boolean {
+  return (FLAGSHIP_IDS as readonly number[]).includes(id);
+}
+
 export function diffClass(difficulty: Difficulty): string {
-  if (difficulty === '简单') return 'diff-badge diff-easy';
-  if (difficulty === '困难') return 'diff-badge diff-hard';
-  return 'diff-badge diff-medium';
+  if (difficulty === '简单') return 'diff-text diff-easy';
+  if (difficulty === '困难') return 'diff-text diff-hard';
+  return 'diff-text diff-medium';
 }
 
 export function diffRank(difficulty: Difficulty): number {
