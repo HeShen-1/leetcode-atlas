@@ -2,20 +2,41 @@
 import { getCollection, render } from 'astro:content';
 import DraftingLayout from '../../layouts/DraftingLayout.astro';
 import FlagshipLadder from '../../components/flagships/FlagshipLadder.astro';
+import TwoSum1Workbench from '../../components/flagships/TwoSum1Workbench';
+import LongestSubstr3Workbench from '../../components/flagships/LongestSubstr3Workbench';
+import MinOps1658Workbench from '../../components/flagships/MinOps1658Workbench';
+import ValidParens32Workbench from '../../components/flagships/ValidParens32Workbench';
+import BinarySearch704Workbench from '../../components/flagships/BinarySearch704Workbench';
 import Appeal2262Workbench from '../../components/flagships/Appeal2262Workbench';
 import ClosedIslands1254Workbench from '../../components/flagships/ClosedIslands1254Workbench';
 import StoneGame1140Workbench from '../../components/flagships/StoneGame1140Workbench';
 import NormalProblemWorkbench from '../../components/NormalProblemWorkbench';
 import RelatedGraph from '../../components/RelatedGraph';
-import { diffClass, isFlagshipId } from '../../lib/types';
+import { diffClass, isFlagshipId, type FlagshipId } from '../../lib/types';
 import { buildLocalProblemGraph } from '../../lib/graph';
 import { FLAGSHIPS, type FlagshipMeta } from '../../data/flagships';
 import { highlightLanguageFiles } from '../../lib/shiki-highlight';
 import { extractOptimalCodeTabs, type ExtractedCodeTab } from '../../lib/extract-problem-code';
+import { CODE_SPECS_1 } from '../../lib/traces/trace1';
+import { CODE_SPECS_3 } from '../../lib/traces/trace3';
+import { CODE_SPECS_1658 } from '../../lib/traces/trace1658';
+import { CODE_SPECS_32 } from '../../lib/traces/trace32';
+import { CODE_SPECS_704 } from '../../lib/traces/trace704';
 import { CODE_SPECS_2262 } from '../../lib/traces/trace2262';
 import { CODE_SPECS_1254 } from '../../lib/traces/trace1254';
 import { CODE_SPECS_1140 } from '../../lib/traces/trace1140';
-import type { HighlightedLanguageFile } from '../../components/debugger/types';
+import type { HighlightedLanguageFile, LanguageSourceSpec } from '../../components/debugger/types';
+
+const FLAGSHIP_CODE_SPECS: Record<FlagshipId, LanguageSourceSpec[]> = {
+  1: CODE_SPECS_1,
+  3: CODE_SPECS_3,
+  1658: CODE_SPECS_1658,
+  32: CODE_SPECS_32,
+  704: CODE_SPECS_704,
+  2262: CODE_SPECS_2262,
+  1254: CODE_SPECS_1254,
+  1140: CODE_SPECS_1140,
+};
 
 export async function getStaticPaths() {
   const entries = await getCollection('problems');
@@ -48,16 +69,9 @@ let optimalCodeTabs: ExtractedCodeTab[] = [];
 const rendered = await render(entry);
 const NoteContent = rendered.Content;
 
-if (isFlagship) {
-  const fid = p.id as 2262 | 1254 | 1140;
-  flagshipMeta = FLAGSHIPS[fid];
-  const specs =
-    fid === 2262
-      ? CODE_SPECS_2262
-      : fid === 1254
-        ? CODE_SPECS_1254
-        : CODE_SPECS_1140;
-  highlightedFiles = await highlightLanguageFiles(specs);
+if (isFlagshipId(p.id)) {
+  flagshipMeta = FLAGSHIPS[p.id];
+  highlightedFiles = await highlightLanguageFiles(FLAGSHIP_CODE_SPECS[p.id]);
 } else {
   optimalCodeTabs = await extractOptimalCodeTabs(entry.body ?? '');
 }
@@ -121,8 +135,14 @@ const containerClass = 'max-w-[1600px]';
           {isFlagship && relatedCount > 0 && (
             <>
               <span class="mx-0.5 text-[12px]" style="color: var(--hairline-strong);" aria-hidden="true">|</span>
-              <span class="text-[12px]" style="color: var(--ghost);">相关</span>
-              {p.relatedSynced.map((rel) => (
+              <a
+                href="#related-problems"
+                class="text-[12px] no-underline hover:underline"
+                style="color: var(--ghost);"
+              >
+                相关
+              </a>
+              {p.relatedSynced.slice(0, 4).map((rel) => (
                 <a
                   href={`/problems/${rel.id}/`}
                   title={`#${rel.id} ${rel.title}${rel.reason ? ` — ${rel.reason}` : ''}`}
@@ -132,18 +152,15 @@ const containerClass = 'max-w-[1600px]';
                   #{rel.id}
                 </a>
               ))}
-              {p.relatedExternal.map((ext) => (
+              {relatedCount > 4 && (
                 <a
-                  href={`https://leetcode.cn/problemset/?search=${ext.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`#${ext.id} ${ext.title}${ext.reason ? ` — ${ext.reason}` : ''}`}
-                  class="rounded-lg border px-2 py-0.5 font-mono text-[12px] tabular-nums no-underline transition-colors hover:border-[var(--sky-border)]"
-                  style="border-color: var(--hairline); background: var(--surface); color: var(--sky-ink);"
+                  href="#related-problems"
+                  class="rounded-lg border px-2 py-0.5 font-mono text-[12px] tabular-nums no-underline transition-colors hover:border-[var(--sky-border)] hover:text-[var(--sky-ink)]"
+                  style="border-color: var(--hairline); background: var(--canvas-soft); color: var(--muted);"
                 >
-                  #{ext.id}↗
+                  +{relatedCount - 4}
                 </a>
-              ))}
+              )}
             </>
           )}
         </div>
@@ -233,6 +250,21 @@ const containerClass = 'max-w-[1600px]';
   <!-- MAIN BODY: Flagship Studio OR Pure Two-Focus Normal Studio -->
   {isFlagship && flagshipMeta ? (
     <FlagshipLadder meta={flagshipMeta} hasLegacyNotes={true}>
+      {flagshipMeta.id === 1 && (
+        <TwoSum1Workbench client:visible files={highlightedFiles} />
+      )}
+      {flagshipMeta.id === 3 && (
+        <LongestSubstr3Workbench client:visible files={highlightedFiles} />
+      )}
+      {flagshipMeta.id === 1658 && (
+        <MinOps1658Workbench client:visible files={highlightedFiles} />
+      )}
+      {flagshipMeta.id === 32 && (
+        <ValidParens32Workbench client:visible files={highlightedFiles} />
+      )}
+      {flagshipMeta.id === 704 && (
+        <BinarySearch704Workbench client:visible files={highlightedFiles} />
+      )}
       {flagshipMeta.id === 2262 && (
         <Appeal2262Workbench client:visible files={highlightedFiles} />
       )}

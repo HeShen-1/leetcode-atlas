@@ -50,9 +50,17 @@ interface IndexedProblem extends DirectoryProblemItem {
   tagSet: Set<string>;
 }
 
+export interface FlagshipShowcaseItem {
+  id: number;
+  title: string;
+  difficulty: Difficulty;
+  archetype: string;
+}
+
 interface HomeDirectoryProps {
   problems: DirectoryProblemItem[];
   allTags: { name: string; count: number }[];
+  flagshipShowcase: FlagshipShowcaseItem[];
 }
 
 type ScopeFilter = 'all' | 'flagship';
@@ -223,7 +231,11 @@ const ProblemRow = React.memo(function ProblemRow({
   );
 });
 
-export default function HomeDirectory({ problems, allTags }: HomeDirectoryProps) {
+export default function HomeDirectory({
+  problems,
+  allTags,
+  flagshipShowcase,
+}: HomeDirectoryProps) {
   const [scope, setScope] = React.useState<ScopeFilter>('all');
   const [selectedTags, setSelectedTags] = React.useState<string[]>([]);
   const [tagMenuOpen, setTagMenuOpen] = React.useState(false);
@@ -524,7 +536,7 @@ export default function HomeDirectory({ problems, allTags }: HomeDirectoryProps)
                 }}
               >
                 <Sparkles className="h-3 w-3" />
-                <span>精讲 3</span>
+                <span>标杆精讲 {flagshipShowcase.length}</span>
               </button>
 
               {quickTags.map((t) => {
@@ -890,8 +902,79 @@ export default function HomeDirectory({ problems, allTags }: HomeDirectoryProps)
         </div>
       </div>
 
+      {/* Compact Restrained 8-Flagship Drafting Showcase Strip (Hidden While Actively Filtering) */}
+      {!hasActiveFilters && flagshipShowcase.length > 0 && (
+        <section
+          className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-5"
+          aria-label="标杆精讲"
+          data-flagship-showcase="true"
+        >
+          <div className="atlas-card overflow-hidden">
+            <div
+              className="flex items-center justify-between gap-3 border-b px-4 sm:px-6 py-2.5"
+              style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--sky-ink)' }} />
+                <span className="text-[13px] font-semibold" style={{ color: 'var(--ink)' }}>
+                  标杆精讲
+                </span>
+                <span className="hidden sm:inline text-[12.5px]" style={{ color: 'var(--muted)' }}>
+                  原生互动动画 · 逐行单步调试
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  React.startTransition(() => {
+                    setScope('flagship');
+                    setSelectedTags([]);
+                  });
+                }}
+                className="font-mono text-[12px] tabular-nums cursor-pointer hover:underline"
+                style={{ color: 'var(--sky-ink)' }}
+              >
+                全部 {flagshipShowcase.length} 题 →
+              </button>
+            </div>
+
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px"
+              style={{ background: 'var(--hairline)' }}
+            >
+              {flagshipShowcase.map((item) => (
+                <a
+                  key={item.id}
+                  href={`/problems/${item.id}/`}
+                  className="group flex flex-col gap-1 px-4 py-3 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
+                  style={{ background: 'var(--surface)' }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="font-mono text-[12.5px] font-medium tabular-nums"
+                      style={{ color: 'var(--sky-ink)' }}
+                    >
+                      #{item.id}
+                    </span>
+                    <span className="text-[12px] truncate" style={{ color: 'var(--muted)' }}>
+                      {item.archetype}
+                    </span>
+                  </div>
+                  <span
+                    className="truncate text-[13.5px] font-medium group-hover:text-[var(--sky-ink)] transition-colors"
+                    style={{ color: 'var(--ink)' }}
+                  >
+                    {item.title}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Clean Minimal Problem List Card (Progressive Batched Rendering + content-visibility) */}
-      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-5">
+      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-4">
         <div className="atlas-card overflow-hidden" style={{ contain: 'layout style' }}>
           {filtered.length === 0 ? (
             <div className="px-6 py-16 text-center space-y-3">

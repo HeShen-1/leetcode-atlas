@@ -169,12 +169,14 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteBase).toSt
     <footer class="mt-4 border-t" style="border-color: var(--hairline); background: color-mix(in srgb, var(--canvas) 75%, transparent);">
       <div class="mx-auto flex max-w-[1600px] flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-6 type-meta" style="color: var(--muted);">
         <span class="font-medium" style="color: var(--ink);">LeetCode Atlas</span>
-        <div class="flex items-center gap-6">
+        <div class="flex flex-wrap items-center gap-5">
           <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
           <a href="/tags/" class="no-underline hover:underline" style="color: var(--muted);">算法模型</a>
+          <a href="/problems/1/" class="no-underline hover:underline" style="color: var(--muted);">#1</a>
+          <a href="/problems/3/" class="no-underline hover:underline" style="color: var(--muted);">#3</a>
+          <a href="/problems/32/" class="no-underline hover:underline" style="color: var(--muted);">#32</a>
+          <a href="/problems/704/" class="no-underline hover:underline" style="color: var(--muted);">#704</a>
           <a href="/problems/2262/" class="no-underline hover:underline" style="color: var(--muted);">#2262</a>
-          <a href="/problems/1254/" class="no-underline hover:underline" style="color: var(--muted);">#1254</a>
-          <a href="/problems/1140/" class="no-underline hover:underline" style="color: var(--muted);">#1140</a>
           <a href="/rss.xml" class="no-underline hover:underline" style="color: var(--muted);">RSS</a>
         </div>
       </div>

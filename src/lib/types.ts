@@ -36,9 +36,11 @@ export interface TagIndexItem {
   problemIds: number[];
 }
 
-export const FLAGSHIP_IDS = [2262, 1254, 1140] as const;
+export const FLAGSHIP_IDS = [1, 3, 1658, 32, 704, 2262, 1254, 1140] as const;
 
-export function isFlagshipId(id: number): boolean {
+export type FlagshipId = (typeof FLAGSHIP_IDS)[number];
+
+export function isFlagshipId(id: number): id is FlagshipId {
   return (FLAGSHIP_IDS as readonly number[]).includes(id);
 }
 

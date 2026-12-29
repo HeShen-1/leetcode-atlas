@@ -23,6 +23,11 @@ interface SearchIndexPayload {
 }
 
 const FLAGSHIP_LABEL: Record<number, string> = {
+  1: '哈希互补',
+  3: '滑动窗口',
+  1658: '逆向滑窗',
+  32: '下标栈',
+  704: '二分空间',
   2262: '线性贡献',
   1254: '网格洪泛',
   1140: '区间博弈',

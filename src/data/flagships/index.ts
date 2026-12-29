@@ -1,3 +1,5 @@
+import type { FlagshipId } from '../../lib/types';
+
 export interface FlagshipStepContent {
   number: '01' | '02' | '03';
   tag: string;
@@ -9,7 +11,7 @@ export interface FlagshipStepContent {
 }
 
 export interface FlagshipMeta {
-  id: 2262 | 1254 | 1140;
+  id: FlagshipId;
   archetype: string;
   triggerCue: string;
   summary: string;
@@ -24,7 +26,324 @@ export interface FlagshipMeta {
   };
 }
 
-export const FLAGSHIPS: Record<2262 | 1254 | 1140, FlagshipMeta> = {
+export const FLAGSHIPS: Record<FlagshipId, FlagshipMeta> = {
+  1: {
+    id: 1,
+    archetype: '哈希互补查找',
+    triggerCue: '看到「无序数组中找两个元素之和等于目标值」，优先想到**边遍历边查补数哈希表**，将 $O(n^2)$ 枚举降为 $O(n)$ 一次扫描。',
+    summary: '用哈希表 $\\text{seen}$ 记录已遍历元素的值与下标，当前遍历到 $x$ 时只需 $O(1)$ 查询补数 $\\text{target} - x$ 是否已出现。',
+    timeTex: 'O(n)',
+    spaceTex: 'O(n)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '两层循环枚举下标对 $(i, j)$ 为什么低效？',
+        lead: '数组长度可达 $n \\le 10^4$，双重循环需检查 $\\frac{n(n-1)}{2}$ 对元素，时间复杂度为 $O(n^2)$。',
+        bullets: [
+          '每次固定 $\\text{nums}[i]$ 后，内层循环都在重复线性扫描其余元素，没有复用已经看过的数值信息。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '把「配对枚举」转化为「$O(1)$ 查补数」',
+        lead: '固定当前元素 $\\text{nums}[i]$ 后，能与它凑出 $\\text{target}$ 的另一半唯一确定为 $\\text{need} = \\text{target} - \\text{nums}[i]$。如果之前已经见过 $\\text{need}$，立刻就能配对返回。',
+        bullets: [
+          '用哈希表 $\\text{seen}$ 保存「数值 $\\to$ 下标」的映射，即可将内层 $O(n)$ 查找压缩到平均 $O(1)$。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '单遍扫描：先查补数，未命中再入表',
+        lead: '遍历下标 $i$ 时，先检查 $\\text{need} = \\text{target} - \\text{nums}[i]$ 是否在 $\\text{seen}$ 中；若存在直接返回 $[\\text{seen}[\\text{need}], i]$，否则将 $\\text{seen}[\\text{nums}[i]] = i$ 存入表后继续。',
+        formula: '\\text{need} = \\text{target} - \\text{nums}[i], \\qquad \\text{need} \\in \\text{seen} \\implies \\text{return } \\bigl[\\text{seen}[\\text{need}],\\, i\\bigr]',
+        formulaCaption: '先查后写天然保证不会将同一个下标 $i$ 复用两次，且恰好在遇到答案第二个数时立即结束。',
+        bullets: [
+          '最多扫描每个元素一次，时间复杂度 $O(n)$，哈希表空间复杂度 $O(n)$。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '必须先查后写',
+        detail: '若先将 $\\text{nums}[i]$ 写入 $\\text{seen}$ 再查补数，当 $2 \\times \\text{nums}[i] = \\text{target}$ 时会误把同一个元素匹配给自己。',
+      },
+      {
+        label: '重复数值如何处理',
+        detail: '若答案由两个相同数值构成（如 $[3, 3]$ 与 $\\text{target} = 6$），遍历到第二个 $3$ 时会先命中第一个 $3$ 并直接返回，不会被覆盖。',
+      },
+      {
+        label: '返回下标而非元素值',
+        detail: '题目要求返回下标数组 $[j, i]$，哈希表的 value 存的必须是下标而不是出现次数。',
+      },
+    ],
+    statement: {
+      description: [
+        '给定一个整数数组 $\\text{nums}$ 和一个整数目标值 $\\text{target}$，请你在该数组中找出和为目标值 $\\text{target}$ 的那两个整数，并返回它们的数组下标。',
+        '你可以假设每种输入只会对应一个答案，并且同一个元素不能在答案里重复出现。',
+      ],
+      examples: [
+        { input: 'nums = [2, 7, 11, 15], target = 9', output: '[0, 1]', explanation: '因为 $\\text{nums}[0] + \\text{nums}[1] = 2 + 7 = 9$，返回 $[0, 1]$。' },
+        { input: 'nums = [3, 2, 4], target = 6', output: '[1, 2]', explanation: '遍历到下标 $2$（值 $4$）时，在表中查到补数 $2$ 位于下标 $1$。' },
+      ],
+      constraints: ['$2 \\le \\text{nums.length} \\le 10^4$', '$-10^9 \\le \\text{nums}[i], \\text{target} \\le 10^9$', '只会存在一个有效答案'],
+    },
+  },
+  3: {
+    id: 3,
+    archetype: '滑动窗口',
+    triggerCue: '看到「不含重复字符的最长连续子串」，优先想到**双指针滑动窗口 + 上次出现下标**，发现冲突立即将左边界跳到 $\\max(\\text{left}, p + 1)$。',
+    summary: '右指针逐格扩张，用哈希表记录字符上次出现下标 $p$，遇重复字符时左边界跳跃收缩，保持窗口 $[\\text{left}, \\text{right}]$ 内始终无重复。',
+    timeTex: 'O(n)',
+    spaceTex: 'O(\\min(n, |\\Sigma|))',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '枚举所有起止区间 $[l, r]$ 为什么存在大量重复？',
+        lead: '字符串长度可达 $n \\le 5 \\times 10^4$，枚举所有子串并校验字符唯一性需要 $O(n^2)$ 甚至 $O(n^3)$ 时间，必然超时。',
+        bullets: [
+          '当 $[l, r]$ 已经出现重复字符时，任何更长区间 $[l, r+k]$ 都不可能合法，继续向右扩展毫无意义。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '冲突发生时，左边界至少要跨过上次出现位置 $p$',
+        lead: '设窗口 $[\\text{left}, r-1]$ 无重复字符。新加入 $s[r]$ 时，若它上次出现在下标 $p \\ge \\text{left}$，则窗口内已有重复，必须把左边界直接移到 $p + 1$，舍弃粉色冲突段 $[\\text{left}, p]$。',
+        bullets: [
+          '若 $p < \\text{left}$，说明旧字符早已滑出当前窗口，不构成冲突，左边界保持不动。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '左右指针单调右移，$O(n)$ 维护最大无重复窗口',
+        lead: '维护字典 $\\text{last}[c]$ 记录字符 $c$ 最近一次出现的下标。右指针 $r$ 从 $0$ 扫到 $n-1$，遇窗口内重复就将 $\\text{left}$ 跳至 $p + 1$，随后更新 $\\text{last}[s[r]] = r$ 并以 $r - \\text{left} + 1$ 刷新答案。',
+        formula: '\\text{left} = \\max\\bigl(\\text{left},\\, \\text{last}[s[r]] + 1\\bigr), \\qquad \\text{ans} = \\max_{0 \\le r < n} (r - \\text{left} + 1)',
+        formulaCaption: '两指针均只向右移动不回头，每个字符至多被访问一次。',
+        bullets: [
+          '跳跃式更新无需逐步收缩，代码简洁且严格保持窗口无重复不变量。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '$\\text{left}$ 严禁向左回退',
+        detail: '如 `"abba"` 遍历到末尾的 `a` 时，上次出现位置 $p = 0 < \\text{left} = 2$；必须校验 $p \\ge \\text{left}$ 或取 $\\max(\\text{left}, p + 1)$，不能直接赋值 $p + 1$。',
+      },
+      {
+        label: '先判断冲突再更新 $\\text{last}$',
+        detail: '若先写入 $\\text{last}[s[r]] = r$，会覆盖掉旧下标 $p$，导致无法识别窗口内冲突。',
+      },
+      {
+        label: '空串与全同字符边界',
+        detail: '输入为空串时循环不执行，直接返回 $0$；全相同字符（如 `"aaaa"`）每步窗口长度恒为 $1$。',
+      },
+    ],
+    statement: {
+      description: [
+        '给定一个字符串 $s$，请你找出其中不含有重复字符的最长连续子串的长度。',
+      ],
+      examples: [
+        { input: 's = "abcabcbb"', output: '3', explanation: '无重复字符的最长子串是 `"abc"`，长度为 $3$。' },
+        { input: 's = "pwwkew"', output: '3', explanation: '无重复字符的最长子串是 `"wke"`，长度为 $3$（注意 `"pwke"` 是子序列而非子串）。' },
+      ],
+      constraints: ['$0 \\le s.\\text{length} \\le 5 \\times 10^4$', '$s$ 由英文字母、数字、符号和空格组成'],
+    },
+  },
+  1658: {
+    id: 1658,
+    archetype: '逆向滑动窗口',
+    triggerCue: '看到「只能从正整数数组两端移除元素使和等于 $x$、求最少移除次数」，优先想到**正难则反**：等价于求中间和为 $\\text{total} - x$ 的最长连续子数组。',
+    summary: '把两端移除转化为中间保留和为 $\\text{target} = \\text{total} - x$ 的最长连续子数组；因元素全为正数，窗口和单调变化，滑动窗口 $O(n)$ 求解。',
+    timeTex: 'O(n)',
+    spaceTex: 'O(1)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '同时从左右两端枚举移除方案为什么棘手？',
+        lead: '每步都可以选最左或最右元素，若做递归搜索是指数级；即便枚举前缀长度 $a$ 与后缀长度 $b$，在 $n \\le 10^5$ 下 $O(n^2)$ 枚举也会超时。',
+        bullets: [
+          '两端操作彼此牵制，很难直接用单向指针刻画「最优选择哪一端」。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '正难则反：两端移除之和 $= x$ $\\iff$ 中间保留之和 $= \\text{total} - x$',
+        lead: '无论从两端怎么删，最终留在数组里的必然是一段**连续的中间子数组** $[\\text{left}, \\text{right}]$。总和减去两端删掉的 $x$，中间保留段的和必然恰好等于 $\\text{target} = \\text{total} - x$。',
+        bullets: [
+          '想让两端移除的元素个数最少，等价于让中间保留的连续子数组长度 $\\text{maxLen}$ 最大，最终答案为 $n - \\text{maxLen}$。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '正数单调性保证 $O(n)$ 滑动窗口一次求解',
+        lead: '因为 $\\text{nums}[i] \\ge 1$ 全为正整数，右扩一定让窗口和增大，左缩一定让窗口和减小。右指针每加入一个元素，只要当前窗口和大于 $\\text{target}$ 就持续右移左指针，相等时更新最长保留长度。',
+        formula: '\\text{target} = \\sum_{k=0}^{n-1}\\text{nums}[k] - x, \\qquad \\text{ans} = n - \\max\\Bigl\\{r - l + 1 \\;\\Big|\\; \\sum_{k=l}^{r}\\text{nums}[k] = \\text{target}\\Bigr\\}',
+        formulaCaption: '当 $\\text{target} < 0$ 时说明全部元素之和也不足 $x$，可直接返回 $-1$。',
+        bullets: [
+          '粉色区域表示两端被移除的元素，天蓝色区域表示中间保留的连续窗口，互补关系一目了然。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '$\\text{maxLen}$ 必须初始化为 $-1$',
+        detail: '若初始化为 $0$，在 $\\text{target} = 0$（需全移除，合法空窗口长度为 $0$）时无法区分「保留 $0$ 个」与「无解」。初始化为 $-1$ 可彻底避免混淆。',
+      },
+      {
+        label: '先特判 $\\text{target} < 0$',
+        detail: '当数组总和小于 $x$ 时，$\\text{target} < 0$，内层缩窗循环若不设边界会越界；开局直接返回 $-1$ 最安全。',
+      },
+      {
+        label: '正数约束是前提',
+        detail: '滑动窗口能单调收缩依赖于 $\\text{nums}[i] > 0$；若数组含负数则窗口和不再单调，需改用前缀和 + 哈希表。',
+      },
+    ],
+    statement: {
+      description: [
+        '给你一个正整数数组 $\\text{nums}$ 和一个整数 $x$。每一次操作时，你应当移除数组 $\\text{nums}$ 最左边或最右边的元素，然后从 $x$ 中减去该元素的值。',
+        '如果可以将 $x$ 恰好减到 $0$，返回最小操作数；否则，返回 $-1$。',
+      ],
+      examples: [
+        { input: 'nums = [1, 1, 4, 2, 3], x = 5', output: '2', explanation: '移除末尾的 $2$ 和 $3$（中间保留 $[1, 1, 4]$，和为 $11 - 5 = 6$），最少操作 $2$ 次。' },
+        { input: 'nums = [3, 2, 20, 1, 1, 3], x = 10', output: '5', explanation: '移除前 $2$ 个与后 $3$ 个元素（中间保留 $[20]$，和为 $30 - 10 = 20$），共 $5$ 次。' },
+      ],
+      constraints: ['$1 \\le \\text{nums.length} \\le 10^5$', '$1 \\le \\text{nums}[i] \\le 10^4$', '$1 \\le x \\le 10^9$'],
+    },
+  },
+  32: {
+    id: 32,
+    archetype: '下标栈与哨兵',
+    triggerCue: '看到「仅含左右括号的字符串求最长有效连续括号子串」，优先想到**下标栈 + 哨兵栈底**，始终用栈顶保存上一个未匹配右括号的下标。',
+    summary: '栈内保存字符下标并预先压入哨兵 $-1$：遇左括号入栈，遇右括号先弹栈，栈空则以当前下标更新哨兵，否则用 $i - \\text{stack.top}()$ 更新最大长度。',
+    timeTex: 'O(n)',
+    spaceTex: 'O(n)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '逐段枚举子串检验括号合法性为什么超时？',
+        lead: '字符串长度可达 $n \\le 3 \\times 10^4$，枚举每个起止区间并验证匹配需要 $O(n^3)$（优化后仍为 $O(n^2)$），无法通过大数据量。',
+        bullets: [
+          '如果栈里只存字符 `(` 与 `)`，匹配弹出后无法直接得知相邻有效段合并后的总长度。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '有效括号长度取决于「上一个尚未匹配的边界下标」',
+        lead: '只要在栈底永远保留「最后一个没有被匹配的右括号下标」（开局设为哨兵 $-1$），每当遇到一个能成功匹配的 `)` 并弹出配对的 `(` 后，新的栈顶正好就是当前连续有效段的左开边界。',
+        bullets: [
+          '若弹出后栈变为空，说明刚才弹出的其实是旧哨兵——当前 `)` 无人可配，它自然成为新的 Pink 断层哨兵压入栈底。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '单栈一次扫描：压左弹右，差值即长度',
+        lead: "初始令 $\\text{stack} = [-1]$。遍历 $i \\in [0, n-1]$：若 $s[i] = \\text{'('}$ 则压入下标 $i$；若 $s[i] = \\text{')'}$ 则先弹栈，栈空则压入 $i$ 更新断层边界，非空则用 $i - \\text{stack}[\\text{top}]$ 更新答案。",
+        formula: '\\text{len}(i) = i - \\text{stack}[\\text{top}], \\qquad \\text{stack}_0 = [-1]',
+        formulaCaption: '区间 $(\\text{stack}[\\text{top}],\\, i]$ 内的所有括号全部已两两抵消，且长度恰好覆盖相邻拼接段（如 `()()`）。',
+        bullets: [
+          '每个下标至多入栈一次、出栈一次，时间与空间复杂度均为 $O(n)$。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '忘记初始化哨兵 $-1$',
+        detail: '若栈初始为空，面对 `"()"` 时在 $i = 1$ 弹出 `0` 后栈会变空，无法算出 $1 - (-1) = 2$。',
+      },
+      {
+        label: '遇 `)` 必须先弹栈再判空',
+        detail: '先弹出栈顶后，若栈为空说明刚才弹掉的是旧哨兵而非 `(`，此时必须把当前下标 $i$ 压回栈作为新哨兵，绝不能计算长度。',
+      },
+      {
+        label: '区分有效子串与总配对数',
+        detail: '如 `"()(()"` 中两段有效括号被下标 $2$ 的未匹配 `(` 隔开，栈顶停在 `2` 处，正确结果为 $2$ 而非 $4$。',
+      },
+    ],
+    statement: {
+      description: [
+        '给你一个只包含 `\'(\'` 和 `\')\'` 的字符串，找出最长有效（格式正确且连续）括号子串的长度。',
+      ],
+      examples: [
+        { input: 's = "(()"', output: '2', explanation: '最长有效括号子串是 `"()"`，长度为 $2$。' },
+        { input: 's = ")()())"', output: '4', explanation: '最长有效括号子串是 `"()()"`，由下标 $1 \\sim 4$ 组成，长度为 $4$。' },
+      ],
+      constraints: ['$0 \\le s.\\text{length} \\le 3 \\times 10^4$', '$s[i]$ 为 `\'(\'` 或 `\')\'`'],
+    },
+  },
+  704: {
+    id: 704,
+    archetype: '二分搜索空间',
+    triggerCue: '看到「升序无重复数组中查找目标值并返回下标」，优先想到**闭区间二分查找**，每轮用中点比较把搜索空间 $[l, r]$ 严格折半。',
+    summary: '维护闭区间 $[\\text{left}, \\text{right}]$ 的循环不变量，每步计算防溢出中点 $\\text{mid}$ 并依据大小关系直接淘汰半边区间，在 $O(\\log n)$ 内定位目标或确认不存在。',
+    timeTex: 'O(\\log n)',
+    spaceTex: 'O(1)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '从左到右线性扫描浪费了什么信息？',
+        lead: '逐个比对元素的时间复杂度为 $O(n)$，最坏情况下需要检查全部 $n$ 个元素，完全没有利用「数组按升序严格递增」这一强结构条件。',
+        bullets: [
+          '在有序数组中，任何一次比较都能给出方向信息，而不仅仅是「相等或不相等」。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '一次中点比较，直接排除一整半候选空间',
+        lead: '取当前闭区间 $[\\text{left}, \\text{right}]$ 的中点 $\\text{mid}$：若 $\\text{nums}[\\text{mid}] < \\text{target}$，则左侧 $[\\text{left}, \\text{mid}]$ 全部小于目标，可整段排除；反之右侧 $[\\text{mid}, \\text{right}]$ 全部大于目标，也可整段排除。',
+        bullets: [
+          '每次比较都将搜索范围减半，粉色淘汰区不会再被访问。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '闭区间循环不变量：$[\\text{left}, \\text{right}]$ 始终包含所有可能解',
+        lead: '令循环条件为 $\\text{left} \\le \\text{right}$，中点取 $\\text{mid} = \\text{left} + \\lfloor(\\text{right} - \\text{left}) / 2\\rfloor$。命中立即返回 $\\text{mid}$；否则严格缩至 $\\text{mid} + 1$ 或 $\\text{mid} - 1$，当区间变空（$\\text{left} > \\text{right}$）时返回 $-1$。',
+        formula: '\\text{mid} = \\text{left} + \\left\\lfloor\\frac{\\text{right} - \\text{left}}{2}\\right\\rfloor, \\qquad T(n) = T\\!\\left(\\frac{n}{2}\\right) + O(1) = O(\\log n)',
+        formulaCaption: '区间长度每次至少减半，即使 $n = 10^4$ 也至多只需 $14$ 次比较。',
+        bullets: [
+          '只使用三个整型下标指针，额外空间复杂度严格为 $O(1)$。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '闭区间必须写 $\\text{left} \\le \\text{right}$',
+        detail: '当 $\\text{left} = \\text{right}$ 时闭区间 $[\\text{left}, \\text{right}]$ 仍含 $1$ 个合法候选元素；若漏写等号，单元素命中场景会直接错失答案。',
+      },
+      {
+        label: '边界更新必须跳过 $\\text{mid}$',
+        detail: '$\\text{mid}$ 已经比较过且不等于 $\\text{target}$，下一轮必须收缩为 $\\text{mid} + 1$ 或 $\\text{mid} - 1$，否则在区间长度为 $1$ 或 $2$ 时会陷入死循环。',
+      },
+      {
+        label: '防加法溢出写法',
+        detail: '在 C++/Java/Go 中推荐写 $\\text{left} + (\\text{right} - \\text{left}) / 2$，避免 $\\text{left} + \\text{right}$ 超出 $32$ 位整型上限。',
+      },
+    ],
+    statement: {
+      description: [
+        '给定一个 $n$ 个元素有序的（升序）整型数组 $\\text{nums}$ 和一个目标值 $\\text{target}$，写一个函数搜索 $\\text{nums}$ 中的 $\\text{target}$，如果目标值存在返回下标，否则返回 $-1$。',
+      ],
+      examples: [
+        { input: 'nums = [-1, 0, 3, 5, 9, 12], target = 9', output: '4', explanation: '$9$ 出现在 $\\text{nums}$ 中且下标为 $4$。' },
+        { input: 'nums = [-1, 0, 3, 5, 9, 12], target = 2', output: '-1', explanation: '$2$ 不存在于 $\\text{nums}$ 中，因此返回 $-1$。' },
+      ],
+      constraints: ['$1 \\le \\text{nums.length} \\le 10^4$', '$-10^4 < \\text{nums}[i], \\text{target} < 10^4$', '$\\text{nums}$ 中的所有元素是不重复的且按升序排列'],
+    },
+  },
   2262: {
     id: 2262,
     archetype: '线性贡献递推',
@@ -221,6 +540,11 @@ export const FLAGSHIPS: Record<2262 | 1254 | 1140, FlagshipMeta> = {
 };
 
 export const FLAGSHIP_LIST: FlagshipMeta[] = [
+  FLAGSHIPS[1],
+  FLAGSHIPS[3],
+  FLAGSHIPS[1658],
+  FLAGSHIPS[32],
+  FLAGSHIPS[704],
   FLAGSHIPS[2262],
   FLAGSHIPS[1254],
   FLAGSHIPS[1140],
