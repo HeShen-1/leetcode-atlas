@@ -221,8 +221,11 @@ for (const entry of BUILTIN_CASES) {
 }
 
 test('declarative v2 registry specs pass full lifecycle + preset assertions', () => {
+  const builtinIds = new Set(BUILTIN_CASES.map((c) => c.id));
   const specs = listDeclarativeV2Specs();
+  assert.equal(specs.length, 78, `expected 78 Wave 1 declarative specs, got ${specs.length}`);
   for (const spec of specs) {
+    assert.ok(!builtinIds.has(spec.id), `duplicate id #${spec.id} between built-in and declarative v2 registry`);
     assertCodeSpecs(spec.id, spec.codeSpecs);
     assert.ok(spec.presets.length >= 2, `#${spec.id} must define >= 2 presets`);
     for (const preset of spec.presets) {
