@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3964. 照亮道路的最少灯泡数 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:16px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px;margin:18px 0}
+/* road & diff blocks */
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.row-label{text-align:center;font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 8px}
+.row-label:first-child{margin-top:0}
+.blk{width:70px;min-height:72px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:18px;border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);
+  border:1.5px solid var(--border-strong);position:relative;transition:all .26s cubic-bezier(.16,1,.3,1)}
+.blk .idx{font-size:10px;font-weight:600;opacity:.75;font-family:var(--font-sans);margin-bottom:2px}
+.blk .sub{font-size:10.5px;font-weight:600;margin-top:3px;font-family:var(--font-sans);line-height:1.15}
+.blk.dark-cell{background:var(--surface-3);color:var(--text-2);border-color:var(--border-strong)}
+.blk.orig-lit{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.blk.orig-bulb{background:var(--warn);color:#fff;border-color:var(--warn)}
+.blk.extra-lit{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.blk.extra-bulb{background:var(--ok);color:#fff;border-color:var(--ok)}
+.blk.both-lit{background:linear-gradient(135deg,var(--warn-soft) 48%,var(--ok-soft) 52%);color:var(--text);border-color:var(--ok)}
+.blk.hi{box-shadow:0 0 0 4px var(--accent-soft),0 6px 14px rgba(37,99,235,.26);transform:translateY(-4px);border-color:var(--accent)}
+.blk.need-fix{box-shadow:0 0 0 4px var(--err-soft),0 6px 14px rgba(225,29,72,.22);transform:translateY(-4px);border-color:var(--err)}
+.blk.small{width:64px;min-height:48px;font-size:15px}
+.blk.diff-pos{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.blk.diff-neg{background:var(--err-soft);color:var(--err);border-color:var(--err-line)}
+.blk.diff-zero{background:var(--surface);color:var(--text-3);border-color:var(--border)}
+.badge{position:absolute;top:-9px;right:-6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-contrast);box-shadow:var(--shadow)}
+.badge.new{background:var(--ok);color:#fff}
+.badge.orig{background:var(--warn);color:#fff}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+/* stats strip */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;text-align:center}
+.stat .lab{font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em}
+.stat .val{font-family:var(--font-mono);font-size:20px;font-weight:800;color:var(--text);margin-top:2px}
+.stat.accent .val{color:var(--accent)}
+.stat.ok .val{color:var(--ok)}
+.stat.warn .val{color:var(--warn)}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:24px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.preset{padding:4px 10px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font-family:var(--font-mono);font-size:12px;cursor:pointer}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+.result-box{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);padding:18px;margin-top:14px}
+.result-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.result-head .big-num{font-size:34px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.result-head .meta{font-size:13.5px;color:var(--text-2)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3964</span>
+      <h1>照亮道路的最少灯泡数</h1>
+      <p class="en">Minimum Lights to Illuminate a Road</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#前缀和</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>先用<b>差分数组</b>在 <code>O(n)</code> 内算出每个位置是否已被原有灯泡照亮，再从左向右做前缀和并<b>贪心补灯</b>：每遇到一个未照亮位置 <code>i</code>，在 <code>min(n - 1, i + 1)</code> 处装一盏额外灯泡，一口气向右覆盖到 <code>i + 2</code>。</div></div>
+    </header>
+
+    <!-- ===== 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 2 <code>lights = [0, 0, 0, 2, 0]</code> 为例：原有灯泡（位置 3，半径 2）已经照亮 <code>[1..4]</code>，只剩位置 0 处于暗区；我们在位置 1 安装 1 盏额外灯泡（半径 1），覆盖 <code>[0..2]</code> 即可照亮整条道路。</p>
+      <div class="stage">
+        <div class="row-label">原有灯泡照射后（位置 0 未被照亮）</div>
+        <div class="row" id="viz-before"></div>
+        <div class="row-label" style="margin-top:20px">在位置 1 加装 1 盏额外灯泡后（全路可见）</div>
+        <div class="row" id="viz-after"></div>
+        <div class="leg">
+          <span><i style="background:var(--warn)"></i>原有灯泡位置</span>
+          <span><i style="background:var(--warn-soft);border-color:var(--warn-line)"></i>原灯照亮</span>
+          <span><i style="background:var(--surface-3);border-color:var(--border-strong)"></i>暗区（不可见）</span>
+          <span><i style="background:var(--ok)"></i>新增灯泡位置</span>
+          <span><i style="background:var(--ok-soft);border-color:var(--ok-line)"></i>新灯照亮</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：差分定暗区，遇暗向右放</h2></div>
+      <p class="sec-desc">暴力逐格涂色最坏 <code>O(n²)</code>，而「区间覆盖判定 + 最小点覆盖」恰好可以拆成两步 <code>O(n)</code> 线性操作。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察 1（差分降维）：</b>位置 <code>i</code> 的原灯泡（<code>v &gt; 0</code>）照亮闭区间 <code>[L, R] = [max(0, i - v), min(n - 1, i + v)]</code>。只需在 <code>diff[L] += 1</code>、<code>diff[R + 1] -= 1</code> 做两次 <code>O(1)</code> 修改，再做前缀和就能还原每个位置的被照亮次数。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>关键观察 2（贪心交换论证）：</b>扫描到最左侧的未照亮位置 <code>i</code> 时，下标 <code>&lt; i</code> 已全亮。任何合法方案都必须在 <code>[i - 1, i + 1]</code> 内装灯照亮 <code>i</code>；把这盏灯尽量右移到 <code>j = min(n - 1, i + 1)</code>，既不丢失 <code>i</code>，又能顺带覆盖 <code>i + 1</code> 与 <code>i + 2</code>，严格不劣。</div></div>
+      <div class="callout key"><svg><use href="#i-key"/></svg><div><b>延伸性质（连续暗段独立）：</b>任意原有灯泡半径 <code>v &ge; 1</code>，使得任意夹在暗区之间的内部亮段长度至少为 <code>3</code>。额外灯泡最多跨 <code>3</code> 格，永远无法跨过内部亮段连打两段暗区，因此所有极大连续暗段彼此独立，等价于对每段长度 <code>L</code> 累加 <code>ceil(L / 3)</code>。</div></div>
+      <div class="formula">diff[max(0, i - v)] += 1 ,  diff[min(n - 1, i + v) + 1] -= 1<span class="small">扫描时逐格 cur += diff[i]；若 cur == 0 且 i &gt; coveredUntil，则 ans++ 且 coveredUntil = i + 2</span></div>
+    </section>
+
+    <!-- ===== 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>差分数组 + 单趟贪心逐帧演示</h2></div>
+      <p class="sec-desc">以 <code>lights = [0, 0, 0, 0, 1, 0, 0]</code>（<code>n = 7</code>）为例，同时展示常规右放（<code>i + 1</code>）与右边界钳制（<code>min(n - 1, i + 1)</code>）。点击 ▶ 自动播放，←/→ 单步。</p>
+      <div class="stage">
+        <div class="row-label">道路位置 lights[0..6] 与照明状态</div>
+        <div class="row" id="demo-road"></div>
+        <div class="row-label">差分数组 diff[0..7]（末尾哨兵用于右端点 -1）</div>
+        <div class="row" id="demo-diff"></div>
+        <div class="stats">
+          <div class="stat accent"><div class="lab">当前下标 i</div><div class="val" id="st-i">-</div></div>
+          <div class="stat warn"><div class="lab">原灯覆盖 cur</div><div class="val" id="st-cur">0</div></div>
+          <div class="stat"><div class="lab">新灯最远覆盖</div><div class="val" id="st-cov">-1</div></div>
+          <div class="stat ok"><div class="lab">新增灯泡 ans</div><div class="val" id="st-ans">0</div></div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 9</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入逗号或空格分隔的非负整数作为 <code>lights</code> 数组，即时计算最少额外灯泡数、最优安装位置并渲染照明分布（长度 ≤ 24 时展示逐格示意图）。</p>
+      <div class="field">
+        <label for="try-input">lights 数组（每个元素为 0 或原有灯泡半径 v）</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="0, 0, 0, 2, 0" placeholder="例如：0, 0, 0, 2, 0">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="presets">
+          <button class="preset" onclick="usePreset('0, 0, 0, 0')">示例 1: [0,0,0,0]</button>
+          <button class="preset" onclick="usePreset('0, 0, 0, 2, 0')">示例 2: [0,0,0,2,0]</button>
+          <button class="preset" onclick="usePreset('0, 0, 0, 0, 1, 0, 0')">双暗段: [0,0,0,0,1,0,0]</button>
+          <button class="preset" onclick="usePreset('0, 1, 0, 0, 0, 1, 0')">单格暗隙: [0,1,0,0,0,1,0]</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div id="try-result"></div>
+    </section>
+
+    <!-- ===== 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况与易错点</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[0]</div><div class="out">→ 1</div><div class="why">长度 n = 1 且无灯，贪心安装位置钳制到 min(0, 1) = 0，覆盖自身。</div></div>
+        <div class="card ok"><div class="big">[1]</div><div class="out">→ 0</div><div class="why">原有灯泡已覆盖 [0, 0]，无需任何额外灯泡。</div></div>
+        <div class="card ok"><div class="big">[0, 0, 0, 0]</div><div class="out">→ 2</div><div class="why">全暗 4 格，在 1 和 3 处各装 1 盏，满足 ceil(4 / 3) = 2。</div></div>
+        <div class="card ok"><div class="big">[10, 0, 0, 0]</div><div class="out">→ 0</div><div class="why">半径超过数组长度，左右端点必须钳制到 [0, n - 1] 防止 diff 越界。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>高频踩坑：</b>把「前缀和还原」和「贪心补灯」合并为一趟循环时，<b>绝不能</b>在装灯后直接执行 <code>i += 3</code> 跳过下标！跳过会漏加 <code>diff[i + 1]</code> 与 <code>diff[i + 2]</code>，导致后续所有位置的 <code>cur</code> 错位。必须逐格推进 <code>i</code>，改用 <code>coveredUntil = i + 2</code> 记录新灯覆盖右边界。</div></div>
+    </section>
+
+    <!-- ===== 多语言题解代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">差分数组 + 单趟前缀和贪心扫描，时间复杂度 <code>O(n)</code>，空间复杂度 <code>O(n)</code>，与力扣官方函数签名 <code>minLights</code> 完全一致。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>差分数组与前缀和</h4><p>把若干闭区间 <code>[L, R]</code> 的整体增量压缩为两端点的 <code>O(1)</code> 写入，再通过前缀和一次还原覆盖状态。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>贪心交换论证</h4><p>面对最左侧未覆盖点 <code>i</code>，向右极值放置 <code>min(n - 1, i + 1)</code> 覆盖后缀最远，严格支配左侧放置。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>单趟融合防漏加</h4><p>前缀和状态依赖连续下标累加，需要跳过处理时用边界变量 <code>coveredUntil</code> 而不是修改循环步长。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>结构不变量分析</h4><p>原灯泡最小内部亮段长度 ≥ 3，导致不同连续暗段互不干扰，与「左右双扫 + 累加 ceil(L/3)」完全等价。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>2086. 喂食仓鼠的最小食物桶数</b><br>同款「从左到右扫描 + 遇未覆盖位置贪心向右放资源（放到 <code>i + 1</code> 顺带覆盖 <code>i + 2</code>）」模型；2086 限制食物桶只能放空位可能无解，本题可放任意位置且先用差分处理原有覆盖。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3904. 最小稳定下标 II</b><br>同为「数组 + 前缀和」中等题，同样可通过前后缀或双方向预处理消除双向依赖，再在线性扫描中得到答案。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1386. 安排电影院座位</b><br>同属一维排布上的区间标记与定宽贪心放置：先处理已有占位约束，再按最优覆盖策略决定放置位置。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3964 · 照亮道路的最少灯泡数 · 每日一题 · 差分数组 · 前缀和 · 贪心</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE：五语言题解 ===== */
+const CODE={
+python:`# 3964. 照亮道路的最少灯泡数 — Python
+class Solution:
+    def minLights(self, lights: list[int]) -> int:
+        n = len(lights)
+        diff = [0] * (n + 1)
+        for i, v in enumerate(lights):
+            if v > 0:
+                # 差分标记原有灯泡覆盖区间 [max(0, i-v), min(n-1, i+v)]
+                diff[max(0, i - v)] += 1
+                diff[min(n - 1, i + v) + 1] -= 1
+
+        ans = 0
+        cur = 0
+        covered_until = -1  # 新增灯泡已覆盖的最远下标
+        for i in range(n):
+            cur += diff[i]  # 逐格累加前缀和，切忌直接 i += 3
+            if cur == 0 and i > covered_until:
+                ans += 1
+                covered_until = i + 2  # 装在 min(n-1, i+1)，覆盖 [i, i+2]
+        return ans`,
+java:`// 3964. 照亮道路的最少灯泡数 — Java
+class Solution {
+    public int minLights(int[] lights) {
+        int n = lights.length;
+        int[] diff = new int[n + 1];
+        for (int i = 0; i < n; i++) {
+            int v = lights[i];
+            if (v > 0) {
+                int l = Math.max(0, i - v);
+                int r = Math.min(n - 1, i + v);
+                diff[l]++;
+                diff[r + 1]--;
+            }
+        }
+
+        int ans = 0, cur = 0, coveredUntil = -1;
+        for (int i = 0; i < n; i++) {
+            cur += diff[i]; // 逐格还原原灯泡覆盖次数
+            if (cur == 0 && i > coveredUntil) {
+                ans++;
+                coveredUntil = i + 2; // 装在 min(n-1, i+1)，向右覆盖到 i+2
+            }
+        }
+        return ans;
+    }
+}`,
+cpp:`// 3964. 照亮道路的最少灯泡数 — C++
+class Solution {
+public:
+    int minLights(vector<int>& lights) {
+        int n = lights.size();
+        vector<int> diff(n + 1, 0);
+        for (int i = 0; i < n; ++i) {
+            int v = lights[i];
+            if (v > 0) {
+                int l = max(0, i - v);
+                int r = min(n - 1, i + v);
+                diff[l] += 1;
+                diff[r + 1] -= 1;
+            }
+        }
+
+        int ans = 0, cur = 0, coveredUntil = -1;
+        for (int i = 0; i < n; ++i) {
+            cur += diff[i]; // 逐格累加前缀和，不能跳过下标
+            if (cur == 0 && i > coveredUntil) {
+                ++ans;
+                coveredUntil = i + 2; // 贪心装在 min(n-1, i+1)
+            }
+        }
+        return ans;
+    }
+};`,
+go:`// 3964. 照亮道路的最少灯泡数 — Go
+func minLights(lights []int) int {
+	n := len(lights)
+	diff := make([]int, n+1)
+	for i, v := range lights {
+		if v > 0 {
+			l := max(0, i-v)
+			r := min(n-1, i+v)
+			diff[l]++
+			diff[r+1]--
+		}
+	}
+
+	ans, cur, coveredUntil := 0, 0, -1
+	for i := 0; i < n; i++ {
+		cur += diff[i] // 逐格累加前缀和
+		if cur == 0 && i > coveredUntil {
+			ans++
+			coveredUntil = i + 2 // 装在 min(n-1, i+1)，可覆盖 i, i+1, i+2
+		}
+	}
+	return ans
+}`,
+typescript:`// 3964. 照亮道路的最少灯泡数 — TypeScript
+function minLights(lights: number[]): number {
+    const n = lights.length;
+    const diff = new Array<number>(n + 1).fill(0);
+    for (let i = 0; i < n; i++) {
+        const v = lights[i];
+        if (v > 0) {
+            const l = Math.max(0, i - v);
+            const r = Math.min(n - 1, i + v);
+            diff[l] += 1;
+            diff[r + 1] -= 1;
+        }
+    }
+
+    let ans = 0;
+    let cur = 0;
+    let coveredUntil = -1;
+    for (let i = 0; i < n; i++) {
+        cur += diff[i]; // 逐格累加前缀和，不能直接 i += 3
+        if (cur === 0 && i > coveredUntil) {
+            ans += 1;
+            coveredUntil = i + 2; // 贪心装在 min(n-1, i+1)
+        }
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 公共求解器与道路渲染 ===== */
+function solveRoad(lights){
+  const n=lights.length;
+  const diff=new Array(n+1).fill(0);
+  for(let i=0;i<n;i++){
+    const v=lights[i];
+    if(v>0){
+      diff[Math.max(0,i-v)]+=1;
+      diff[Math.min(n-1,i+v)+1]-=1;
+    }
+  }
+  const origCover=new Array(n).fill(0);
+  let cur=0,coveredUntil=-1;
+  const extraBulbs=[];
+  const extraLit=new Array(n).fill(false);
+  for(let i=0;i<n;i++){
+    cur+=diff[i];
+    origCover[i]=cur;
+    if(cur===0&&i>coveredUntil){
+      const pos=Math.min(n-1,i+1);
+      extraBulbs.push(pos);
+      for(let k=Math.max(0,pos-1);k<=Math.min(n-1,pos+1);k++)extraLit[k]=true;
+      coveredUntil=i+2;
+    }
+  }
+  return{diff,origCover,extraBulbs,extraLit,ans:extraBulbs.length};
+}
+
+function renderRoadStrip(container,lights,opts){
+  container.innerHTML='';
+  const extraSet=new Set(opts.extraBulbs||[]);
+  lights.forEach((v,i)=>{
+    const el=document.createElement('div');
+    const isOrigBulb=v>0;
+    const isOrigLit=(opts.origLit||[])[i];
+    const isExtraBulb=extraSet.has(i);
+    const isExtraLit=(opts.extraLit||[])[i];
+    let cls='blk ';
+    if(isExtraBulb)cls+='extra-bulb';
+    else if(isOrigBulb)cls+='orig-bulb';
+    else if(isOrigLit&&isExtraLit)cls+='both-lit';
+    else if(isExtraLit)cls+='extra-lit';
+    else if(isOrigLit)cls+='orig-lit';
+    else cls+='dark-cell';
+    if(opts.activeIdx===i)cls+=opts.needFix?' need-fix':' hi';
+    el.className=cls;
+    let sub='暗';
+    if(isExtraBulb)sub='新灯';
+    else if(isOrigBulb)sub='原灯 r='+v;
+    else if(isOrigLit&&isExtraLit)sub='双照';
+    else if(isExtraLit)sub='新照';
+    else if(isOrigLit)sub='原照';
+    el.innerHTML=`<span class="idx">[${i}]</span><span>${v}</span><span class="sub">${sub}</span>`;
+    if(isExtraBulb)el.innerHTML+='<span class="badge new">+灯</span>';
+    else if(isOrigBulb)el.innerHTML+='<span class="badge orig">原</span>';
+    container.appendChild(el);
+  });
+}
+
+/* ===== Section 1: 问题可视化 (示例 2) ===== */
+{
+  const ex2=[0,0,0,2,0];
+  const s=solveRoad(ex2);
+  renderRoadStrip(document.getElementById('viz-before'),ex2,{origLit:s.origCover.map(c=>c>0)});
+  renderRoadStrip(document.getElementById('viz-after'),ex2,{origLit:s.origCover.map(c=>c>0),extraBulbs:s.extraBulbs,extraLit:s.extraLit});
+}
+
+/* ===== Section 3: 逐帧演示 ===== */
+const DEMO_LIGHTS=[0,0,0,0,1,0,0];
+const DEMO_SOL=solveRoad(DEMO_LIGHTS);
+const demoSteps=[
+  {
+    phase:'init',i:'-',cur:0,cov:-1,ans:0,
+    diff:[0,0,0,0,0,0,0,0],diffHi:[],
+    origLit:[false,false,false,false,false,false,false],
+    extraBulbs:[],extraLit:[false,false,false,false,false,false,false],
+    desc:'初始化：n = 7，构造长度为 n + 1 = 8 的全零差分数组 diff，准备标记原有灯泡区间。'
+  },
+  {
+    phase:'diff',i:4,cur:0,cov:-1,ans:0,
+    diff:[0,0,0,1,0,0,-1,0],diffHi:[3,6],
+    origLit:[false,false,false,true,true,true,false],
+    extraBulbs:[],extraLit:[false,false,false,false,false,false,false],
+    desc:'步骤 1（差分标记）：原灯泡在 i = 4（半径 1），覆盖 [3, 5] → diff[3] += 1，diff[6] -= 1。'
+  },
+  {
+    phase:'scan',i:0,cur:0,cov:2,ans:1,needFix:true,
+    diff:[0,0,0,1,0,0,-1,0],diffHi:[0],
+    origLit:[false,false,false,true,true,true,false],
+    extraBulbs:[1],extraLit:[true,true,true,false,false,false,false],
+    desc:'扫描 i = 0：cur = 0 且 0 > -1（暗区未覆盖）→ 贪心在位置 1 装额外灯泡！ans = 1，coveredUntil = 2（覆盖 [0, 1, 2]）。'
+  },
+  {
+    phase:'scan',i:1,cur:0,cov:2,ans:1,
+    diff:[0,0,0,1,0,0,-1,0],diffHi:[1],
+    origLit:[false,false,false,true,true,true,false],
+    extraBulbs:[1],extraLit:[true,true,true,false,false,false,false],
+    desc:'扫描 i = 1：累加 diff[1] 得 cur = 0，但 1 ≤ coveredUntil(2)，已被位置 1 的新灯覆盖，无需补灯。'
+  },
+  {
+    phase:'scan',i:2,cur:0,cov:2,ans:1,
+    diff:[0,0,0,1,0,0,-1,0],diffHi:[2],
+    origLit:[false,false,false,true,true,true,false],
+    extraBulbs:[1],extraLit:[true,true,true,false,false,false,false],
+    desc:'扫描 i = 2：累加 diff[2] 得 cur = 0，2 ≤ coveredUntil(2)，仍在位置 1 新灯覆盖范围内，继续右移。'
+  },
+  {
+    phase:'scan',i:3,cur:1,cov:2,ans:1,
+    diff:[0,0,0,1,0,0,-1,0],diffHi:[3],
+    origLit:[false,false,false,true,true,true,false],
+    extraBulbs:[1],extraLit:[true,true,true,false,false,false,false],
+    desc:'扫描 i = 3：cur += diff[3](+1) → cur = 1 > 0，已被原灯泡照亮，跳过补灯。'
+  },
+  {
+    phase:'scan',i:4,cur:1,cov:2,ans:1,
+    diff:[0,0,0,1,0,0,-1,0],diffHi:[4],
+    origLit:[false,false,false,true,true,true,false],
+    extraBulbs:[1],extraLit:[true,true,true,false,false,false,false],
+    desc:'扫描 i = 4：cur += diff[4](0) → cur = 1 > 0，位置 4 本身就是原灯泡，已可见。'
+  },
+  {
+    phase:'scan',i:5,cur:1,cov:2,ans:1,
+    diff:[0,0,0,1,0,0,-1,0],diffHi:[5],
+    origLit:[false,false,false,true,true,true,false],
+    extraBulbs:[1],extraLit:[true,true,true,false,false,false,false],
+    desc:'扫描 i = 5：cur += diff[5](0) → cur = 1 > 0，仍在原灯泡照射范围内，已可见。'
+  },
+  {
+    phase:'scan',i:6,cur:0,cov:8,ans:2,needFix:true,
+    diff:[0,0,0,1,0,0,-1,0],diffHi:[6],
+    origLit:[false,false,false,true,true,true,false],
+    extraBulbs:[1,6],extraLit:[true,true,true,false,false,true,true],
+    desc:'扫描 i = 6：cur += diff[6](-1) → cur = 0 且 6 > 2 → 在 min(6, 7) = 6 处装第 2 盏额外灯泡！最终答案 ans = 2 ✅'
+  }
+];
+
+function renderDiffRow(vals,hiList){
+  const box=document.getElementById('demo-diff');
+  box.innerHTML='';
+  const hiSet=new Set(hiList||[]);
+  vals.forEach((v,i)=>{
+    const d=document.createElement('div');
+    let cls='blk small ';
+    cls+=v>0?'diff-pos':v<0?'diff-neg':'diff-zero';
+    if(hiSet.has(i))cls+=' hi';
+    d.className=cls;
+    d.innerHTML=`<span class="idx">d[${i}]</span><span>${v>0?'+'+v:v}</span>`;
+    box.appendChild(d);
+  });
+}
+
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s)=>{
+  renderRoadStrip(document.getElementById('demo-road'),DEMO_LIGHTS,{
+    origLit:s.origLit,extraBulbs:s.extraBulbs,extraLit:s.extraLit,
+    activeIdx:typeof s.i==='number'?s.i:-1,needFix:!!s.needFix
+  });
+  renderDiffRow(s.diff,s.diffHi);
+  document.getElementById('st-i').textContent=s.i;
+  document.getElementById('st-cur').textContent=s.cur;
+  document.getElementById('st-cov').textContent=s.cov;
+  document.getElementById('st-ans').textContent=s.ans;
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 交互试算 ===== */
+function usePreset(val){
+  document.getElementById('try-input').value=val;
+  onTry();
+}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  if(!raw){err.style.display='block';err.textContent='请输入至少一个非负整数，如 0, 0, 0, 2, 0';res.innerHTML='';return}
+  const tokens=raw.replace(/[\[\]]/g,'').split(/[\s,，]+/).filter(Boolean);
+  if(!tokens.length||tokens.length>10000){err.style.display='block';err.textContent='数组长度需在 1 ~ 10000 之间';res.innerHTML='';return}
+  const arr=[];
+  for(const t of tokens){
+    if(!/^\d+$/.test(t)){err.style.display='block';err.textContent=`非法输入 "${t}"：每个元素必须是非负整数`;res.innerHTML='';return}
+    arr.push(Number(t));
+  }
+  err.style.display='none';
+  const s=solveRoad(arr);
+  const posText=s.extraBulbs.length?`安装位置：<code>[${s.extraBulbs.join(', ')}]</code>`:'全部位置已被原有灯泡照亮，无需额外安装。';
+  res.innerHTML=`<div class="result-box"><div class="result-head"><span class="big-num">${s.ans}</span><span class="meta">最少额外灯泡数 · 道路长度 n = ${arr.length} · ${posText}</span></div><div class="row" id="try-road"></div></div>`;
+  const roadBox=document.getElementById('try-road');
+  if(arr.length<=24){
+    renderRoadStrip(roadBox,arr,{origLit:s.origCover.map(c=>c>0),extraBulbs:s.extraBulbs,extraLit:s.extraLit});
+  }else{
+    roadBox.innerHTML=`<span style="font-size:13px;color:var(--text-2)">数组长度 ${arr.length} &gt; 24，已省略逐格示意图（算法仍按 <code>O(n)</code> 精确计算）。</span>`;
+  }
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

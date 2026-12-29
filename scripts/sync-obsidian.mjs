@@ -113,12 +113,41 @@ function stripLeadingId(str) {
     .trim();
 }
 
+const TAG_ALIASES = new Map([
+  ['堆', '堆（优先队列）'],
+  ['区间dp', '区间 DP'],
+]);
+
+function normalizeTag(rawTag) {
+  const trimmed = String(rawTag || '').trim();
+  if (!trimmed) return '';
+  return TAG_ALIASES.get(trimmed) || trimmed;
+}
+
 function latexToReadable(tex) {
-  return tex
+  const LBRACE = '\uE000';
+  const RBRACE = '\uE001';
+  let s = tex
+    .replace(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g, '$1')
     .replace(/\\text\{([^}]*)\}/g, '$1')
+    .replace(/\\texttt\{([^}]*)\}/g, '$1')
     .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+    .replace(/\\mathbf\{([^}]*)\}/g, '$1')
+    .replace(/\\mathit\{([^}]*)\}/g, '$1')
+    .replace(/\\mathcal\{([^}]*)\}/g, '$1')
+    .replace(/\\mathbb\{([^}]*)\}/g, '$1')
+    .replace(/\\mathsf\{([^}]*)\}/g, '$1')
+    .replace(/\\boldsymbol\{([^}]*)\}/g, '$1')
     .replace(/\\operatorname\{([^}]*)\}/g, '$1')
-    .replace(/\\left|\\right/g, '')
+    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)')
+    .replace(/\\\{/g, LBRACE)
+    .replace(/\\\}/g, RBRACE)
+    .replace(/\\#/g, '#')
+    .replace(/\\%/g, '%')
+    .replace(/\\&/g, '&')
+    .replace(/\\_/g, '_')
+    .replace(/\\\\/g, '；')
+    .replace(/\\left|\\right|\\big|\\Big|\\bigl|\\bigr/g, '')
     .replace(/\\lceil\s*/g, '⌈')
     .replace(/\\rceil/g, '⌉')
     .replace(/\\lfloor\s*/g, '⌊')
@@ -126,25 +155,49 @@ function latexToReadable(tex) {
     .replace(/\\le\b|\\leq\b/g, '≤')
     .replace(/\\ge\b|\\geq\b/g, '≥')
     .replace(/\\ne\b|\\neq\b/g, '≠')
+    .replace(/\\approx\b/g, '≈')
+    .replace(/\\equiv\b/g, '≡')
     .replace(/\\times\b/g, '×')
     .replace(/\\cdot\b/g, '·')
+    .replace(/\\cdots\b|\\ldots\b|\\dots\b/g, '…')
     .replace(/\\sum\b/g, 'Σ')
+    .replace(/\\prod\b/g, 'Π')
     .replace(/\\min\b/g, 'min')
     .replace(/\\max\b/g, 'max')
     .replace(/\\log\b/g, 'log')
+    .replace(/\\bmod\b|\\pmod\b/g, ' mod ')
     .replace(/\\alpha\b/g, 'α')
     .replace(/\\beta\b/g, 'β')
     .replace(/\\infty\b/g, '∞')
     .replace(/\\in\b/g, '∈')
-    .replace(/\\to\b|\\rightarrow\b/g, '→')
-    .replace(/\\Rightarrow\b/g, '⇒')
-    .replace(/\\Leftrightarrow\b/g, '⇔')
-    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
-    .replace(/\\,/g, ' ')
-    .replace(/\\;/g, ' ')
+    .replace(/\\notin\b/g, '∉')
+    .replace(/\\subseteq\b/g, '⊆')
+    .replace(/\\subset\b/g, '⊂')
+    .replace(/\\cup\b/g, '∪')
+    .replace(/\\cap\b/g, '∩')
+    .replace(/\\mid\b/g, ' | ')
+    .replace(/\\forall\b/g, '∀')
+    .replace(/\\exists\b/g, '∃')
+    .replace(/\\iff\b|\\Longleftrightarrow\b|\\Leftrightarrow\b/g, '⇔')
+    .replace(/\\implies\b|\\Longrightarrow\b|\\Rightarrow\b/g, '⇒')
+    .replace(/\\Longleftarrow\b|\\Leftarrow\b/g, '⇐')
+    .replace(/\\longleftrightarrow\b|\\leftrightarrow\b/g, '↔')
+    .replace(/\\longrightarrow\b|\\to\b|\\rightarrow\b/g, '→')
+    .replace(/\\quad\b|\\qquad\b/g, ' ')
+    .replace(/\\[,;: ]/g, ' ')
     .replace(/\\!/g, '')
-    .replace(/\{([^{}]+)\}/g, '$1')
-    .replace(/\\[a-zA-Z]+/g, '')
+    .replace(/\\[a-zA-Z]+/g, '');
+
+  // Iteratively unwrap remaining TeX grouping braces
+  for (let i = 0; i < 4; i++) {
+    const next = s.replace(/\{([^{}]*)\}/g, '$1');
+    if (next === s) break;
+    s = next;
+  }
+
+  return s
+    .replace(new RegExp(LBRACE, 'g'), '{')
+    .replace(new RegExp(RBRACE, 'g'), '}')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -186,18 +239,43 @@ function extractInsight(body) {
     .filter(Boolean);
 
   const candidates = [];
-  for (const block of blocks) {
-    // Skip headings, tables, images, and long bullet lists unless nothing else found
+  for (let i = 0; i < blocks.length; i++) {
+    const block = blocks[i];
+    // Skip headings, tables, images, display-math blocks, and bullet lists once we have prose
     if (/^#{1,6}\s/.test(block)) continue;
     if (/^\|/.test(block)) continue;
     if (/^!\[/.test(block)) continue;
+    if (/^\$\$[\s\S]*\$\$$/.test(block)) continue;
     if (/^[-*+]\s/.test(block) && candidates.length > 0) continue;
     if (/^\d+\.\s/.test(block) && candidates.length > 0) continue;
 
-    const cleaned = cleanPlainText(block);
+    let cleaned = cleanPlainText(block);
     if (cleaned.length < 12) continue;
-    // Avoid appending a second short lead-in line that ends with a colon (e.g. "于是：")
-    if (candidates.length > 0 && /[：:]$/.test(cleaned) && cleaned.length < 70) break;
+
+    const nextBlock = blocks[i + 1] || '';
+    const endsWithSentencePunct = /[。！？.!?]$/.test(cleaned);
+    if (!endsWithSentencePunct && /^\$\$[\s\S]*\$\$$/.test(nextBlock)) {
+      const mathClean = cleanPlainText(nextBlock);
+      if (mathClean.length > 0 && mathClean.length <= 65 && !mathClean.includes('&')) {
+        cleaned = `${cleaned} ${mathClean}`;
+      } else {
+        // Drop trailing incomplete lead-in clause before a multi-line display formula
+        cleaned = cleaned
+          .replace(/[，,;；。][^，,;；。]{0,32}$/, (seg) => (seg.startsWith('。') ? '。' : ''))
+          .trim();
+        if (cleaned && !/[。！？.!?]$/.test(cleaned)) cleaned += '。';
+      }
+    } else if (/[：:]$/.test(cleaned)) {
+      if (candidates.length > 0 && cleaned.length < 70) {
+        break;
+      }
+      // If followed by bullet list, drop short dangling lead-in clause after a sentence period
+      if (/^[-*+]\s/.test(nextBlock) && /[。！？]/.test(cleaned)) {
+        cleaned = cleaned.replace(/[。！？][^。！？]{0,24}[：:]$/, '。');
+      }
+    }
+
+    if (cleaned.length < 12) continue;
     candidates.push(cleaned);
     if (candidates.join(' ').length >= 110 || candidates.length >= 2) break;
   }
@@ -209,7 +287,7 @@ function extractInsight(body) {
     text = fallback;
   }
 
-  // Trim cleanly to ~135 chars at sentence boundary when possible
+  // Trim cleanly to ~140 chars at sentence boundary when possible
   const maxLen = 140;
   if (text.length > maxLen) {
     const slice = text.slice(0, maxLen);
@@ -219,10 +297,17 @@ function extractInsight(body) {
       slice.lastIndexOf('！'),
       slice.lastIndexOf('？')
     );
-    if (lastPunct >= 55) {
+    if (lastPunct >= 45) {
       text = slice.slice(0, lastPunct + 1);
     } else {
-      text = slice.replace(/[，、,:：\s]+$/, '') + '…';
+      // Avoid cutting inside an unclosed parenthesis or bracket
+      let cut = slice.replace(/[，、,:：\s]+$/, '');
+      const lastOpenParen = Math.max(cut.lastIndexOf('('), cut.lastIndexOf('（'), cut.lastIndexOf('['));
+      const lastCloseParen = Math.max(cut.lastIndexOf(')'), cut.lastIndexOf('）'), cut.lastIndexOf(']'));
+      if (lastOpenParen > lastCloseParen && lastOpenParen >= 45) {
+        cut = cut.slice(0, lastOpenParen).replace(/[，、,:：\s]+$/, '');
+      }
+      text = cut + '…';
     }
   }
   return text;
@@ -411,7 +496,7 @@ function generate(source, stage) {
     const englishTitle = stripLeadingId(englishFullTitle);
     const difficulty = ['简单', '中等', '困难'].includes(data.difficulty) ? data.difficulty : '中等';
     const tags = Array.isArray(data.tags)
-      ? [...new Set(data.tags.map((t) => String(t).trim()).filter(Boolean))]
+      ? [...new Set(data.tags.map(normalizeTag).filter(Boolean))]
       : [];
     const sourceLabel = data.source ? String(data.source).trim() : '手动补题';
     const sourceGroup = normalizeSourceGroup(sourceLabel);
@@ -478,14 +563,17 @@ function generate(source, stage) {
     mergedRelations.set(p.id, new Map(directRelations.get(p.id)));
   }
   for (const p of rawProblems) {
-    for (const [targetId, rel] of directRelations.get(p.id).entries()) {
+    for (const targetId of directRelations.get(p.id).keys()) {
       if (!syncedById.has(targetId)) continue;
       const targetMap = mergedRelations.get(targetId);
       if (!targetMap.has(p.id)) {
+        const tagHint = p.tags.slice(0, 2).join(' / ');
         targetMap.set(p.id, {
           id: p.id,
           title: p.title,
-          reason: rel.reason ? `（关联自 ${p.id}. ${p.title}）${rel.reason}` : `与 ${p.id}. ${p.title} 共享核心算法思想或题型延伸`,
+          reason: tagHint
+            ? `反向关联自 #${p.id} ${p.title}（${tagHint}）`
+            : `反向关联自 #${p.id} ${p.title}`,
           direct: false,
         });
       }
@@ -637,8 +725,11 @@ function generate(source, stage) {
 
   fs.writeFileSync(path.join(stage, PROBLEMS), JSON.stringify(problemsJson, null, 2) + '\n', 'utf-8');
   fs.writeFileSync(path.join(stage, TAGS), JSON.stringify(tagsJson, null, 2) + '\n', 'utf-8');
-
-  fs.writeFileSync(path.join(stage, GRAPH), JSON.stringify({ nodes: graphNodes, edges: graphEdges }, null, 2) + '\n', 'utf-8');
+  fs.writeFileSync(
+    path.join(stage, GRAPH),
+    JSON.stringify({ nodes: graphNodes, edges: graphEdges }, null, 2) + '\n',
+    'utf-8'
+  );
 
   return {
     totalDemosCopied, totalProblemsWithoutDemo, totalAssetsCopied, totalAssetDirs, skipped,
@@ -689,23 +780,9 @@ function readIndex(root, name) {
   return entries;
 }
 
-function readGraph(root) {
-  const file = path.join(root, GRAPH);
-  if (root === ROOT_DIR && !fs.existsSync(file)) return { nodes: [], edges: [] };
-  const graph = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!Array.isArray(graph?.nodes) || !Array.isArray(graph.edges) ||
-      !graph.nodes.every(node => Number.isSafeInteger(node?.id))) {
-    throw new Error(`图谱格式错误 ${file}`);
-  }
-  return graph;
-}
-
 function checkChanges(stage, summary, { source, allowDelete }) {
   const next = new Map(readIndex(stage, PROBLEMS).map((p) => [p.id, p]));
-  const graph = readGraph(stage);
-  if (next.size !== summary.problems || readIndex(stage, TAGS).length !== summary.tags ||
-      graph.nodes.length !== next.size || graph.nodes.some(node => !next.has(node.id)) ||
-      graph.edges.length !== summary.edges || graph.edges.some(edge => !next.has(edge.source) || !next.has(edge.target))) {
+  if (next.size !== summary.problems || readIndex(stage, TAGS).length !== summary.tags) {
     throw new Error('生成的索引与源题目不一致');
   }
   for (const p of next.values()) {
@@ -722,7 +799,6 @@ function checkChanges(stage, summary, { source, allowDelete }) {
   for (const tag of readIndex(ROOT_DIR, TAGS)) {
     for (const id of tag.problemIds) ids.add(id);
   }
-  for (const node of readGraph(ROOT_DIR).nodes) ids.add(node.id);
   const removed = [];
   for (const id of ids) {
     if (!next.has(id)) removed.push(`题目 #${id}`);

@@ -1,46 +1,53 @@
 # LeetCode Atlas
 
-> 鞭辟入里、通俗易懂的 LeetCode 中文算法精讲与交互式分步演示图谱。
+> 把每一道算法题，拆成看得见的直觉。基于 Astro 5 + React 19 构建的纯静态 LeetCode 算法精讲与单步调试图谱。
 
 线上站点：**[https://atlas.riverkits.com](https://atlas.riverkits.com)**
 
 ## 特性亮点
 
-- **零外部 CDN 运行时依赖**：KaTeX 数学公式样式与字体、代码高亮样式、全部交互式分步演示 HTML 与题面配图均随站点本地打包，国内与全球访问均快速稳定。
-- **学习控制台与即时检索（`/`）**：支持按题号、中英文标题、算法标签、核心直觉关键词即时搜索（快捷键 `/`），结合难度、算法标签、来源、掌握状态多维筛选与排序。
-- **本地学习进度追踪与备份**：支持标记「未学 / 待复习 / 已掌握」与「收藏」，数据安全保存在浏览器 `localStorage` 中，并支持一键导出 / 导入 JSON 跨设备迁移。
-- **算法考点图谱（`/tags/` 与 `/tags/<tag>/`）**：自动汇总全部算法考点、难度配比与单考点实时掌握进度条，内置「随机抽题（待复习优先）」主动回忆入口。
-- **沉浸式精讲与分步动画双视图（`/problems/<id>/`）**：
-  - 站内一键切换「深度精讲笔记」与「交互式分步演示」，并支持新窗口全屏打开。
-  - 主站与内嵌演示 iframe 自动同步明暗主题（共享 `lc-theme` 状态）。
+- **白纸制图设计语言（v2）**：见 [DESIGN.md](./DESIGN.md)。全站采用高对比度排版目录、斜线制图边距轨、克制浅/深石墨主题与精准算法语义色（天蓝增益 / 粉红冲突 / 翠绿确认）。
+- **零外部 CDN 运行时依赖**：本地打包 `@fontsource/inter`、`@fontsource/jetbrains-mono`、`katex` 样式与字体、`@xyflow/react` 样式、Shiki 语法高亮，以及全部 162 道交互式演示与题面配图。
+- **三道标杆题原生单步调试工作台（#2262 / #1254 / #1140）**：
+  - 顶部提炼单句「题干信号」（KaTeX 公式），直指识别题型的核心条件反射。
+  - Stage `04` 宽屏左右分栏：左侧实时互动动画（支持自定义输入与预设），右侧 JetBrains New UI + One Dark Pro 同步单步调试器（默认 Go，支持 Go / Python / C++ / Java 四语言、关键行断点、变量监视、时间轴拖拽与键盘单步）。
+  - 底部按需展开 `01 → 03` 推演阶梯、原题描述、边界与易错点、完整学习笔记，以及基于 React Flow 的本地关联题目图谱。
+- **关联题目知识图谱（`@xyflow/react`）**：每道有前置/衍生关联的题目页和具备内部关联边的算法模型页（`/tags/<tag>/`）均内嵌轻量可点击知识图谱，支持明暗主题联动与页面自然滚动不劫持。
+- **全局命令面板（`⌘K` / `/`）与题库目录**：按需加载静态 `/search-index.json`，支持检索全部题目与全部算法模型；首页支持按模型标签、难度、掌握状态筛选，以及按题号 / 收录时间 / 难度排序。
+- **本地学习进度追踪与备份**：支持标记「未学 / 待复习 / 已掌握」，保存在浏览器 `localStorage` 中，支持随机复习（待复习优先）与 JSON 导入导出。
+- **算法模型图谱（`/tags/` 与 `/tags/<tag>/`）**：汇总全部算法模型的题量、难度分布与实时掌握进度条。
+- **普通题精讲与可折叠演示（`/problems/<id>/`）**：
   - `remark-math` + `rehype-katex` 渲染行内与块级 LaTeX 数学公式。
-  - 连续多语言代码（Python / Java / C++ / Go）自动聚合为交互式语言切换 Tabs，支持一键复制与记忆常用语言。
-  - 突出呈现「核心思路」与「易错点 / 边界」区块，桌面端配备跟随滚动的目录（TOC）。
-  - 自动解析 Obsidian `[[...]]` 双向关联链接，生成站内可直达的「相关题目与关联脉络」卡片区。
+  - 自定义 `rehype-pedagogy` 自动聚合多语言代码为 JetBrains 风格 Tabs，支持一键复制与记忆常用语言，并高亮「核心思路」与「易错点 / 边界」区块。
+  - 交互式演示支持宽屏展开、高度自适应、明暗主题同步与新窗口打开。
 
 ## 技术栈与目录结构
 
-- **框架**：Astro 5（纯静态输出 `output: 'static'`）+ Tailwind CSS v4 + TypeScript
-- **数学与代码**：`remark-math`、`rehype-katex`、本地 `katex`、Shiki 双主题高亮、自定义 `rehype-pedagogy` 插件
-- **站点增强**：`@astrojs/sitemap`（`/sitemap-index.xml`）、`@astrojs/rss`（`/rss.xml`）、`public/_headers`
+- **框架**：Astro 5（纯静态输出 `output: 'static'`）+ React 19 + Tailwind CSS v4 + TypeScript
+- **交互组件**：Radix UI（Dialog / Collapsible / Slider）、`@xyflow/react`、`cmdk`、`lucide-react`
+- **数学与代码**：`remark-math`、`rehype-katex`、本地 `katex`、Shiki (`one-dark-pro`)、自定义 `rehype-pedagogy`
+- **站点增强**：`@astrojs/sitemap`（`/sitemap-index.xml`）、`@astrojs/rss`（`/rss.xml`）、`/search-index.json`、`public/robots.txt`、`public/_headers`
 
 ```text
 leetcode-atlas/
-├── astro.config.mjs           # Astro 静态构建、KaTeX 与自定义 Rehype 插件配置
+├── DESIGN.md                  # v2 白纸制图视觉与调试器设计规范
+├── astro.config.mjs           # Astro 静态构建、KaTeX 与 Rehype 插件配置
 ├── scripts/
-│   └── sync-obsidian.mjs      # Obsidian 笔记、配图与交互演示增量同步脚本
+│   └── sync-obsidian.mjs      # Obsidian 笔记、配图与演示增量同步脚本
 ├── public/
 │   ├── _headers               # Cloudflare Pages 缓存与安全响应头
-│   ├── assets/problems/<id>/  # 精讲笔记使用的本地配图
+│   ├── robots.txt             # 搜索引擎爬取与 Sitemap 声明
+│   ├── assets/problems/<id>/  # 精讲笔记本地配图
 │   └── demos/<id>/            # 单文件交互式分步演示及其配图
 └── src/
     ├── content.config.ts      # Astro Content Collection Schema
     ├── content/problems/      # 同步后的标准化 Markdown 精讲内容
-    ├── data/                  # problems.json / tags.json / graph.json 索引数据
-    ├── layouts/BaseLayout.astro
-    ├── lib/                   # rehype-pedagogy.mjs、progress.ts、types.ts
-    ├── pages/                 # 首页、考点图谱、题目精讲、RSS、404
-    └── styles/global.css      # 暖纸浅色 / 护眼深色主题与排版样式
+    ├── data/                  # problems.json (162题) / tags.json (64模型) / graph.json / flagships/
+    ├── layouts/DraftingLayout.astro
+    ├── components/            # CommandPalette / HomeDirectory / debugger / flagships / ui
+    ├── lib/                   # traces / shiki-highlight / rehype-pedagogy / progress / types
+    ├── pages/                 # 首页、算法模型、题目精讲、search-index.json、RSS、404
+    └── styles/global.css      # 浅色制图纸 / 深色石墨主题与排版样式
 ```
 
 ## 本地开发
@@ -64,7 +71,7 @@ pnpm preview
 
 ## 后续新增题目的增量同步工作流
 
-当你在本机 Obsidian 题解目录中新增或修订了某道 LeetCode 题目的笔记（`.md`）、配图（`assets/`）或交互演示（`.html`）后，按以下步骤即可增量同步并发布：
+新增或修订题解（`.md`）、配图（`assets/`）或交互演示（`.html`）后，请指定**完整题库的根目录**。脚本会读取所有 `题号-标题/` 子目录，重新生成题解、演示、配图和索引。
 
 ```bash
 # 默认读取 $HOME/ObsidianNote/work/leetcode
@@ -76,11 +83,6 @@ pnpm sync -- --source /path/to/your/obsidian/leetcode
 
 # 验证类型与静态构建
 pnpm check && pnpm build
-
-# 提交并推送到 GitHub，触发 Cloudflare Pages 自动重新部署
-git add .
-git commit -m "content: sync latest leetcode problems"
-git push origin main
 ```
 
 ### 删除保护与恢复
@@ -94,32 +96,13 @@ git push origin main
 
 ### 内容处理
 
-- 自动跳过非数字题号目录（例如 `nowcoder`），不会中断流程。
-- 自动清洗损坏的 YAML 关联列表并构建双向关联图谱，去除正文中的原始 `[[...]]` 语法。
+- 自动跳过非数字题号目录（例如 `nowcoder`）。
+- 自动清洗损坏的 YAML 关联列表、归一化同义标签（如 `堆` → `堆（优先队列）`）、清洗核心直觉中的 LaTeX 符号，并构建准确无误导的双向关联。
 - 自动将题目配图同时同步到 `public/assets/problems/<id>/` 与 `public/demos/<id>/assets/`。
-- 仅同步公开算法题解数据，绝不引入本地个人路径或私人学习计划文件。
 
 ## 部署到 Cloudflare Pages（绑定 `atlas.riverkits.com`）
 
-推荐直接通过 **Cloudflare Pages GitHub 集成** 自动构建部署：
-
-1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/)，进入 **Workers & Pages → Create → Pages → Connect to Git**。
-2. 选择 GitHub 仓库 `HeShen-1/leetcode-atlas`，分支选择 `main`。
-3. 填写构建配置：
-   - **Framework preset**：`Astro`（或 `None`）
-   - **Build command**：`pnpm build`
-   - **Build output directory**：`dist`
-   - **Environment variables（环境变量）**：
-     - `NODE_VERSION` = `22`
-     - `SITE_URL` = `https://atlas.riverkits.com`（默认值已是此域名，显式配置可确保预览/生产一致）
-4. 点击 **Save and Deploy**，等待首次构建完成（约 1 分钟内）。
-5. 绑定自定义子域名 `atlas.riverkits.com`：
-   - 进入该 Pages 项目的 **Custom domains → Set up a custom domain**。
-   - 输入 `atlas.riverkits.com` 并确认；如果 `riverkits.com` 的 DNS 托管在 Cloudflare，系统会自动创建对应的 CNAME 记录并签发 HTTPS 证书。
-   - 若 DNS 托管在其他服务商，按 Cloudflare 页面提示添加一条 `atlas` 指向 `<project>.pages.dev` 的 CNAME 记录即可。
-6. 部署生效后验证：
-   - `https://atlas.riverkits.com/`
-   - `https://atlas.riverkits.com/tags/`
-   - `https://atlas.riverkits.com/problems/2262/`
-   - `https://atlas.riverkits.com/sitemap-index.xml`
-   - `https://atlas.riverkits.com/rss.xml`
+1. 在 Cloudflare Dashboard 创建 Pages 项目并连接 GitHub 仓库 `main` 分支。
+2. 构建命令填写 `pnpm build`，输出目录填写 `dist`，环境变量配置 `NODE_VERSION=22` 与 `SITE_URL=https://atlas.riverkits.com`。
+3. 在 Custom domains 绑定 `atlas.riverkits.com`。
+4. 部署后验证（当前收录 162 题 / 64 个算法模型）：`/`、`/tags/`、`/problems/2262/`、`/problems/1254/`、`/problems/1140/`、`/problems/3530/`、`/search-index.json`、`/sitemap-index.xml`、`/rss.xml`。

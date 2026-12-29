@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3842. 切换打开灯泡 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+  --bulb-on-bg:#fef3c7;--bulb-on-border:#f59e0b;--bulb-on-fg:#b45309;--bulb-glow:0 0 18px rgba(245,158,11,.35);
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+  --bulb-on-bg:#3b2a08;--bulb-on-border:#fbbf24;--bulb-on-fg:#fde68a;--bulb-glow:0 0 22px rgba(251,191,36,.32);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.easy{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}.chip.easy .dot{background:var(--ok)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:72ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:17px;font-weight:600;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;margin:18px 0}
+/* blocks */
+.row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.sublabel{text-align:center;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text-3);text-transform:uppercase;margin-bottom:10px}
+.blk{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);
+  font-weight:700;font-size:20px;border-radius:var(--r-sm);background:var(--surface);color:var(--text);
+  border:1px solid var(--border-strong);position:relative;transition:all .28s cubic-bezier(.16,1,.3,1)}
+.blk .idx{font-size:10px;font-weight:600;opacity:.65;font-family:var(--font-sans);margin-bottom:2px}
+.blk.active{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),0 4px 12px rgba(37,99,235,.28);transform:translateY(-4px)}
+.blk.done{opacity:.42;background:var(--surface-3);color:var(--text-2)}
+/* bulb cards */
+.bulb-row{display:flex;align-items:stretch;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+.bulb-card{min-width:126px;padding:14px 16px;border-radius:var(--r-md);border:1.5px solid var(--border-strong);background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .3s cubic-bezier(.16,1,.3,1);position:relative}
+.bulb-card svg{width:28px;height:28px;color:var(--text-3);transition:color .25s,transform .25s}
+.bulb-card .bno{font-family:var(--font-mono);font-size:16px;font-weight:800;color:var(--text)}
+.bulb-card .bstat{font-size:12px;font-weight:700;padding:2px 9px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-2)}
+.bulb-card .bcnt{font-family:var(--font-mono);font-size:11.5px;color:var(--text-3)}
+.bulb-card.on{background:var(--bulb-on-bg);border-color:var(--bulb-on-border);box-shadow:var(--bulb-glow)}
+.bulb-card.on svg{color:var(--bulb-on-fg);transform:scale(1.08)}
+.bulb-card.on .bno{color:var(--bulb-on-fg)}
+.bulb-card.on .bstat{background:var(--bulb-on-border);color:#111827}
+.bulb-card.on .bcnt{color:var(--bulb-on-fg);opacity:.85}
+.bulb-card.hi{transform:translateY(-5px);box-shadow:0 0 0 4px var(--accent-soft),0 6px 16px rgba(37,99,235,.22)}
+.bulb-card.on.hi{box-shadow:0 0 0 4px var(--accent-soft),var(--bulb-glow)}
+.bulb-card.collected{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.bulb-card.collected .bstat{background:var(--ok);color:#fff}
+.ans-bar{margin-top:18px;padding:12px 16px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:14px}
+.ans-bar .tag{color:var(--text-2);font-family:var(--font-sans);font-size:12.5px;font-weight:600}
+.ans-pill{padding:3px 10px;border-radius:var(--r-pill);background:var(--ok-soft);border:1px solid var(--ok-line);color:var(--ok);font-weight:700}
+.ans-empty{color:var(--text-3)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:24px}
+/* comparison cards */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch;margin-top:18px}
+.sumcard{padding:16px;border-radius:var(--r-md);border:1px solid;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard .lab{font-size:12px;font-weight:700;letter-spacing:.03em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:22px;font-weight:800;margin-top:6px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:12.5px;color:var(--text-2);margin-top:6px;line-height:1.5}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700;display:flex;align-items:center}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px;font-family:var(--font-mono)}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive playground */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:220px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.preset{padding:4px 10px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font-size:12px;font-family:var(--font-mono);cursor:pointer}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+.result{margin-top:16px}
+.res-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:18px}
+.res-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.res-ans{font-family:var(--font-mono);font-size:24px;font-weight:800;color:var(--ok)}
+.res-meta{font-size:12.5px;color:var(--text-2)}
+.parity-list{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pchip{font-family:var(--font-mono);font-size:12px;padding:3px 9px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--surface-2);color:var(--text-2)}
+.pchip.odd{background:var(--bulb-on-bg);border-color:var(--bulb-on-border);color:var(--bulb-on-fg);font-weight:700}
+.wall{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:10px}
+.cell{height:30px;border-radius:var(--r-xs);border:1px solid var(--border);background:var(--surface-2);color:var(--text-3);
+  font-family:var(--font-mono);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.cell.even-hit{border-style:dashed;border-color:var(--border-strong);color:var(--text-2);background:var(--surface)}
+.cell.on{background:var(--bulb-on-bg);border-color:var(--bulb-on-border);color:var(--bulb-on-fg);font-weight:800;box-shadow:0 0 8px rgba(245,158,11,.25)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.sumpair{grid-template-columns:1fr;gap:8px}.vs{display:none}.wall{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<!-- SVG 图标 sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐帧演示</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">代码</a>
+    <a href="#sec-know">知识点</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 3842</span>
+      <h1>切换打开灯泡</h1>
+      <p class="en">Toggle Light Bulbs</p>
+      <div class="chips">
+        <span class="chip easy"><i class="dot"></i>简单</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#数组</span>
+        <span class="chip"><i class="dot"></i>#哈希表</span>
+        <span class="chip"><i class="dot"></i>#排序</span>
+        <span class="chip"><i class="dot"></i>#模拟</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>每盏灯泡最终亮灭只取决于它在 <code>bulbs</code> 中出现次数的<b>奇偶性</b>（翻两次相互抵消）；再结合小值域 <code>1 ≤ bulbs[i] ≤ 100</code>，用长度 101 的布尔数组原地翻转后从 <code>1</code> 到 <code>100</code> 升序扫描，即可 <b>O(n + U) 免排序</b>直接出答案。</div></div>
+    </header>
+
+    <!-- ===== 1. 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">以示例 1 <code>bulbs = [10, 30, 20, 10]</code> 为例：初始 100 盏灯全灭，按序列逐次切换对应编号的开关，最后只输出仍然亮着的编号（按升序）。</p>
+      <div class="stage">
+        <div class="sublabel">操作序列 bulbs（共 4 次切换）</div>
+        <div class="row" id="viz-ops"></div>
+        <div class="sublabel" style="margin-top:22px">涉及灯泡的最终状态（编号 1..100 中其余 97 盏从未被触发，保持关闭）</div>
+        <div class="bulb-row" id="viz-bulbs"></div>
+        <div class="leg">
+          <span><i style="background:var(--bulb-on-border)"></i>翻转奇数次 → 最终亮起（输出）</span>
+          <span><i style="background:var(--border-strong)"></i>翻转偶数次 → 抵消关闭（忽略）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：奇偶抵消 + 小值域免排序</h2></div>
+      <p class="sec-desc">把「按步模拟」看透为「奇偶异或」，再把约束 <code>1 ≤ bulbs[i] ≤ 100</code> 转化为空间换排序红利。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>关键观察（自反性）：</b>对同一盏灯切换两次必回到原状态（<code>关 → 开 → 关</code>），因此最终结果与 <code>bulbs</code> 的先后顺序无关，只取决于每个编号被点到的次数是<b>奇数还是偶数</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>值域红利（免排序）：</b>因为灯泡编号严格落在 <code>[1, 100]</code>，用定长布尔数组 <code>on[101]</code> 替代哈希表记录状态，结束后沿 <code>i = 1..100</code> 顺序收集即可天然升序，省去 <code>O(k log k)</code> 排序。</div></div>
+      <div class="formula">on[x] = count(x) mod 2 &nbsp;⟺&nbsp; 每次执行 on[x] ^= 1<span class="small">最终返回 { i ∈ [1, 100] | on[i] == 1 }（天然按 i 升序）</span></div>
+      <div class="sumpair">
+        <div class="sumcard even">
+          <div class="lab">方法一 · 哈希集合 + 排序（通用）</div>
+          <div class="val">O(n + k log k)</div>
+          <div class="det">适合编号值域高达 10⁹ 的扩展场景；<br>空间 O(k)，需要最后对剩余编号排序。</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="sumcard odd">
+          <div class="lab">方法二 · 定长布尔数组（本题最优）</div>
+          <div class="val">O(n + U), U = 100</div>
+          <div class="det">利用 1..100 固定值域零哈希冲突；<br>顺序扫描 1..100 直接升序，栈上 O(1) 空间。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. 逐帧算法演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>定长布尔数组逐帧演示</h2></div>
+      <p class="sec-desc">以 <code>bulbs = [10, 30, 20, 10]</code> 为例，先逐元素翻转对应布尔槽，再按编号 1..100 升序收集亮灯。点击 ▶ 播放，或用 ← / → 键单步切换。</p>
+      <div class="stage">
+        <div class="sublabel">当前读取的操作序列 bulbs</div>
+        <div class="row" id="demo-ops"></div>
+        <div class="sublabel" style="margin-top:20px">布尔数组 on[1..100] 关键槽位</div>
+        <div class="bulb-row" id="demo-bulbs"></div>
+        <div class="ans-bar" id="demo-ans"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 8</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 4. 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算：100 盏灯泡实时模拟器</h2></div>
+      <p class="sec-desc">输入 1 到 100 个灯泡编号（范围 1..100，逗号或空格分隔），即时查看各编号翻转次数、升序答案以及完整的 1..100 灯泡状态墙。</p>
+      <div class="field">
+        <label for="try-input">操作序列 bulbs（整数范围 1..100，长度 1..100）</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="10, 30, 20, 10" placeholder="例如：10, 30, 20, 10">
+          <button class="btn" onclick="onTry()">模拟切换</button>
+        </div>
+        <div class="presets">
+          <button class="preset" onclick="setPreset('10, 30, 20, 10')">示例 1: [10,30,20,10]</button>
+          <button class="preset" onclick="setPreset('100, 100')">示例 2: [100,100]</button>
+          <button class="preset" onclick="setPreset('100, 1, 50, 1, 100, 50, 50')">三次翻转: [100,1,50,1,100,50,50]</button>
+          <button class="preset" onclick="setPreset('7, 42, 99, 7, 1, 42, 7')">多组奇偶混合</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 5. 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">[100, 100]</div><div class="out">→ []</div><div class="why">最大编号 100 被切换 2 次归零，全部灯灭时返回空列表而非 null。</div></div>
+        <div class="card ok"><div class="big">[1]</div><div class="out">→ [1]</div><div class="why">最短输入与最小编号 1；验证 1-indexed 下标起点与长度 101 边界。</div></div>
+        <div class="card ok"><div class="big">[50, 50, 50]</div><div class="out">→ [50]</div><div class="why">同一编号连续奇数次切换（3 次），开→关→开，最终保持亮起。</div></div>
+        <div class="card ok"><div class="big">[100, 1, 50]</div><div class="out">→ [1, 50, 100]</div><div class="why">输入乱序/降序，结果必须严格升序；扫描 on[1..100] 天然满足。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>易错点提醒：</b>① 灯泡编号从 <b>1 到 100</b>（含 100），定长数组必须开 <code>101</code> 个槽位避免 <code>on[100]</code> 越界；② Java 官方函数签名入参是 <code>List&lt;Integer&gt;</code> 而非 <code>int[]</code>；③ Go 返回空结果时建议用 <code>[]int{}</code> 而非 <code>nil</code> 切片。</div></div>
+    </section>
+
+    <!-- ===== 6. 多语言题解代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">定长布尔数组原地翻转 + 升序扫描，时间 O(n + U)（U = 100），额外空间 O(U) = O(1)，五语言均匹配力扣官方函数签名。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 7. 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>异或自反性与奇偶抵消</h4><p>对同一元素的两次切换完全抵消，将过程模拟化归为「统计出现次数模 2」，剥离顺序依赖。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>小值域布尔桶免排序</h4><p>看到 <code>1 ≤ x ≤ 100</code> 这类小范围整数约束，立刻联想到定长数组/桶，既省哈希开销又天然有序。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>大值域通用退路</h4><p>若题目把编号上限放宽到 10⁹，直接切换为哈希集合翻转（存在则删、否则增）+ 排序，复杂度 O(n + k log k)。</p></div>
+        <div class="card know"><h4><svg><use href="#i-code"/></svg>位图压缩优化</h4><p>100 盏灯仅需 101 比特，在 Go / C++ 中可用 <code>[2]uint64</code> 做单指令异或，配合尾随零指令只遍历亮灯。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 8. 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>319. 灯泡开关</b><br>同为「初始全灭、仅由翻转次数奇偶决定亮灭」的灯泡模型：319 按倍数轮次翻转，靠约数两两配对证出仅完全平方数亮起（答案 ⌊√n⌋）；本题直接给出翻转编号序列，线性统计奇偶即可。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>672. 灯泡开关 II</b><br>同属「灯泡异或自反性」系列：672 将 4 个批量开关按奇偶性压缩到 F₂ 线性空间（最多 8 种状态），本题则是对单盏灯泡做独立比特翻转。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3731. 找出缺失的元素</b><br>同为值域限定在 [1, 100] 的简单数组/哈希题：3731 记录存在性后升序扫出缺失值，本题记录奇偶态后升序扫出亮灯编号，共用「小值域桶免排序」套路。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 3842 · 切换打开灯泡 · 每日一题 · 奇偶性 / 定长布尔桶 / 模拟</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var boolean int',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE：五语言题解 ===== */
+const CODE={
+python:`# 3842. 切换打开灯泡 — Python
+class Solution:
+    def toggleLightBulbs(self, bulbs: list[int]) -> list[int]:
+        # 值域固定为 1..100，用长度 101 的布尔数组记录每盏灯的奇偶状态
+        on = [False] * 101
+        for b in bulbs:
+            on[b] = not on[b]
+        # 按 1..100 升序收集，结果天然有序、免排序
+        return [i for i in range(1, 101) if on[i]]`,
+java:`// 3842. 切换打开灯泡 — Java
+import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    public List<Integer> toggleLightBulbs(List<Integer> bulbs) {
+        // 编号范围为 1..100，分配长度 101 避免越界
+        boolean[] on = new boolean[101];
+        for (int b : bulbs) {
+            on[b] = !on[b];
+        }
+        List<Integer> ans = new ArrayList<>();
+        for (int i = 1; i <= 100; i++) {
+            if (on[i]) {
+                ans.add(i); // 升序扫描，无需额外排序
+            }
+        }
+        return ans;
+    }
+}`,
+cpp:`// 3842. 切换打开灯泡 — C++
+#include <vector>
+
+class Solution {
+public:
+    std::vector<int> toggleLightBulbs(std::vector<int>& bulbs) {
+        bool on[101] = {};
+        for (int b : bulbs) {
+            on[b] = !on[b]; // 两次切换相互抵消
+        }
+        std::vector<int> ans;
+        for (int i = 1; i <= 100; ++i) {
+            if (on[i]) {
+                ans.push_back(i); // 天然升序输出
+            }
+        }
+        return ans;
+    }
+};`,
+go:`// 3842. 切换打开灯泡 — Go
+func toggleLightBulbs(bulbs []int) []int {
+	// 栈上定长布尔数组，零堆分配
+	var on [101]bool
+	for _, b := range bulbs {
+		on[b] = !on[b]
+	}
+	ans := []int{}
+	for i := 1; i <= 100; i++ {
+		if on[i] {
+			ans = append(ans, i) // 升序收集，天然有序
+		}
+	}
+	return ans
+}`,
+typescript:`// 3842. 切换打开灯泡 — TypeScript
+function toggleLightBulbs(bulbs: number[]): number[] {
+    // 1..100 固定值域布尔桶
+    const on = new Array<boolean>(101).fill(false);
+    for (const b of bulbs) {
+        on[b] = !on[b];
+    }
+    const ans: number[] = [];
+    for (let i = 1; i <= 100; i++) {
+        if (on[i]) {
+            ans.push(i); // 顺序扫描免排序
+        }
+    }
+    return ans;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 1. 静态问题可视化 ===== */
+const SAMPLE=[10,30,20,10];
+function renderOps(id,arr,activeIdx,doneBefore){
+  const el=document.getElementById(id);el.innerHTML='';
+  arr.forEach((v,i)=>{
+    const d=document.createElement('div');
+    let cls='blk';
+    if(activeIdx===i)cls+=' active';
+    else if(doneBefore>i)cls+=' done';
+    d.className=cls;
+    d.innerHTML=`<span class="idx">i=${i}</span><span>${v}</span>`;
+    el.appendChild(d);
+  });
+}
+function renderBulbCards(id,items){
+  const el=document.getElementById(id);el.innerHTML='';
+  items.forEach(it=>{
+    const d=document.createElement('div');
+    let cls='bulb-card';
+    if(it.on)cls+=' on';
+    if(it.hi)cls+=' hi';
+    if(it.collected)cls+=' collected';
+    d.className=cls;
+    d.innerHTML=`<svg><use href="#i-bulb"/></svg><div class="bno">#${it.no}</div><div class="bstat">${it.on?'亮起 (ON)':'关闭 (OFF)'}</div><div class="bcnt">翻转 ${it.cnt} 次</div>`;
+    el.appendChild(d);
+  });
+}
+renderOps('viz-ops',SAMPLE,-1,0);
+renderBulbCards('viz-bulbs',[
+  {no:10,cnt:2,on:false},
+  {no:20,cnt:1,on:true},
+  {no:30,cnt:1,on:true}
+]);
+
+/* ===== 2. 逐帧算法演示 ===== */
+const demoSteps=[
+  {opIdx:-1,doneBefore:0,hiBulb:null,collected:[],ans:[],
+   bulbs:{10:{cnt:0,on:false},20:{cnt:0,on:false},30:{cnt:0,on:false}},
+   desc:'初始状态：创建布尔数组 on[1..100] 全为 false，所有灯泡均关闭。'},
+  {opIdx:0,doneBefore:0,hiBulb:10,collected:[],ans:[],
+   bulbs:{10:{cnt:1,on:true},20:{cnt:0,on:false},30:{cnt:0,on:false}},
+   desc:'读取 bulbs[0] = 10：翻转 on[10]（关 → 开），累计翻转 1 次（奇数 → 亮）。'},
+  {opIdx:1,doneBefore:1,hiBulb:30,collected:[],ans:[],
+   bulbs:{10:{cnt:1,on:true},20:{cnt:0,on:false},30:{cnt:1,on:true}},
+   desc:'读取 bulbs[1] = 30：翻转 on[30]（关 → 开），累计翻转 1 次（奇数 → 亮）。'},
+  {opIdx:2,doneBefore:2,hiBulb:20,collected:[],ans:[],
+   bulbs:{10:{cnt:1,on:true},20:{cnt:1,on:true},30:{cnt:1,on:true}},
+   desc:'读取 bulbs[2] = 20：翻转 on[20]（关 → 开），此时 10、20、30 均亮起。'},
+  {opIdx:3,doneBefore:3,hiBulb:10,collected:[],ans:[],
+   bulbs:{10:{cnt:2,on:false},20:{cnt:1,on:true},30:{cnt:1,on:true}},
+   desc:'读取 bulbs[3] = 10：再次翻转 on[10]（开 → 关），累计 2 次互相抵消！'},
+  {opIdx:-1,doneBefore:4,hiBulb:20,collected:[20],ans:[20],
+   bulbs:{10:{cnt:2,on:false},20:{cnt:1,on:true},30:{cnt:1,on:true}},
+   desc:'升序扫描 1..100：跳过 1..19（on[10] 已关闭），命中 on[20] == true，加入 ans = [20]。'},
+  {opIdx:-1,doneBefore:4,hiBulb:30,collected:[20,30],ans:[20,30],
+   bulbs:{10:{cnt:2,on:false},20:{cnt:1,on:true},30:{cnt:1,on:true}},
+   desc:'继续扫描至 30：命中 on[30] == true，加入 ans = [20, 30]。'},
+  {opIdx:-1,doneBefore:4,hiBulb:null,collected:[20,30],ans:[20,30],
+   bulbs:{10:{cnt:2,on:false},20:{cnt:1,on:true},30:{cnt:1,on:true}},
+   desc:'扫描完 31..100 均为关闭，天然升序返回最终结果 [20, 30]。'}
+];
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s)=>{
+  renderOps('demo-ops',SAMPLE,s.opIdx,s.doneBefore);
+  renderBulbCards('demo-bulbs',[10,20,30].map(no=>({
+    no,
+    cnt:s.bulbs[no].cnt,
+    on:s.bulbs[no].on,
+    hi:s.hiBulb===no,
+    collected:s.collected.includes(no)
+  })));
+  const ansEl=document.getElementById('demo-ans');
+  ansEl.innerHTML='<span class="tag">输出列表 ans：</span>'+(s.ans.length
+    ? s.ans.map(v=>`<span class="ans-pill">${v}</span>`).join('')
+    : '<span class="ans-empty">[ ]（待收集）</span>');
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 3. 交互试算 ===== */
+function setPreset(val){document.getElementById('try-input').value=val;onTry()}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  if(!raw){err.style.display='block';err.textContent='请输入 1 到 100 个整数（范围 1..100）';res.innerHTML='';return}
+  const tokens=raw.replace(/[\[\]]/g,'').split(/[\s,，]+/).filter(Boolean);
+  if(tokens.length<1||tokens.length>100){
+    err.style.display='block';err.textContent='数组长度需在 1 到 100 之间（当前 '+tokens.length+' 个）';res.innerHTML='';return;
+  }
+  const nums=[];
+  for(const t of tokens){
+    if(!/^\d+$/.test(t)){err.style.display='block';err.textContent='包含非正整数："'+t+'"';res.innerHTML='';return}
+    const v=Number(t);
+    if(v<1||v>100){err.style.display='block';err.textContent='灯泡编号必须在 1..100 范围内，发现：'+v;res.innerHTML='';return}
+    nums.push(v);
+  }
+  err.style.display='none';
+  const cnt=new Array(101).fill(0);
+  for(const b of nums)cnt[b]++;
+  const ans=[];
+  const touched=[];
+  for(let i=1;i<=100;i++){
+    if(cnt[i]>0){
+      touched.push({no:i,c:cnt[i],odd:cnt[i]%2===1});
+      if(cnt[i]%2===1)ans.push(i);
+    }
+  }
+  const chips=touched.map(t=>`<span class="pchip${t.odd?' odd':''}">#${t.no}: ${t.c}次(${t.odd?'奇·亮':'偶·灭'})</span>`).join('');
+  let wall='';
+  for(let i=1;i<=100;i++){
+    const cls=cnt[i]%2===1?'cell on':(cnt[i]>0?'cell even-hit':'cell');
+    wall+=`<div class="${cls}" title="#${i} 翻转 ${cnt[i]} 次">${i}</div>`;
+  }
+  res.innerHTML=`
+    <div class="res-box">
+      <div class="res-top">
+        <div class="res-ans">[${ans.join(', ')}]</div>
+        <div class="res-meta">总操作 ${nums.length} 次 · 涉及 ${touched.length} 盏灯 · 最终亮起 <b>${ans.length}</b> 盏</div>
+      </div>
+      <div class="parity-list">${chips}</div>
+      <div class="sublabel" style="text-align:left;margin-top:8px">1..100 灯泡状态墙（亮黄色=最终开启，虚线=翻偶数次归灭）</div>
+      <div class="wall">${wall}</div>
+    </div>`;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

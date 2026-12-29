@@ -187,7 +187,7 @@ export function generateTrace2262(s: string): Trace2262Step[] {
       stage: 'INIT',
       stageLabel: '初始化',
       lineKey: 'init',
-      inlay: 'last[*] = -1, ending = 0, total = 0',
+      inlay: 'last[*]=-1, ending=0, total=0',
       caption: '将 $26$ 个字母的上次出现位置全部置为哨兵 $-1$，清零 $\\text{ending}$ 与 $\\text{total}$。',
       vars: [
         { name: 's', value: `"${s}"` },
@@ -222,7 +222,7 @@ export function generateTrace2262(s: string): Trace2262Step[] {
         stage: 'ITER',
         stageLabel: `r = ${r}`,
         lineKey: 'readP',
-        inlay: p >= 0 ? `p = ${p} (与上次 '${ch}' 冲突)` : `p = -1 (首次出现 '${ch}')`,
+        inlay: p >= 0 ? `p = ${p} (上次 '${ch}')` : `p = -1 (首次 '${ch}')`,
         caption:
           p >= 0
             ? `读到 $s[${r}] = \\text{'${ch}'}$，上次出现在 $p = ${p}$：左端点 $[0, ${p}]$ 已含该字符（$+0$）。`

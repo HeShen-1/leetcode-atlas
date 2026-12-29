@@ -65,24 +65,6 @@ export function getProblemProgress(map: ProgressMap, id: number | string): Probl
   };
 }
 
-export function setProblemStatus(id: number | string, status: StudyStatus): ProgressMap {
-  const map = requireProgress();
-  const key = String(id);
-  const curr = getProblemProgress(map, key);
-  const nextStatus = curr.status === status ? 'unstarted' : status;
-  if (nextStatus === 'unstarted' && !curr.bookmarked) {
-    delete map[key];
-  } else {
-    map[key] = {
-      status: nextStatus,
-      bookmarked: curr.bookmarked,
-      updatedAt: new Date().toISOString(),
-    };
-  }
-  saveProgress(map);
-  return map;
-}
-
 export function setProblemStatusDirect(id: number | string, status: StudyStatus): ProgressMap {
   const map = requireProgress();
   const key = String(id);
@@ -93,24 +75,6 @@ export function setProblemStatusDirect(id: number | string, status: StudyStatus)
     map[key] = {
       status,
       bookmarked: curr.bookmarked,
-      updatedAt: new Date().toISOString(),
-    };
-  }
-  saveProgress(map);
-  return map;
-}
-
-export function toggleProblemBookmark(id: number | string): ProgressMap {
-  const map = requireProgress();
-  const key = String(id);
-  const curr = getProblemProgress(map, key);
-  const nextBookmarked = !curr.bookmarked;
-  if (curr.status === 'unstarted' && !nextBookmarked) {
-    delete map[key];
-  } else {
-    map[key] = {
-      status: curr.status,
-      bookmarked: nextBookmarked,
       updatedAt: new Date().toISOString(),
     };
   }

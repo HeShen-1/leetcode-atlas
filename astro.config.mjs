@@ -25,7 +25,11 @@ export default defineConfig({
       rehypePedagogy,
     ],
     shikiConfig: {
-      theme: 'one-dark-pro',
+      themes: {
+        light: 'github-light',
+        dark: 'one-dark-pro',
+      },
+      defaultColor: false,
       wrap: false,
     },
   },

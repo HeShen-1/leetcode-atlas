@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { motion } from 'motion/react';
-import gsap from 'gsap';
-import { RotateCcw } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { RotateCcw, Maximize2, Columns2 } from 'lucide-react';
 import JetBrainsDebugger from '../debugger/JetBrainsDebugger';
+import StagePlaybackBar, { useSyncedPlayback } from './StagePlaybackBar';
 import { MathText } from '../ui/Math';
 import type { HighlightedLanguageFile } from '../debugger/types';
 import {
@@ -18,42 +18,37 @@ export default function ClosedIslands1254Workbench({
   files,
 }: ClosedIslands1254WorkbenchProps) {
   const [presetId, setPresetId] = React.useState<string>(PRESETS_1254[0].id);
+  const [lastPresetId, setLastPresetId] = React.useState<string>(PRESETS_1254[0].id);
   const [grid, setGrid] = React.useState<number[][]>(() =>
     PRESETS_1254[0].grid.map((row) => [...row])
   );
   const [stepIndex, setStepIndex] = React.useState(0);
+  const [fullCanvas, setFullCanvas] = React.useState(false);
 
   const trace = React.useMemo(() => generateTrace1254(grid), [grid]);
   const debugSteps = React.useMemo(() => trace.map((t) => t.debug), [trace]);
   const safeIdx = Math.min(stepIndex, Math.max(0, trace.length - 1));
   const current = trace[safeIdx];
   const vis = current.visual;
+  const playback = useSyncedPlayback(trace.length, safeIdx, setStepIndex);
 
-  const gridRef = React.useRef<HTMLDivElement | null>(null);
-
-  React.useEffect(() => {
-    if (!gridRef.current || vis.pulseCells.length === 0) return;
-    const targets = vis.pulseCells
-      .map(([r, c]) =>
-        gridRef.current?.querySelector(`[data-cell="${r}-${c}"]`)
-      )
-      .filter((el): el is Element => Boolean(el));
-    if (targets.length === 0) return;
-    gsap.fromTo(
-      targets,
-      { scale: 0.86 },
-      { scale: 1, duration: 0.32, stagger: 0.03, ease: 'back.out(2)', overwrite: 'auto' }
-    );
-  }, [safeIdx, vis.pulseCells]);
+  const pulseSet = React.useMemo(
+    () => new Set(vis.pulseCells.map(([r, c]) => `${r}-${c}`)),
+    [vis.pulseCells]
+  );
 
   const selectPreset = (id: string) => {
+    playback.setIsPlaying(false);
     const found = PRESETS_1254.find((p) => p.id === id) ?? PRESETS_1254[0];
     setPresetId(found.id);
+    setLastPresetId(found.id);
     setGrid(found.grid.map((row) => [...row]));
     setStepIndex(0);
   };
 
   const toggleCell = (r: number, c: number) => {
+    playback.setIsPlaying(false);
+    setPresetId('');
     setGrid((prev) =>
       prev.map((row, ri) =>
         row.map((val, ci) => (ri === r && ci === c ? (val === 0 ? 1 : 0) : val))
@@ -64,15 +59,19 @@ export default function ClosedIslands1254Workbench({
 
   return (
     <div
-      className="grid grid-cols-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] gap-6 items-stretch"
+      className={
+        fullCanvas
+          ? 'grid grid-cols-1 gap-5 items-stretch lg:min-h-[calc(100vh-11.5rem)]'
+          : 'grid grid-cols-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] gap-5 items-stretch lg:min-h-[calc(100vh-11.5rem)]'
+      }
       data-workbench="1254"
       data-split-stage="true"
     >
-      {/* Left: Interactive 2D Grid + Controls + Narration */}
-      <div className="flex flex-col gap-4 min-w-0">
-        {/* Preset Selector & Edit Hint */}
+      {/* Left: Interactive 2D Grid Canvas */}
+      <div className="atlas-stage flex flex-col overflow-hidden min-w-0">
+        {/* Controls Header */}
         <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2.5"
+          className="flex flex-wrap items-center justify-between gap-2.5 border-b px-4 sm:px-5 py-3"
           style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
         >
           <div className="flex flex-wrap items-center gap-1.5">
@@ -83,11 +82,12 @@ export default function ClosedIslands1254Workbench({
                   key={p.id}
                   type="button"
                   onClick={() => selectPreset(p.id)}
-                  className="type-meta rounded-full border px-3 py-0.5 cursor-pointer transition-colors"
+                  className="rounded-lg border px-2.5 py-0.5 text-[12.5px] cursor-pointer transition-colors"
                   style={{
-                    borderColor: active ? 'var(--ink)' : 'var(--hairline)',
-                    background: active ? 'var(--ink)' : 'var(--canvas)',
-                    color: active ? 'var(--ink-inverse)' : 'var(--body)',
+                    borderColor: active ? 'var(--sky-border)' : 'var(--hairline)',
+                    background: active ? 'var(--sky-surface)' : 'var(--surface)',
+                    color: active ? 'var(--sky-ink)' : 'var(--muted)',
+                    fontWeight: active ? 600 : 400,
                   }}
                 >
                   {p.label}
@@ -96,80 +96,98 @@ export default function ClosedIslands1254Workbench({
             })}
             <button
               type="button"
-              onClick={() => selectPreset(presetId)}
-              className="type-meta inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 cursor-pointer"
+              onClick={() => selectPreset(lastPresetId)}
+              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-[12px] cursor-pointer transition-colors hover:border-[var(--hairline-strong)]"
               style={{
                 borderColor: 'var(--hairline)',
-                background: 'var(--canvas)',
+                background: 'var(--surface)',
                 color: 'var(--muted)',
               }}
               title="重置当前网格"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3 w-3" />
               <span>重置</span>
             </button>
           </div>
 
-          <span className="type-meta" style={{ color: 'var(--muted)' }}>
-            点击格子切换陆地 / 水域
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-[12px] hidden sm:inline" style={{ color: 'var(--muted)' }}>
+              点击格子可自定义地形
+            </span>
+            <button
+              type="button"
+              onClick={() => setFullCanvas((v) => !v)}
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium cursor-pointer transition-colors hover:border-[var(--hairline-strong)]"
+              style={{
+                borderColor: 'var(--hairline)',
+                background: 'var(--surface)',
+                color: 'var(--muted)',
+              }}
+            >
+              {fullCanvas ? <Columns2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+              <span>{fullCanvas ? '对照代码' : '宽画布'}</span>
+            </button>
+          </div>
         </div>
 
-        {/* Interactive 2D Grid Stage */}
-        <div
-          className="drafting-grid flex flex-1 flex-col justify-between rounded-lg border p-5 space-y-5"
-          style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
-        >
-          {/* Legend + Live Island Counter */}
-          <div className="flex flex-wrap items-center justify-between gap-3 type-meta">
-            <div className="flex flex-wrap items-center gap-3.5">
+        {/* Main 2D Grid Stage */}
+        <div className="flex flex-1 flex-col justify-between p-5 sm:p-7 gap-6">
+          {/* Legend + Phase Badge + Counter */}
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
+            <div className="flex flex-wrap items-center gap-3.5 font-medium">
               <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--pink-ink)' }}>
                 <span
-                  className="h-2.5 w-2.5 rounded-[3px] border border-dashed"
+                  className="h-2.5 w-2.5 rounded-sm border border-dashed"
                   style={{ background: 'var(--pink-surface)', borderColor: 'var(--pink-border)' }}
                 />
                 触边排除
               </span>
               <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--sky-ink)' }}>
                 <span
-                  className="h-2.5 w-2.5 rounded-[3px] border"
+                  className="h-2.5 w-2.5 rounded-sm border"
                   style={{ background: 'var(--sky-surface)', borderColor: 'var(--sky-border)' }}
                 />
                 波前扩散
               </span>
               <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--emerald-ink)' }}>
                 <span
-                  className="h-2.5 w-2.5 rounded-[3px] border"
+                  className="h-2.5 w-2.5 rounded-sm border"
                   style={{ background: 'var(--emerald-surface)', borderColor: 'var(--emerald-border)' }}
                 />
                 封闭岛
               </span>
             </div>
 
-            <span className="font-mono tabular-nums" style={{ color: 'var(--muted)' }}>
-              封闭岛 ={' '}
-              <strong
-                style={{ color: 'var(--emerald-ink)' }}
-                data-counter="closed-islands"
-              >
-                {vis.ans}
-              </strong>
-            </span>
+            <motion.span
+              key={`ans-${vis.ans}`}
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+              className="rounded-full border px-3 py-0.5 font-mono text-[13px] tabular-nums"
+              style={{
+                borderColor: 'var(--emerald-border)',
+                background: 'var(--emerald-surface)',
+                color: 'var(--emerald-ink)',
+              }}
+            >
+              封闭岛 = <strong data-counter="closed-islands">{vis.ans}</strong>
+            </motion.span>
           </div>
 
-          {/* 2D Grid Cells */}
-          <div className="overflow-x-auto py-1">
+          {/* Spacious 2D Grid with Spring Gliding Cursor */}
+          <div className="flex-1 flex items-center overflow-x-auto py-3">
             <div
-              ref={gridRef}
-              className="mx-auto grid gap-1.5 w-fit"
+              className="mx-auto grid gap-2.5 w-fit"
               style={{
-                gridTemplateColumns: `repeat(${vis.n}, minmax(38px, 46px))`,
+                gridTemplateColumns: `repeat(${vis.n}, minmax(52px, 66px))`,
               }}
             >
               {vis.states.map((row, r) =>
                 row.map((st, c) => {
+                  const key = `${r}-${c}`;
                   const isCursor =
                     vis.cursor !== null && vis.cursor[0] === r && vis.cursor[1] === c;
+                  const isPulsing = pulseSet.has(key);
                   const islandId = vis.islandIds[r][c];
                   const rawVal = grid[r]?.[c] ?? 1;
 
@@ -180,7 +198,7 @@ export default function ClosedIslands1254Workbench({
                   let label = '1';
 
                   if (st === 'land') {
-                    bg = 'var(--canvas)';
+                    bg = 'var(--surface)';
                     borderColor = 'var(--hairline-strong)';
                     textColor = 'var(--ink)';
                     label = '0';
@@ -203,14 +221,20 @@ export default function ClosedIslands1254Workbench({
                   }
 
                   return (
-                    <button
-                      key={`${r}-${c}`}
+                    <motion.button
+                      key={key}
                       type="button"
-                      data-cell={`${r}-${c}`}
+                      data-cell={key}
                       data-raw={rawVal}
                       onClick={() => toggleCell(r, c)}
                       title={`(${r}, ${c}) 点击切换`}
-                      className="relative flex h-11 items-center justify-center rounded-[5px] border font-mono text-[13px] font-semibold cursor-pointer transition-colors"
+                      whileHover={{ scale: 1.06 }}
+                      whileTap={{ scale: 0.9 }}
+                      animate={{
+                        scale: isPulsing ? [0.84, 1.1, 1] : 1,
+                      }}
+                      transition={{ duration: 0.28, ease: 'easeOut' }}
+                      className="relative flex h-14 xl:h-16 items-center justify-center rounded-xl border-2 font-mono text-[15px] font-bold cursor-pointer transition-colors"
                       style={{
                         background: bg,
                         borderColor,
@@ -222,41 +246,67 @@ export default function ClosedIslands1254Workbench({
 
                       {isCursor && (
                         <motion.span
-                          layoutId="grid-cursor-1254"
-                          transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                          className="pointer-events-none absolute -inset-[2px] rounded-[6px] border-2"
+                          layoutId="cursor-1254"
+                          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                          className="pointer-events-none absolute -inset-[3px] rounded-[14px] border-2"
                           style={{
                             borderColor:
                               vis.phase === 1 ? 'var(--pink-border)' : 'var(--sky-border)',
+                            boxShadow:
+                              vis.phase === 1
+                                ? '0 0 0 3px var(--pink-surface)'
+                                : '0 0 0 3px var(--sky-surface)',
                           }}
                         />
                       )}
-                    </button>
+                    </motion.button>
                   );
                 })
               )}
             </div>
           </div>
 
-          {/* Single Crisp Narration Line */}
-          <div className="border-t pt-4" style={{ borderColor: 'var(--hairline)' }}>
-            <p
-              className="type-body !text-[14.5px] leading-relaxed"
-              data-step-narration="true"
-            >
-              <MathText text={current.debug.caption} />
-            </p>
+          {/* Smooth Step Narration */}
+          <div className="border-t pt-4 min-h-[5rem]" style={{ borderColor: 'var(--hairline)' }}>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={safeIdx}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16 }}
+                className="text-[14.5px] leading-relaxed"
+                style={{ color: 'var(--body)' }}
+                data-step-narration="true"
+              >
+                <MathText text={current.debug.caption} />
+              </motion.p>
+            </AnimatePresence>
           </div>
         </div>
+
+        <StagePlaybackBar
+          stepIndex={safeIdx}
+          stepCount={trace.length}
+          onStepChange={setStepIndex}
+          isPlaying={playback.isPlaying}
+          onPlayingChange={playback.setIsPlaying}
+          speed={playback.speed}
+          onCycleSpeed={playback.cycleSpeed}
+        />
       </div>
 
-      {/* Right: JetBrains New UI + One Dark Pro Full-Lifecycle Debugger */}
+      {/* Right: Theme-Adaptive Synchronized Code Debugger */}
       <div className="min-w-0">
         <JetBrainsDebugger
           files={files}
           steps={debugSteps}
           stepIndex={safeIdx}
           onStepChange={setStepIndex}
+          isPlaying={playback.isPlaying}
+          onPlayingChange={playback.setIsPlaying}
+          speed={playback.speed}
+          onCycleSpeed={playback.cycleSpeed}
         />
       </div>
     </div>

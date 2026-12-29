@@ -1,39 +1,25 @@
 ---
 import '../styles/global.css';
-import problemsRaw from '../data/problems.json';
-import tagsRaw from '../data/tags.json';
 import CommandPalette from '../components/CommandPalette';
-import type { ProblemIndexItem, TagIndexItem } from '../lib/types';
 
 interface Props {
   title: string;
   description?: string;
   activeNav?: 'home' | 'tags' | 'flagship' | 'problem';
   canonicalPath?: string;
+  noindex?: boolean;
 }
 
 const {
   title,
-  description = 'LeetCode 算法精讲图谱，提供交互动画与单步调试。',
+  description = 'LeetCode 算法互动图谱，直观动画与逐行单步调试。',
   activeNav = 'home',
   canonicalPath,
+  noindex = false,
 } = Astro.props;
 
 const siteBase = Astro.site?.toString().replace(/\/$/, '') || 'https://atlas.riverkits.com';
 const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteBase).toString();
-
-const problems = (problemsRaw as ProblemIndexItem[]).map((p) => ({
-  id: p.id,
-  title: p.title,
-  englishTitle: p.englishTitle,
-  difficulty: p.difficulty,
-  tags: p.tags,
-}));
-const tags = (tagsRaw as TagIndexItem[]).map((t) => ({
-  name: t.name,
-  count: t.count,
-}));
-const allProblemIds = problems.map((p) => p.id);
 ---
 
 <!doctype html>
@@ -42,88 +28,112 @@ const allProblemIds = problems.map((p) => p.id);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonicalUrl} />
+    )}
+    <meta property="og:site_name" content="LeetCode Atlas" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" type="application/rss+xml" title="LeetCode Atlas RSS" href="/rss.xml" />
     <title>{title}</title>
     <script is:inline>
       (() => {
         try {
           const saved = localStorage.getItem('lc-theme');
-          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+          const theme = saved === 'dark' || saved === 'light' ? saved : 'light';
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {}
       })();
     </script>
   </head>
   <body class="min-h-screen flex flex-col">
-    <!-- Whisper-Quiet Topbar -->
+    <!-- Clean Translucent Topbar over Endless Graph Paper -->
     <header
       class="sticky top-0 z-40 border-b backdrop-blur-md"
-      style="background: color-mix(in srgb, var(--canvas) 92%, transparent); border-color: var(--hairline);"
+      style="background: color-mix(in srgb, var(--canvas) 82%, transparent); border-color: var(--hairline);"
     >
-      <div class="mx-auto flex h-14 max-w-[1384px] items-center justify-between gap-4 px-4 sm:px-6 xl:px-10">
-        <div class="flex items-center gap-7">
-          <a href="/" class="flex items-center gap-2.5 no-underline">
+      <div class="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-6">
+          <a href="/" class="flex items-center gap-2.5 no-underline group">
             <span
-              class="inline-flex h-6 w-6 items-center justify-center rounded-[5px] text-[12px] font-mono font-semibold"
-              style="background: var(--ink); color: var(--ink-inverse);"
+              class="inline-flex h-7 w-7 items-center justify-center rounded-lg overflow-hidden shadow-xs transition-transform group-hover:scale-105"
               aria-hidden="true"
             >
-              A
+              <svg viewBox="0 0 64 64" fill="none" class="h-7 w-7">
+                <defs>
+                  <linearGradient id="nav-atlas-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#3b82f6" />
+                    <stop offset="100%" stop-color="#1d4ed8" />
+                  </linearGradient>
+                </defs>
+                <rect width="64" height="64" rx="16" fill="url(#nav-atlas-bg)" />
+                <path d="M21 10V54M43 10V54M10 21H54M10 43H54" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5" />
+                <path d="M19 45L32 17L45 45" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M24.5 35.5H39.5" stroke="#93c5fd" stroke-width="3.6" stroke-linecap="round" />
+                <circle cx="32" cy="17" r="4.5" fill="#34d399" stroke="#ffffff" stroke-width="2" />
+                <circle cx="19" cy="45" r="3.6" fill="#ffffff" />
+                <circle cx="45" cy="45" r="3.6" fill="#ffffff" />
+              </svg>
             </span>
             <span class="text-[15px] font-semibold tracking-tight" style="color: var(--ink);">
               LeetCode Atlas
             </span>
           </a>
 
-          <nav class="hidden md:flex items-center gap-1.5" aria-label="主导航">
+          <nav class="hidden md:flex items-center gap-1" aria-label="主导航">
             <a
               href="/"
-              class="type-meta rounded-md px-2.5 py-1 font-medium no-underline transition-colors"
+              class="type-meta rounded-lg px-3 py-1.5 font-medium no-underline transition-colors"
               style={activeNav === 'home'
-                ? 'color: var(--ink); background: var(--canvas-soft);'
+                ? 'color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(15,23,42,0.06);'
                 : 'color: var(--muted);'}
             >
               题库
             </a>
             <a
               href="/tags/"
-              class="type-meta rounded-md px-2.5 py-1 font-medium no-underline transition-colors"
+              class="type-meta rounded-lg px-3 py-1.5 font-medium no-underline transition-colors"
               style={activeNav === 'tags'
-                ? 'color: var(--ink); background: var(--canvas-soft);'
+                ? 'color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(15,23,42,0.06);'
                 : 'color: var(--muted);'}
             >
               算法模型
             </a>
             <a
-              href="/#flagships"
-              class="type-meta rounded-md px-2.5 py-1 font-medium no-underline transition-colors"
+              href="/problems/2262/"
+              class="type-meta rounded-lg px-3 py-1.5 font-medium no-underline transition-colors"
               style={activeNav === 'flagship'
-                ? 'color: var(--ink); background: var(--canvas-soft);'
+                ? 'color: var(--sky-ink); background: var(--sky-surface);'
                 : 'color: var(--muted);'}
             >
-              标杆精讲
+              交互精讲
             </a>
           </nav>
         </div>
 
         <div class="flex items-center gap-2.5">
-          <CommandPalette client:load problems={problems} tags={tags} />
+          <CommandPalette client:idle />
 
           <button
             type="button"
             id="theme-toggle"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-full border cursor-pointer transition-colors"
-            style="border-color: var(--hairline); background: var(--canvas); color: var(--muted);"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full border cursor-pointer transition-colors hover:border-[var(--hairline-strong)]"
+            style="border-color: var(--hairline); background: var(--surface); color: var(--muted);"
             aria-label="切换浅色 / 深色主题"
             title="切换浅色 / 深色主题"
           >
-            <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
-            <svg id="theme-icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg id="theme-icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
               <line x1="12" y1="21" x2="12" y2="23" />
@@ -138,42 +148,26 @@ const allProblemIds = problems.map((p) => p.id);
         </div>
       </div>
 
-      <!-- Mobile sub-nav strip -->
+      <!-- Mobile compact nav -->
       <nav
         class="flex md:hidden items-center gap-5 border-t px-4 py-2 type-meta"
-        style="border-color: var(--hairline); background: var(--canvas-soft);"
+        style="border-color: var(--hairline); background: color-mix(in srgb, var(--surface) 88%, transparent);"
         aria-label="移动端导航"
       >
         <a href="/" class="no-underline font-medium" style={activeNav === 'home' ? 'color: var(--ink);' : 'color: var(--muted);'}>题库</a>
         <a href="/tags/" class="no-underline font-medium" style={activeNav === 'tags' ? 'color: var(--ink);' : 'color: var(--muted);'}>算法模型</a>
-        <a href="/#flagships" class="no-underline font-medium" style={activeNav === 'flagship' ? 'color: var(--ink);' : 'color: var(--muted);'}>标杆精讲</a>
+        <a href="/problems/2262/" class="no-underline font-medium" style={activeNav === 'flagship' ? 'color: var(--sky-ink);' : 'color: var(--muted);'}>交互精讲</a>
       </nav>
     </header>
 
-    <!-- Wide Drafting Sheet Frame: Left Rail · 1320px Center Column · Right Rail -->
-    <div class="flex-1 w-full">
-      <div class="mx-auto grid min-h-[calc(100vh-8.5rem)] max-w-[1384px] grid-cols-1 xl:grid-cols-[32px_minmax(0,1fr)_32px]">
-        <div
-          class="hidden xl:block drafting-hatch border-x"
-          style="border-color: var(--hairline);"
-          aria-hidden="true"
-        />
+    <!-- Full-Bleed Continuous Grid Canvas -->
+    <main class="flex-1 w-full min-w-0">
+      <slot />
+    </main>
 
-        <main class="min-w-0">
-          <slot />
-        </main>
-
-        <div
-          class="hidden xl:block drafting-hatch border-x"
-          style="border-color: var(--hairline);"
-          aria-hidden="true"
-        />
-      </div>
-    </div>
-
-    <!-- Restrained Editorial Footer -->
-    <footer class="border-t" style="border-color: var(--hairline); background: var(--canvas);">
-      <div class="mx-auto flex max-w-[1384px] flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 xl:px-10 py-6 type-meta" style="color: var(--muted);">
+    <!-- Minimal Footer -->
+    <footer class="mt-4 border-t" style="border-color: var(--hairline); background: color-mix(in srgb, var(--canvas) 75%, transparent);">
+      <div class="mx-auto flex max-w-[1600px] flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-6 type-meta" style="color: var(--muted);">
         <span class="font-medium" style="color: var(--ink);">LeetCode Atlas</span>
         <div class="flex items-center gap-6">
           <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
@@ -186,9 +180,6 @@ const allProblemIds = problems.map((p) => p.id);
       </div>
     </footer>
 
-    <script is:inline define:vars={{ allProblemIds }}>
-      window.__ATLAS_PROBLEM_IDS__ = allProblemIds;
-    </script>
     <script>
       import { THEME_STORAGE_KEY } from '../lib/progress';
 

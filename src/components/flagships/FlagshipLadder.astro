@@ -1,0 +1,309 @@
+---
+import katex from 'katex';
+import type { FlagshipMeta } from '../../data/flagships';
+
+interface Props {
+  meta: FlagshipMeta;
+  hasLegacyNotes?: boolean;
+}
+
+const { meta, hasLegacyNotes = false } = Astro.props;
+
+function renderMathText(text: string): string {
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return escaped
+    .replace(/\$([^$]+)\$/g, (_, rawTex: string) => {
+      const tex = rawTex
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>');
+      return katex.renderToString(tex, { throwOnError: false, strict: false });
+    })
+    .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-[var(--ink)]">$1</strong>')
+    .replace(
+      /`([^`]+)`/g,
+      '<code class="font-mono text-[0.86em] px-1.5 py-0.5 rounded-md border border-[var(--hairline)] bg-[var(--canvas-soft)]">$1</code>'
+    );
+}
+
+function renderDisplayMath(tex: string): string {
+  return katex.renderToString(tex, {
+    displayMode: true,
+    throwOnError: false,
+    strict: false,
+  });
+}
+
+function renderInlineMath(tex: string): string {
+  return katex.renderToString(tex, {
+    displayMode: false,
+    throwOnError: false,
+    strict: false,
+  });
+}
+
+const triggerCueHtml = renderMathText(meta.triggerCue);
+const summaryHtml = renderMathText(meta.summary);
+const timeHtml = renderInlineMath(meta.timeTex);
+const spaceHtml = renderInlineMath(meta.spaceTex);
+---
+
+<div class="mx-auto max-w-[1600px] px-4 sm:px-6 space-y-5 pb-4">
+  <!-- Quiet Single-Sentence 「题干信号」 Hairline Band -->
+  <div
+    class="mx-auto max-w-3xl border-y py-3 text-[14.5px] leading-relaxed"
+    style="border-color: var(--hairline); color: var(--body);"
+    data-trigger-cue="true"
+  >
+    <span class="mr-2 font-semibold" style="color: var(--ink);">题干信号：</span>
+    <span set:html={triggerCueHtml} />
+  </div>
+
+  <!-- First-Fold Expansive Interactive Workbench (Full Viewport Presence) -->
+  <section id="interactive-workbench" data-ladder-step="04">
+    <slot />
+  </section>
+
+  <!-- Quiet 1-Line Summary + Complexity Strip tucked cleanly beneath the Workbench -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[13.5px]" style="color: var(--muted);">
+    <p class="leading-relaxed" set:html={summaryHtml} />
+    <div class="flex items-center gap-2 font-mono text-[12px] shrink-0">
+      <span class="rounded-full border px-2.5 py-0.5" style="border-color: var(--hairline); background: var(--surface);">
+        时间 <span style="color: var(--ink);" set:html={timeHtml} />
+      </span>
+      <span class="rounded-full border px-2.5 py-0.5" style="border-color: var(--hairline); background: var(--surface);">
+        空间 <span style="color: var(--ink);" set:html={spaceHtml} />
+      </span>
+    </div>
+  </div>
+
+  <!-- Below-Stage Clean Reference Tabs (Collapsed by Default so Canvas Stays Dominant) -->
+  <section
+    class="atlas-card overflow-hidden"
+    data-ref-tabs="true"
+    aria-label="扩展解析与参考资料"
+  >
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3"
+      style="background: var(--canvas-soft);"
+    >
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-ref-tab="ladder"
+          class="ref-tab-btn rounded-xl border px-3.5 py-1.5 text-[13px] font-medium cursor-pointer transition-colors"
+        >
+          推演阶梯 (01→03)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-ref-tab="statement"
+          data-statement-toggle="true"
+          class="ref-tab-btn rounded-xl border px-3.5 py-1.5 text-[13px] font-medium cursor-pointer transition-colors"
+        >
+          原题描述与样例
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-ref-tab="pitfalls"
+          class="ref-tab-btn rounded-xl border px-3.5 py-1.5 text-[13px] font-medium cursor-pointer transition-colors"
+        >
+          边界与易错点
+        </button>
+        {hasLegacyNotes && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-ref-tab="notes"
+            class="ref-tab-btn rounded-xl border px-3.5 py-1.5 text-[13px] font-medium cursor-pointer transition-colors"
+          >
+            完整学习笔记
+          </button>
+        )}
+      </div>
+
+      <span class="type-meta hidden sm:inline" style="color: var(--ghost);">
+        点击标签按需展开，再次点击收起
+      </span>
+    </div>
+
+    <!-- Panel 1: 01 -> 03 Thinking Ladder -->
+    <div
+      data-ref-panel="ladder"
+      class="hidden border-t px-5 sm:px-8 py-7"
+      style="border-color: var(--hairline); background: var(--surface);"
+    >
+      <div class="mx-auto max-w-3xl space-y-8">
+        {meta.ladder.map((step) => (
+          <div class="flex gap-4">
+            <span
+              class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-[12px] font-semibold tabular-nums"
+              style={`background: var(--canvas-soft); border-color: ${
+                step.number === '03' ? 'var(--sky-border)' : 'var(--hairline-strong)'
+              }; color: ${step.number === '03' ? 'var(--sky-ink)' : 'var(--muted)'};`}
+            >
+              {step.number}
+            </span>
+            <div class="space-y-2.5 min-w-0 flex-1">
+              <div
+                class="text-[12px] font-semibold uppercase tracking-wide"
+                style={`color: ${
+                  step.number === '03'
+                    ? 'var(--sky-ink)'
+                    : step.number === '02'
+                      ? 'var(--pink-ink)'
+                      : 'var(--muted)'
+                };`}
+              >
+                {step.tag}
+              </div>
+              <h3 class="text-[16.5px] font-semibold" style="color: var(--ink);" set:html={renderMathText(step.title)} />
+              <p class="type-body" set:html={renderMathText(step.lead)} />
+              {step.formula && (
+                <div
+                  class="my-3 rounded-xl border px-4 py-3"
+                  style="border-color: var(--hairline); background: var(--canvas-soft);"
+                >
+                  <div class="overflow-x-auto" set:html={renderDisplayMath(step.formula)} />
+                  {step.formulaCaption && (
+                    <p class="mt-2 type-meta" style="color: var(--muted);" set:html={renderMathText(step.formulaCaption)} />
+                  )}
+                </div>
+              )}
+              {step.bullets.length > 0 && (
+                <ul class="space-y-1.5 text-[14.5px]" style="color: var(--body);">
+                  {step.bullets.map((b) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style="background: var(--sky-border);" />
+                      <span set:html={renderMathText(b)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Panel 2: Original Statement -->
+    <div
+      data-ref-panel="statement"
+      class="hidden border-t px-5 sm:px-8 py-7"
+      style="border-color: var(--hairline); background: var(--surface);"
+    >
+      <div class="mx-auto max-w-3xl space-y-5">
+        <div class="space-y-2.5 type-body">
+          {meta.statement.description.map((para) => (
+            <p set:html={renderMathText(para)} />
+          ))}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {meta.statement.examples.map((ex, idx) => (
+            <div
+              class="rounded-xl border p-4 space-y-1.5 type-meta"
+              style="border-color: var(--hairline); background: var(--canvas-soft);"
+            >
+              <div class="font-semibold" style="color: var(--ink);">示例 {idx + 1}</div>
+              <div class="font-mono" style="color: var(--body);">输入：{ex.input}</div>
+              <div class="font-mono" style="color: var(--emerald-ink);">输出：{ex.output}</div>
+              {ex.explanation && (
+                <p class="pt-1 leading-relaxed" style="color: var(--muted);" set:html={renderMathText(ex.explanation)} />
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 type-meta" style="color: var(--muted);">
+          <span class="font-medium" style="color: var(--ink);">约束：</span>
+          {meta.statement.constraints.map((c) => (
+            <span
+              class="rounded-lg border px-2.5 py-0.5"
+              style="border-color: var(--hairline); background: var(--canvas-soft);"
+              set:html={renderMathText(c)}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 3: Pitfalls -->
+    <div
+      data-ref-panel="pitfalls"
+      class="hidden border-t px-5 sm:px-8 py-7"
+      style="border-color: var(--hairline); background: var(--surface);"
+    >
+      <div class="mx-auto max-w-3xl divide-y divide-[var(--hairline)] rounded-xl border overflow-hidden" style="border-color: var(--hairline);">
+        {meta.pitfalls.map((pf) => (
+          <div class="grid grid-cols-1 sm:grid-cols-[190px_minmax(0,1fr)] gap-2 sm:gap-5 px-4 py-3.5" style="background: var(--surface);">
+            <div class="type-meta font-semibold" style="color: var(--pink-ink);" set:html={renderMathText(pf.label)} />
+            <p class="type-meta leading-relaxed" style="color: var(--body);" set:html={renderMathText(pf.detail)} />
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Panel 4: Full Legacy Notes -->
+    {hasLegacyNotes && (
+      <div
+        data-ref-panel="notes"
+        class="hidden border-t px-5 sm:px-8 py-7"
+        style="border-color: var(--hairline); background: var(--surface);"
+      >
+        <div class="mx-auto max-w-3xl">
+          <slot name="legacy-notes" />
+        </div>
+      </div>
+    )}
+  </section>
+</div>
+
+<style>
+  .ref-tab-btn {
+    border-color: var(--hairline);
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .ref-tab-btn:hover {
+    color: var(--ink);
+    border-color: var(--hairline-strong);
+  }
+  .ref-tab-btn[aria-selected="true"] {
+    border-color: var(--sky-border);
+    background: var(--sky-surface);
+    color: var(--sky-ink);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ref-tabs]').forEach((root) => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ref-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-ref-panel]'));
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.refTab;
+        const wasSelected = btn.getAttribute('aria-selected') === 'true';
+
+        for (const b of btns) b.setAttribute('aria-selected', 'false');
+        for (const p of panels) p.classList.add('hidden');
+
+        if (!wasSelected && key) {
+          btn.setAttribute('aria-selected', 'true');
+          root.querySelector(`[data-ref-panel="${key}"]`)?.classList.remove('hidden');
+        }
+      });
+    });
+  });
+</script>

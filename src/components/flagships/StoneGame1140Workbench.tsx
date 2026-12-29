@@ -1,6 +1,8 @@
 import * as React from 'react';
-import gsap from 'gsap';
+import { motion, AnimatePresence } from 'motion/react';
+import { Maximize2, Columns2 } from 'lucide-react';
 import JetBrainsDebugger from '../debugger/JetBrainsDebugger';
+import StagePlaybackBar, { useSyncedPlayback } from './StagePlaybackBar';
 import { Math as KatexMath, MathText } from '../ui/Math';
 import type { HighlightedLanguageFile } from '../debugger/types';
 import {
@@ -18,6 +20,7 @@ export default function StoneGame1140Workbench({
 }: StoneGame1140WorkbenchProps) {
   const [rawInput, setRawInput] = React.useState('2, 7, 9, 4, 4');
   const [stepIndex, setStepIndex] = React.useState(0);
+  const [fullCanvas, setFullCanvas] = React.useState(false);
 
   const piles = React.useMemo(() => parsePilesInput1140(rawInput), [rawInput]);
   const trace = React.useMemo(() => generateTrace1140(piles), [piles]);
@@ -26,41 +29,10 @@ export default function StoneGame1140Workbench({
   const safeIdx = Math.min(stepIndex, Math.max(0, trace.length - 1));
   const current = trace[safeIdx];
   const vis = current?.visual;
-
-  const dpTableRef = React.useRef<HTMLTableElement | null>(null);
-  const pilesStripRef = React.useRef<HTMLDivElement | null>(null);
-
-  React.useEffect(() => {
-    if (!vis) return;
-    if (dpTableRef.current && vis.activeI !== null && vis.activeM !== null) {
-      const cell = dpTableRef.current.querySelector(
-        `[data-dp-cell="${vis.activeI}-${vis.activeM}"]`
-      );
-      if (cell) {
-        gsap.fromTo(
-          cell,
-          { scale: 0.9 },
-          { scale: 1, duration: 0.26, ease: 'back.out(2)', overwrite: 'auto' }
-        );
-      }
-    }
-    if (pilesStripRef.current) {
-      const takenBars = pilesStripRef.current.querySelectorAll('[data-pile-role="take"]');
-      const otherBars = pilesStripRef.current.querySelectorAll('[data-pile-role]:not([data-pile-role="take"])');
-      if (otherBars.length > 0) {
-        gsap.to(otherBars, { y: 0, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
-      }
-      if (takenBars.length > 0) {
-        gsap.fromTo(
-          takenBars,
-          { y: 2 },
-          { y: -3, duration: 0.26, stagger: 0.04, ease: 'power2.out', overwrite: 'auto' }
-        );
-      }
-    }
-  }, [safeIdx, vis?.activeI, vis?.activeM]);
+  const playback = useSyncedPlayback(trace.length, safeIdx, setStepIndex);
 
   const handleApplyInput = (text: string) => {
+    playback.setIsPlaying(false);
     setRawInput(text);
     setStepIndex(0);
   };
@@ -70,305 +42,348 @@ export default function StoneGame1140Workbench({
 
   return (
     <div
-      className="grid grid-cols-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] gap-6 items-stretch"
+      className={
+        fullCanvas
+          ? 'grid grid-cols-1 gap-5 items-stretch lg:min-h-[calc(100vh-11.5rem)]'
+          : 'grid grid-cols-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] gap-5 items-stretch lg:min-h-[calc(100vh-11.5rem)]'
+      }
       data-workbench="1140"
       data-split-stage="true"
     >
-      {/* Left: Input + Stone Piles Strip + 2D dp[i][M] Table + Narration */}
-      <div className="flex flex-col gap-4 min-w-0">
-        {/* Editable Piles Input & Presets */}
+      {/* Left: Stone Piles + Live 2D DP Matrix */}
+      <div className="atlas-stage flex flex-col overflow-hidden min-w-0">
+        {/* Controls Header */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-4 py-2.5"
+          className="flex flex-wrap items-center justify-between gap-2.5 border-b px-4 sm:px-5 py-3"
           style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
         >
-          <div className="flex min-w-0 items-center gap-2">
-            <label
-              htmlFor="input-1140"
-              className="shrink-0 type-meta font-mono"
-              style={{ color: 'var(--muted)' }}
-            >
-              piles =
-            </label>
-            <textarea
-              id="input-1140"
-              rows={1}
-              wrap="off"
-              spellCheck={false}
-              autoCapitalize="none"
-              autoCorrect="off"
-              aria-invalid={!vis}
-              aria-describedby="input-hint-1140"
-              value={rawInput}
-              onChange={(e) => handleApplyInput(e.target.value)}
-              placeholder="2, 7, 9, 4, 4"
-              className="w-48 min-w-0 resize-none rounded-md border px-2.5 py-1 font-mono text-[13.5px] outline-none focus:border-[var(--sky-border)]"
-              style={{
-                borderColor: 'var(--hairline-strong)',
-                background: 'var(--canvas)',
-                color: 'var(--ink)',
-              }}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {PRESETS_1140.map((preset) => {
-              const active = preset.piles.join(',') === piles.join(',');
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => handleApplyInput(preset.piles.join(', '))}
-                  className="type-meta rounded-full border px-2.5 py-0.5 font-mono cursor-pointer transition-colors"
-                  style={{
-                    borderColor: active ? 'var(--ink)' : 'var(--hairline)',
-                    background: active ? 'var(--ink)' : 'var(--canvas)',
-                    color: active ? 'var(--ink-inverse)' : 'var(--body)',
-                  }}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
-          </div>
-          <p
-            id="input-hint-1140"
-            role={vis ? undefined : 'alert'}
-            className="w-full type-meta"
-            style={{ color: vis ? 'var(--muted)' : 'var(--diff-hard-ink)' }}
-          >
-            {!vis && '输入无效，演示已停止。'}演示支持 1–7 堆，每堆为 1–10000 的整数，用逗号或空白分隔。
-          </p>
-        </div>
-
-        {/* Visual Stage: Piles + 2D DP Table */}
-        {vis && <div
-          className="drafting-grid flex flex-1 flex-col justify-between rounded-lg border p-5 space-y-5"
-          style={{ borderColor: 'var(--hairline)', background: 'var(--canvas)' }}
-        >
-          {/* Stone Piles Strip */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 type-meta">
-              <div className="flex items-center gap-3.5">
-                <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--sky-ink)' }}>
-                  <span
-                    className="h-2.5 w-2.5 rounded-sm border"
-                    style={{ background: 'var(--sky-surface)', borderColor: 'var(--sky-border)' }}
-                  />
-                  先手拿取
-                </span>
-                <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--pink-ink)' }}>
-                  <span
-                    className="h-2.5 w-2.5 rounded-sm border border-dashed"
-                    style={{ background: 'var(--pink-surface)', borderColor: 'var(--pink-border)' }}
-                  />
-                  对手子区间
-                </span>
-              </div>
-
-              {vis.activeI !== null && vis.activeM !== null && !vis.isReturn && (
-                <span style={{ color: 'var(--body)' }}>
-                  {vis.takeAll ? (
-                    <KatexMath tex={`\\text{dp}[${vis.activeI}][M] = ${vis.suffix[vis.activeI]}`} />
-                  ) : (
-                    <KatexMath
-                      tex={`${vis.suffix[vis.activeI]} - \\text{dp}[${vis.oppI}][${vis.oppM}] = ${vis.candVal}`}
-                    />
-                  )}
-                </span>
-              )}
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <label htmlFor="input-1140" className="shrink-0 font-mono text-[12.5px] font-medium" style={{ color: 'var(--muted)' }}>
+                piles =
+              </label>
+              <textarea
+                id="input-1140"
+                rows={1}
+                wrap="off"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                aria-invalid={!vis}
+                aria-describedby="input-hint-1140"
+                value={rawInput}
+                onChange={(e) => handleApplyInput(e.target.value)}
+                placeholder="2, 7, 9, 4, 4"
+                className="w-40 min-w-0 resize-none rounded-lg border px-2.5 py-1 font-mono text-[13px] outline-none focus:border-[var(--sky-border)]"
+                style={{
+                  borderColor: !vis ? 'var(--pink-border)' : 'var(--hairline-strong)',
+                  background: 'var(--surface)',
+                  color: 'var(--ink)',
+                }}
+              />
             </div>
 
-            <div
-              ref={pilesStripRef}
-              className="grid gap-2 pt-1"
-              style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
-            >
-              {vis.piles.map((val, idx) => {
-                const isBefore = vis.activeI !== null && idx < vis.activeI;
-                const isTake =
-                  vis.activeI !== null &&
-                  vis.activeX !== null &&
-                  idx >= vis.activeI &&
-                  idx < vis.activeI + vis.activeX;
-                const isOpponent = vis.oppI !== null && idx >= vis.oppI;
-
-                const ratio = Math.log10(val + 1) / Math.log10(maxPile + 1);
-                const barHeight = Math.max(26, Math.round(26 + ratio * 42));
-
-                let borderColor = 'var(--hairline)';
-                let bg = 'var(--canvas-soft)';
-                let borderStyle: React.CSSProperties['borderStyle'] = 'solid';
-
-                if (isTake) {
-                  borderColor = vis.takeAll ? 'var(--emerald-border)' : 'var(--sky-border)';
-                  bg = vis.takeAll ? 'var(--emerald-surface)' : 'var(--sky-surface)';
-                } else if (isOpponent) {
-                  borderColor = 'var(--pink-border)';
-                  bg = 'var(--pink-surface)';
-                  borderStyle = 'dashed';
-                }
-
+            <div className="flex flex-wrap items-center gap-1">
+              {PRESETS_1140.map((preset) => {
+                const active = preset.piles.join(',') === piles.join(',');
                 return (
-                  <div
-                    key={idx}
-                    data-pile-role={isTake ? 'take' : isOpponent ? 'opp' : 'idle'}
-                    className="flex flex-col items-center justify-end"
-                    style={{ opacity: isBefore ? 0.32 : 1 }}
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleApplyInput(preset.piles.join(', '))}
+                    className="rounded-lg border px-2 py-0.5 font-mono text-[11.5px] cursor-pointer transition-colors"
+                    style={{
+                      borderColor: active ? 'var(--sky-border)' : 'var(--hairline)',
+                      background: active ? 'var(--sky-surface)' : 'var(--surface)',
+                      color: active ? 'var(--sky-ink)' : 'var(--muted)',
+                      fontWeight: active ? 600 : 400,
+                    }}
                   >
-                    <div
-                      className="flex w-full items-center justify-center rounded-t-[4px] border font-mono text-[13.5px] font-semibold tabular-nums transition-colors"
-                      style={{
-                        height: `${barHeight}px`,
-                        borderColor,
-                        borderStyle,
-                        background: bg,
-                        color: 'var(--ink)',
-                      }}
-                    >
-                      {val}
-                    </div>
-                    <div
-                      className="w-full border-x border-b py-1 text-center font-mono text-[12px] tabular-nums"
-                      style={{
-                        borderColor: 'var(--hairline)',
-                        background: 'var(--canvas)',
-                        color: 'var(--muted)',
-                      }}
-                    >
-                      {idx}
-                    </div>
-                  </div>
+                    {preset.label}
+                  </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Live 2D dp[i][M] State Table */}
-          <div className="overflow-x-auto border" style={{ borderColor: 'var(--hairline)' }}>
-            <table
-              ref={dpTableRef}
-              className="w-full border-collapse font-mono text-[13px] tabular-nums"
-              data-dp-table="true"
-            >
-              <thead>
-                <tr style={{ background: 'var(--canvas-soft)', color: 'var(--muted)' }}>
-                  <th
-                    className="border-b border-r px-2.5 py-2 text-left font-medium"
-                    style={{ borderColor: 'var(--hairline)' }}
-                  >
-                    i \ M
-                  </th>
-                  <th
-                    className="border-b border-r px-2 py-2 text-center font-medium"
-                    style={{ borderColor: 'var(--hairline)' }}
-                  >
-                    suf
-                  </th>
-                  {Array.from({ length: n }, (_, idx) => idx + 1).map((mCol) => (
-                    <th
-                      key={mCol}
-                      className="border-b border-r last:border-r-0 px-2.5 py-2 text-center font-medium"
-                      style={{
-                        borderColor: 'var(--hairline)',
-                        color: vis.activeM === mCol ? 'var(--sky-ink)' : 'var(--muted)',
-                      }}
-                    >
-                      {mCol}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {vis.dp.map((row, rIdx) => (
-                  <tr key={rIdx}>
-                    <td
-                      className="border-b border-r px-2.5 py-1.5 font-medium whitespace-nowrap"
-                      style={{
-                        borderColor: 'var(--hairline)',
-                        background:
-                          vis.activeI === rIdx ? 'var(--sky-surface)' : 'var(--canvas-soft)',
-                        color: vis.activeI === rIdx ? 'var(--sky-ink)' : 'var(--ink)',
-                      }}
-                    >
-                      i={rIdx}
-                    </td>
-                    <td
-                      className="border-b border-r px-2 py-1.5 text-center"
-                      style={{ borderColor: 'var(--hairline)', color: 'var(--muted)' }}
-                    >
-                      {vis.suffix[rIdx]}
-                    </td>
-                    {Array.from({ length: n }, (_, idx) => idx + 1).map((mCol) => {
-                      const val = row[mCol];
-                      const isTargetReturn = rIdx === 0 && mCol === 1 && vis.isReturn;
-                      const isActiveCell =
-                        !isTargetReturn &&
-                        vis.activeI === rIdx &&
-                        ((vis.takeAll && vis.activeM !== null && mCol >= vis.activeM) ||
-                          vis.activeM === mCol);
-                      const isOppCell = vis.oppI === rIdx && vis.oppM === mCol;
+          <button
+            type="button"
+            onClick={() => setFullCanvas((v) => !v)}
+            className="hidden lg:inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium cursor-pointer transition-colors hover:border-[var(--hairline-strong)]"
+            style={{
+              borderColor: 'var(--hairline)',
+              background: 'var(--surface)',
+              color: 'var(--muted)',
+            }}
+          >
+            {fullCanvas ? <Columns2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            <span>{fullCanvas ? '对照代码' : '宽画布'}</span>
+          </button>
 
-                      let bg = 'var(--canvas)';
-                      let color = val === null ? 'var(--ghost)' : 'var(--body)';
-                      let boxShadow = 'none';
-
-                      if (isTargetReturn) {
-                        bg = 'var(--emerald-surface)';
-                        color = 'var(--emerald-ink)';
-                        boxShadow = 'inset 0 0 0 2px var(--emerald-border)';
-                      } else if (isActiveCell) {
-                        bg = 'var(--sky-surface)';
-                        color = 'var(--sky-ink)';
-                        boxShadow = 'inset 0 0 0 1.5px var(--sky-border)';
-                      } else if (isOppCell) {
-                        bg = 'var(--pink-surface)';
-                        color = 'var(--pink-ink)';
-                        boxShadow = 'inset 0 0 0 1.5px var(--pink-border)';
-                      }
-
-                      return (
-                        <td
-                          key={mCol}
-                          data-dp-cell={`${rIdx}-${mCol}`}
-                          className="border-b border-r last:border-r-0 px-2.5 py-1.5 text-center font-medium transition-colors"
-                          style={{
-                            borderColor: 'var(--hairline)',
-                            background: bg,
-                            color,
-                            boxShadow,
-                          }}
-                        >
-                          {val === null ? '·' : val}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Single Crisp Narration Line */}
-          <div className="border-t pt-4" style={{ borderColor: 'var(--hairline)' }}>
+          {!vis && (
             <p
-              className="type-body !text-[14.5px] leading-relaxed"
-              data-step-narration="true"
+              id="input-hint-1140"
+              role="alert"
+              className="w-full text-[12.5px] font-medium"
+              style={{ color: 'var(--pink-ink)' }}
             >
-              <MathText text={current.debug.caption} />
+              输入无效，演示已停止。支持 1–7 堆，每堆为 1–10000 的整数。
             </p>
+          )}
+          {vis && (
+            <span id="input-hint-1140" className="sr-only">
+              支持 1–7 堆，每堆为 1–10000 的整数
+            </span>
+          )}
+        </div>
+
+        {/* Visual Stage Body */}
+        {vis && (
+          <div className="flex flex-1 flex-col justify-between p-5 sm:p-6 gap-5">
+            {/* Stone Piles Strip */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                <div className="flex items-center gap-3.5 font-medium">
+                  <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--sky-ink)' }}>
+                    <span className="h-2.5 w-2.5 rounded-sm border" style={{ background: 'var(--sky-surface)', borderColor: 'var(--sky-border)' }} />
+                    先手拿取
+                  </span>
+                  <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--pink-ink)' }}>
+                    <span className="h-2.5 w-2.5 rounded-sm border border-dashed" style={{ background: 'var(--pink-surface)', borderColor: 'var(--pink-border)' }} />
+                    对手子区间
+                  </span>
+                </div>
+
+                <div className="min-h-[30px] flex items-center">
+                  {vis.activeI !== null && vis.activeM !== null && !vis.isReturn && (
+                    <span className="rounded-full border px-3 py-0.5 font-medium" style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)', color: 'var(--ink)' }}>
+                      {vis.takeAll ? (
+                        <KatexMath tex={`\\text{dp}[${vis.activeI}][${vis.activeM}..${n}] = ${vis.suffix[vis.activeI]}`} />
+                      ) : (
+                        <KatexMath tex={`${vis.suffix[vis.activeI]} - \\text{dp}[${vis.oppI}][${vis.oppM}] = ${vis.candVal}`} />
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div
+                className="grid gap-2.5 pt-2"
+                style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
+              >
+                {vis.piles.map((val, idx) => {
+                  const isBefore = vis.activeI !== null && idx < vis.activeI;
+                  const isTake =
+                    vis.activeI !== null &&
+                    vis.activeX !== null &&
+                    idx >= vis.activeI &&
+                    idx < vis.activeI + vis.activeX;
+                  const isOpponent = vis.oppI !== null && idx >= vis.oppI;
+
+                  const ratio = Math.log10(val + 1) / Math.log10(maxPile + 1);
+                  const barHeight = Math.max(40, Math.round(40 + ratio * 62));
+
+                  let borderColor = 'var(--hairline)';
+                  let bg = 'var(--canvas-soft)';
+                  let borderStyle: React.CSSProperties['borderStyle'] = 'solid';
+                  let textColor = 'var(--ink)';
+
+                  if (isTake) {
+                    borderColor = vis.takeAll ? 'var(--emerald-border)' : 'var(--sky-border)';
+                    bg = vis.takeAll ? 'var(--emerald-surface)' : 'var(--sky-surface)';
+                    textColor = vis.takeAll ? 'var(--emerald-ink)' : 'var(--sky-ink)';
+                  } else if (isOpponent) {
+                    borderColor = 'var(--pink-border)';
+                    bg = 'var(--pink-surface)';
+                    borderStyle = 'dashed';
+                    textColor = 'var(--pink-ink)';
+                  }
+
+                  return (
+                    <motion.div
+                      key={idx}
+                      data-pile-role={isTake ? 'take' : isOpponent ? 'opp' : 'idle'}
+                      animate={{
+                        y: isTake ? -6 : 0,
+                        opacity: isBefore ? 0.3 : 1,
+                        scale: isTake ? 1.04 : 1,
+                      }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                      className="flex flex-col items-center justify-end"
+                    >
+                      <div
+                        className="flex w-full items-center justify-center rounded-t-xl border-2 font-mono text-[14px] font-bold tabular-nums transition-colors"
+                        style={{
+                          height: `${barHeight}px`,
+                          borderColor,
+                          borderStyle,
+                          background: bg,
+                          color: textColor,
+                        }}
+                      >
+                        {val}
+                      </div>
+                      <div
+                        className="w-full rounded-b-lg border-x border-b py-1 text-center font-mono text-[11.5px] tabular-nums"
+                        style={{
+                          borderColor: 'var(--hairline)',
+                          background: 'var(--surface)',
+                          color: 'var(--muted)',
+                        }}
+                      >
+                        i={idx}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Live 2D dp[i][M] State Table */}
+            <div className="overflow-x-auto rounded-xl border" style={{ borderColor: 'var(--hairline)' }}>
+              <table
+                className="w-full border-collapse font-mono text-[14px] tabular-nums"
+                data-dp-table="true"
+              >
+                <thead>
+                  <tr style={{ background: 'var(--canvas-soft)', color: 'var(--muted)' }}>
+                    <th className="border-b border-r px-2.5 py-2 text-left font-semibold" style={{ borderColor: 'var(--hairline)' }}>
+                      i \ M
+                    </th>
+                    <th className="border-b border-r px-2 py-2 text-center font-semibold" style={{ borderColor: 'var(--hairline)' }}>
+                      suf
+                    </th>
+                    {Array.from({ length: n }, (_, idx) => idx + 1).map((mCol) => (
+                      <th
+                        key={mCol}
+                        className="border-b border-r last:border-r-0 px-2.5 py-2 text-center font-semibold"
+                        style={{
+                          borderColor: 'var(--hairline)',
+                          color: vis.activeM === mCol ? 'var(--sky-ink)' : 'var(--muted)',
+                        }}
+                      >
+                        {mCol}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {vis.dp.map((row, rIdx) => (
+                    <tr key={rIdx}>
+                      <td
+                        className="border-b border-r px-2.5 py-1.5 font-semibold whitespace-nowrap"
+                        style={{
+                          borderColor: 'var(--hairline)',
+                          background: vis.activeI === rIdx ? 'var(--sky-surface)' : 'var(--canvas-soft)',
+                          color: vis.activeI === rIdx ? 'var(--sky-ink)' : 'var(--ink)',
+                        }}
+                      >
+                        i={rIdx}
+                      </td>
+                      <td
+                        className="border-b border-r px-2 py-1.5 text-center"
+                        style={{ borderColor: 'var(--hairline)', color: 'var(--muted)' }}
+                      >
+                        {vis.suffix[rIdx]}
+                      </td>
+                      {Array.from({ length: n }, (_, idx) => idx + 1).map((mCol) => {
+                        const val = row[mCol];
+                        const isTargetReturn = rIdx === 0 && mCol === 1 && vis.isReturn;
+                        const isActiveCell =
+                          !isTargetReturn &&
+                          vis.activeI === rIdx &&
+                          ((vis.takeAll && vis.activeM !== null && mCol >= vis.activeM) ||
+                            vis.activeM === mCol);
+                        const isOppCell = vis.oppI === rIdx && vis.oppM === mCol;
+
+                        let bg = 'var(--surface)';
+                        let color = val === null ? 'var(--ghost)' : 'var(--body)';
+                        let boxShadow = 'none';
+
+                        if (isTargetReturn) {
+                          bg = 'var(--emerald-surface)';
+                          color = 'var(--emerald-ink)';
+                          boxShadow = 'inset 0 0 0 2px var(--emerald-border)';
+                        } else if (isActiveCell) {
+                          bg = 'var(--sky-surface)';
+                          color = 'var(--sky-ink)';
+                          boxShadow = 'inset 0 0 0 2px var(--sky-border)';
+                        } else if (isOppCell) {
+                          bg = 'var(--pink-surface)';
+                          color = 'var(--pink-ink)';
+                          boxShadow = 'inset 0 0 0 2px var(--pink-border)';
+                        }
+
+                        return (
+                          <td
+                            key={mCol}
+                            data-dp-cell={`${rIdx}-${mCol}`}
+                            className="border-b border-r last:border-r-0 px-2.5 py-1.5 text-center font-semibold transition-colors"
+                            style={{
+                              borderColor: 'var(--hairline)',
+                              background: bg,
+                              color,
+                              boxShadow,
+                            }}
+                          >
+                            {val === null ? '·' : val}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Smooth Step Narration */}
+            <div className="border-t pt-4 min-h-[5.5rem]" style={{ borderColor: 'var(--hairline)' }}>
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={safeIdx}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                  className="text-[14.5px] leading-relaxed"
+                  style={{ color: 'var(--body)' }}
+                  data-step-narration="true"
+                >
+                  <MathText text={current.debug.caption} />
+                </motion.p>
+              </AnimatePresence>
+            </div>
           </div>
-        </div>}
+        )}
+
+        {vis && (
+          <StagePlaybackBar
+            stepIndex={safeIdx}
+            stepCount={trace.length}
+            onStepChange={setStepIndex}
+            isPlaying={playback.isPlaying}
+            onPlayingChange={playback.setIsPlaying}
+            speed={playback.speed}
+            onCycleSpeed={playback.cycleSpeed}
+          />
+        )}
       </div>
 
-      {/* Right: JetBrains New UI + One Dark Pro Full-Lifecycle Debugger */}
-      {vis && <div className="min-w-0">
-        <JetBrainsDebugger
-          files={files}
-          steps={debugSteps}
-          stepIndex={safeIdx}
-          onStepChange={setStepIndex}
-        />
-      </div>}
+      {/* Right: Theme-Adaptive Synchronized Code Debugger */}
+      {vis && (
+        <div className="min-w-0">
+          <JetBrainsDebugger
+            files={files}
+            steps={debugSteps}
+            stepIndex={safeIdx}
+            onStepChange={setStepIndex}
+            isPlaying={playback.isPlaying}
+            onPlayingChange={playback.setIsPlaying}
+            speed={playback.speed}
+            onCycleSpeed={playback.cycleSpeed}
+          />
+        </div>
+      )}
     </div>
   );
 }

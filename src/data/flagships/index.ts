@@ -11,6 +11,7 @@ export interface FlagshipStepContent {
 export interface FlagshipMeta {
   id: 2262 | 1254 | 1140;
   archetype: string;
+  triggerCue: string;
   summary: string;
   timeTex: string;
   spaceTex: string;
@@ -27,6 +28,7 @@ export const FLAGSHIPS: Record<2262 | 1254 | 1140, FlagshipMeta> = {
   2262: {
     id: 2262,
     archetype: '线性贡献递推',
+    triggerCue: '看到「所有连续子串的不同字符统计之和」，优先想到**固定右端点算新增贡献**，只维护每个字符上次出现位置 $p$。',
     summary: '用上次出现位置 $p$ 把左端点一刀切为 $+0$ 冲突区与 $+1$ 增益区，$O(n)$ 求出所有子串引力之和。',
     timeTex: 'O(n)',
     spaceTex: 'O(1)',
@@ -91,6 +93,7 @@ export const FLAGSHIPS: Record<2262 | 1254 | 1140, FlagshipMeta> = {
   1254: {
     id: 1254,
     archetype: '二维网格波前洪泛',
+    triggerCue: '看到「二维网格中不触碰边界的连通块计数」，优先想到**先从四条边界淹没淘汰，再统计剩余内部连通块**。',
     summary: '逆否转化为「不触边即封闭」：先沿四边洪泛排除所有触边陆地，再统计内部剩余连通块。',
     timeTex: 'O(mn)',
     spaceTex: 'O(mn)',
@@ -154,6 +157,7 @@ export const FLAGSHIPS: Record<2262 | 1254 | 1140, FlagshipMeta> = {
   1140: {
     id: 1140,
     archetype: '区间博弈二维 DP',
+    triggerCue: '看到「双人轮流从头取 $1 \\sim 2M$ 堆、双方最优求先手最大得分」，优先想到**后缀和化简零和博弈**：$\\text{dp}[i][M] = \\text{suffix}[i] - \\min_{1 \\le x \\le 2M} \\text{dp}[i+x][\\max(M, x)]$。',
     summary: '用「后缀和减去对手最优」消解零和博弈，倒序填写 $\\text{dp}[i][M]$ 求出先手最高得分。',
     timeTex: 'O(n^3)',
     spaceTex: 'O(n^2)',

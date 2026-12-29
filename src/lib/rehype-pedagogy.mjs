@@ -88,6 +88,11 @@ function groupCodeTabs(tree) {
         }
 
         if (group.length >= 2) {
+          const LANG_ORDER = { go: 0, python: 1, cpp: 2, java: 3 };
+          group.sort(
+            (a, b) => (LANG_ORDER[a.lang] ?? 99) - (LANG_ORDER[b.lang] ?? 99)
+          );
+
           const tabButtons = group.map((item, idx) =>
             el(
               'button',
@@ -273,10 +278,61 @@ function enhanceTablesAndImages(tree) {
   });
 }
 
+const STATEMENT_H2_RE = /^(题目描述|示例|约束条件)$/;
+const CODE_H2_RE = /^代码实现/;
+
+function classifyTopLevelPart(node) {
+  if (!node || node.type !== 'element') return null;
+  let headingNode = null;
+  if (node.tagName === 'h2') {
+    headingNode = node;
+  } else if (
+    (node.tagName === 'section' || node.tagName === 'aside') &&
+    Array.isArray(node.children)
+  ) {
+    headingNode = node.children.find((c) => c.type === 'element' && c.tagName === 'h2') || null;
+  }
+  if (!headingNode) return null;
+  const text = getText(headingNode).trim();
+  if (STATEMENT_H2_RE.test(text)) return 'statement';
+  if (CODE_H2_RE.test(text)) return 'code';
+  return 'insight';
+}
+
+function tagTopLevelNoteParts(tree) {
+  const children = tree.children || [];
+  if (children.length === 0) return;
+
+  const grouped = [];
+  let currentPart = 'insight';
+  let bucket = [];
+
+  const flush = () => {
+    if (bucket.length === 0) return;
+    grouped.push(
+      el('div', { className: ['note-part'], 'data-note-part': currentPart }, bucket)
+    );
+    bucket = [];
+  };
+
+  for (const node of children) {
+    const nextPart = classifyTopLevelPart(node);
+    if (nextPart && nextPart !== currentPart) {
+      flush();
+      currentPart = nextPart;
+    }
+    bucket.push(node);
+  }
+  flush();
+
+  tree.children = grouped;
+}
+
 export function rehypePedagogy() {
   return (tree) => {
     groupCodeTabs(tree);
     wrapPedagogicalSections(tree);
     enhanceTablesAndImages(tree);
+    tagTopLevelNoteParts(tree);
   };
 }

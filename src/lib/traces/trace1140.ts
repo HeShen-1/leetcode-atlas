@@ -322,7 +322,7 @@ export function generateTrace1140(inputPiles: number[]): Trace1140Step[] {
               stage: 'ITER',
               stageLabel: `i=${i}, M=${m}`,
               lineKey: improved ? 'commitCell' : 'tryX',
-              inlay: `x = ${x}, cand = ${suffix[i]} - ${oppVal} = ${cand}`,
+              inlay: `x=${x}: ${suffix[i]}-${oppVal}=${cand}`,
               caption: improved
                 ? `$(i=${i}, M=${m})$ 尝试拿 $x=${x}$ 堆：对手剩 $\\text{dp}[${i + x}][${nm}] = ${oppVal}$，我方净得 ${cand}，刷新最优。`
                 : `$(i=${i}, M=${m})$ 尝试拿 $x=${x}$ 堆：我方得 $${cand} \\le ${best}$，保持原最优值。`,

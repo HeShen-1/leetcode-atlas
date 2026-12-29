@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>319. 灯泡开关 — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --lit-bg:#fef3c7;--lit-border:#f59e0b;--lit-fg:#92400e;--lit-glow:rgba(245,158,11,.32);
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --lit-bg:#422006;--lit-border:#fbbf24;--lit-fg:#fde68a;--lit-glow:rgba(251,191,36,.35);
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:74ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:18px;font-weight:700;padding:18px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0}
+.formula .small{font-size:13px;color:var(--text-2);font-weight:400;display:block;margin-top:6px;font-family:var(--font-sans)}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px;margin:18px 0}
+/* official figure + viz split */
+.viz-split{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:24px;align-items:center}
+.fig-box{background:#ffffff;border:1px solid var(--border);border-radius:var(--r-md);padding:12px;text-align:center}
+.fig-box img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:var(--r-xs)}
+.fig-cap{font-size:12px;color:#475569;margin-top:8px;line-height:1.45}
+/* bulb grid */
+.bulb-row{display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap}
+.bulb{width:82px;padding:10px 6px 8px;border-radius:var(--r-md);border:1.5px solid var(--border-strong);background:var(--surface);color:var(--text-2);
+  display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;
+  transition:background .28s cubic-bezier(.16,1,.3,1),border-color .28s,box-shadow .28s,transform .28s,color .28s}
+.bulb .bnum{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text-3)}
+.bulb .bico{width:28px;height:28px;color:var(--text-3);transition:color .28s,transform .28s}
+.bulb .bstate{font-size:11px;font-weight:700;letter-spacing:.02em}
+.bulb .bcnt{font-family:var(--font-mono);font-size:10.5px;color:var(--text-3)}
+.bulb.on{background:var(--lit-bg);border-color:var(--lit-border);color:var(--lit-fg);box-shadow:0 4px 14px var(--lit-glow)}
+.bulb.on .bnum{color:var(--lit-fg)}
+.bulb.on .bico{color:#f59e0b}
+.bulb.on .bcnt{color:var(--lit-fg);opacity:.85}
+.bulb.hit{box-shadow:0 0 0 3px var(--accent-soft),0 0 0 5px var(--accent);transform:translateY(-4px)}
+.bulb.sq::after{content:"平方数";position:absolute;top:-9px;right:-6px;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:var(--r-pill);background:var(--ok);color:#fff}
+.bulb.mini{width:56px;padding:7px 4px;gap:2px}
+.bulb.mini .bico{width:20px;height:20px}
+.bulb.mini .bstate{font-size:10px}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* divisor pairing showcase */
+.pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.pair-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:16px}
+.pair-card.odd{border-color:var(--lit-border);background:var(--warn-soft)}
+.pair-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:14px}
+.pair-badge{font-size:11px;font-family:var(--font-mono);padding:2px 8px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--surface-2);color:var(--text-2)}
+.pair-card.odd .pair-badge{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.pair-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pchip{font-family:var(--font-mono);font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border);color:var(--text)}
+.pchip.self{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.pair-note{font-size:12.5px;color:var(--text-2)}
+/* table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-3);background:var(--surface-2);font-weight:700}
+tr:last-child td{border-bottom:none}
+tr.is-sq{background:var(--ok-soft)}
+.mono{font-family:var(--font-mono)}
+.pill-on{display:inline-block;padding:2px 8px;border-radius:var(--r-pill);font-size:11.5px;font-weight:700;background:var(--lit-bg);color:var(--lit-fg);border:1px solid var(--lit-border)}
+.pill-off{display:inline-block;padding:2px 8px;border-radius:var(--r-pill);font-size:11.5px;font-weight:600;background:var(--surface-2);color:var(--text-3);border:1px solid var(--border)}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:24px}
+/* sum panels */
+.sumpair{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:18px}
+.sumcard{padding:14px 16px;border-radius:var(--r-md);border:1px solid;text-align:center;transition:all .28s}
+.sumcard.even{background:var(--accent-soft);border-color:var(--accent-line)}
+.sumcard.odd{background:var(--ok-soft);border-color:var(--ok-line)}
+.sumcard .lab{font-size:12px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
+.sumcard.even .lab{color:var(--accent)}
+.sumcard.odd .lab{color:var(--ok)}
+.sumcard .val{font-family:var(--font-mono);font-size:26px;font-weight:800;margin-top:4px}
+.sumcard.even .val{color:var(--accent)}
+.sumcard.odd .val{color:var(--ok)}
+.sumcard .det{font-size:12px;color:var(--text-2);margin-top:4px;font-family:var(--font-mono)}
+.vs{font-family:var(--font-mono);font-size:14px;color:var(--text-3);font-weight:700}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:8px;flex-wrap:wrap}
+.input{flex:1;min-width:200px;font-family:var(--font-mono);font-size:15px;letter-spacing:.5px;padding:11px 14px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:11px 22px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.presets button{padding:4px 10px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font-family:var(--font-mono);font-size:12px;cursor:pointer}
+.presets button:hover{border-color:var(--accent);color:var(--accent)}
+.result{margin-top:16px}
+.result .big-num{font-size:38px;font-weight:800;font-family:var(--font-mono);line-height:1.15;color:var(--ok)}
+.res-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:18px}
+.res-meta{font-size:13px;color:var(--text-2);margin-top:6px;line-height:1.6}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.viz-split,.pair-grid,.sumpair{grid-template-columns:1fr;gap:12px}.vs{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-bulb-on" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/><path d="M9.5 20h5M12 1v1M4.2 4.2l.8.8M19.8 4.2l-.8.8M2 10h1.5M20.5 10H22" fill="none"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">逐轮切换演示</a>
+    <a href="#sec-pairs">约数配对全景</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">多语言代码</a>
+    <a href="#sec-know">知识点总结</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 319</span>
+      <h1>灯泡开关</h1>
+      <p class="en">Bulb Switcher</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题</span>
+        <span class="chip"><i class="dot"></i>#脑筋急转弯</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>第 <code>k</code> 盏灯泡被切换的次数等于 <code>k</code> 的正约数个数；约数两两配对，唯独<b>完全平方数</b>有奇数个约数、最终保持点亮。因此答案直接就是 <code>⌊√n⌋</code>（时间 <b>O(1)</b>，空间 <b>O(1)</b>）。</div></div>
+    </header>
+
+    <!-- ===== 1. 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">初始时 <code>n</code> 盏灯全灭；第 <code>i</code> 轮把所有编号为 <code>i</code> 的倍数的灯泡切换状态。对比官方示例 <code>n = 3</code> 与稍大规模 <code>n = 9</code> 的最终亮灭分布，规律一目了然。</p>
+      <div class="stage">
+        <div class="viz-split">
+          <div class="fig-box">
+            <img src="assets/bulb.jpg" alt="示例 1：n=3 时初始全灭，第 1 轮全亮，第 2 轮熄灭第 2 盏，第 3 轮熄灭第 3 盏，最终仅剩第 1 盏亮着">
+            <div class="fig-cap">官方示例 1（n = 3）：三轮后仅剩 1 号灯亮着</div>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text-2);margin-bottom:12px;text-align:center">n = 9 经过 9 轮切换后的最终结果</div>
+            <div class="bulb-row" id="viz-bulbs"></div>
+            <div class="leg">
+              <span><i style="background:var(--lit-border)"></i>最终亮着（切换奇数次 = 完全平方数）</span>
+              <span><i style="background:var(--surface-3);border:1px solid var(--border-strong)"></i>最终熄灭（切换偶数次）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：为什么只剩完全平方数亮着？</h2></div>
+      <p class="sec-desc">题目约束 <code>n ≤ 10⁹</code> 彻底封死了 <code>O(n log n)</code> 逐轮模拟。破题的关键是把视角从「按轮次遍历」切换到「盯着单盏灯泡数它被按了几次」。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg>
+        <div><b>关键观察：</b>第 <code>k</code> 盏灯泡会在第 <code>i</code> 轮被拨动开关，当且仅当 <code>i</code> 整除 <code>k</code>（即 <code>i</code> 是 <code>k</code> 的正约数）。因为初始全灭，所以第 <code>k</code> 盏灯最终亮着 ⇔ <code>k</code> 有<b>奇数个正约数</b>。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg>
+        <div><b>约数配对证明：</b>把 <code>k</code> 的约数按 <code>(d, k/d)</code> 两两配对。普通整数的所有约数都成对出现（总数为偶数）；唯有当 <code>k = m²</code> 是完全平方数时，中间约数 <code>m</code> 与自身重合 <code>(m, m)</code>，只算一次，导致约数总数为奇数。</div></div>
+
+      <div class="pair-grid">
+        <div class="pair-card">
+          <div class="pair-head"><span>非完全平方数：k = 6</span><span class="pair-badge">4 个约数（偶）→ 熄灭</span></div>
+          <div class="pair-chips">
+            <span class="pchip">(1, 6)</span>
+            <span class="pchip">(2, 3)</span>
+          </div>
+          <div class="pair-note">每对都是两个不同的轮次，一开一关正好抵消，最终熄灭。</div>
+        </div>
+        <div class="pair-card odd">
+          <div class="pair-head"><span>完全平方数：k = 9</span><span class="pair-badge">3 个约数（奇）→ 亮着</span></div>
+          <div class="pair-chips">
+            <span class="pchip">(1, 9)</span>
+            <span class="pchip self">3 × 3（单个）</span>
+          </div>
+          <div class="pair-note">第 1 轮开、第 9 轮关相互抵消，唯独第 3 轮单独拨了一次，最终保持亮起。</div>
+        </div>
+      </div>
+
+      <div class="formula">ans = ⌊√n⌋<span class="small">[1, n] 中的完全平方数为 1², 2², …, m²（其中 m = ⌊√n⌋），一共恰好 m 个</span></div>
+    </section>
+
+    <!-- ===== 3. 逐轮切换演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>逐轮切换演示（n = 9）</h2></div>
+      <p class="sec-desc">以 <code>n = 9</code> 为例逐轮观察 9 盏灯泡的状态与累计切换次数。蓝色外框标出本轮被切换的灯泡；点击 ▶ 自动播放，或按键盘 ← / → 单步前进后退。</p>
+      <div class="stage">
+        <div class="bulb-row" id="demo-bulbs"></div>
+        <div class="sumpair">
+          <div class="sumcard even">
+            <div class="lab" id="demo-round-lab">当前轮次</div>
+            <div class="val" id="demo-round-val">初始</div>
+            <div class="det" id="demo-round-det">尚未开始切换</div>
+          </div>
+          <div class="vs">→</div>
+          <div class="sumcard odd">
+            <div class="lab">当前亮灯数</div>
+            <div class="val" id="demo-on-val">0 / 9</div>
+            <div class="det" id="demo-on-det">亮着：无</div>
+          </div>
+        </div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 11</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1700">0.5×</button><button class="on" data-spd="1100">1×</button><button data-spd="600">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 4. 约数配对全景表 ===== -->
+    <section class="sec" id="sec-pairs">
+      <div class="sec-head"><svg><use href="#i-grid"/></svg><h2>约数配对全景表（1 ~ 12）</h2></div>
+      <p class="sec-desc">把 1 到 12 号灯泡的所有切换轮次（正约数）摊开成对，可以直观看到为什么只有 1、4、9 的行被高亮为亮灯。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>灯泡编号 k</th><th>被切换的轮次（约数配对）</th><th>切换总次数</th><th>奇偶性</th><th>最终状态</th></tr>
+          </thead>
+          <tbody id="pair-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== 5. 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入任意合法整数 <code>n</code>（<code>0 ≤ n ≤ 10⁹</code>），立即用 <code>O(1)</code> 公式计算最终亮灯数与亮灯编号；当 <code>n ≤ 36</code> 时同时绘制完整灯泡阵。</p>
+      <div class="field">
+        <label for="try-input">输入灯泡总数 n（0 ~ 1,000,000,000）</label>
+        <div class="inrow">
+          <input class="input" id="try-input" value="16" placeholder="例如：3、9、16、1000000000">
+          <button class="btn" onclick="onTry()">计算</button>
+        </div>
+        <div class="presets">
+          <button type="button" onclick="setTry(0)">n = 0</button>
+          <button type="button" onclick="setTry(3)">n = 3</button>
+          <button type="button" onclick="setTry(9)">n = 9</button>
+          <button type="button" onclick="setTry(16)">n = 16</button>
+          <button type="button" onclick="setTry(25)">n = 25</button>
+          <button type="button" onclick="setTry(1000000000)">n = 10⁹</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div class="result" id="try-result"></div>
+    </section>
+
+    <!-- ===== 6. 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">n = 0</div><div class="out">→ 0</div><div class="why">没有灯泡，⌊√0⌋ = 0，公式天然覆盖，无需特判。</div></div>
+        <div class="card ok"><div class="big">n = 1</div><div class="out">→ 1</div><div class="why">唯一灯泡第 1 轮点亮且无后续轮次，1 = 1²。</div></div>
+        <div class="card ok"><div class="big">n = 3</div><div class="out">→ 1</div><div class="why">介于 1² 与 2² 之间，仅 1 号灯亮起（官方示例 1）。</div></div>
+        <div class="card ok"><div class="big">n = 999,950,883</div><div class="out">→ 31,621</div><div class="why">刚好等于 31622² − 1，检验 +0.5 不会把平方数前一位错进位成 31622。</div></div>
+        <div class="card ok"><div class="big">n = 10⁹</div><div class="out">→ 31,622</div><div class="why">最大约束值，31622² = 999,950,884 ≤ 10⁹ &lt; 31623²，暴力模拟必 TLE。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg>
+        <div><b>精度避坑：</b>C++ / Java / Go / TS 中用浮点 <code>sqrt(n)</code> 时，写成 <code>sqrt(n + 0.5)</code> 再取整可防止因浮点向下抖动（如 <code>3.9999999999999996</code>）导致结果少 1；Python 则直接用精确整数平方根 <code>math.isqrt(n)</code>。若题目把上界扩到 64 位整数（超过 <code>2⁵³</code>），应改用二分查找整数平方根。</div></div>
+    </section>
+
+    <!-- ===== 7. 多语言题解代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">时间复杂度 <code>O(1)</code>，空间复杂度 <code>O(1)</code>；直接计算 <code>⌊√n⌋</code> 统计 <code>[1, n]</code> 内的完全平方数个数。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 8. 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>转换计数主体</h4><p>面对大规模多轮操作，与其模拟「每轮改了谁」，不如反过来统计「每个元素最终被改了几次」。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>约数配对与奇偶性</h4><p>正约数天然按 (d, k/d) 成对出现；约数个数为奇数 ⇔ 存在 d = k/d ⇔ k 是完全平方数。</p></div>
+        <div class="card know"><h4><svg><use href="#i-alert"/></svg>整数平方根与精度</h4><p>在 n ≤ 2⁵³ 时 ⌊√(n + 0.5)⌋ 安全避开浮点下偏；Python 首选 math.isqrt(n)，超大 64 位整数用二分。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>由数据规模反推算法</h4><p>0 ≤ n ≤ 10⁹ 说明 O(n log n) 甚至 O(n) 都过不了，看到 10⁹ 应第一时间寻找 O(1) 数学结论或 O(log n) 算法。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 9. 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>877. 石子游戏</b><br>同样是「看似需要模拟或 DP，实则靠奇偶对称性一步得出 O(1) 结论」的经典数学题：877 通过下标奇偶染色证先手必胜，本题通过约数配对证仅完全平方数亮起。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>453. 最小操作次数使数组元素相等</b><br>同源的「换视角」技巧：453 把「每次给 n−1 个元素加 1」等价成「每次给 1 个元素减 1」一步出公式，本题把「按轮次拨灯」等价成「按灯泡数约数」绕开 O(n log n) 模拟。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>1510. 石子游戏 IV</b><br>同样以完全平方数为核心结构：本题统计 [1, n] 中的完全平方数个数即可 O(1) 作答，而 1510 把完全平方数作为每步合法转移集合，在博弈 DAG 上做 O(n√n) 动态规划。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 319 · 灯泡开关 · 每日一题 · 数学 / 脑筋急转弯 / 约数配对</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t static_cast',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE：五语言题解 ===== */
+const CODE={
+python:`# 319. 灯泡开关 — Python
+import math
+
+
+class Solution:
+    def bulbSwitch(self, n: int) -> int:
+        # 仅编号为完全平方数的灯泡有奇数个约数，最终保持亮着
+        # math.isqrt 直接返回精确整数平方根，无浮点精度问题
+        return math.isqrt(n)`,
+java:`// 319. 灯泡开关 — Java
+class Solution {
+    public int bulbSwitch(int n) {
+        // 亮着的灯泡数 = [1, n] 内完全平方数的个数 = floor(sqrt(n))
+        // 加 0.5 防止浮点开方出现类似 m - 1e-12 的向下截断误差
+        return (int) Math.sqrt(n + 0.5);
+    }
+}`,
+cpp:`// 319. 灯泡开关 — C++
+#include <cmath>
+
+class Solution {
+public:
+    int bulbSwitch(int n) {
+        // 统计 [1, n] 内的完全平方数个数；+0.5 避免浮点截断少 1
+        return static_cast<int>(std::sqrt(n + 0.5));
+    }
+};`,
+go:`// 319. 灯泡开关 — Go
+import "math"
+
+func bulbSwitch(n int) int {
+    // 最终亮灯数 = [1, n] 内完全平方数的个数 = floor(sqrt(n))
+    // 加 0.5 规避浮点开方的舍入下偏风险
+    return int(math.Sqrt(float64(n) + 0.5))
+}`,
+typescript:`// 319. 灯泡开关 — TypeScript
+function bulbSwitch(n: number): number {
+    // 只有完全平方数编号的灯泡被切换奇数次，最终保持亮着
+    return Math.floor(Math.sqrt(n + 0.5));
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1100;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 灯泡渲染工具 ===== */
+function isSquare(k){const r=Math.floor(Math.sqrt(k+0.5));return r*r===k}
+function divisorCount(k){let c=0;for(let i=1;i*i<=k;i++)if(k%i===0)c+=(i*i===k?1:2);return c}
+function bulbHTML(k,on,opts={}){
+  const cls=['bulb',on?'on':'',opts.hit?'hit':'',opts.markSq&&isSquare(k)?'sq':'',opts.mini?'mini':''].filter(Boolean).join(' ');
+  const ico=on?'#i-bulb-on':'#i-bulb';
+  const cntText=opts.cnt!==undefined?`切换 ${opts.cnt} 次`:'';
+  return `<div class="${cls}"><span class="bnum">#${k}</span><svg class="bico"><use href="${ico}"/></svg><span class="bstate">${on?'亮':'灭'}</span>${cntText?`<span class="bcnt">${cntText}</span>`:''}</div>`;
+}
+
+/* ===== 1. 静态问题可视化（n = 9 最终态） ===== */
+(()=>{
+  const c=document.getElementById('viz-bulbs');
+  let html='';
+  for(let k=1;k<=9;k++){
+    const cnt=divisorCount(k);
+    html+=bulbHTML(k,cnt%2===1,{cnt,markSq:true});
+  }
+  c.innerHTML=html;
+})();
+
+/* ===== 3. 逐轮切换演示（n = 9） ===== */
+const N_DEMO=9;
+const demoSteps=[];
+{
+  const state=Array(N_DEMO+1).fill(false);
+  const cnt=Array(N_DEMO+1).fill(0);
+  demoSteps.push({
+    round:0,toggled:[],state:state.slice(),cnt:cnt.slice(),final:false,
+    desc:'初始状态（第 0 轮）：9 盏灯泡全部处于关闭状态。'
+  });
+  for(let r=1;r<=N_DEMO;r++){
+    const toggled=[];
+    for(let k=r;k<=N_DEMO;k+=r){
+      state[k]=!state[k];
+      cnt[k]++;
+      toggled.push(k);
+    }
+    demoSteps.push({
+      round:r,toggled,state:state.slice(),cnt:cnt.slice(),final:false,
+      desc:`第 ${r} 轮：切换编号为 ${r} 的倍数（#${toggled.join('、#')}），共拨动 ${toggled.length} 盏灯。`
+    });
+  }
+  demoSteps.push({
+    round:N_DEMO,toggled:[],state:state.slice(),cnt:cnt.slice(),final:true,
+    desc:'全部 9 轮结束：最终亮着的恰好是完全平方数 #1（1²）、#4（2²）、#9（3²），共 ⌊√9⌋ = 3 盏！'
+  });
+}
+
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s)=>{
+  let html='';
+  const hitSet=new Set(s.toggled);
+  const onList=[];
+  for(let k=1;k<=N_DEMO;k++){
+    if(s.state[k])onList.push(k);
+    html+=bulbHTML(k,s.state[k],{cnt:s.cnt[k],hit:hitSet.has(k),markSq:s.final});
+  }
+  document.getElementById('demo-bulbs').innerHTML=html;
+  document.getElementById('demo-round-lab').textContent=s.final?'最终结论':'当前轮次';
+  document.getElementById('demo-round-val').textContent=s.round===0?'初始':(s.final?'完成 9 轮':`第 ${s.round} 轮`);
+  document.getElementById('demo-round-det').textContent=s.round===0?'等待开始':(s.final?'亮灯编号均为完全平方数':`切换倍数：#${s.toggled.join(', #')}`);
+  document.getElementById('demo-on-val').textContent=`${onList.length} / ${N_DEMO}`;
+  document.getElementById('demo-on-det').textContent=onList.length?`亮着：#${onList.join(', #')}`:'亮着：无';
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 4. 约数配对全景表（1 ~ 12） ===== */
+(()=>{
+  const tb=document.getElementById('pair-tbody');
+  let rows='';
+  for(let k=1;k<=12;k++){
+    const pairs=[];
+    let cnt=0;
+    for(let d=1;d*d<=k;d++){
+      if(k%d===0){
+        if(d*d===k){pairs.push(`(${d})`);cnt+=1;}
+        else{pairs.push(`(${d}, ${k/d})`);cnt+=2;}
+      }
+    }
+    const odd=cnt%2===1;
+    rows+=`<tr class="${odd?'is-sq':''}">
+      <td class="mono"><b>#${k}</b>${odd?` = ${Math.round(Math.sqrt(k))}²`:''}</td>
+      <td class="mono">${pairs.join(' , ')}</td>
+      <td class="mono">${cnt} 次</td>
+      <td>${odd?'<b>奇数</b>':'偶数'}</td>
+      <td>${odd?'<span class="pill-on">亮着</span>':'<span class="pill-off">熄灭</span>'}</td>
+    </tr>`;
+  }
+  tb.innerHTML=rows;
+})();
+
+/* ===== 5. 交互试算 ===== */
+function isqrtInt(n){
+  let r=Math.floor(Math.sqrt(n));
+  while((r+1)*(r+1)<=n)r++;
+  while(r*r>n)r--;
+  return r;
+}
+function setTry(v){document.getElementById('try-input').value=String(v);onTry()}
+function onTry(){
+  const raw=document.getElementById('try-input').value.trim();
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  if(!/^\d+$/.test(raw)){
+    err.style.display='block';err.textContent='请输入 0 到 1,000,000,000 之间的非负整数。';res.innerHTML='';return;
+  }
+  const n=Number(raw);
+  if(!Number.isSafeInteger(n)||n<0||n>1000000000){
+    err.style.display='block';err.textContent='超出题目范围，请输入 0 ≤ n ≤ 1,000,000,000。';res.innerHTML='';return;
+  }
+  err.style.display='none';
+  const ans=isqrtInt(n);
+  let sqText='';
+  if(ans===0){
+    sqText='无亮着的灯泡';
+  }else if(ans<=20){
+    const arr=[];for(let i=1;i<=ans;i++)arr.push(i*i);
+    sqText=arr.map(x=>'#'+x).join('、');
+  }else{
+    const head=[1,4,9,16,25].map(x=>'#'+x).join('、');
+    const tail=[(ans-1)*(ans-1),ans*ans].map(x=>'#'+x).join('、');
+    sqText=`${head}、…、${tail}（共 ${ans.toLocaleString('zh-CN')} 盏）`;
+  }
+  let gridHTML='';
+  if(n>0&&n<=36){
+    let bulbs='';
+    for(let k=1;k<=n;k++)bulbs+=bulbHTML(k,isSquare(k),{mini:true});
+    gridHTML=`<div style="margin-top:16px"><div class="bulb-row">${bulbs}</div></div>`;
+  }
+  res.innerHTML=`<div class="res-box">
+    <div style="font-size:12px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em">最终亮着的灯泡总数 ⌊√${n.toLocaleString('zh-CN')}⌋</div>
+    <div class="big-num">${ans.toLocaleString('zh-CN')}</div>
+    <div class="res-meta">
+      <div><b>验证区间：</b>${ans}² = ${(ans*ans).toLocaleString('zh-CN')} ≤ ${n.toLocaleString('zh-CN')} &lt; ${ans+1}² = ${((ans+1)*(ans+1)).toLocaleString('zh-CN')}</div>
+      <div><b>亮灯编号：</b><span class="mono">${sqText}</span></div>
+    </div>
+    ${gridHTML}
+  </div>`;
+}
+document.getElementById('try-input').addEventListener('keydown',e=>{if(e.key==='Enter')onTry()});
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

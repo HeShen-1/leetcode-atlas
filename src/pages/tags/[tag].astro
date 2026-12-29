@@ -1,7 +1,9 @@
 ---
 import DraftingLayout from '../../layouts/DraftingLayout.astro';
+import RelatedGraph from '../../components/RelatedGraph';
 import tagsRaw from '../../data/tags.json';
 import problemsRaw from '../../data/problems.json';
+import { buildTagSubgraph } from '../../lib/graph';
 import {
   diffClass,
   isFlagshipId,
@@ -32,115 +34,122 @@ interface Props {
 
 const { tag, problems } = Astro.props;
 const tagProblemIds = problems.map((p) => p.id);
+const tagGraph = buildTagSubgraph(tag.problemIds, 12);
 ---
 
 <DraftingLayout
   title={`${tag.name} — 算法模型 — LeetCode Atlas`}
-  description={`「${tag.name}」算法模型专题，共收录 ${tag.count} 道精讲题目。`}
+  description={`「${tag.name}」算法模型专题，共收录 ${tag.count} 道题目。`}
   activeNav="tags"
 >
-  <section
-    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-10 space-y-5"
-    style="border-color: var(--hairline);"
-  >
-    <nav class="flex items-center gap-2 type-meta" style="color: var(--muted);" aria-label="面包屑">
-      <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
-      <span style="color: var(--ghost);">/</span>
-      <a href="/tags/" class="no-underline hover:underline" style="color: var(--muted);">算法模型</a>
-      <span style="color: var(--ghost);">/</span>
-      <span style="color: var(--ink);">{tag.name}</span>
-    </nav>
+  <div class="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8 pt-8 pb-12 space-y-6">
+    <section class="space-y-4">
+      <nav class="flex items-center gap-2 type-meta" style="color: var(--muted);" aria-label="面包屑">
+        <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
+        <span style="color: var(--ghost);">/</span>
+        <a href="/tags/" class="no-underline hover:underline" style="color: var(--muted);">算法模型</a>
+        <span style="color: var(--ghost);">/</span>
+        <span style="color: var(--ink);">{tag.name}</span>
+      </nav>
 
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div class="space-y-2">
-        <h1 class="type-h1">{tag.name}</h1>
-        <div class="type-meta font-mono tabular-nums" style="color: var(--muted);">
-          共 {tag.count} 题 · 简单 {tag.easy} / 中等 {tag.medium} / 困难 {tag.hard}
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <h1 class="type-h1">{tag.name}</h1>
+          <div class="type-meta font-mono tabular-nums" style="color: var(--muted);">
+            共 {tag.count} 题 · 简 {tag.easy} / 中 {tag.medium} / 难 {tag.hard} · 已掌握{' '}
+            <span id="tag-progress-text" style="color: var(--emerald-ink);">0/{tag.count}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="tag-random-btn" class="pill-primary px-4 py-1.5 cursor-pointer">
+            随机复习
+          </button>
+          <a href="/tags/" class="pill-ghost px-4 py-1.5 no-underline">
+            全部模型
+          </a>
         </div>
       </div>
+    </section>
 
-      <div class="flex items-center gap-2.5">
-        <button
-          type="button"
-          id="tag-random-btn"
-          class="pill-primary px-4 py-1.5 cursor-pointer"
-        >
-          本专题随机复习
-        </button>
-        <a href="/tags/" class="pill-ghost px-4 py-1.5 no-underline">
-          全部模型
-        </a>
-      </div>
-    </div>
-
-    <div class="max-w-md space-y-1.5 pt-1">
-      <div class="flex items-center justify-between type-meta font-mono tabular-nums">
-        <span style="color: var(--muted);">本专题掌握度</span>
-        <span id="tag-progress-text" style="color: var(--ink);">0 / {tag.count} (0%)</span>
-      </div>
-      <div class="h-1 w-full overflow-hidden" style="background: var(--hairline);">
-        <div
-          id="tag-progress-bar"
-          class="h-full transition-all duration-300"
-          style="width: 0%; background: var(--emerald-border);"
+    {tagGraph && (
+      <section aria-label={`${tag.name} 关联题目图谱`}>
+        <RelatedGraph
+          client:visible
+          graph={tagGraph}
+          caption={`「${tag.name}」专题内部关联图谱（点击节点跳转）`}
         />
-      </div>
-    </div>
-  </section>
+      </section>
+    )}
 
-  <div id="tag-problem-list" class="divide-y" style="border-color: var(--hairline);">
-    {problems.map((p) => {
-      const flagship = isFlagshipId(p.id);
-      return (
-        <div
-          class="tag-row group grid grid-cols-[56px_minmax(0,1fr)_auto] md:grid-cols-[68px_240px_minmax(0,1fr)_56px_44px] items-center gap-3 md:gap-5 px-5 sm:px-8 lg:px-10 py-4 transition-colors hover:bg-[var(--canvas-soft)]"
-          style="border-color: var(--hairline);"
-          data-id={p.id}
-        >
-          <a
-            href={`/problems/${p.id}/`}
-            class="font-mono type-meta tabular-nums no-underline"
-            style={flagship ? 'color: var(--sky-ink);' : 'color: var(--muted);'}
+    <!-- Clean Minimal List Card (No Long Insight Text Clutter) -->
+    <div id="tag-problem-list" class="atlas-card divide-y divide-[var(--hairline)] overflow-hidden">
+      {problems.map((p) => {
+        const flagship = isFlagshipId(p.id);
+        return (
+          <div
+            class="tag-row group grid grid-cols-[58px_minmax(0,1fr)_auto] sm:grid-cols-[68px_minmax(0,1fr)_auto_74px_40px] items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3.5 transition-colors hover:bg-[var(--canvas-soft)]"
+            data-id={p.id}
           >
-            #{p.id}
-          </a>
-
-          <a href={`/problems/${p.id}/`} class="min-w-0 no-underline">
-            <div class="truncate text-[15px] font-medium group-hover:underline" style="color: var(--ink);">
-              {p.title}
-            </div>
-            <div class="mt-1 truncate type-meta md:hidden" style="color: var(--muted);">
-              {p.insight}
-            </div>
-          </a>
-
-          <a
-            href={`/problems/${p.id}/`}
-            class="hidden md:block min-w-0 truncate text-[14px] no-underline"
-            style="color: var(--muted);"
-          >
-            {p.insight}
-          </a>
-
-          <div class="hidden md:block text-right">
-            <span class={diffClass(p.difficulty)}>{p.difficulty}</span>
-          </div>
-
-          <div class="flex items-center justify-end md:justify-center gap-2.5">
-            <span class={`md:hidden ${diffClass(p.difficulty)}`}>{p.difficulty}</span>
-            <button
-              type="button"
-              class="tag-mastery-dot inline-flex h-5 w-5 items-center justify-center rounded-full border cursor-pointer transition-colors text-[11px]"
-              style="border-color: var(--hairline-strong); color: transparent;"
-              data-problem-id={p.id}
-              aria-label={`切换 #${p.id} 掌握状态`}
+            <a
+              href={`/problems/${p.id}/`}
+              class="font-mono text-[13px] font-medium tabular-nums no-underline"
+              style={flagship ? 'color: var(--sky-ink);' : 'color: var(--muted);'}
             >
-              ✓
-            </button>
+              #{p.id}
+            </a>
+
+            <a href={`/problems/${p.id}/`} class="flex items-center gap-2 min-w-0 no-underline">
+              <span class="truncate text-[14.5px] font-medium group-hover:text-[var(--sky-ink)] transition-colors" style="color: var(--ink);">
+                {p.title}
+              </span>
+              {flagship && (
+                <span
+                  class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                  style="background: var(--sky-surface); color: var(--sky-ink);"
+                >
+                  精讲
+                </span>
+              )}
+            </a>
+
+            <div class="hidden sm:flex items-center justify-end gap-1.5">
+              {p.tags
+                .filter((t) => t !== tag.name)
+                .slice(0, 2)
+                .map((otherTag) => (
+                  <a
+                    href={`/tags/${encodeURIComponent(otherTag)}/`}
+                    class="rounded-md border px-2 py-0.5 text-[11.5px] no-underline transition-colors hover:border-[var(--hairline-strong)]"
+                    style="border-color: var(--hairline); background: var(--canvas-soft); color: var(--muted);"
+                  >
+                    {otherTag}
+                  </a>
+                ))}
+            </div>
+
+            <div class="hidden sm:block text-right">
+              <span class={diffClass(p.difficulty)}>{p.difficulty}</span>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+              <span class="sm:hidden">
+                <span class={diffClass(p.difficulty)}>{p.difficulty}</span>
+              </span>
+              <button
+                type="button"
+                class="tag-mastery-dot inline-flex h-5 w-5 items-center justify-center rounded-full border cursor-pointer transition-colors text-[11px]"
+                style="border-color: var(--hairline-strong); color: transparent;"
+                data-problem-id={p.id}
+                aria-label={`切换 #${p.id} 掌握状态`}
+              >
+                ✓
+              </button>
+            </div>
           </div>
-        </div>
-      );
-    })}
+        );
+      })}
+    </div>
   </div>
 
   <script is:inline define:vars={{ tagProblemIds }}>
@@ -167,10 +176,7 @@ const tagProblemIds = problems.map((p) => p.id);
     function syncProgress() {
       const progress = loadProgress();
       const textEl = document.getElementById('tag-progress-text');
-      if (!progress) {
-        if (textEl) textEl.textContent = '无法读取本地进度';
-        return;
-      }
+      if (!progress) return;
       let mastered = 0;
       for (const id of ids) {
         const st = getProblemProgress(progress, id).status;
@@ -184,7 +190,7 @@ const tagProblemIds = problems.map((p) => p.id);
           btn.textContent = '✓';
         } else if (st === 'review') {
           btn.style.borderColor = 'var(--diff-med-ink)';
-          btn.style.background = 'var(--canvas-soft)';
+          btn.style.background = 'var(--diff-med-bg)';
           btn.style.color = 'var(--diff-med-ink)';
           btn.textContent = '•';
         } else {
@@ -195,10 +201,7 @@ const tagProblemIds = problems.map((p) => p.id);
         }
       }
 
-      const pct = ids.length > 0 ? Math.round((mastered / ids.length) * 100) : 0;
-      const barEl = document.getElementById('tag-progress-bar');
-      if (textEl) textEl.textContent = `${mastered} / ${ids.length} (${pct}%)`;
-      if (barEl) barEl.style.width = `${pct}%`;
+      if (textEl) textEl.textContent = `${mastered}/${ids.length}`;
     }
 
     listEl.addEventListener('click', (e) => {

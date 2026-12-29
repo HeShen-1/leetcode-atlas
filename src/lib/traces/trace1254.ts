@@ -56,7 +56,7 @@ export const CODE_SPECS_1254: LanguageSourceSpec[] = [
     lineMap: {
       entry: 2,
       init: 3,
-      p1Scan: 15,
+      p1Scan: 14,
       p1FloodStart: 17,
       p1FloodStep: 8,
       p2Scan: 19,
@@ -528,6 +528,33 @@ export function generateTrace1254(inputGrid: number[][]): Trace1254Step[] {
       for (const [ir, ic] of islandCells) {
         states[ir][ic] = 'closed_done';
       }
+
+      steps.push({
+        debug: {
+          stage: 'PHASE2',
+          stageLabel: `确认 #${ans}`,
+          lineKey: 'p2Count',
+          inlay: `岛 #${ans} 确认 (${islandCells.length} 格)`,
+          caption: `封闭岛 #${ans}（共 ${islandCells.length} 格）完全被水域包围，确认计入答案。`,
+          vars: [
+            { name: 'island', value: `#${ans}`, changed: true },
+            { name: 'size', value: String(islandCells.length), changed: true },
+            { name: 'ans', value: String(ans) },
+          ],
+        },
+        visual: {
+          m,
+          n,
+          states: cloneStates(),
+          islandIds: cloneIslands(),
+          cursor: null,
+          pulseCells: islandCells,
+          queue: [],
+          phase: 2,
+          ans,
+          excludedCount,
+        },
+      });
     }
   }
 

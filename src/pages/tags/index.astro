@@ -13,144 +13,145 @@ const problems = problemsRaw as ProblemIndexItem[];
   description={`按 ${tags.length} 个算法模型索引全部 ${problems.length} 道精讲题目。`}
   activeNav="tags"
 >
-  <section
-    class="drafting-grid border-b px-5 sm:px-8 lg:px-10 py-11 sm:py-12"
-    style="border-color: var(--hairline);"
-  >
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
-      <div class="space-y-2.5 max-w-2xl">
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-8 pb-12 space-y-6">
+    <!-- Clean Header + Search + Custom Segmented Sort Pills (No Native Select) -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="space-y-1.5">
         <h1 class="type-h1">算法模型</h1>
-        <p class="type-body">
-          共 {tags.length} 个模型覆盖 {problems.length} 道精讲，按数据结构与算法范式归类并记录本地掌握进度。
+        <p class="type-meta font-mono tabular-nums" style="color: var(--muted);">
+          {tags.length} 个模型 · 覆盖 {problems.length} 题
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
         <input
           id="tag-search-input"
           type="search"
-          placeholder="筛选算法模型..."
-          class="type-meta h-9 w-44 sm:w-52 rounded-full border px-3.5 outline-none"
-          style="border-color: var(--hairline-strong); background: var(--canvas); color: var(--ink);"
+          placeholder="筛选模型..."
+          class="type-meta h-9 w-44 sm:w-52 rounded-full border px-3.5 outline-none focus:border-[var(--sky-border)]"
+          style="border-color: var(--hairline); background: var(--surface); color: var(--ink);"
         />
-        <select
-          id="tag-sort-select"
-          class="type-meta h-9 rounded-full border px-3.5 outline-none cursor-pointer"
-          style="border-color: var(--hairline-strong); background: var(--canvas); color: var(--body);"
-          aria-label="算法模型排序方式"
-        >
-          <option value="count-desc">按题量</option>
-          <option value="mastery-asc">薄弱优先</option>
-          <option value="mastery-desc">已掌握优先</option>
-          <option value="name-asc">按名称</option>
-        </select>
-      </div>
-    </div>
-  </section>
 
-  <div
-    id="tags-grid"
-    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-b"
-    style="border-color: var(--hairline);"
-  >
-    {tags.map((t) => {
-      const easyPct = (t.easy / t.count) * 100;
-      const medPct = (t.medium / t.count) * 100;
-      const hardPct = (t.hard / t.count) * 100;
-      return (
+        <div
+          id="tag-sort-group"
+          role="radiogroup"
+          aria-label="算法模型排序方式"
+          class="inline-flex items-center gap-0.5 rounded-full border p-1"
+          style="border-color: var(--hairline); background: var(--surface);"
+        >
+          {[
+            { value: 'count-desc', label: '按题量' },
+            { value: 'mastery-asc', label: '薄弱优先' },
+            { value: 'mastery-desc', label: '已掌握优先' },
+            { value: 'name-asc', label: '按名称' },
+          ].map((opt, idx) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={idx === 0 ? 'true' : 'false'}
+              data-sort-value={opt.value}
+              class="tag-sort-btn rounded-full px-3 py-1 text-[12.5px] font-medium cursor-pointer transition-colors"
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Airy Floating Grid Cards -->
+    <div id="tags-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      {tags.map((t) => (
         <a
           href={`/tags/${encodeURIComponent(t.name)}/`}
-          class="tag-cell group flex flex-col justify-between gap-4 border-b border-r px-6 py-6 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
-          style="border-color: var(--hairline);"
+          class="tag-cell atlas-card group flex flex-col justify-between gap-4 px-5 py-4.5 no-underline transition-all hover:border-[var(--sky-border)] hover:-translate-y-0.5"
           data-name={t.name}
           data-count={t.count}
           data-ids={t.problemIds.join(',')}
           data-mastery="0"
         >
-          <div class="space-y-3">
-            <div class="flex items-baseline justify-between gap-2">
-              <h2 class="text-[16px] font-semibold group-hover:underline" style="color: var(--ink);">
-                {t.name}
-              </h2>
-              <span class="type-meta font-mono tabular-nums" style="color: var(--muted);">
-                {t.count} 题
-              </span>
-            </div>
-
-            <div class="flex items-center gap-3">
-              <div class="h-1 flex-1 overflow-hidden flex" style="background: var(--hairline);">
-                {t.easy > 0 && <div style={`width:${easyPct}%; background: var(--diff-easy-ink);`} />}
-                {t.medium > 0 && <div style={`width:${medPct}%; background: var(--diff-med-ink);`} />}
-                {t.hard > 0 && <div style={`width:${hardPct}%; background: var(--diff-hard-ink);`} />}
-              </div>
-              <span class="type-meta font-mono tabular-nums shrink-0" style="color: var(--muted);">
-                简{t.easy} 中{t.medium} 难{t.hard}
-              </span>
-            </div>
+          <div class="flex items-baseline justify-between gap-3">
+            <h2 class="text-[15.5px] font-semibold group-hover:text-[var(--sky-ink)] transition-colors" style="color: var(--ink);">
+              {t.name}
+            </h2>
+            <span
+              class="rounded-full border px-2.5 py-0.5 font-mono text-[12px] font-medium tabular-nums shrink-0"
+              style="border-color: var(--hairline); background: var(--canvas-soft); color: var(--muted);"
+            >
+              {t.count} 题
+            </span>
           </div>
 
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between type-meta font-mono tabular-nums">
-              <span style="color: var(--muted);">掌握度</span>
-              <span class="tag-mastery-label" style="color: var(--body);">
-                0/{t.count}
-              </span>
+          <div class="flex items-center justify-between gap-3 text-[12px] font-mono tabular-nums">
+            <div class="flex items-center gap-2.5">
+              {t.easy > 0 && <span style="color: var(--diff-easy-ink);">简 {t.easy}</span>}
+              {t.medium > 0 && <span style="color: var(--diff-med-ink);">中 {t.medium}</span>}
+              {t.hard > 0 && <span style="color: var(--diff-hard-ink);">难 {t.hard}</span>}
             </div>
-            <div class="h-1 w-full overflow-hidden" style="background: var(--hairline);">
-              <div
-                class="tag-mastery-bar h-full transition-all duration-300"
-                style="width: 0%; background: var(--emerald-border);"
-              />
-            </div>
+            <span class="tag-mastery-label" style="color: var(--muted);">
+              已掌握 0/{t.count}
+            </span>
           </div>
         </a>
-      );
-    })}
+      ))}
+    </div>
+
+    <div id="tags-empty-state" class="hidden atlas-card px-6 py-14 text-center space-y-3">
+      <p class="type-body" style="color: var(--muted);">未找到匹配的算法模型。</p>
+      <button type="button" id="tags-reset-btn" class="pill-ghost px-4 py-1.5 cursor-pointer">
+        清除筛选
+      </button>
+    </div>
   </div>
+
+  <style>
+    .tag-sort-btn {
+      color: var(--muted);
+      background: transparent;
+    }
+    .tag-sort-btn:hover {
+      color: var(--ink);
+    }
+    .tag-sort-btn[aria-checked="true"] {
+      background: var(--sky-surface);
+      color: var(--sky-ink);
+    }
+  </style>
 
   <script>
     import { getProblemProgress, loadProgress } from '../../lib/progress';
 
     const grid = document.getElementById('tags-grid') as HTMLElement;
+    const emptyState = document.getElementById('tags-empty-state') as HTMLElement;
+    const resetBtn = document.getElementById('tags-reset-btn') as HTMLButtonElement;
     const cells = Array.from(grid.querySelectorAll<HTMLAnchorElement>('.tag-cell'));
     const searchInput = document.getElementById('tag-search-input') as HTMLInputElement;
-    const sortSelect = document.getElementById('tag-sort-select') as HTMLSelectElement;
+    const sortBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-sort-btn'));
+    let currentSort = 'count-desc';
 
     function hydrateMastery() {
       const progress = loadProgress();
-      if (!progress) {
-        for (const label of grid.querySelectorAll('.tag-mastery-label')) {
-          label.textContent = '无法读取进度';
-        }
-        return;
-      }
+      if (!progress) return;
       for (const cell of cells) {
         const ids = (cell.dataset.ids || '').split(',').filter(Boolean);
         let mastered = 0;
-        let review = 0;
         for (const id of ids) {
-          const p = getProblemProgress(progress, id);
-          if (p.status === 'mastered') mastered++;
-          else if (p.status === 'review') review++;
+          if (getProblemProgress(progress, id).status === 'mastered') mastered++;
         }
         const ratio = ids.length > 0 ? mastered / ids.length : 0;
         cell.dataset.mastery = String(ratio);
 
         const label = cell.querySelector<HTMLElement>('.tag-mastery-label');
-        const bar = cell.querySelector<HTMLElement>('.tag-mastery-bar');
         if (label) {
-          label.textContent =
-            review > 0 ? `${mastered}/${ids.length} · 复习 ${review}` : `${mastered}/${ids.length}`;
-        }
-        if (bar) {
-          bar.style.width = `${Math.round(ratio * 100)}%`;
+          label.textContent = `已掌握 ${mastered}/${ids.length}`;
+          if (mastered > 0) label.style.color = 'var(--emerald-ink)';
         }
       }
     }
 
     function applyFilterAndSort() {
       const q = searchInput.value.trim().toLowerCase();
-      const sortMode = sortSelect.value;
+      const sortMode = currentSort;
 
       const sorted = [...cells].sort((a, b) => {
         const countA = Number(a.dataset.count);
@@ -167,16 +168,36 @@ const problems = problemsRaw as ProblemIndexItem[];
       });
 
       const frag = document.createDocumentFragment();
+      let visibleCount = 0;
       for (const cell of sorted) {
         const name = (cell.dataset.name || '').toLowerCase();
-        cell.classList.toggle('hidden', Boolean(q && !name.includes(q)));
+        const hidden = Boolean(q && !name.includes(q));
+        cell.classList.toggle('hidden', hidden);
+        if (!hidden) visibleCount++;
         frag.appendChild(cell);
       }
       grid.appendChild(frag);
+      grid.classList.toggle('hidden', visibleCount === 0);
+      emptyState.classList.toggle('hidden', visibleCount > 0);
     }
 
+    sortBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.sortValue || 'count-desc';
+        currentSort = next;
+        for (const b of sortBtns) {
+          b.setAttribute('aria-checked', String(b === btn));
+        }
+        applyFilterAndSort();
+      });
+    });
+
     searchInput.addEventListener('input', applyFilterAndSort);
-    sortSelect.addEventListener('change', applyFilterAndSort);
+    resetBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      applyFilterAndSort();
+      searchInput.focus();
+    });
 
     hydrateMastery();
     applyFilterAndSort();

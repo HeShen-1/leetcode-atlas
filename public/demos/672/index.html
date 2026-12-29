@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>672. 灯泡开关 II — 解题演示</title>
+<style>
+:root{
+  --bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--surface-3:#e2e8f0;
+  --border:#e6ebf2;--border-strong:#cbd5e1;--text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --accent:#2563eb;--accent-2:#3b82f6;--accent-contrast:#fff;--accent-soft:#eff6ff;--accent-line:#bfdbfe;
+  --ok:#059669;--ok-soft:#ecfdf5;--ok-line:#a7f3d0;
+  --warn:#b45309;--warn-soft:#fffbeb;--warn-line:#fde68a;
+  --err:#e11d48;--err-soft:#fff1f2;--err-line:#fecdd3;
+  --bulb-on-bg:#fef3c7;--bulb-on-border:#f59e0b;--bulb-on-fg:#92400e;--bulb-on-glow:rgba(245,158,11,.28);
+  --bulb-off-bg:#e2e8f0;--bulb-off-border:#94a3b8;--bulb-off-fg:#64748b;
+  --code-bg:#fbfdff;--code-fg:#0f172a;
+  --syn-kw:#7c3aed;--syn-fn:#2563eb;--syn-str:#059669;--syn-num:#b45309;--syn-cmt:#64748b;--syn-type:#be185d;--syn-op:#475569;
+  --syn-line-bg:rgba(37,99,235,.10);--syn-line:#2563eb;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r-xs:4px;--r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111a2e;--surface-2:#16223a;--surface-3:#1f2d48;
+  --border:#22304a;--border-strong:#334155;--text:#e6edf7;--text-2:#9fb0c9;--text-3:#64748b;
+  --accent:#60a5fa;--accent-2:#93c5fd;--accent-contrast:#0b1120;--accent-soft:#0f1e3d;--accent-line:#1e3a8a;
+  --ok:#34d399;--ok-soft:#0c2a20;--ok-line:#065f46;
+  --warn:#fbbf24;--warn-soft:#2a210a;--warn-line:#92600a;
+  --err:#fb7185;--err-soft:#2a1018;--err-line:#9f1239;
+  --bulb-on-bg:#422006;--bulb-on-border:#fbbf24;--bulb-on-fg:#fde68a;--bulb-on-glow:rgba(251,191,36,.32);
+  --bulb-off-bg:#1e293b;--bulb-off-border:#475569;--bulb-off-fg:#64748b;
+  --code-bg:#0b1120;--code-fg:#e2e8f0;
+  --syn-kw:#c792ea;--syn-fn:#82aaff;--syn-str:#c3e88d;--syn-num:#f78c6c;--syn-cmt:#676e95;--syn-type:#ffcb6b;--syn-op:#89ddff;
+  --syn-line-bg:rgba(96,165,250,.16);--syn-line:#60a5fa;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::selection{background:var(--accent-soft)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);padding:1px 6px;border-radius:var(--r-xs);color:var(--accent)}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 0;background:var(--accent);z-index:50;animation:grow linear;animation-timeline:scroll(root)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shell{max-width:1180px;margin:0 auto;padding:32px 28px 96px;display:grid;grid-template-columns:196px 1fr;gap:48px;align-items:start}
+.toc{position:sticky;top:24px;font-size:13px}
+.toc h4{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);font-weight:600;margin-bottom:12px}
+.toc a{display:block;padding:6px 10px;border-radius:var(--r-sm);color:var(--text-2);margin-left:-2px;border-left:2px solid transparent}
+.toc a:hover{color:var(--text)}
+.toc a.active{color:var(--accent);background:var(--accent-soft);border-left-color:var(--accent);font-weight:600}
+.main{min-width:0}
+.head{padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:0}
+.head .num{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:var(--r-pill);display:inline-block;margin-bottom:14px}
+.head h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:6px}
+.head .en{color:var(--text-2);font-size:16px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.chip.med{color:var(--warn);border-color:var(--warn-line);background:var(--warn-soft)}.chip.med .dot{background:var(--warn)}
+.sec{padding:44px 0;scroll-margin-top:20px;border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none;padding-top:36px}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sec-head svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sec-desc{color:var(--text-2);font-size:14px;margin-bottom:22px;max-width:74ch}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:var(--r-md);border:1px solid;margin:16px 0;font-size:14px;line-height:1.65}
+.callout svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.callout.insight{background:var(--warn-soft);border-color:var(--warn-line)}.callout.insight svg{color:var(--warn)}
+.callout.note{background:var(--accent-soft);border-color:var(--accent-line)}.callout.note svg{color:var(--accent)}
+.callout.key{background:var(--ok-soft);border-color:var(--ok-line)}.callout.key svg{color:var(--ok)}
+.callout b{font-weight:700}
+.formula{text-align:center;font-family:var(--font-mono);font-size:15.5px;font-weight:600;padding:18px 16px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);color:var(--accent);margin:16px 0;line-height:1.9}
+.formula .small{font-size:12.5px;color:var(--text-2);font-weight:400;display:block;margin-top:6px;font-family:var(--font-sans)}
+.stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px;margin:18px 0}
+/* bulb blocks */
+.row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.bulb-card{width:84px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r-md);border:1.5px solid var(--border);background:var(--surface);transition:all .28s cubic-bezier(.16,1,.3,1);position:relative}
+.bulb-card.on{background:var(--bulb-on-bg);border-color:var(--bulb-on-border);color:var(--bulb-on-fg);box-shadow:0 0 0 3px var(--bulb-on-glow)}
+.bulb-card.off{background:var(--bulb-off-bg);border-color:var(--bulb-off-border);color:var(--bulb-off-fg)}
+.bulb-card.dep{border-style:dashed;opacity:.88}
+.bulb-card.rep{opacity:.52;border-style:dotted}
+.bulb-card .bid{font-family:var(--font-mono);font-size:11px;font-weight:700;opacity:.85}
+.bulb-card .bico{width:24px;height:24px;margin:4px 0}
+.bulb-card .btag{font-size:11px;font-weight:700;font-family:var(--font-mono)}
+.bulb-card .bdep{font-size:10px;color:var(--text-2);margin-top:2px;font-family:var(--font-mono)}
+.sep-dash{width:1px;height:56px;border-left:2px dashed var(--border-strong);margin:0 4px}
+/* switch matrix */
+.sw-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.sw-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;font-size:13px}
+.sw-card .sw-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sw-card .sw-name{font-weight:700;color:var(--text)}
+.sw-card .sw-rule{font-family:var(--font-mono);font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:var(--r-pill)}
+.sw-dots{display:flex;gap:5px;margin-top:8px}
+.sw-dot{width:24px;height:24px;border-radius:var(--r-xs);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;font-weight:700;background:var(--surface-2);color:var(--text-3);border:1px solid var(--border)}
+.sw-dot.hit{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.leg{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--text-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* 8-state grid in stepper */
+.st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.st-tile{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);padding:12px 10px;text-align:center;transition:all .28s}
+.st-tile.reach{border-color:var(--ok);background:var(--ok-soft)}
+.st-tile.fresh{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft);transform:translateY(-2px)}
+.st-tile.blocked{border-color:var(--err);background:var(--err-soft);border-style:dashed}
+.st-tile.idle{opacity:.38}
+.st-mini{display:flex;justify-content:center;gap:4px;margin-bottom:6px}
+.st-mini span{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:700;border:1px solid var(--border-strong)}
+.st-mini span.on{background:var(--bulb-on-bg);border-color:var(--bulb-on-border);color:var(--bulb-on-fg)}
+.st-mini span.off{background:var(--bulb-off-bg);border-color:var(--bulb-off-border);color:var(--bulb-off-fg)}
+.st-tile .st-op{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text)}
+.st-tile .st-sub{font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-top:2px}
+.st-tile.blocked .st-sub{color:var(--err);font-weight:600}
+.demo-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:14px}
+.demo-banner .db-title{font-weight:700;font-size:15px}
+.demo-banner .db-badge{font-family:var(--font-mono);font-size:13px;font-weight:700;padding:4px 12px;border-radius:var(--r-pill);background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:var(--surface-2);font-weight:700;color:var(--text-2);font-size:12px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:var(--font-mono);font-size:12.5px}
+tr.hl-warn td{background:var(--err-soft)}
+.badge-s{display:inline-block;padding:2px 7px;border-radius:var(--r-pill);font-family:var(--font-mono);font-size:11px;font-weight:700}
+.badge-ok{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-line)}
+.badge-err{background:var(--err-soft);color:var(--err);border:1px solid var(--err-line)}
+.badge-info{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+/* step player */
+.player{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 0 4px;flex-wrap:wrap}
+.pbtn{width:38px;height:38px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,border-color .15s}
+.pbtn:hover{color:var(--accent);border-color:var(--accent)}.pbtn svg{width:16px;height:16px}
+.pbtn.go{width:46px;height:46px;background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+.pbtn.go:hover{background:var(--accent-2)}
+.bar{flex:1;min-width:160px;max-width:340px;height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill);transition:width .3s}
+.pinfo{font-family:var(--font-mono);font-size:13px;color:var(--text-2);min-width:64px;text-align:center}
+.speed{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.speed button{padding:3px 9px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font-mono)}
+.speed button.on{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.stepdesc{text-align:center;color:var(--text-2);font-size:13.5px;margin-top:14px;min-height:24px}
+/* code tabs */
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tab{padding:8px 14px;font-size:13px;font-weight:600;color:var(--text-2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--code-fg);background:var(--code-bg);border-color:var(--border)}
+.codewrap{background:var(--code-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.codewrap pre{margin:0;padding:14px 0;font-family:var(--font-mono);font-size:13px;line-height:1.7;color:var(--code-fg)}
+.ln{padding:0 18px;white-space:pre}
+.token.keyword{color:var(--syn-kw)}.token.function{color:var(--syn-fn)}.token.string,.token.char{color:var(--syn-str)}
+.token.number,.token.boolean{color:var(--syn-num)}.token.comment{color:var(--syn-cmt);font-style:italic}
+.token.class-name,.token.builtin{color:var(--syn-type)}.token.operator,.token.punctuation{color:var(--syn-op)}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:var(--r-md);padding:16px;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--border-strong)}
+.card .big{font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--text)}
+.card .out{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
+.card .why{color:var(--text-2);font-size:12.5px;margin-top:6px;line-height:1.55}
+.card.ok .out{color:var(--ok)}
+.know h4{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.know h4 svg{width:16px;height:16px;color:var(--accent)}.know p{color:var(--text-2);font-size:13px}
+/* interactive */
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.inrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.input-sm{width:130px;font-family:var(--font-mono);font-size:15px;padding:10px 12px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-sm);color:var(--text)}
+.input-sm:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{padding:10px 20px;border-radius:var(--r-sm);font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-contrast);transition:background .15s,transform .1s}
+.btn:hover{background:var(--accent-2)}.btn:active{transform:translateY(1px)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.presets button{padding:4px 10px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2);font-family:var(--font-mono);font-size:12px;cursor:pointer}
+.presets button:hover{border-color:var(--accent);color:var(--accent)}
+.res-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:18px;margin-top:14px}
+.res-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.res-top .big-num{font-size:38px;font-weight:800;font-family:var(--font-mono);line-height:1.1;color:var(--ok)}
+.res-top .meta{font-size:13.5px;color:var(--text-2)}
+.res-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.res-item{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px}
+.res-item .ri-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11.5px;color:var(--text-2);margin-bottom:6px}
+.res-item .ri-bulbs{display:flex;gap:5px;flex-wrap:wrap}
+.res-item .ri-b{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;font-weight:700;border:1px solid}
+.res-item .ri-b.on{background:var(--bulb-on-bg);border-color:var(--bulb-on-border);color:var(--bulb-on-fg)}
+.res-item .ri-b.off{background:var(--bulb-off-bg);border-color:var(--bulb-off-border);color:var(--bulb-off-fg)}
+.err-msg{color:var(--err);font-size:13px;margin-top:8px;display:none}
+.toggle{position:fixed;top:18px;right:20px;width:40px;height:40px;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);z-index:60;box-shadow:var(--shadow)}
+.toggle:hover{color:var(--accent);border-color:var(--accent)}.toggle svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--border);margin-top:40px;padding-top:24px;color:var(--text-3);font-size:12px;text-align:center}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{display:none}.head h1{font-size:28px}.st-grid{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.toc,.toggle,.progress,.player,.speed{display:none!important}.shell{grid-template-columns:1fr}.sec{border-color:#ccc}.stage{break-inside:avoid}}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+ <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM6 5h2v14H6z"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM16 5h2v14h-2z"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5 4 4M20 20l-1-1M19 5l1-1M4 20l1-1"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="15" r="4"/><path d="m10 12 9-9M16 6l2 2M19 3l2 2"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+</svg>
+
+<div class="progress"></div>
+<button class="toggle" id="toggle" aria-label="切换主题"><svg><use href="#i-moon"/></svg></button>
+
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <h4>本页内容</h4>
+    <a href="#sec-viz">问题可视化</a>
+    <a href="#sec-insight">核心洞察</a>
+    <a href="#sec-demo">8 态演化逐帧演示</a>
+    <a href="#sec-matrix">前 3 盏与原像表</a>
+    <a href="#sec-try">交互试算</a>
+    <a href="#sec-edge">边界情况</a>
+    <a href="#sec-code">多语言代码</a>
+    <a href="#sec-know">知识点总结</a>
+    <a href="#sec-rel">相关题目</a>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <span class="num">LeetCode · 672</span>
+      <h1>灯泡开关 II</h1>
+      <p class="en">672. Bulb Switcher II</p>
+      <div class="chips">
+        <span class="chip med"><i class="dot"></i>中等</span>
+        <span class="chip"><i class="dot"></i>每日一题 · 2026-12-25</span>
+        <span class="chip"><i class="dot"></i>#位运算</span>
+        <span class="chip"><i class="dot"></i>#数学</span>
+        <span class="chip"><i class="dot"></i>#深度优先搜索</span>
+        <span class="chip"><i class="dot"></i>#广度优先搜索</span>
+      </div>
+      <div class="callout key" style="margin-top:18px"><svg><use href="#i-key"/></svg>
+        <div><b>核心结论：</b>反转是异或运算（只看 4 个开关按压次数的奇偶），4 个开关作用以 <b>6</b> 为周期且满足 <code>S1 = S2 ⊕ S3</code>，故所有编号 ≥ 4 的灯泡都由<b>前 3 盏灯</b>唯一决定。无论 <code>n</code> 和 <code>presses</code> 多大，可能状态总数永远不超过 <b>8</b>，直接 O(1) 求解。</div></div>
+    </header>
+
+    <!-- ===== 1. 问题可视化 ===== -->
+    <section class="sec" id="sec-viz">
+      <div class="sec-head"><svg><use href="#i-target"/></svg><h2>问题可视化</h2></div>
+      <p class="sec-desc">房间内 <code>n</code> 盏灯初始全亮（编号 <code>1..n</code>）。4 个开关分别按「全部 / 偶数 / 奇数 / 3k+1」翻转灯泡，最小公倍数周期为 <code>lcm(1, 2, 3) = 6</code>——第 7、8 盏灯的命运与第 1、2 盏完全同步。</p>
+      <div class="stage">
+        <div class="row" id="viz-bulbs"></div>
+        <div class="sw-grid" id="viz-switches"></div>
+        <div class="leg">
+          <span><i style="background:var(--bulb-on-border)"></i>独立基：灯泡 1, 2, 3（决定全局）</span>
+          <span><i style="background:var(--accent)"></i>受控周期内：灯泡 4, 5, 6（由 1~3 推导）</span>
+          <span><i style="background:var(--border-strong)"></i>周期复现：灯泡 7, 8 …（同 1, 2 …）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. 核心洞察 ===== -->
+    <section class="sec" id="sec-insight">
+      <div class="sec-head"><svg><use href="#i-bulb"/></svg><h2>核心洞察：从指数搜索到 3 维 F₂ 线性空间</h2></div>
+      <p class="sec-desc">按压开关 <code>presses</code> 次表面上有 4<sup>presses</sup> 条操作路径，但经过三次代数压缩，整个问题立刻塌缩成最多 8 个状态。</p>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>压缩一（异或自反性）：</b>顺序无关、同一开关按两次抵消，只需关心 4 个开关按压次数的奇偶向量 <code>(b1, b2, b3, b4) ∈ {0, 1}⁴</code>。设 <code>s = b1 + b2 + b3 + b4</code>，它能在恰好 <code>presses</code> 次内实现，当且仅当 <code>s ≤ presses</code> 且 <code>(presses - s)</code> 为偶数（多余的偶数次成对按在同一开关上抵消）。</div></div>
+      <div class="callout note"><svg><use href="#i-info"/></svg><div><b>压缩二（周期 6 → 前 3 盏定全局）：</b>由于 <code>S1 = S2 ⊕ S3</code>，4 个开关只张成 <b>3 维</b>异或空间。前 6 盏灯的翻转量中，<code>Δ5 = Δ3</code>、<code>Δ6 = Δ2</code>，且 <code>Δ4 = Δ1 ⊕ Δ2 ⊕ Δ3</code>——只要前 <code>min(n, 3)</code> 盏灯确定，其余所有灯的状态全部锁死。</div></div>
+      <div class="formula">
+        presses = 0 → 1 &nbsp;|&nbsp; n = 1 → 2 &nbsp;|&nbsp; n = 2 → (p=1 ? 3 : 4) &nbsp;|&nbsp; n ≥ 3 → (p=1 ? 4 : p=2 ? 7 : 8)
+        <span class="small">唯一反直觉点：n ≥ 3 且 presses = 2 时为什么是 7 而不是 8？下面逐帧演示直击答案。</span>
+      </div>
+    </section>
+
+    <!-- ===== 3. 逐帧演示 ===== -->
+    <section class="sec" id="sec-demo">
+      <div class="sec-head"><svg><use href="#i-search"/></svg><h2>8 态演化逐帧演示（n = 6）</h2></div>
+      <p class="sec-desc">以 <code>n = 6</code> 为例，按 <code>presses = 0 → 1 → 2 → 3 → 4</code> 逐步展示全部 8 种理论状态如何解锁，重点聚焦 <code>presses = 2</code> 唯独缺席的 <code>[关, 开, 开]</code>。点击 ▶ 自动播放，或用 ← / → 单步切换。</p>
+      <div class="stage">
+        <div class="demo-banner">
+          <div class="db-title" id="demo-title">Frame 1</div>
+          <div class="db-badge" id="demo-badge">可达状态：1 / 8</div>
+        </div>
+        <div class="row" id="demo-bulbs" style="margin-bottom:6px"></div>
+        <div class="st-grid" id="demo-grid"></div>
+        <div class="player" id="demo-player">
+          <button class="pbtn" data-act="prev" aria-label="上一步"><svg><use href="#i-prev"/></svg></button>
+          <button class="pbtn go" data-act="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="pbtn" data-act="next" aria-label="下一步"><svg><use href="#i-next"/></svg></button>
+          <button class="pbtn" data-act="reset" aria-label="重置"><svg><use href="#i-reset"/></svg></button>
+          <div class="bar"><i></i></div>
+          <span class="pinfo">1 / 6</span>
+        </div>
+        <div class="speed" id="demo-speed">
+          <button data-spd="1800">0.5×</button><button class="on" data-spd="1200">1×</button><button data-spd="650">2×</button>
+        </div>
+        <p class="stepdesc" id="demo-desc"></p>
+      </div>
+    </section>
+
+    <!-- ===== 4. 定制章节：前 3 盏依赖 + 8 态双原像表 ===== -->
+    <section class="sec" id="sec-matrix">
+      <div class="sec-head"><svg><use href="#i-grid"/></svg><h2>为什么 presses = 2 恰好缺 1 种状态？</h2></div>
+      <p class="sec-desc">核向量 <code>(1, 1, 1, 0)</code>（即同时按 <code>S1 + S2 + S3</code>）等于恒等操作 <code>I</code>，且其权重为<b>奇数 3</b>。因此 8 种状态中的每一种，都严格对应「1 个奇权原像 + 1 个偶权原像」。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>前 3 盏状态</th>
+              <th>完整周期（6 盏）</th>
+              <th>等效净操作</th>
+              <th>奇权原像 (b1,b2,b3,b4)</th>
+              <th>偶权原像 (b1,b2,b3,b4)</th>
+              <th>presses = 2？</th>
+            </tr>
+          </thead>
+          <tbody id="preimage-tbody"></tbody>
+        </table>
+      </div>
+      <div class="callout insight"><svg><use href="#i-bulb"/></svg><div><b>一锤定音：</b>偶权原像的最大权重只在 <code>[0, 1, 1]</code>（仅生效 <code>S4</code>）处达到 <b>4</b>（即 <code>(1,1,1,1)</code>），其余 7 态偶权原像权重均 ≤ 2。所以 <code>presses = 2</code> 差临门一脚只能到 <b>7</b> 种；而奇权原像最大权重为 <b>3</b>，所以 <code>presses = 3</code> 就能集齐 <b>8</b> 种；<code>presses ≥ 4</code> 奇偶全通杀，永远 <b>8</b> 种！</div></div>
+    </section>
+
+    <!-- ===== 5. 交互试算 ===== -->
+    <section class="sec" id="sec-try">
+      <div class="sec-head"><svg><use href="#i-flask"/></svg><h2>交互试算</h2></div>
+      <p class="sec-desc">输入任意合法的 <code>n</code>（1..1000）和 <code>presses</code>（0..1000），即时用 16 态奇偶枚举算出全部可达状态，并展示前 <code>min(n, 6)</code> 盏灯泡的亮灭图与一种构造按键方案。</p>
+      <div class="field">
+        <div class="inrow">
+          <div>
+            <label for="in-n">灯泡数 n (1..1000)</label>
+            <input class="input-sm" id="in-n" type="number" min="1" max="1000" value="6">
+          </div>
+          <div>
+            <label for="in-p">按压次数 presses (0..1000)</label>
+            <input class="input-sm" id="in-p" type="number" min="0" max="1000" value="2">
+          </div>
+          <div style="align-self:flex-end">
+            <button class="btn" onclick="onTry()">计算并枚举状态</button>
+          </div>
+        </div>
+        <div class="presets">
+          <button onclick="setPreset(1,1)">示例 1: n=1, p=1</button>
+          <button onclick="setPreset(2,1)">示例 2: n=2, p=1</button>
+          <button onclick="setPreset(3,1)">示例 3: n=3, p=1</button>
+          <button onclick="setPreset(6,2)">关键边界: n=6, p=2</button>
+          <button onclick="setPreset(6,3)">空间饱和: n=6, p=3</button>
+          <button onclick="setPreset(1000,0)">零按压: n=1000, p=0</button>
+        </div>
+        <div class="err-msg" id="try-err"></div>
+      </div>
+      <div id="try-result"></div>
+    </section>
+
+    <!-- ===== 6. 边界情况 ===== -->
+    <section class="sec" id="sec-edge">
+      <div class="sec-head"><svg><use href="#i-alert"/></svg><h2>边界情况与易错点</h2></div>
+      <div class="grid">
+        <div class="card ok"><div class="big">presses = 0</div><div class="out">→ 1</div><div class="why">零次按压只能保持初始全亮态，无论 n 是 1 还是 1000。</div></div>
+        <div class="card ok"><div class="big">n = 1, p ≥ 1</div><div class="out">→ 2</div><div class="why">S2 不影响 1 号灯（等价于空操作），因此奇数或偶数次都能自由得到 [开] 和 [关]。</div></div>
+        <div class="card ok"><div class="big">n = 2, p = 1 vs ≥ 2</div><div class="out">→ 3 vs 4</div><div class="why">前两灯上 S3 与 S4 等价，p=1 凑不出全亮 [1,1]；p≥2 全部 2²=4 态均可达成。</div></div>
+        <div class="card ok"><div class="big">n ≥ 3, p = 2</div><div class="out">→ 7（不是 8！）</div><div class="why">唯一缺席 [关,开,开]（仅 S4）：奇权原像 s=1 奇偶不符，偶权原像 s=4 步数不够。</div></div>
+      </div>
+      <div class="callout insight" style="margin-top:16px"><svg><use href="#i-alert"/></svg><div><b>易错点：</b>① 题面写开关 2 反转 <code>0, 2, 4, ...</code>，但灯泡编号是 <code>1..n</code>，实际只反转偶数编号 <code>2, 4, 6, ...</code>；② 若手写 BFS 做剪枝，不可把 <code>presses</code> 粗暴截断为 <code>min(presses, 2)</code>，至少需保留到 <code>3</code>（或奇偶枚举全部 16 态），否则会漏掉第 8 态。</div></div>
+    </section>
+
+    <!-- ===== 7. 多语言题解代码 ===== -->
+    <section class="sec" id="sec-code">
+      <div class="sec-head"><svg><use href="#i-code"/></svg><h2>多语言题解代码</h2></div>
+      <p class="sec-desc">每种语言同时给出「数学分类闭式解」与「16 态开关奇偶枚举解」，两者均为严格 O(1) 时间、O(1) 空间。</p>
+      <div class="tabs" id="code-tabs">
+        <button class="tab active" data-lang="python">Python</button>
+        <button class="tab" data-lang="java">Java</button>
+        <button class="tab" data-lang="cpp">C++</button>
+        <button class="tab" data-lang="go">Go</button>
+        <button class="tab" data-lang="typescript">TypeScript</button>
+      </div>
+      <div class="codewrap"><pre id="code-pre"></pre></div>
+    </section>
+
+    <!-- ===== 8. 知识点总结 ===== -->
+    <section class="sec" id="sec-know">
+      <div class="sec-head"><svg><use href="#i-book"/></svg><h2>知识点总结</h2></div>
+      <div class="grid">
+        <div class="card know"><h4><svg><use href="#i-key"/></svg>F₂ 异或线性空间</h4><p>开关翻转满足交换律与自反性（x⊕x=0），操作路径压缩为 4 位奇偶向量；又因 S1=S2⊕S3，空间维度从 4 降到 3。</p></div>
+        <div class="card know"><h4><svg><use href="#i-bulb"/></svg>周期约化 + 线性消元</h4><p>4 个开关的周期最小公倍数为 6；再把第 4、5、6 盏写成前 3 盏的线性组合，瞬间将 n≤1000 压缩成 min(n, 3) 位。</p></div>
+        <div class="card know"><h4><svg><use href="#i-target"/></svg>奇偶可达性判据</h4><p>恰好 presses 次操作等价于 s ≤ presses 且 (presses - s) % 2 == 0——多出来的偶数次操作总能两两抵消。</p></div>
+        <div class="card know"><h4><svg><use href="#i-flask"/></svg>面试双保险策略</h4><p>怕特判表写错？写 16 次循环的奇偶枚举版！同样 O(1)，逻辑完全透明，几乎不可能出边界 bug。</p></div>
+      </div>
+    </section>
+
+    <!-- ===== 9. 相关题目 ===== -->
+    <section class="sec" id="sec-rel">
+      <div class="sec-head"><svg><use href="#i-link"/></svg><h2>相关题目</h2></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>319. 灯泡开关</b><br>同系列前作：319 靠正约数成对配对的奇偶性跳过 O(n log n) 模拟直接给出 ⌊√n⌋；本题靠异或自反性与周期 6 线性相关跳过指数搜索直接得出 O(1) 闭式解。</div></div>
+      <div class="callout note"><svg><use href="#i-link"/></svg><div><b>3513. 不同 XOR 三元组的数目 I</b><br>同样围绕 F₂ 异或线性空间统计「不同可达状态数」，且同样在 n ≥ 3 时达到空间饱和、对 n ≤ 2 做小规模特判后一步得出 O(1) 答案。</div></div>
+    </section>
+
+    <footer class="foot">LeetCode 672 · 灯泡开关 II · 每日一题 · 位运算 / F₂ 线性空间 / 周期约化 / O(1)</footer>
+  </main>
+</div>
+
+<script>
+/* ===== Theme ===== */
+const toggle=document.getElementById('toggle');
+function setTheme(v){document.body.setAttribute('data-theme',v);toggle.innerHTML=`<svg><use href="#${v==='dark'?'i-sun':'i-moon'}"/></svg>`;localStorage.setItem('lc-theme',v)}
+(()=>{const s=localStorage.getItem('lc-theme');if(s)setTheme(s);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark')})();
+toggle.onclick=()=>setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ===== Mini syntax highlighter ===== */
+const KW={
+python:'def class return if elif else for while break continue pass import from as with try except finally raise lambda yield global nonlocal assert del in is not and or None True False match case async await self',
+java:'public private protected static final class interface enum record extends implements return if else for while do break continue import package new this super try catch finally throw throws abstract synchronized volatile transient native instanceof null true false void var',
+cpp:'public private protected class struct enum union template typename using namespace return if else for while do break continue auto const constexpr static inline virtual override final new delete this nullptr try catch throw operator true false void int long short char float double bool size_t',
+go:'package import func var const type struct interface map chan go defer return if else for range switch case default break continue fallthrough select nil true false string int int8 int16 int32 int64 uint uint8 uint64 float64 bool byte rune make new len cap append copy panic recover',
+typescript:'function return if else for while do break continue const let var class interface enum extends implements new this super try catch finally throw typeof instanceof in of as import export from type namespace declare async await null undefined true false void never any string number boolean'
+};
+const _hlRe={};
+function hlRe(lang){
+  if(_hlRe[lang])return _hlRe[lang];
+  const kws=(KW[lang]||'').split(/\s+/).filter(Boolean);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const parts=[
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)',
+    '("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)',
+    '\\b(\\d[\\w.]*)\\b',
+    kws.length?'\\b('+kws.map(esc).join('|')+')\\b':'(\\u0000)',
+    '([A-Za-z_]\\w*)(?=\\s*\\()',
+    '\\b([A-Z][A-Za-z0-9_]*)\\b'
+  ];
+  return _hlRe[lang]=new RegExp(parts.join('|'),'g');
+}
+const escHTML=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(line,lang){
+  let out='',last=0,m;const re=hlRe(lang);
+  while((m=re.exec(line))!==null){
+    if(m.index>last)out+=escHTML(line.slice(last,m.index));
+    const cls=m[1]!==undefined?'comment':m[2]!==undefined?'string':m[3]!==undefined?'number':m[4]!==undefined?'keyword':m[5]!==undefined?'function':'class-name';
+    out+='<span class="token '+cls+'">'+escHTML(m[0])+'</span>';
+    last=m.index+m[0].length;
+    if(m[0].length===0)re.lastIndex++;
+  }
+  return out+escHTML(line.slice(last));
+}
+
+/* ===== CODE (五语言) ===== */
+const CODE={
+python:`# 672. 灯泡开关 II — Python (O(1) 闭式解 + 16 态奇偶枚举)
+class Solution:
+    def flipLights(self, n: int, presses: int) -> int:
+        if presses == 0:
+            return 1
+        if n == 1:
+            return 2
+        if n == 2:
+            return 3 if presses == 1 else 4
+        if presses == 1:
+            return 4
+        if presses == 2:
+            return 7
+        return 8
+
+    # 面试通用解：枚举 4 个开关奇偶性，无需背表
+    def flipLightsEnum(self, n: int, presses: int) -> int:
+        seen = set()
+        for mask in range(16):
+            b1, b2, b3, b4 = mask & 1, (mask >> 1) & 1, (mask >> 2) & 1, (mask >> 3) & 1
+            cnt = b1 + b2 + b3 + b4
+            if cnt <= presses and (presses - cnt) % 2 == 0:
+                st = 1 ^ b1 ^ b3 ^ b4
+                if n >= 2:
+                    st |= (1 ^ b1 ^ b2) << 1
+                if n >= 3:
+                    st |= (1 ^ b1 ^ b3) << 2
+                seen.add(st)
+        return len(seen)`,
+java:`// 672. 灯泡开关 II — Java (O(1) 闭式解 + 16 态奇偶枚举)
+import java.util.HashSet;
+import java.util.Set;
+
+class Solution {
+    public int flipLights(int n, int presses) {
+        if (presses == 0) return 1;
+        if (n == 1) return 2;
+        if (n == 2) return presses == 1 ? 3 : 4;
+        if (presses == 1) return 4;
+        if (presses == 2) return 7;
+        return 8;
+    }
+
+    // 面试通用解：枚举 4 个开关奇偶性，无需背表
+    public int flipLightsEnum(int n, int presses) {
+        Set<Integer> seen = new HashSet<>();
+        for (int mask = 0; mask < 16; mask++) {
+            int b1 = mask & 1, b2 = (mask >> 1) & 1;
+            int b3 = (mask >> 2) & 1, b4 = (mask >> 3) & 1;
+            int cnt = b1 + b2 + b3 + b4;
+            if (cnt <= presses && (presses - cnt) % 2 == 0) {
+                int st = 1 ^ b1 ^ b3 ^ b4;
+                if (n >= 2) st |= (1 ^ b1 ^ b2) << 1;
+                if (n >= 3) st |= (1 ^ b1 ^ b3) << 2;
+                seen.add(st);
+            }
+        }
+        return seen.size();
+    }
+}`,
+cpp:`// 672. 灯泡开关 II — C++ (O(1) 闭式解 + 16 态奇偶枚举)
+#include <unordered_set>
+
+class Solution {
+public:
+    int flipLights(int n, int presses) {
+        if (presses == 0) return 1;
+        if (n == 1) return 2;
+        if (n == 2) return presses == 1 ? 3 : 4;
+        if (presses == 1) return 4;
+        if (presses == 2) return 7;
+        return 8;
+    }
+
+    // 面试通用解：枚举 4 个开关奇偶性，无需背表
+    int flipLightsEnum(int n, int presses) {
+        std::unordered_set<int> seen;
+        for (int mask = 0; mask < 16; ++mask) {
+            int b1 = mask & 1, b2 = (mask >> 1) & 1;
+            int b3 = (mask >> 2) & 1, b4 = (mask >> 3) & 1;
+            int cnt = b1 + b2 + b3 + b4;
+            if (cnt <= presses && (presses - cnt) % 2 == 0) {
+                int st = 1 ^ b1 ^ b3 ^ b4;
+                if (n >= 2) st |= (1 ^ b1 ^ b2) << 1;
+                if (n >= 3) st |= (1 ^ b1 ^ b3) << 2;
+                seen.insert(st);
+            }
+        }
+        return static_cast<int>(seen.size());
+    }
+};`,
+go:`// 672. 灯泡开关 II — Go (O(1) 闭式解 + 位图奇偶枚举)
+func flipLights(n int, presses int) int {
+	if presses == 0 {
+		return 1
+	}
+	if n == 1 {
+		return 2
+	}
+	if n == 2 {
+		if presses == 1 {
+			return 3
+		}
+		return 4
+	}
+	if presses == 1 {
+		return 4
+	}
+	if presses == 2 {
+		return 7
+	}
+	return 8
+}
+
+// 面试通用解：uint8 位图去重，零堆分配
+func flipLightsEnum(n int, presses int) int {
+	var seen uint8
+	for mask := 0; mask < 16; mask++ {
+		b1, b2 := mask&1, (mask>>1)&1
+		b3, b4 := (mask>>2)&1, (mask>>3)&1
+		cnt := b1 + b2 + b3 + b4
+		if cnt <= presses && (presses-cnt)%2 == 0 {
+			st := 1 ^ b1 ^ b3 ^ b4
+			if n >= 2 {
+				st |= (1 ^ b1 ^ b2) << 1
+			}
+			if n >= 3 {
+				st |= (1 ^ b1 ^ b3) << 2
+			}
+			seen |= 1 << st
+		}
+	}
+	ans := 0
+	for seen > 0 {
+		seen &= seen - 1
+		ans++
+	}
+	return ans
+}`,
+typescript:`// 672. 灯泡开关 II — TypeScript (O(1) 闭式解 + 16 态奇偶枚举)
+function flipLights(n: number, presses: number): number {
+    if (presses === 0) return 1;
+    if (n === 1) return 2;
+    if (n === 2) return presses === 1 ? 3 : 4;
+    if (presses === 1) return 4;
+    if (presses === 2) return 7;
+    return 8;
+}
+
+// 面试通用解：枚举 4 个开关奇偶性，无需背表
+function flipLightsEnum(n: number, presses: number): number {
+    const seen = new Set<number>();
+    for (let mask = 0; mask < 16; mask++) {
+        const b1 = mask & 1, b2 = (mask >> 1) & 1;
+        const b3 = (mask >> 2) & 1, b4 = (mask >> 3) & 1;
+        const cnt = b1 + b2 + b3 + b4;
+        if (cnt <= presses && (presses - cnt) % 2 === 0) {
+            let st = 1 ^ b1 ^ b3 ^ b4;
+            if (n >= 2) st |= (1 ^ b1 ^ b2) << 1;
+            if (n >= 3) st |= (1 ^ b1 ^ b3) << 2;
+            seen.add(st);
+        }
+    }
+    return seen.size;
+}`
+};
+let curLang='python';
+function renderCode(lang){
+  curLang=lang;
+  document.getElementById('code-pre').innerHTML=CODE[lang].split('\n')
+    .map(l=>`<div class="ln">${hl(l||' ',lang)||'&nbsp;'}</div>`).join('');
+}
+document.querySelectorAll('#code-tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#code-tabs .tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderCode(t.dataset.lang)});
+renderCode('python');
+
+/* ===== 1. 问题可视化：8 盏灯泡 + 4 个开关影响图 ===== */
+const VIZ_BULBS=[
+  {id:1,dep:'独立 Δ1',cls:'on'},
+  {id:2,dep:'独立 Δ2',cls:'on'},
+  {id:3,dep:'独立 Δ3',cls:'on'},
+  {id:4,dep:'Δ1⊕Δ2⊕Δ3',cls:'on dep'},
+  {id:5,dep:'同 #3',cls:'on dep'},
+  {id:6,dep:'同 #2',cls:'on dep'},
+  {id:7,dep:'周期=1',cls:'on rep'},
+  {id:8,dep:'周期=2',cls:'on rep'}
+];
+(()=>{
+  const c=document.getElementById('viz-bulbs');
+  VIZ_BULBS.forEach((b,idx)=>{
+    if(idx===3||idx===6){const d=document.createElement('div');d.className='sep-dash';c.appendChild(d)}
+    const el=document.createElement('div');
+    el.className='bulb-card '+b.cls;
+    el.innerHTML=`<span class="bid">#${b.id}</span><svg class="bico"><use href="#i-bulb"/></svg><span class="btag">初始开</span><span class="bdep">${b.dep}</span>`;
+    c.appendChild(el);
+  });
+  const sws=[
+    {name:'开关 1 · 全部',rule:'任意 j',hits:[1,2,3,4,5,6]},
+    {name:'开关 2 · 偶数',rule:'j ≡ 0 (mod 2)',hits:[2,4,6]},
+    {name:'开关 3 · 奇数',rule:'j ≡ 1 (mod 2)',hits:[1,3,5]},
+    {name:'开关 4 · 3k+1',rule:'j ≡ 1 (mod 3)',hits:[1,4]}
+  ];
+  const sc=document.getElementById('viz-switches');
+  sws.forEach(s=>{
+    const card=document.createElement('div');card.className='sw-card';
+    card.innerHTML=`<div class="sw-top"><span class="sw-name">${s.name}</span><span class="sw-rule">${s.rule}</span></div><div class="sw-dots">${[1,2,3,4,5,6].map(i=>`<span class="sw-dot${s.hits.includes(i)?' hit':''}">${i}</span>`).join('')}</div>`;
+    sc.appendChild(card);
+  });
+})();
+
+/* ===== 8 种理论状态元数据 ===== */
+const STATES8=[
+  {key:'111',arr:[1,1,1],full:[1,1,1,1,1,1],op:'I（全亮）',odd:'(1,1,1,0) s=3',even:'(0,0,0,0) s=0',oddS:3,evenS:0},
+  {key:'000',arr:[0,0,0],full:[0,0,0,0,0,0],op:'S1',odd:'(1,0,0,0) s=1',even:'(0,1,1,0) s=2',oddS:1,evenS:2},
+  {key:'101',arr:[1,0,1],full:[1,0,1,0,1,0],op:'S2',odd:'(0,1,0,0) s=1',even:'(1,0,1,0) s=2',oddS:1,evenS:2},
+  {key:'010',arr:[0,1,0],full:[0,1,0,1,0,1],op:'S3',odd:'(0,0,1,0) s=1',even:'(1,1,0,0) s=2',oddS:1,evenS:2},
+  {key:'011',arr:[0,1,1],full:[0,1,1,0,1,1],op:'S4',odd:'(0,0,0,1) s=1',even:'(1,1,1,1) s=4',oddS:1,evenS:4},
+  {key:'100',arr:[1,0,0],full:[1,0,0,1,0,0],op:'S1 ⊕ S4',odd:'(0,1,1,1) s=3',even:'(1,0,0,1) s=2',oddS:3,evenS:2},
+  {key:'001',arr:[0,0,1],full:[0,0,1,1,1,0],op:'S2 ⊕ S4',odd:'(1,0,1,1) s=3',even:'(0,1,0,1) s=2',oddS:3,evenS:2},
+  {key:'110',arr:[1,1,0],full:[1,1,0,0,0,1],op:'S3 ⊕ S4',odd:'(1,1,0,1) s=3',even:'(0,0,1,1) s=2',oddS:3,evenS:2}
+];
+
+/* 填充原像表 */
+(()=>{
+  const tb=document.getElementById('preimage-tbody');
+  STATES8.forEach(s=>{
+    const tr=document.createElement('tr');
+    if(s.key==='011')tr.className='hl-warn';
+    const p2ok=s.evenS<=2;
+    tr.innerHTML=`<td class="mono">[${s.arr.join(', ')}]</td><td class="mono">[${s.full.join(',')}]</td><td class="mono">${s.op}</td><td class="mono">${s.odd}</td><td class="mono">${s.even}</td><td><span class="badge-s ${p2ok?'badge-ok':'badge-err'}">${p2ok?'可达':'缺席 (s=4>2)'}</span></td>`;
+    tb.appendChild(tr);
+  });
+})();
+
+/* ===== Stepper 工厂 ===== */
+function makeStepper(rootSel,steps,render){
+  let idx=0,timer=null,speed=1200;
+  const root=document.querySelector(rootSel);
+  const fill=root.querySelector('.bar i'),info=root.querySelector('.pinfo'),playB=root.querySelector('[data-act=play]');
+  function sync(){fill.style.width=((idx+1)/steps.length*100)+'%';info.textContent=(idx+1)+' / '+steps.length}
+  function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render(steps[idx],idx);sync()}
+  function stop(){if(timer){clearInterval(timer);timer=null}playB.querySelector('svg').innerHTML='<use href="#i-play"></use>'}
+  function play(){if(timer){stop();return}playB.querySelector('svg').innerHTML='<use href="#i-pause"></use>';
+    timer=setInterval(()=>{if(idx<steps.length-1)go(idx+1);else stop()},speed)}
+  root.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    if(a==='prev')go(idx-1);else if(a==='next')go(idx+1);else if(a==='reset'){stop();go(0)}else if(a==='play')play()});
+  const spd=root.parentElement.querySelector('.speed');
+  if(spd)spd.addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(!b)return;
+    speed=+b.dataset.spd;spd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(timer){stop();play()}});
+  go(0);
+  return{go,next:()=>go(idx+1),prev:()=>go(idx-1),togglePlay:play};
+}
+
+/* ===== 3. 逐帧演示数据与渲染 ===== */
+const demoSteps=[
+  {
+    title:'presses = 0（初始态）',badge:'可达状态：1 / 8',
+    sample:[1,1,1,1,1,1],sampleNote:'初始 6 盏全亮',
+    reach:['111'],fresh:['111'],blocked:[],
+    desc:'0 次按压只有偶权原像 (0,0,0,0)，仅能停留在全亮状态 [1,1,1,1,1,1]。'
+  },
+  {
+    title:'presses = 1（奇数次，单按一个开关）',badge:'可达状态：4 / 8',
+    sample:[0,1,1,0,1,1],sampleNote:'例：按 S4 → [关,开,开,关,开,开]',
+    reach:['000','101','010','011'],fresh:['000','101','010','011'],blocked:[],
+    desc:'4 个开关分别产生 4 种各不相同的 3 盏前缀（s=1 奇权原像），全亮态 [1,1,1] 本轮不可达。'
+  },
+  {
+    title:'presses = 2（偶数次，关键转折！）',badge:'可达状态：7 / 8',
+    sample:[1,0,0,1,0,0],sampleNote:'例：按 S1+S4 → [开,关,关,开,关,关]',
+    reach:['111','000','101','010','100','001','110'],fresh:['111','100','001','110'],blocked:['011'],
+    desc:'同一开关按两次回到 I；S1/S2/S3 两两组合互为第三者；再加上 S4 与前三个组合共 7 态。唯独 S4 单独生效的 [0,1,1] 被拦住！'
+  },
+  {
+    title:'聚焦缺席态：[0, 1, 1] 为什么 presses = 2 到不了？',badge:'唯一缺口：s = 4 > 2',
+    sample:[0,1,1,0,1,1],sampleNote:'目标 [关,开,开,关,开,开] 需 S4 单独生效',
+    reach:['111','000','101','010','100','001','110'],fresh:[],blocked:['011'],
+    desc:'要得到 [0,1,1]，奇偶原像只有 (0,0,0,1)[权重 1，奇数] 和 (1,1,1,1)[权重 4，偶数]。恰好 2 次（偶数）既不合奇数，又不够 4 次！'
+  },
+  {
+    title:'presses = 3（奇数次，奇权全通杀）',badge:'可达状态：8 / 8（饱和！）',
+    sample:[0,1,1,0,1,1],sampleNote:'按 S4 三次 (S4³=S4) 补齐第 8 态',
+    reach:['111','000','101','010','011','100','001','110'],fresh:['011'],blocked:[],
+    desc:'全部 8 种状态的奇权原像权重均 ≤ 3（如全亮由 S1+S2+S3 得到，S4 由按 S4 三次得到），8 种状态首次全部集齐！'
+  },
+  {
+    title:'presses ≥ 4（奇偶双满，永久饱和）',badge:'可达状态：8 / 8（恒定）',
+    sample:[0,1,1,0,1,1],sampleNote:'偶数 presses=4 时按 S1+S2+S3+S4 也得 [0,1,1]',
+    reach:['111','000','101','010','011','100','001','110'],fresh:[],blocked:[],
+    desc:'当 presses = 4 时 (1,1,1,1) 也解锁；此后任意奇偶 presses ≥ 3 均覆盖全部 8 个 3 维 F₂ 向量，答案恒为 8。'
+  }
+];
+
+function renderDemoBulbs(arr){
+  const c=document.getElementById('demo-bulbs');c.innerHTML='';
+  arr.forEach((v,i)=>{
+    if(i===3){const d=document.createElement('div');d.className='sep-dash';c.appendChild(d)}
+    const el=document.createElement('div');
+    el.className='bulb-card '+(v?'on':'off')+(i>=3?' dep':'');
+    el.innerHTML=`<span class="bid">#${i+1}</span><svg class="bico"><use href="#i-bulb"/></svg><span class="btag">${v?'开 (1)':'关 (0)'}</span>`;
+    c.appendChild(el);
+  });
+}
+
+const MAIN_STEPPER=makeStepper('#demo-player',demoSteps,(s)=>{
+  document.getElementById('demo-title').textContent=s.title+' — '+s.sampleNote;
+  document.getElementById('demo-badge').textContent=s.badge;
+  renderDemoBulbs(s.sample);
+  const g=document.getElementById('demo-grid');g.innerHTML='';
+  STATES8.forEach(st=>{
+    const tile=document.createElement('div');
+    let cls='idle',sub='本轮不可达';
+    if(s.blocked.includes(st.key)){cls='blocked';sub='需 s=4（缺席）'}
+    else if(s.fresh.includes(st.key)){cls='fresh';sub='本轮解锁 / 高亮'}
+    else if(s.reach.includes(st.key)){cls='reach';sub='可达'}
+    tile.className='st-tile '+cls;
+    tile.innerHTML=`<div class="st-mini">${st.arr.map(v=>`<span class="${v?'on':'off'}">${v}</span>`).join('')}</div><div class="st-op">${st.op}</div><div class="st-sub">${sub}</div>`;
+    g.appendChild(tile);
+  });
+  document.getElementById('demo-desc').textContent=s.desc;
+});
+window.MAIN_STEPPER=MAIN_STEPPER;
+
+/* ===== 5. 交互试算 ===== */
+function solveExplain(n,p){
+  const showLen=Math.min(n,6);
+  const map=new Map();
+  for(let mask=0;mask<16;mask++){
+    const b1=mask&1,b2=(mask>>1)&1,b3=(mask>>2)&1,b4=(mask>>3)&1;
+    const cnt=b1+b2+b3+b4;
+    if(cnt<=p&&(p-cnt)%2===0){
+      const bulbs=[];
+      for(let j=1;j<=showLen;j++){
+        let d=b1;
+        if(j%2===0)d^=b2;
+        if(j%2===1)d^=b3;
+        if((j-1)%3===0)d^=b4;
+        bulbs.push(1^d);
+      }
+      const key=bulbs.join('');
+      if(!map.has(key)){
+        const ops=[];
+        if(b1)ops.push('S1');if(b2)ops.push('S2');if(b3)ops.push('S3');if(b4)ops.push('S4');
+        const extra=p-cnt;
+        const plan=ops.length?ops.join('+')+(extra?` + ${extra}次S1抵消`:''):(extra?`${extra}次S1抵消`:'不按开关');
+        map.set(key,{bulbs,plan});
+      }
+    }
+  }
+  let branch='';
+  if(p===0)branch='presses == 0 → 1';
+  else if(n===1)branch='n == 1, presses >= 1 → 2';
+  else if(n===2)branch=p===1?'n == 2, presses == 1 → 3':'n == 2, presses >= 2 → 4';
+  else if(p===1)branch='n >= 3, presses == 1 → 4';
+  else if(p===2)branch='n >= 3, presses == 2 → 7（缺仅 S4 态）';
+  else branch='n >= 3, presses >= 3 → 8（空间饱和）';
+  return{count:map.size,items:[...map.values()],branch,showLen};
+}
+function setPreset(n,p){
+  document.getElementById('in-n').value=n;
+  document.getElementById('in-p').value=p;
+  onTry();
+}
+function onTry(){
+  const n=Number(document.getElementById('in-n').value);
+  const p=Number(document.getElementById('in-p').value);
+  const err=document.getElementById('try-err'),res=document.getElementById('try-result');
+  if(!Number.isInteger(n)||n<1||n>1000||!Number.isInteger(p)||p<0||p>1000){
+    err.style.display='block';err.textContent='请输入合法整数：1 ≤ n ≤ 1000，0 ≤ presses ≤ 1000。';res.innerHTML='';return;
+  }
+  err.style.display='none';
+  const ans=solveExplain(n,p);
+  const tailNote=n>6?`（后 ${n-6} 盏按周期 6 重复）`:'';
+  res.innerHTML=`<div class="res-box">
+    <div class="res-top"><span class="big-num">${ans.count}</span><span class="meta">种不同状态 · 命中分支：<code>${ans.branch}</code>${tailNote}</span></div>
+    <div class="res-list">${ans.items.map((it,idx)=>`<div class="res-item">
+      <div class="ri-head"><span>状态 #${idx+1}</span><span>${it.plan}</span></div>
+      <div class="ri-bulbs">${it.bulbs.map((v,j)=>`<span class="ri-b ${v?'on':'off'}" title="灯泡 ${j+1}: ${v?'开':'关'}">${v}</span>`).join('')}</div>
+    </div>`).join('')}</div>
+  </div>`;
+}
+onTry();
+
+/* ===== Keyboard ===== */
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(!window.MAIN_STEPPER)return;
+  if(e.key==='ArrowRight')window.MAIN_STEPPER.next();
+  else if(e.key==='ArrowLeft')window.MAIN_STEPPER.prev();
+  else if(e.key===' '){e.preventDefault();window.MAIN_STEPPER.togglePlay()}});
+
+/* ===== TOC scroll-spy ===== */
+const spy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id='#'+en.target.id;
+  document.querySelectorAll('.toc a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('main .sec').forEach(s=>spy.observe(s));
+
+/* ===== Entrance ===== */
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.head, .sec').forEach((el,i)=>{
+    el.style.opacity='0';el.style.transform='translateY(16px)';
+    setTimeout(()=>{el.style.transition='opacity .5s ease,transform .5s ease';el.style.opacity='1';el.style.transform='none'},60*i+50);
+  });
+})();
+</script>
+</body>
+</html>

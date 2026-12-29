@@ -1,11 +1,17 @@
 ---
 import { getCollection, render } from 'astro:content';
 import DraftingLayout from '../../layouts/DraftingLayout.astro';
-import FlagshipPageView from '../../components/flagships/FlagshipPageView';
-import LegacyDemoCollapsible from '../../components/LegacyDemoCollapsible';
+import FlagshipLadder from '../../components/flagships/FlagshipLadder.astro';
+import Appeal2262Workbench from '../../components/flagships/Appeal2262Workbench';
+import ClosedIslands1254Workbench from '../../components/flagships/ClosedIslands1254Workbench';
+import StoneGame1140Workbench from '../../components/flagships/StoneGame1140Workbench';
+import NormalProblemWorkbench from '../../components/NormalProblemWorkbench';
+import RelatedGraph from '../../components/RelatedGraph';
 import { diffClass, isFlagshipId } from '../../lib/types';
+import { buildLocalProblemGraph } from '../../lib/graph';
 import { FLAGSHIPS, type FlagshipMeta } from '../../data/flagships';
 import { highlightLanguageFiles } from '../../lib/shiki-highlight';
+import { extractOptimalCodeTabs, type ExtractedCodeTab } from '../../lib/extract-problem-code';
 import { CODE_SPECS_2262 } from '../../lib/traces/trace2262';
 import { CODE_SPECS_1254 } from '../../lib/traces/trace1254';
 import { CODE_SPECS_1140 } from '../../lib/traces/trace1140';
@@ -37,7 +43,10 @@ const isFlagship = isFlagshipId(p.id);
 
 let flagshipMeta: FlagshipMeta | null = null;
 let highlightedFiles: HighlightedLanguageFile[] = [];
-let LegacyContent: Awaited<ReturnType<typeof render>>['Content'] | null = null;
+let optimalCodeTabs: ExtractedCodeTab[] = [];
+
+const rendered = await render(entry);
+const NoteContent = rendered.Content;
 
 if (isFlagship) {
   const fid = p.id as 2262 | 1254 | 1140;
@@ -50,85 +59,143 @@ if (isFlagship) {
         : CODE_SPECS_1140;
   highlightedFiles = await highlightLanguageFiles(specs);
 } else {
-  const rendered = await render(entry);
-  LegacyContent = rendered.Content;
+  optimalCodeTabs = await extractOptimalCodeTabs(entry.body ?? '');
 }
 
 const demoUrl = `/demos/${p.id}/index.html`;
+const relatedCount = p.relatedSynced.length + p.relatedExternal.length;
+const localGraph = buildLocalProblemGraph(p.id, 10);
+const containerClass = 'max-w-[1600px]';
 ---
 
 <DraftingLayout
   title={`${p.id}. ${p.title} — LeetCode Atlas`}
-  description={p.insight || `${p.id}. ${p.title} 算法精讲与交互式单步演示。`}
+  description={p.insight || `${p.id}. ${p.title} 算法交互演示与精简题解。`}
   activeNav={isFlagship ? 'flagship' : 'problem'}
 >
-  <!-- Quiet Breadcrumb + Prev/Next Bar -->
-  <div
-    class="border-b"
-    style="border-color: var(--hairline); background: var(--canvas-soft);"
-  >
-    <div class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 sm:px-8 lg:px-10 py-3 type-meta">
-      <nav class="flex items-center gap-2" style="color: var(--muted);" aria-label="面包屑">
-        <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
+  <!-- Ultra-Compact Single-Strip Problem Header -->
+  <header class={`mx-auto ${containerClass} px-4 sm:px-6 pt-3.5 pb-3`}>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+        <a href="/" class="type-meta no-underline hover:underline" style="color: var(--muted);">
+          题库
+        </a>
         <span style="color: var(--ghost);">/</span>
-        <span class="font-mono" style="color: var(--ink);">#{p.id}</span>
-      </nav>
+        <h1 class="text-[20px] sm:text-[24px] font-bold tracking-tight leading-tight" style="color: var(--ink);">
+          <span class="font-mono font-semibold mr-1.5" style="color: var(--muted);">#{p.id}</span>
+          {p.title}
+        </h1>
+        <span
+          class={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${diffClass(p.difficulty)}`}
+          style={`background: ${
+            p.difficulty === '简单'
+              ? 'var(--diff-easy-bg)'
+              : p.difficulty === '困难'
+                ? 'var(--diff-hard-bg)'
+                : 'var(--diff-med-bg)'
+          };`}
+        >
+          {p.difficulty}
+        </span>
 
-      <div class="flex items-center gap-3 font-mono">
-        {prevProblem && (
-          <a
-            href={`/problems/${prevProblem.id}/`}
-            class="no-underline hover:underline"
-            style="color: var(--muted);"
-            title={`上一题：#${prevProblem.id} ${prevProblem.title}`}
+        {flagshipMeta && (
+          <span
+            class="rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
+            style="background: var(--sky-surface); color: var(--sky-ink);"
           >
-            ← #{prevProblem.id}
-          </a>
-        )}
-        {prevProblem && nextProblem && <span style="color: var(--hairline-strong);">|</span>}
-        {nextProblem && (
-          <a
-            href={`/problems/${nextProblem.id}/`}
-            class="no-underline hover:underline"
-            style="color: var(--muted);"
-            title={`下一题：#${nextProblem.id} ${nextProblem.title}`}
-          >
-            #{nextProblem.id} →
-          </a>
-        )}
-      </div>
-    </div>
-  </div>
-
-  <!-- Centered max-w-3xl Problem Header -->
-  <header class="drafting-grid border-b" style="border-color: var(--hairline);">
-    <div class="mx-auto max-w-3xl px-5 sm:px-8 py-10 sm:py-12 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3 type-meta">
-          <span class="font-mono font-medium tabular-nums" style="color: var(--muted);">
-            #{p.id}
+            {flagshipMeta.archetype}
           </span>
-          <span class={diffClass(p.difficulty)}>{p.difficulty}</span>
-          {flagshipMeta && (
-            <span style="color: var(--sky-ink);">{flagshipMeta.archetype}</span>
-          )}
-          {p.url && (
+        )}
+
+        <div class="hidden lg:flex flex-wrap items-center gap-1.5">
+          {p.tags.slice(0, 3).map((tag) => (
             <a
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="no-underline hover:underline"
-              style="color: var(--muted);"
+              href={`/tags/${encodeURIComponent(tag)}/`}
+              class="rounded-lg border px-2 py-0.5 text-[12px] no-underline transition-colors hover:border-[var(--hairline-strong)]"
+              style="border-color: var(--hairline); background: var(--surface); color: var(--muted);"
             >
-              力扣原题 ↗
+              {tag}
             </a>
+          ))}
+
+          {isFlagship && relatedCount > 0 && (
+            <>
+              <span class="mx-0.5 text-[12px]" style="color: var(--hairline-strong);" aria-hidden="true">|</span>
+              <span class="text-[12px]" style="color: var(--ghost);">相关</span>
+              {p.relatedSynced.map((rel) => (
+                <a
+                  href={`/problems/${rel.id}/`}
+                  title={`#${rel.id} ${rel.title}${rel.reason ? ` — ${rel.reason}` : ''}`}
+                  class="rounded-lg border px-2 py-0.5 font-mono text-[12px] tabular-nums no-underline transition-colors hover:border-[var(--sky-border)] hover:text-[var(--sky-ink)]"
+                  style="border-color: var(--hairline); background: var(--surface); color: var(--body);"
+                >
+                  #{rel.id}
+                </a>
+              ))}
+              {p.relatedExternal.map((ext) => (
+                <a
+                  href={`https://leetcode.cn/problemset/?search=${ext.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`#${ext.id} ${ext.title}${ext.reason ? ` — ${ext.reason}` : ''}`}
+                  class="rounded-lg border px-2 py-0.5 font-mono text-[12px] tabular-nums no-underline transition-colors hover:border-[var(--sky-border)]"
+                  style="border-color: var(--hairline); background: var(--surface); color: var(--sky-ink);"
+                >
+                  #{ext.id}↗
+                </a>
+              ))}
+            </>
           )}
         </div>
+      </div>
 
-        <!-- Quiet Mastery Toggle -->
+      <!-- Right: On-Demand Reference Drawer Buttons (Normal Problems) + LeetCode Link + Mastery -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        {!isFlagship && (
+          <div class="inline-flex items-center gap-1" role="group" aria-label="展开扩展资料">
+            <button
+              type="button"
+              data-open-drawer="insight"
+              class="rounded-lg border px-2.5 py-1 text-[12.5px] font-medium cursor-pointer transition-colors hover:border-[var(--sky-border)] hover:text-[var(--sky-ink)]"
+              style="border-color: var(--hairline); background: var(--surface); color: var(--body);"
+            >
+              思路
+            </button>
+            <button
+              type="button"
+              data-open-drawer="statement"
+              class="rounded-lg border px-2.5 py-1 text-[12.5px] font-medium cursor-pointer transition-colors hover:border-[var(--sky-border)] hover:text-[var(--sky-ink)]"
+              style="border-color: var(--hairline); background: var(--surface); color: var(--body);"
+            >
+              原题
+            </button>
+            {relatedCount > 0 && (
+              <a
+                href="#related-problems"
+                class="rounded-lg border px-2.5 py-1 text-[12.5px] font-medium no-underline transition-colors hover:border-[var(--sky-border)] hover:text-[var(--sky-ink)]"
+                style="border-color: var(--hairline); background: var(--surface); color: var(--body);"
+              >
+                相关 ({relatedCount})
+              </a>
+            )}
+          </div>
+        )}
+
+        {p.url && (
+          <a
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden sm:inline-flex items-center rounded-lg border px-2.5 py-1 text-[12.5px] no-underline transition-colors hover:border-[var(--hairline-strong)]"
+            style="border-color: var(--hairline); background: var(--surface); color: var(--muted);"
+          >
+            力扣 ↗
+          </a>
+        )}
+
         <div
-          class="inline-flex items-center rounded-full border p-0.5 shrink-0"
-          style="border-color: var(--hairline); background: var(--canvas);"
+          class="inline-flex items-center rounded-full border p-0.5"
+          style="border-color: var(--hairline); background: var(--surface);"
           id="detail-status-controls"
           data-problem-id={p.id}
           role="group"
@@ -136,7 +203,7 @@ const demoUrl = `/demos/${p.id}/index.html`;
         >
           <button
             type="button"
-            class="detail-status-btn type-meta rounded-full px-3 py-0.5 font-medium cursor-pointer transition-colors"
+            class="detail-status-btn type-meta rounded-full px-2.5 py-0.5 font-medium cursor-pointer transition-colors"
             data-status="unstarted"
             data-active="true"
           >
@@ -144,7 +211,7 @@ const demoUrl = `/demos/${p.id}/index.html`;
           </button>
           <button
             type="button"
-            class="detail-status-btn type-meta rounded-full px-3 py-0.5 font-medium cursor-pointer transition-colors"
+            class="detail-status-btn type-meta rounded-full px-2.5 py-0.5 font-medium cursor-pointer transition-colors"
             data-status="review"
             data-active="false"
           >
@@ -152,7 +219,7 @@ const demoUrl = `/demos/${p.id}/index.html`;
           </button>
           <button
             type="button"
-            class="detail-status-btn type-meta rounded-full px-3 py-0.5 font-medium cursor-pointer transition-colors"
+            class="detail-status-btn type-meta rounded-full px-2.5 py-0.5 font-medium cursor-pointer transition-colors"
             data-status="mastered"
             data-active="false"
           >
@@ -160,144 +227,260 @@ const demoUrl = `/demos/${p.id}/index.html`;
           </button>
         </div>
       </div>
-
-      <h1 class="type-h1">
-        {p.id}. {p.title}
-      </h1>
-
-      <div class="flex flex-wrap items-center gap-2">
-        {p.tags.map((tag) => (
-          <a
-            href={`/tags/${encodeURIComponent(tag)}/`}
-            class="type-meta rounded-full border px-3 py-0.5 no-underline transition-colors hover:border-[var(--hairline-strong)]"
-            style="border-color: var(--hairline); background: var(--canvas); color: var(--muted);"
-          >
-            {tag}
-          </a>
-        ))}
-      </div>
     </div>
   </header>
 
-  <!-- BODY: Flagship (01->03 centered + Stage 04 full-width split-screen) OR Unified Legacy Editorial Column -->
+  <!-- MAIN BODY: Flagship Studio OR Pure Two-Focus Normal Studio -->
   {isFlagship && flagshipMeta ? (
-    <FlagshipPageView
-      client:load
-      meta={flagshipMeta}
-      files={highlightedFiles}
-    />
-  ) : (
-    <div class="mx-auto max-w-3xl px-5 sm:px-8 py-10 sm:py-12 space-y-8">
-      {p.hasDemo && (
-        <LegacyDemoCollapsible
-          client:load
-          demoUrl={demoUrl}
-          problemTitle={`${p.id}. ${p.title}`}
-        />
+    <FlagshipLadder meta={flagshipMeta} hasLegacyNotes={true}>
+      {flagshipMeta.id === 2262 && (
+        <Appeal2262Workbench client:visible files={highlightedFiles} />
       )}
-
-      <article class="atlas-prose" id="note-prose">
-        {LegacyContent && <LegacyContent />}
+      {flagshipMeta.id === 1254 && (
+        <ClosedIslands1254Workbench client:visible files={highlightedFiles} />
+      )}
+      {flagshipMeta.id === 1140 && (
+        <StoneGame1140Workbench client:visible files={highlightedFiles} />
+      )}
+      <article slot="legacy-notes" class="atlas-prose" id="note-prose">
+        <NoteContent />
       </article>
-    </div>
-  )}
+    </FlagshipLadder>
+  ) : (
+    <>
+      <!-- ONLY THE TWO FOCUSES ON THE PAGE: Linked Animation + Code -->
+      <div class="mx-auto max-w-[1600px] px-4 sm:px-6 pb-2">
+        <NormalProblemWorkbench
+          client:load
+          demoUrl={p.hasDemo ? demoUrl : null}
+          problemTitle={`${p.id}. ${p.title}`}
+          codeTabs={optimalCodeTabs}
+        />
+      </div>
 
-  <!-- Related Problems (Centered max-w-3xl Hairline Index) -->
-  {(p.relatedSynced.length > 0 || p.relatedExternal.length > 0) && (
-    <section class="border-t" style="border-color: var(--hairline);" id="related-problems">
-      <div class="mx-auto max-w-3xl px-5 sm:px-8 py-10 space-y-5">
-        <div class="flex items-baseline justify-between gap-2">
-          <h2 class="type-h2">相关题目</h2>
-          <span class="type-meta font-mono tabular-nums" style="color: var(--muted);">
-            {p.relatedSynced.length} 题
-          </span>
+      <!-- Slide-Over Reference Drawer (Hidden Until Clicked!) -->
+      <div
+        id="ref-drawer-backdrop"
+        class="hidden fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-[2px]"
+        aria-hidden="true"
+      />
+      <aside
+        id="ref-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="扩展参考资料"
+        class="hidden fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col border-l shadow-2xl"
+        style="border-color: var(--hairline-strong); background: var(--surface);"
+      >
+        <div
+          class="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-3.5"
+          style="border-color: var(--hairline); background: var(--canvas-soft);"
+        >
+          <div class="flex items-center gap-1.5" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-drawer-tab="insight"
+              class="drawer-tab-btn rounded-lg border px-3 py-1 text-[13px] font-medium cursor-pointer transition-colors"
+            >
+              核心思路
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-drawer-tab="statement"
+              class="drawer-tab-btn rounded-lg border px-3 py-1 text-[13px] font-medium cursor-pointer transition-colors"
+            >
+              原题描述
+            </button>
+            {relatedCount > 0 && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-drawer-tab="related"
+                class="drawer-tab-btn rounded-lg border px-3 py-1 text-[13px] font-medium cursor-pointer transition-colors"
+              >
+                相关题目 ({relatedCount})
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            id="ref-drawer-close"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer transition-colors hover:border-[var(--hairline-strong)]"
+            style="border-color: var(--hairline); background: var(--surface); color: var(--muted);"
+            aria-label="关闭侧边栏"
+          >
+            ✕
+          </button>
         </div>
 
-        {p.relatedSynced.length > 0 && (
-          <div class="divide-y border" style="border-color: var(--hairline);">
-            {p.relatedSynced.map((rel) => (
-              <a
-                href={`/problems/${rel.id}/`}
-                class="group grid grid-cols-1 sm:grid-cols-[200px_minmax(0,1fr)_auto] items-baseline gap-2 sm:gap-5 px-4 py-3.5 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
-                style="border-color: var(--hairline);"
-              >
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="font-mono type-meta tabular-nums shrink-0" style="color: var(--muted);">
-                    #{rel.id}
-                  </span>
-                  <span class="truncate text-[14.5px] font-medium group-hover:underline" style="color: var(--ink);">
-                    {rel.title}
-                  </span>
-                </div>
-                <p class="type-meta leading-relaxed" style="color: var(--muted);">
-                  {rel.reason || '共享核心算法思想或题型延伸'}
-                </p>
-                <span class={`shrink-0 ${diffClass(rel.difficulty)}`}>{rel.difficulty}</span>
-              </a>
-            ))}
+        <div class="flex-1 overflow-y-auto px-6 py-6">
+          <div id="drawer-prose-wrap">
+            <article class="atlas-prose" id="note-prose" data-active-part="insight">
+              <NoteContent />
+            </article>
           </div>
-        )}
 
-        {p.relatedExternal.length > 0 && (
-          <div class="space-y-2 pt-2">
-            <div class="type-meta" style="color: var(--muted);">延伸题单</div>
-            <ul class="space-y-1.5 type-meta" style="color: var(--body);">
-              {p.relatedExternal.map((ext) => (
-                <li>
-                  <a
-                    href={`https://leetcode.cn/problemset/?search=${ext.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="font-medium hover:underline"
-                    style="color: var(--sky-ink);"
-                  >
-                    #{ext.id} {ext.title} ↗
-                  </a>
-                  {ext.reason && <span style="color: var(--muted);"> — {ext.reason}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          {relatedCount > 0 && (
+            <div id="drawer-related-wrap" class="hidden space-y-4">
+              {p.relatedSynced.length > 0 && (
+                <div class="divide-y divide-[var(--hairline)] rounded-xl border overflow-hidden" style="border-color: var(--hairline);">
+                  {p.relatedSynced.map((rel) => (
+                    <div class="px-4 py-3 transition-colors hover:bg-[var(--canvas-soft)]">
+                      <div class="flex items-center justify-between gap-3">
+                        <a href={`/problems/${rel.id}/`} class="flex items-baseline gap-2.5 min-w-0 no-underline group">
+                          <span class="font-mono text-[12.5px] tabular-nums shrink-0" style="color: var(--muted);">
+                            #{rel.id}
+                          </span>
+                          <span class="truncate text-[14.5px] font-medium group-hover:text-[var(--sky-ink)]" style="color: var(--ink);">
+                            {rel.title}
+                          </span>
+                        </a>
+                        <span class={diffClass(rel.difficulty)}>{rel.difficulty}</span>
+                      </div>
+                      {rel.reason && (
+                        <details class="atlas-disclosure mt-1.5">
+                          <summary class="inline-flex items-center gap-1 text-[12px] cursor-pointer select-none hover:underline" style="color: var(--muted);">
+                            关联说明 ▾
+                          </summary>
+                          <p class="mt-1.5 text-[13.5px] leading-relaxed" style="color: var(--body);">
+                            {rel.reason}
+                          </p>
+                        </details>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {p.relatedExternal.length > 0 && (
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="type-meta font-medium" style="color: var(--muted);">延伸外链：</span>
+                  {p.relatedExternal.map((ext) => (
+                    <a
+                      href={`https://leetcode.cn/problemset/?search=${ext.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={ext.reason || undefined}
+                      class="rounded-full border px-3 py-0.5 text-[12.5px] no-underline hover:border-[var(--sky-border)]"
+                      style="border-color: var(--hairline); background: var(--canvas-soft); color: var(--sky-ink);"
+                    >
+                      #{ext.id} {ext.title} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </aside>
+    </>
+  )}
+
+  <!-- Related Problems Section with Local React Flow Knowledge Graph (Every Connected Problem) -->
+  {(localGraph || relatedCount > 0) && (
+    <section
+      id="related-problems"
+      class={`mx-auto ${containerClass} px-4 sm:px-6 pt-5 pb-4 space-y-4`}
+    >
+      <div class="flex items-baseline justify-between gap-2 px-1">
+        <h2 class="type-h2">相关题目</h2>
+        <span class="type-meta font-mono tabular-nums" style="color: var(--muted);">
+          {p.relatedSynced.length} 题关联
+          {p.relatedExternal.length > 0 ? ` · ${p.relatedExternal.length} 外链` : ''}
+        </span>
       </div>
+
+      {localGraph && (
+        <RelatedGraph client:visible graph={localGraph} />
+      )}
+
+      {p.relatedSynced.length > 0 && (
+        <div
+          class="divide-y divide-[var(--hairline)] rounded-xl border overflow-hidden"
+          style="border-color: var(--hairline); background: var(--surface);"
+        >
+          {p.relatedSynced.map((rel) => (
+            <a
+              href={`/problems/${rel.id}/`}
+              class="group grid grid-cols-1 sm:grid-cols-[220px_minmax(0,1fr)_auto] items-baseline gap-2 sm:gap-5 px-4 py-3 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono text-[13px] tabular-nums shrink-0" style="color: var(--muted);">
+                  #{rel.id}
+                </span>
+                <span class="truncate text-[14px] font-medium group-hover:text-[var(--sky-ink)] transition-colors" style="color: var(--ink);">
+                  {rel.title}
+                </span>
+              </div>
+              <p class="text-[13px] leading-relaxed" style="color: var(--muted);">
+                {rel.reason || '共享核心算法思想或题型延伸'}
+              </p>
+              <span class={`shrink-0 ${diffClass(rel.difficulty)}`}>{rel.difficulty}</span>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {p.relatedExternal.length > 0 && (
+        <div class="flex flex-wrap items-center gap-2 px-1">
+          <span class="type-meta font-medium" style="color: var(--muted);">延伸外链：</span>
+          {p.relatedExternal.map((ext) => (
+            <a
+              href={`https://leetcode.cn/problemset/?search=${ext.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={ext.reason || undefined}
+              class="rounded-full border px-3 py-0.5 text-[12.5px] no-underline hover:border-[var(--sky-border)]"
+              style="border-color: var(--hairline); background: var(--surface); color: var(--sky-ink);"
+            >
+              #{ext.id} {ext.title} ↗
+            </a>
+          ))}
+        </div>
+      )}
     </section>
   )}
 
-  <!-- Bottom Prev/Next Navigation -->
-  <div class="border-t" style="border-color: var(--hairline);">
-    <div
-      class="mx-auto grid max-w-3xl grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x px-5 sm:px-8"
-      style="border-color: var(--hairline);"
-    >
-      {prevProblem ? (
-        <a
-          href={`/problems/${prevProblem.id}/`}
-          class="py-6 sm:pr-6 no-underline transition-opacity hover:opacity-75"
-        >
-          <div class="type-meta" style="color: var(--muted);">← 上一题</div>
-          <div class="mt-1 truncate text-[15px] font-medium" style="color: var(--ink);">
-            {prevProblem.id}. {prevProblem.title}
-          </div>
-        </a>
-      ) : (
-        <div class="hidden sm:block" />
-      )}
+  <!-- Quiet Prev/Next Footer (Flagships only or super quiet single strip) -->
+  {isFlagship && (
+    <div class={`mx-auto ${containerClass} px-4 sm:px-6 pt-2 pb-6`}>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {prevProblem ? (
+          <a
+            href={`/problems/${prevProblem.id}/`}
+            class="atlas-card px-5 py-4 no-underline transition-colors hover:border-[var(--hairline-strong)]"
+          >
+            <div class="type-meta" style="color: var(--muted);">← 上一题</div>
+            <div class="mt-1 truncate text-[14.5px] font-medium" style="color: var(--ink);">
+              #{prevProblem.id} {prevProblem.title}
+            </div>
+          </a>
+        ) : (
+          <div class="hidden sm:block" />
+        )}
 
-      {nextProblem ? (
-        <a
-          href={`/problems/${nextProblem.id}/`}
-          class="py-6 sm:pl-6 sm:text-right no-underline transition-opacity hover:opacity-75"
-        >
-          <div class="type-meta" style="color: var(--muted);">下一题 →</div>
-          <div class="mt-1 truncate text-[15px] font-medium" style="color: var(--ink);">
-            {nextProblem.id}. {nextProblem.title}
-          </div>
-        </a>
-      ) : (
-        <div class="hidden sm:block" />
-      )}
+        {nextProblem ? (
+          <a
+            href={`/problems/${nextProblem.id}/`}
+            class="atlas-card px-5 py-4 sm:text-right no-underline transition-colors hover:border-[var(--hairline-strong)]"
+          >
+            <div class="type-meta" style="color: var(--muted);">下一题 →</div>
+            <div class="mt-1 truncate text-[14.5px] font-medium" style="color: var(--ink);">
+              #{nextProblem.id} {nextProblem.title}
+            </div>
+          </a>
+        ) : (
+          <div class="hidden sm:block" />
+        )}
+      </div>
     </div>
-  </div>
+  )}
 
   <style>
     .detail-status-btn {
@@ -308,12 +491,36 @@ const demoUrl = `/demos/${p.id}/index.html`;
       color: var(--ink);
     }
     .detail-status-btn[data-active="true"][data-status="review"] {
-      background: var(--canvas-soft);
+      background: var(--diff-med-bg);
       color: var(--diff-med-ink);
     }
     .detail-status-btn[data-active="true"][data-status="mastered"] {
       background: var(--emerald-surface);
       color: var(--emerald-ink);
+    }
+
+    .drawer-tab-btn {
+      border-color: var(--hairline);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .drawer-tab-btn:hover {
+      color: var(--ink);
+      border-color: var(--hairline-strong);
+    }
+    .drawer-tab-btn[aria-selected="true"] {
+      border-color: var(--sky-border);
+      background: var(--sky-surface);
+      color: var(--sky-ink);
+    }
+
+    #note-prose[data-active-part="insight"] :global([data-note-part="statement"]),
+    #note-prose[data-active-part="insight"] :global([data-note-part="code"]) {
+      display: none;
+    }
+    #note-prose[data-active-part="statement"] :global([data-note-part="insight"]),
+    #note-prose[data-active-part="statement"] :global([data-note-part="code"]) {
+      display: none;
     }
   </style>
 
@@ -353,29 +560,69 @@ const demoUrl = `/demos/${p.id}/index.html`;
         }
       })
     );
-
     syncDetailStatus();
 
-    const tabGroups = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-code-tabs]')
+    // Slide-Over Reference Drawer Controller
+    const drawer = document.getElementById('ref-drawer');
+    const backdrop = document.getElementById('ref-drawer-backdrop');
+    const closeBtn = document.getElementById('ref-drawer-close');
+    const proseWrap = document.getElementById('drawer-prose-wrap');
+    const proseArticle = document.getElementById('note-prose');
+    const relatedWrap = document.getElementById('drawer-related-wrap');
+    const drawerTabBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-drawer-tab]')
     );
 
+    function setDrawerTab(tab: string) {
+      for (const b of drawerTabBtns) {
+        b.setAttribute('aria-selected', String(b.dataset.drawerTab === tab));
+      }
+      if (tab === 'related') {
+        proseWrap?.classList.add('hidden');
+        relatedWrap?.classList.remove('hidden');
+      } else {
+        relatedWrap?.classList.add('hidden');
+        proseWrap?.classList.remove('hidden');
+        if (proseArticle) proseArticle.dataset.activePart = tab;
+      }
+    }
+
+    function openDrawer(tab: string) {
+      setDrawerTab(tab);
+      backdrop?.classList.remove('hidden');
+      drawer?.classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      backdrop?.classList.add('hidden');
+      drawer?.classList.add('hidden');
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-open-drawer]').forEach((btn) => {
+      btn.addEventListener('click', () => openDrawer(btn.dataset.openDrawer || 'insight'));
+    });
+    drawerTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setDrawerTab(btn.dataset.drawerTab || 'insight'));
+    });
+    closeBtn?.addEventListener('click', closeDrawer);
+    backdrop?.addEventListener('click', closeDrawer);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
+        closeDrawer();
+      }
+    });
+
+    // Synced Language Tabs inside prose drawer
+    const tabGroups = Array.from(document.querySelectorAll<HTMLElement>('[data-code-tabs]'));
     function activateLanguage(lang: string, persist = true) {
       if (persist) {
-        try {
-          localStorage.setItem(LANG_STORAGE_KEY, lang);
-        } catch {}
+        try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch {}
       }
       for (const group of tabGroups) {
-        const btns = Array.from(
-          group.querySelectorAll<HTMLButtonElement>('.code-tab-btn')
-        );
-        const panels = Array.from(
-          group.querySelectorAll<HTMLElement>('.code-tab-panel')
-        );
+        const btns = Array.from(group.querySelectorAll<HTMLButtonElement>('.code-tab-btn'));
+        const panels = Array.from(group.querySelectorAll<HTMLElement>('.code-tab-panel'));
         const hasLang = btns.some((b) => b.dataset.lang === lang);
         const targetLang = hasLang ? lang : btns[0]?.dataset.lang || '';
-
         for (const btn of btns) {
           const active = btn.dataset.lang === targetLang;
           btn.classList.toggle('is-active', active);
@@ -386,27 +633,20 @@ const demoUrl = `/demos/${p.id}/index.html`;
         }
       }
     }
-
     for (const group of tabGroups) {
       group.addEventListener('click', async (ev) => {
         const target = ev.target as HTMLElement | null;
         if (!target) return;
-
         const tabBtn = target.closest<HTMLButtonElement>('.code-tab-btn');
         if (tabBtn && tabBtn.dataset.lang) {
           activateLanguage(tabBtn.dataset.lang, true);
           return;
         }
-
         const copyBtn = target.closest<HTMLButtonElement>('[data-copy-code]');
         if (copyBtn) {
-          const activePanel = group.querySelector<HTMLElement>(
-            '.code-tab-panel.is-active'
-          );
+          const activePanel = group.querySelector<HTMLElement>('.code-tab-panel.is-active');
           const codeText = activePanel
-            ? Array.from(activePanel.querySelectorAll('pre'))
-                .map((pre) => pre.textContent || '')
-                .join('\n\n')
+            ? Array.from(activePanel.querySelectorAll('pre')).map((pre) => pre.textContent || '').join('\n\n')
             : '';
           try {
             await navigator.clipboard.writeText(codeText);
@@ -417,18 +657,13 @@ const demoUrl = `/demos/${p.id}/index.html`;
               copyBtn.textContent = oldText || '复制';
               copyBtn.classList.remove('is-copied');
             }, 1600);
-          } catch {
-            copyBtn.textContent = '复制失败';
-          }
+          } catch {}
         }
       });
     }
-
     try {
       const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
-      if (savedLang && tabGroups.length > 0) {
-        activateLanguage(savedLang, false);
-      }
+      if (tabGroups.length > 0) activateLanguage(savedLang || 'go', false);
     } catch {}
   </script>
 </DraftingLayout>

@@ -2,7 +2,8 @@ export type DebuggerLang = 'go' | 'python' | 'cpp' | 'java';
 
 export interface HighlightToken {
   content: string;
-  color?: string;
+  lightColor?: string;
+  darkColor?: string;
   fontStyle?: number;
 }
 

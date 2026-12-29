@@ -2,24 +2,26 @@
 import DraftingLayout from '../layouts/DraftingLayout.astro';
 ---
 
-<DraftingLayout title="404 — LeetCode Atlas" description="请求的页面不存在。">
-  <div class="drafting-grid px-6 py-24 text-center space-y-5">
-    <div class="font-mono text-4xl font-bold tracking-tighter" style="color: var(--ghost);">
-      404
-    </div>
-    <h1 class="text-xl font-semibold" style="color: var(--ink);">
-      这道题似乎还没收录进图谱
-    </h1>
-    <p class="text-sm max-w-md mx-auto" style="color: var(--muted);">
-      可以返回题库目录检索全部题目，或前往算法模型图谱按数据结构与范式浏览。
-    </p>
-    <div class="flex items-center justify-center gap-2.5 pt-2">
-      <a href="/" class="pill-primary px-4 py-2 text-xs no-underline">
-        返回题库目录
-      </a>
-      <a href="/tags/" class="pill-ghost px-4 py-2 text-xs no-underline">
-        浏览算法模型
-      </a>
+<DraftingLayout title="404 — LeetCode Atlas" description="请求的页面不存在。" noindex={true}>
+  <div class="mx-auto max-w-md px-6 py-24">
+    <div class="atlas-card px-8 py-12 text-center space-y-4">
+      <div class="font-mono text-4xl font-bold tracking-tighter" style="color: var(--ghost);">
+        404
+      </div>
+      <h1 class="text-lg font-semibold" style="color: var(--ink);">
+        这道题似乎还没收录进图谱
+      </h1>
+      <p class="text-[13.5px]" style="color: var(--muted);">
+        可以返回题库目录检索全部题目，或按算法模型浏览。
+      </p>
+      <div class="flex items-center justify-center gap-2.5 pt-2">
+        <a href="/" class="pill-primary px-4 py-2 no-underline">
+          返回题库
+        </a>
+        <a href="/tags/" class="pill-ghost px-4 py-2 no-underline">
+          算法模型
+        </a>
+      </div>
     </div>
   </div>
 </DraftingLayout>

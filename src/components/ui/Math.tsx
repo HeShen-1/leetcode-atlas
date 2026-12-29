@@ -1,5 +1,4 @@
 import * as React from 'react';
-import katex from 'katex';
 
 interface MathProps {
   tex: string;
@@ -7,32 +6,86 @@ interface MathProps {
   className?: string;
 }
 
+/**
+ * Lightweight client-side inline math formatter for interactive workbench captions.
+ * Static complex formulas (01->03 ladder, statements, pitfalls) are pre-rendered
+ * at build time with full KaTeX in Astro components (0 KB client JS).
+ */
+function formatLiteTex(tex: string): React.ReactNode[] {
+  const cleaned = tex
+    .replace(/\\text\{([^}]*)\}/g, '$1')
+    .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+    .replace(/\\bigl|\\bigr|\\left|\\right/g, '')
+    .replace(/\\le\b|\\leq\b/g, '≤')
+    .replace(/\\ge\b|\\geq\b/g, '≥')
+    .replace(/\\ne\b|\\neq\b/g, '≠')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\cdot\b/g, '·')
+    .replace(/\\in\b/g, '∈')
+    .replace(/\\to\b|\\rightarrow\b/g, '→')
+    .replace(/\\,/g, ' ');
+
+  const nodes: React.ReactNode[] = [];
+  const tokenRe = /([A-Za-z]+(?:_[A-Za-z0-9]+)?)|([_^]\{[^}]+\}|[_^][A-Za-z0-9])/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let key = 0;
+
+  while ((m = tokenRe.exec(cleaned)) !== null) {
+    if (m.index > last) {
+      nodes.push(<React.Fragment key={key++}>{cleaned.slice(last, m.index)}</React.Fragment>);
+    }
+    const token = m[0];
+    if (token.startsWith('^') || token.startsWith('_')) {
+      const val = token.slice(1).replace(/^\{|\}$/g, '');
+      nodes.push(
+        token.startsWith('^') ? (
+          <sup key={key++} className="text-[0.75em] leading-none">
+            {val}
+          </sup>
+        ) : (
+          <sub key={key++} className="text-[0.75em] leading-none">
+            {val}
+          </sub>
+        )
+      );
+    } else if (/^(dp|suffix|ending|total|last|piles|grid|ans|max|min)$/.test(token)) {
+      nodes.push(
+        <span key={key++} className="not-italic">
+          {token}
+        </span>
+      );
+    } else if (token.length === 1) {
+      nodes.push(
+        <i key={key++} className="italic">
+          {token}
+        </i>
+      );
+    } else {
+      nodes.push(<React.Fragment key={key++}>{token}</React.Fragment>);
+    }
+    last = tokenRe.lastIndex;
+  }
+
+  if (last < cleaned.length) {
+    nodes.push(<React.Fragment key={key++}>{cleaned.slice(last)}</React.Fragment>);
+  }
+
+  return nodes;
+}
+
 export function Math({ tex, display = false, className = '' }: MathProps) {
-  const html = React.useMemo(
-    () =>
-      katex.renderToString(tex, {
-        displayMode: display,
-        throwOnError: false,
-        strict: false,
-      }),
-    [tex, display]
-  );
+  const nodes = React.useMemo(() => formatLiteTex(tex), [tex]);
 
   if (display) {
     return (
-      <div
-        className={`overflow-x-auto ${className}`}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <div className={`math-lite overflow-x-auto text-center py-1 ${className}`}>
+        {nodes}
+      </div>
     );
   }
 
-  return (
-    <span
-      className={className}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  return <span className={`math-lite ${className}`}>{nodes}</span>;
 }
 
 interface MathTextProps {
@@ -40,10 +93,6 @@ interface MathTextProps {
   className?: string;
 }
 
-/**
- * Parses inline `$...$` LaTeX segments inside Chinese/Latin prose and renders
- * every formula via local KaTeX `<Math />`.
- */
 export function MathText({ text, className }: MathTextProps) {
   const parts = React.useMemo(() => {
     const out: { type: 'text' | 'math'; value: string }[] = [];
