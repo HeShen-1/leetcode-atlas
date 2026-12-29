@@ -1,25 +1,12 @@
 ---
 import DraftingLayout from '../layouts/DraftingLayout.astro';
-import HomeDirectory, { type FlagshipShowcaseItem } from '../components/HomeDirectory';
+import HomeDirectory from '../components/HomeDirectory';
 import problemsRaw from '../data/problems.json';
 import tagsRaw from '../data/tags.json';
-import { FLAGSHIP_LIST } from '../data/flagships';
 import type { ProblemIndexItem, TagIndexItem } from '../lib/types';
 
 const problems = problemsRaw as ProblemIndexItem[];
 const tags = tagsRaw as TagIndexItem[];
-
-const problemMap = new Map(problems.map((p) => [p.id, p]));
-
-const flagshipShowcase: FlagshipShowcaseItem[] = FLAGSHIP_LIST.map((meta) => {
-  const item = problemMap.get(meta.id);
-  return {
-    id: meta.id,
-    title: item?.title ?? `#${meta.id}`,
-    difficulty: item?.difficulty ?? '中等',
-    archetype: meta.archetype,
-  };
-});
 
 const directoryProblems = problems.map((p) => ({
   id: p.id,
@@ -35,13 +22,8 @@ const allTags = tags.map((t) => ({ name: t.name, count: t.count }));
 
 <DraftingLayout
   title="LeetCode Atlas — 算法互动图谱"
-  description={`收录 ${problems.length} 道 LeetCode 精讲与 ${tags.length} 个算法模型，提供实时互动动画与逐行单步调试。`}
+  description={`收录 ${problems.length} 道 LeetCode 题目与 ${tags.length} 个算法模型，提供实时互动动画与逐行单步调试。`}
   activeNav="home"
 >
-  <HomeDirectory
-    client:load
-    problems={directoryProblems}
-    allTags={allTags}
-    flagshipShowcase={flagshipShowcase}
-  />
+  <HomeDirectory client:load problems={directoryProblems} allTags={allTags} />
 </DraftingLayout>

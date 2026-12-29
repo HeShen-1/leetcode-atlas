@@ -7,7 +7,6 @@ import {
   Shuffle,
   Check,
   RotateCcw,
-  Sparkles,
   ChevronDown,
   X,
 } from 'lucide-react';
@@ -29,7 +28,6 @@ import {
 } from '../lib/progress';
 import {
   diffRank,
-  isFlagshipId,
   type Difficulty,
   type ProgressMap,
   type StudyStatus,
@@ -45,25 +43,15 @@ export interface DirectoryProblemItem {
 }
 
 interface IndexedProblem extends DirectoryProblemItem {
-  flagship: boolean;
   searchHay: string;
   tagSet: Set<string>;
-}
-
-export interface FlagshipShowcaseItem {
-  id: number;
-  title: string;
-  difficulty: Difficulty;
-  archetype: string;
 }
 
 interface HomeDirectoryProps {
   problems: DirectoryProblemItem[];
   allTags: { name: string; count: number }[];
-  flagshipShowcase: FlagshipShowcaseItem[];
 }
 
-type ScopeFilter = 'all' | 'flagship';
 type MasteryFilter = 'all' | 'unstarted' | 'review' | 'mastered';
 type SortMode = 'id-asc' | 'diff-asc' | 'diff-desc' | 'date-desc';
 
@@ -129,7 +117,7 @@ const ProblemRow = React.memo(function ProblemRow({
       <a
         href={`/problems/${p.id}/`}
         className="font-mono text-[13px] font-medium tabular-nums no-underline"
-        style={{ color: p.flagship ? 'var(--sky-ink)' : 'var(--muted)' }}
+        style={{ color: 'var(--muted)' }}
       >
         #{p.id}
       </a>
@@ -144,14 +132,6 @@ const ProblemRow = React.memo(function ProblemRow({
         >
           {p.title}
         </span>
-        {p.flagship && (
-          <span
-            className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-            style={{ background: 'var(--sky-surface)', color: 'var(--sky-ink)' }}
-          >
-            精讲
-          </span>
-        )}
       </a>
 
       <div className="hidden sm:flex items-center justify-end gap-1.5">
@@ -234,9 +214,7 @@ const ProblemRow = React.memo(function ProblemRow({
 export default function HomeDirectory({
   problems,
   allTags,
-  flagshipShowcase,
 }: HomeDirectoryProps) {
-  const [scope, setScope] = React.useState<ScopeFilter>('all');
   const [selectedTags, setSelectedTags] = React.useState<string[]>([]);
   const [tagMenuOpen, setTagMenuOpen] = React.useState(false);
   const [tagSearch, setTagSearch] = React.useState('');
@@ -245,7 +223,6 @@ export default function HomeDirectory({
   const [sortMode, setSortMode] = React.useState<SortMode>('id-asc');
   const [query, setQuery] = React.useState('');
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_BATCH);
-  const [showcaseExpanded, setShowcaseExpanded] = React.useState(false);
 
   const deferredQuery = React.useDeferredValue(query);
   const deferredTagSearch = React.useDeferredValue(tagSearch);
@@ -273,7 +250,6 @@ export default function HomeDirectory({
     () =>
       problems.map((p) => ({
         ...p,
-        flagship: isFlagshipId(p.id),
         searchHay: `${p.id} ${p.title} ${p.englishTitle} ${p.tags.join(' ')}`.toLowerCase(),
         tagSet: new Set(p.tags),
       })),
@@ -327,7 +303,6 @@ export default function HomeDirectory({
   const filtered = React.useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     const list = indexedProblems.filter((p) => {
-      if (scope === 'flagship' && !p.flagship) return false;
       if (selectedTags.length > 0) {
         for (const t of selectedTags) {
           if (!p.tagSet.has(t)) return false;
@@ -352,12 +327,12 @@ export default function HomeDirectory({
       return [...list].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
     }
     return list;
-  }, [indexedProblems, scope, selectedTags, difficulty, masteryFilter, sortMode, deferredQuery, progress]);
+  }, [indexedProblems, selectedTags, difficulty, masteryFilter, sortMode, deferredQuery, progress]);
 
   // Reset progressive render window when filters change
   React.useEffect(() => {
     setVisibleCount(INITIAL_BATCH);
-  }, [scope, selectedTags, difficulty, masteryFilter, sortMode, deferredQuery]);
+  }, [selectedTags, difficulty, masteryFilter, sortMode, deferredQuery]);
 
   // Automatically reveal more rows as user scrolls down
   React.useEffect(() => {
@@ -383,7 +358,6 @@ export default function HomeDirectory({
 
   const toggleTag = React.useCallback((tag: string) => {
     React.startTransition(() => {
-      setScope('all');
       setSelectedTags((prev) =>
         prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
       );
@@ -469,7 +443,6 @@ export default function HomeDirectory({
 
   const resetFilters = () => {
     React.startTransition(() => {
-      setScope('all');
       setSelectedTags([]);
       setDifficulty('');
       setMasteryFilter('all');
@@ -479,7 +452,6 @@ export default function HomeDirectory({
   };
 
   const hasActiveFilters =
-    scope !== 'all' ||
     selectedTags.length > 0 ||
     difficulty !== '' ||
     masteryFilter !== 'all' ||
@@ -507,37 +479,17 @@ export default function HomeDirectory({
                 type="button"
                 onClick={() => {
                   React.startTransition(() => {
-                    setScope('all');
                     setSelectedTags([]);
                   });
                 }}
                 className="type-meta rounded-full border px-3 py-1 font-medium cursor-pointer transition-colors"
                 style={{
-                  borderColor: scope === 'all' && selectedTags.length === 0 ? 'var(--ink)' : 'var(--hairline)',
-                  background: scope === 'all' && selectedTags.length === 0 ? 'var(--ink)' : 'var(--surface)',
-                  color: scope === 'all' && selectedTags.length === 0 ? 'var(--ink-inverse)' : 'var(--body)',
+                  borderColor: selectedTags.length === 0 ? 'var(--ink)' : 'var(--hairline)',
+                  background: selectedTags.length === 0 ? 'var(--ink)' : 'var(--surface)',
+                  color: selectedTags.length === 0 ? 'var(--ink-inverse)' : 'var(--body)',
                 }}
               >
                 全部 {problems.length}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  React.startTransition(() => {
-                    setScope(scope === 'flagship' ? 'all' : 'flagship');
-                    setSelectedTags([]);
-                  });
-                }}
-                className="type-meta inline-flex items-center gap-1 rounded-full border px-3 py-1 font-medium cursor-pointer transition-colors"
-                style={{
-                  borderColor: scope === 'flagship' ? 'var(--sky-border)' : 'var(--hairline)',
-                  background: scope === 'flagship' ? 'var(--sky-surface)' : 'var(--surface)',
-                  color: scope === 'flagship' ? 'var(--sky-ink)' : 'var(--body)',
-                }}
-              >
-                <Sparkles className="h-3 w-3" />
-                <span>标杆精讲 {flagshipShowcase.length}</span>
               </button>
 
               {quickTags.map((t) => {
@@ -647,7 +599,6 @@ export default function HomeDirectory({
                           aria-selected={selectedTags.length === 0}
                           onClick={() => {
                             React.startTransition(() => {
-                              setScope('all');
                               setSelectedTags([]);
                             });
                           }}
@@ -903,92 +854,8 @@ export default function HomeDirectory({
         </div>
       </div>
 
-      {/* Compact Restrained Flagship Drafting Showcase Strip (2 Rows by Default, Expandable to All 13) */}
-      {!hasActiveFilters && flagshipShowcase.length > 0 && (
-        <section
-          className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-5"
-          aria-label="标杆精讲"
-          data-flagship-showcase="true"
-        >
-          <div className="atlas-card overflow-hidden">
-            <div
-              className="flex flex-wrap items-center justify-between gap-3 border-b px-4 sm:px-6 py-2.5"
-              style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--sky-ink)' }} />
-                <span className="text-[13px] font-semibold" style={{ color: 'var(--ink)' }}>
-                  标杆精讲
-                </span>
-                <span className="hidden sm:inline text-[12.5px]" style={{ color: 'var(--muted)' }}>
-                  原生互动动画 · 逐行单步调试
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                {flagshipShowcase.length > 8 && (
-                  <button
-                    type="button"
-                    onClick={() => setShowcaseExpanded((v) => !v)}
-                    className="font-mono text-[12px] cursor-pointer hover:underline"
-                    style={{ color: 'var(--muted)' }}
-                    data-showcase-expand="true"
-                  >
-                    {showcaseExpanded ? '收起' : `展开全部 ${flagshipShowcase.length} 题`}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    React.startTransition(() => {
-                      setScope('flagship');
-                      setSelectedTags([]);
-                    });
-                  }}
-                  className="font-mono text-[12px] tabular-nums cursor-pointer hover:underline"
-                  style={{ color: 'var(--sky-ink)' }}
-                >
-                  列表筛选 ({flagshipShowcase.length}) →
-                </button>
-              </div>
-            </div>
-
-            <div
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px"
-              style={{ background: 'var(--hairline)' }}
-            >
-              {(showcaseExpanded ? flagshipShowcase : flagshipShowcase.slice(0, 8)).map((item) => (
-                <a
-                  key={item.id}
-                  href={`/problems/${item.id}/`}
-                  className="group flex flex-col gap-1 px-4 py-3 no-underline transition-colors hover:bg-[var(--canvas-soft)]"
-                  style={{ background: 'var(--surface)' }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="font-mono text-[12.5px] font-medium tabular-nums"
-                      style={{ color: 'var(--sky-ink)' }}
-                    >
-                      #{item.id}
-                    </span>
-                    <span className="text-[12px] truncate" style={{ color: 'var(--muted)' }}>
-                      {item.archetype}
-                    </span>
-                  </div>
-                  <span
-                    className="truncate text-[13.5px] font-medium group-hover:text-[var(--sky-ink)] transition-colors"
-                    style={{ color: 'var(--ink)' }}
-                  >
-                    {item.title}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Clean Minimal Problem List Card (Progressive Batched Rendering + content-visibility) */}
-      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-4">
+      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-5">
         <div className="atlas-card overflow-hidden" style={{ contain: 'layout style' }}>
           {filtered.length === 0 ? (
             <div className="px-6 py-16 text-center space-y-3">

@@ -15,11 +15,13 @@ import DagTopoProfit3530Workbench from '../../components/flagships/DagTopoProfit
 import Appeal2262Workbench from '../../components/flagships/Appeal2262Workbench';
 import ClosedIslands1254Workbench from '../../components/flagships/ClosedIslands1254Workbench';
 import StoneGame1140Workbench from '../../components/flagships/StoneGame1140Workbench';
+import UnifiedProblemWorkbench from '../../components/v2/UnifiedProblemWorkbench';
 import NormalProblemWorkbench from '../../components/NormalProblemWorkbench';
 import RelatedGraph from '../../components/RelatedGraph';
 import { diffClass, isFlagshipId, type FlagshipId } from '../../lib/types';
 import { buildLocalProblemGraph } from '../../lib/graph';
 import { FLAGSHIPS, type FlagshipMeta } from '../../data/flagships';
+import { getDeclarativeV2Spec, toLadderMeta } from '../../lib/v2/registry';
 import { highlightLanguageFiles } from '../../lib/shiki-highlight';
 import { extractOptimalCodeTabs, type ExtractedCodeTab } from '../../lib/extract-problem-code';
 import { CODE_SPECS_1 } from '../../lib/traces/trace1';
@@ -75,9 +77,11 @@ export async function getStaticPaths() {
 
 const { entry, prevProblem, nextProblem } = Astro.props;
 const p = entry.data;
-const isFlagship = isFlagshipId(p.id);
+const isBuiltinV2 = isFlagshipId(p.id);
+const declarativeSpec = isBuiltinV2 ? null : getDeclarativeV2Spec(p.id);
+const isV2 = isBuiltinV2 || Boolean(declarativeSpec);
 
-let flagshipMeta: FlagshipMeta | null = null;
+let v2Meta: (Omit<FlagshipMeta, 'id'> & { id: number }) | null = null;
 let highlightedFiles: HighlightedLanguageFile[] = [];
 let optimalCodeTabs: ExtractedCodeTab[] = [];
 
@@ -85,8 +89,11 @@ const rendered = await render(entry);
 const NoteContent = rendered.Content;
 
 if (isFlagshipId(p.id)) {
-  flagshipMeta = FLAGSHIPS[p.id];
+  v2Meta = FLAGSHIPS[p.id];
   highlightedFiles = await highlightLanguageFiles(FLAGSHIP_CODE_SPECS[p.id]);
+} else if (declarativeSpec) {
+  v2Meta = toLadderMeta(declarativeSpec);
+  highlightedFiles = await highlightLanguageFiles(declarativeSpec.codeSpecs);
 } else {
   optimalCodeTabs = await extractOptimalCodeTabs(entry.body ?? '');
 }
@@ -100,7 +107,7 @@ const containerClass = 'max-w-[1600px]';
 <DraftingLayout
   title={`${p.id}. ${p.title} — LeetCode Atlas`}
   description={p.insight || `${p.id}. ${p.title} 算法交互演示与精简题解。`}
-  activeNav={isFlagship ? 'flagship' : 'problem'}
+  activeNav="problem"
 >
   <!-- Ultra-Compact Single-Strip Problem Header -->
   <header class={`mx-auto ${containerClass} px-4 sm:px-6 pt-3.5 pb-3`}>
@@ -127,12 +134,12 @@ const containerClass = 'max-w-[1600px]';
           {p.difficulty}
         </span>
 
-        {flagshipMeta && (
+        {v2Meta && (
           <span
             class="rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
             style="background: var(--sky-surface); color: var(--sky-ink);"
           >
-            {flagshipMeta.archetype}
+            {v2Meta.archetype}
           </span>
         )}
 
@@ -147,7 +154,7 @@ const containerClass = 'max-w-[1600px]';
             </a>
           ))}
 
-          {isFlagship && relatedCount > 0 && (
+          {isV2 && relatedCount > 0 && (
             <>
               <span class="mx-0.5 text-[12px]" style="color: var(--hairline-strong);" aria-hidden="true">|</span>
               <a
@@ -183,7 +190,7 @@ const containerClass = 'max-w-[1600px]';
 
       <!-- Right: On-Demand Reference Drawer Buttons (Normal Problems) + LeetCode Link + Mastery -->
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        {!isFlagship && (
+        {!isV2 && (
           <div class="inline-flex items-center gap-1" role="group" aria-label="展开扩展资料">
             <button
               type="button"
@@ -262,47 +269,57 @@ const containerClass = 'max-w-[1600px]';
     </div>
   </header>
 
-  <!-- MAIN BODY: Flagship Studio OR Pure Two-Focus Normal Studio -->
-  {isFlagship && flagshipMeta ? (
-    <FlagshipLadder meta={flagshipMeta} hasLegacyNotes={true}>
-      {flagshipMeta.id === 1 && (
-        <TwoSum1Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 3 && (
-        <LongestSubstr3Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 209 && (
-        <MinSubarray209Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 1658 && (
-        <MinOps1658Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 32 && (
-        <ValidParens32Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 2104 && (
-        <SubarrayRanges2104Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 704 && (
-        <BinarySearch704Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 115 && (
-        <DistinctSubseq115Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 1202 && (
-        <SmallestString1202Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 3530 && (
-        <DagTopoProfit3530Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 2262 && (
-        <Appeal2262Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 1254 && (
-        <ClosedIslands1254Workbench client:visible files={highlightedFiles} />
-      )}
-      {flagshipMeta.id === 1140 && (
-        <StoneGame1140Workbench client:visible files={highlightedFiles} />
+  <!-- MAIN BODY: Unified v2 Workbench OR Legacy Studio -->
+  {isV2 && v2Meta ? (
+    <FlagshipLadder meta={v2Meta} hasLegacyNotes={true}>
+      {isBuiltinV2 ? (
+        <>
+          {v2Meta.id === 1 && (
+            <TwoSum1Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 3 && (
+            <LongestSubstr3Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 209 && (
+            <MinSubarray209Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 1658 && (
+            <MinOps1658Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 32 && (
+            <ValidParens32Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 2104 && (
+            <SubarrayRanges2104Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 704 && (
+            <BinarySearch704Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 115 && (
+            <DistinctSubseq115Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 1202 && (
+            <SmallestString1202Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 3530 && (
+            <DagTopoProfit3530Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 2262 && (
+            <Appeal2262Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 1254 && (
+            <ClosedIslands1254Workbench client:visible files={highlightedFiles} />
+          )}
+          {v2Meta.id === 1140 && (
+            <StoneGame1140Workbench client:visible files={highlightedFiles} />
+          )}
+        </>
+      ) : (
+        <UnifiedProblemWorkbench
+          client:visible
+          problemId={v2Meta.id}
+          files={highlightedFiles}
+        />
       )}
       <article slot="legacy-notes" class="atlas-prose" id="note-prose">
         <NoteContent />
@@ -509,8 +526,8 @@ const containerClass = 'max-w-[1600px]';
     </section>
   )}
 
-  <!-- Quiet Prev/Next Footer (Flagships only or super quiet single strip) -->
-  {isFlagship && (
+  <!-- Quiet Prev/Next Footer -->
+  {isV2 && (
     <div class={`mx-auto ${containerClass} px-4 sm:px-6 pt-2 pb-6`}>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {prevProblem ? (

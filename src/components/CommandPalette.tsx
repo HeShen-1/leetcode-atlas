@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { Command } from 'cmdk';
-import { Search, Sparkles, Tag, ArrowRight } from 'lucide-react';
+import { Search, Tag, ArrowRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './ui/dialog';
-import { isFlagshipId } from '../lib/types';
 
 export interface PaletteProblem {
   id: number;
@@ -21,22 +20,6 @@ interface SearchIndexPayload {
   problems: PaletteProblem[];
   tags: PaletteTag[];
 }
-
-const FLAGSHIP_LABEL: Record<number, string> = {
-  1: '哈希互补',
-  3: '滑动窗口',
-  209: '最短滑窗',
-  1658: '逆向滑窗',
-  32: '下标栈',
-  2104: '单调栈贡献',
-  704: '二分空间',
-  115: '二维序列DP',
-  1202: '并查集连通',
-  3530: 'DAG状压DP',
-  2262: '线性贡献',
-  1254: '网格洪泛',
-  1140: '区间博弈',
-};
 
 let cachedIndex: SearchIndexPayload | null = null;
 let inflightRequest: Promise<SearchIndexPayload> | null = null;
@@ -119,11 +102,6 @@ export default function CommandPalette() {
 
   const problems = indexData?.problems ?? [];
   const tags = indexData?.tags ?? [];
-
-  const flagships = React.useMemo(
-    () => problems.filter((p) => isFlagshipId(p.id)),
-    [problems]
-  );
 
   // When query is empty, show top 16 tags to keep the initial list tidy;
   // when searching, expose ALL tags so every algorithm model is discoverable.
@@ -222,31 +200,6 @@ export default function CommandPalette() {
                   <Command.Empty className="py-10 text-center type-meta" style={{ color: 'var(--muted)' }}>
                     未找到匹配的题目或算法标签
                   </Command.Empty>
-
-                  {flagships.length > 0 && (
-                    <Command.Group heading="标杆精讲">
-                      {flagships.map((p) => (
-                        <Command.Item
-                          key={`flagship-${p.id}`}
-                          value={`标杆 ${p.id} ${p.title} ${p.englishTitle} ${p.tags.join(' ')}`}
-                          onSelect={() => navigate(`/problems/${p.id}/`)}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--sky-ink)' }} />
-                            <span className="font-mono text-[13px] tabular-nums shrink-0" style={{ color: 'var(--muted)' }}>
-                              #{p.id}
-                            </span>
-                            <span className="font-medium truncate" style={{ color: 'var(--ink)' }}>
-                              {p.title}
-                            </span>
-                          </div>
-                          <span className="type-meta shrink-0 hidden sm:inline" style={{ color: 'var(--sky-ink)' }}>
-                            {FLAGSHIP_LABEL[p.id]}
-                          </span>
-                        </Command.Item>
-                      ))}
-                    </Command.Group>
-                  )}
 
                   {problems.length > 0 && (
                     <Command.Group heading={`全部题目 (${problems.length})`}>

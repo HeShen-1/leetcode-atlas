@@ -2,8 +2,10 @@
 import katex from 'katex';
 import type { FlagshipMeta } from '../../data/flagships';
 
+type LadderMeta = Omit<FlagshipMeta, 'id'> & { id: number };
+
 interface Props {
-  meta: FlagshipMeta;
+  meta: LadderMeta;
   hasLegacyNotes?: boolean;
 }
 

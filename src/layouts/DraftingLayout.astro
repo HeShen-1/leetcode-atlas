@@ -5,7 +5,7 @@ import CommandPalette from '../components/CommandPalette';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'tags' | 'flagship' | 'problem';
+  activeNav?: 'home' | 'tags' | 'problem';
   canonicalPath?: string;
   noindex?: boolean;
 }
@@ -107,15 +107,6 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteBase).toSt
             >
               算法模型
             </a>
-            <a
-              href="/problems/2262/"
-              class="type-meta rounded-lg px-3 py-1.5 font-medium no-underline transition-colors"
-              style={activeNav === 'flagship'
-                ? 'color: var(--sky-ink); background: var(--sky-surface);'
-                : 'color: var(--muted);'}
-            >
-              交互精讲
-            </a>
           </nav>
         </div>
 
@@ -156,7 +147,6 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteBase).toSt
       >
         <a href="/" class="no-underline font-medium" style={activeNav === 'home' ? 'color: var(--ink);' : 'color: var(--muted);'}>题库</a>
         <a href="/tags/" class="no-underline font-medium" style={activeNav === 'tags' ? 'color: var(--ink);' : 'color: var(--muted);'}>算法模型</a>
-        <a href="/problems/2262/" class="no-underline font-medium" style={activeNav === 'flagship' ? 'color: var(--sky-ink);' : 'color: var(--muted);'}>交互精讲</a>
       </nav>
     </header>
 
@@ -172,11 +162,6 @@ const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteBase).toSt
         <div class="flex flex-wrap items-center gap-5">
           <a href="/" class="no-underline hover:underline" style="color: var(--muted);">题库</a>
           <a href="/tags/" class="no-underline hover:underline" style="color: var(--muted);">算法模型</a>
-          <a href="/problems/1/" class="no-underline hover:underline" style="color: var(--muted);">#1</a>
-          <a href="/problems/3/" class="no-underline hover:underline" style="color: var(--muted);">#3</a>
-          <a href="/problems/32/" class="no-underline hover:underline" style="color: var(--muted);">#32</a>
-          <a href="/problems/704/" class="no-underline hover:underline" style="color: var(--muted);">#704</a>
-          <a href="/problems/2262/" class="no-underline hover:underline" style="color: var(--muted);">#2262</a>
           <a href="/rss.xml" class="no-underline hover:underline" style="color: var(--muted);">RSS</a>
         </div>
       </div>

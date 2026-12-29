@@ -1,0 +1,1003 @@
+{
+  "version": 1,
+  "totalProblems": 162,
+  "migratedCount": 13,
+  "remainingCount": 149,
+  "migratedIds": [
+    1,
+    3,
+    209,
+    1658,
+    32,
+    2104,
+    704,
+    115,
+    1202,
+    3530,
+    2262,
+    1254,
+    1140
+  ],
+  "batches": [
+    {
+      "id": "batch-1",
+      "name": "括号栈、单调栈与滑动窗口",
+      "count": 20,
+      "engines": [
+        "stack",
+        "monotonic-stack",
+        "sliding-window"
+      ],
+      "problems": [
+        {
+          "id": 20,
+          "title": "有效的括号",
+          "difficulty": "简单",
+          "engine": "stack"
+        },
+        {
+          "id": 22,
+          "title": "括号生成",
+          "difficulty": "中等",
+          "engine": "stack"
+        },
+        {
+          "id": 301,
+          "title": "删除无效的括号",
+          "difficulty": "困难",
+          "engine": "stack"
+        },
+        {
+          "id": 678,
+          "title": "有效的括号字符串",
+          "difficulty": "中等",
+          "engine": "stack"
+        },
+        {
+          "id": 856,
+          "title": "括号的分数",
+          "difficulty": "中等",
+          "engine": "stack"
+        },
+        {
+          "id": 921,
+          "title": "使括号有效的最少添加",
+          "difficulty": "中等",
+          "engine": "stack"
+        },
+        {
+          "id": 1021,
+          "title": "删除最外层的括号",
+          "difficulty": "简单",
+          "engine": "stack"
+        },
+        {
+          "id": 1111,
+          "title": "有效括号的嵌套深度",
+          "difficulty": "中等",
+          "engine": "stack"
+        },
+        {
+          "id": 1541,
+          "title": "平衡括号字符串的最少插入次数",
+          "difficulty": "中等",
+          "engine": "stack"
+        },
+        {
+          "id": 1614,
+          "title": "括号的最大嵌套深度",
+          "difficulty": "简单",
+          "engine": "stack"
+        },
+        {
+          "id": 3561,
+          "title": "移除相邻字符",
+          "difficulty": "中等",
+          "engine": "stack"
+        },
+        {
+          "id": 3420,
+          "title": "统计 K 次操作以内得到非递减子数组的数目",
+          "difficulty": "困难",
+          "engine": "monotonic-stack"
+        },
+        {
+          "id": 395,
+          "title": "至少有 K 个重复字符的最长子串",
+          "difficulty": "中等",
+          "engine": "sliding-window"
+        },
+        {
+          "id": 1477,
+          "title": "找两个和为目标值且不重叠的子数组",
+          "difficulty": "中等",
+          "engine": "sliding-window"
+        },
+        {
+          "id": 2747,
+          "title": "统计没有收到请求的服务器数目",
+          "difficulty": "中等",
+          "engine": "sliding-window"
+        },
+        {
+          "id": 2904,
+          "title": "最短且字典序最小的美丽子字符串",
+          "difficulty": "中等",
+          "engine": "sliding-window"
+        },
+        {
+          "id": 2958,
+          "title": "最多 K 个重复元素的最长子数组",
+          "difficulty": "中等",
+          "engine": "sliding-window"
+        },
+        {
+          "id": 3090,
+          "title": "每个字符最多出现两次的最长子字符串",
+          "difficulty": "简单",
+          "engine": "sliding-window"
+        },
+        {
+          "id": 3364,
+          "title": "最小正和子数组",
+          "difficulty": "简单",
+          "engine": "sliding-window"
+        },
+        {
+          "id": 3411,
+          "title": "最长乘积等价子数组",
+          "difficulty": "简单",
+          "engine": "sliding-window"
+        }
+      ]
+    },
+    {
+      "id": "batch-2",
+      "name": "哈希表映射与频次统计",
+      "count": 19,
+      "engines": [
+        "hash-lookup"
+      ],
+      "problems": [
+        {
+          "id": 202,
+          "title": "快乐数",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 242,
+          "title": "有效的字母异位词",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 349,
+          "title": "两个数组的交集",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 454,
+          "title": "四数相加 II",
+          "difficulty": "中等",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 1357,
+          "title": "每隔 n 个顾客打折",
+          "difficulty": "中等",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 1386,
+          "title": "安排电影院座位",
+          "difficulty": "中等",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 1520,
+          "title": "最多的不重叠子字符串",
+          "difficulty": "困难",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 2295,
+          "title": "替换数组中的元素",
+          "difficulty": "中等",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 2301,
+          "title": "替换字符后匹配",
+          "difficulty": "困难",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 2913,
+          "title": "子数组不同元素数目的平方和 I",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 2996,
+          "title": "大于等于顺序前缀和的最小缺失整数",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 3471,
+          "title": "找出最大的几近缺失整数",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 3483,
+          "title": "不同三位偶数的数目",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 3545,
+          "title": "不同字符数量最多为 K 时的最少删除数",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 3551,
+          "title": "数位和排序需要的最小交换次数",
+          "difficulty": "中等",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 3718,
+          "title": "缺失的最小倍数",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 3720,
+          "title": "大于目标字符串的最小字典序排列",
+          "difficulty": "中等",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 3731,
+          "title": "找出缺失的元素",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        },
+        {
+          "id": 3842,
+          "title": "切换打开灯泡",
+          "difficulty": "简单",
+          "engine": "hash-lookup"
+        }
+      ]
+    },
+    {
+      "id": "batch-3",
+      "name": "线性数组、前缀和与双指针（上）",
+      "count": 19,
+      "engines": [
+        "array-linear"
+      ],
+      "problems": [
+        {
+          "id": 27,
+          "title": "移除元素",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 453,
+          "title": "最小操作次数使数组元素相等",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 462,
+          "title": "最小操作次数使数组元素相等 II",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 628,
+          "title": "三个数的最大乘积",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 977,
+          "title": "有序数组的平方",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 1352,
+          "title": "最后 K 个数的乘积",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 1464,
+          "title": "数组中两元素的最大乘积",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 1524,
+          "title": "和为奇数的子数组数目",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 1844,
+          "title": "将所有数字用字符替换",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 1961,
+          "title": "检查字符串是否为数组前缀",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 2086,
+          "title": "喂食仓鼠的最小食物桶数",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 2243,
+          "title": "计算字符串的数字和",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 2256,
+          "title": "最小平均差",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 2567,
+          "title": "修改两个元素的最小分数",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 2778,
+          "title": "特殊元素平方和",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 2914,
+          "title": "使二进制字符串变美丽的最少修改次数",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3014,
+          "title": "输入单词需要的最少按键次数 I",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3016,
+          "title": "输入单词需要的最少按键次数 II",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3069,
+          "title": "将元素分配到两个数组中 I",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        }
+      ]
+    },
+    {
+      "id": "batch-4",
+      "name": "线性数组、贪心与字符串构造（下）",
+      "count": 20,
+      "engines": [
+        "array-linear"
+      ],
+      "problems": [
+        {
+          "id": 3105,
+          "title": "最长的严格递增或递减子数组",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3302,
+          "title": "字典序最小的合法序列",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3303,
+          "title": "第一个几乎相等子字符串的下标",
+          "difficulty": "困难",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3498,
+          "title": "字符串的反转度",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3499,
+          "title": "操作后最大活跃区段数 I",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3517,
+          "title": "最小回文排列 I",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3727,
+          "title": "最大交替平方和",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3732,
+          "title": "一次替换后的三元素最大乘积",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3734,
+          "title": "大于目标字符串的最小字典序回文排列",
+          "difficulty": "困难",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3736,
+          "title": "最小操作次数使数组元素相等 III",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3738,
+          "title": "替换至多一个元素后最长非递减子数组",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3863,
+          "title": "将一个字符串排序的最小操作次数",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3872,
+          "title": "替换最多一个元素后的最长等差子数组",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3884,
+          "title": "双端字符匹配",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3886,
+          "title": "可排序整数求和",
+          "difficulty": "困难",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3903,
+          "title": "最小稳定下标 I",
+          "difficulty": "简单",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3904,
+          "title": "最小稳定下标 II",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3942,
+          "title": "排序排列的最少操作数",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3964,
+          "title": "照亮道路的最少灯泡数",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        },
+        {
+          "id": 3983,
+          "title": "一次替换后的子序列",
+          "difficulty": "中等",
+          "engine": "array-linear"
+        }
+      ]
+    },
+    {
+      "id": "batch-5",
+      "name": "二分搜索、树、堆、线段树与链表",
+      "count": 19,
+      "engines": [
+        "binary-search",
+        "tree-heap"
+      ],
+      "problems": [
+        {
+          "id": 1201,
+          "title": "丑数 III",
+          "difficulty": "中等",
+          "engine": "binary-search"
+        },
+        {
+          "id": 1385,
+          "title": "两个数组间的距离值",
+          "difficulty": "简单",
+          "engine": "binary-search"
+        },
+        {
+          "id": 2089,
+          "title": "找出数组排序后的目标下标",
+          "difficulty": "简单",
+          "engine": "binary-search"
+        },
+        {
+          "id": 2333,
+          "title": "最小差值平方和",
+          "difficulty": "中等",
+          "engine": "binary-search"
+        },
+        {
+          "id": 3116,
+          "title": "单面值组合的第K小金额",
+          "difficulty": "困难",
+          "engine": "binary-search"
+        },
+        {
+          "id": 3934,
+          "title": "最短唯一子数组",
+          "difficulty": "困难",
+          "engine": "binary-search"
+        },
+        {
+          "id": 1569,
+          "title": "将子数组重新排序得到同一个二叉搜索树的方案数",
+          "difficulty": "困难",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 1606,
+          "title": "找到处理最多请求的服务器",
+          "difficulty": "困难",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 1882,
+          "title": "使用服务器处理任务",
+          "difficulty": "中等",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 2058,
+          "title": "找出临界点之间的最小和最大距离",
+          "difficulty": "中等",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 2213,
+          "title": "由单个字符重复的最长子字符串",
+          "difficulty": "困难",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 2265,
+          "title": "统计值等于子树平均值的节点数",
+          "difficulty": "中等",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 2916,
+          "title": "子数组不同元素数目的平方和 II",
+          "difficulty": "困难",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 3501,
+          "title": "操作后最大活跃区段数 II",
+          "difficulty": "困难",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 3505,
+          "title": "使 K 个子数组内元素相等的最少操作数",
+          "difficulty": "困难",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 3525,
+          "title": "求出数组的 X 值 II",
+          "difficulty": "困难",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 3841,
+          "title": "查询树上回文路径",
+          "difficulty": "困难",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 3947,
+          "title": "购买最多物品数目 II",
+          "difficulty": "中等",
+          "engine": "tree-heap"
+        },
+        {
+          "id": 3970,
+          "title": "最多 K 个连续相同字符的最短路径",
+          "difficulty": "中等",
+          "engine": "tree-heap"
+        }
+      ]
+    },
+    {
+      "id": "batch-6",
+      "name": "二维网格、并查集、图论与拓扑排序",
+      "count": 14,
+      "engines": [
+        "grid-2d",
+        "graph-dsu",
+        "dag-topo"
+      ],
+      "problems": [
+        {
+          "id": 59,
+          "title": "螺旋矩阵 II",
+          "difficulty": "中等",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 1267,
+          "title": "统计参与通信的服务器",
+          "difficulty": "中等",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 1992,
+          "title": "找到所有的农场组",
+          "difficulty": "中等",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 2088,
+          "title": "统计农场中肥沃金字塔的数目",
+          "difficulty": "困难",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 2267,
+          "title": "检查是否有合法括号字符串路径",
+          "difficulty": "困难",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 3568,
+          "title": "清理教室的最少移动",
+          "difficulty": "中等",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 3619,
+          "title": "总价值可以被 K 整除的岛屿数目",
+          "difficulty": "中等",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 3665,
+          "title": "统计镜子反射路径数目",
+          "difficulty": "中等",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 3963,
+          "title": "构造恰好一条路径的网格",
+          "difficulty": "简单",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 4205,
+          "title": "网格图中最小异或路径",
+          "difficulty": "中等",
+          "engine": "grid-2d"
+        },
+        {
+          "id": 2076,
+          "title": "处理含限制条件的好友请求",
+          "difficulty": "困难",
+          "engine": "graph-dsu"
+        },
+        {
+          "id": 2097,
+          "title": "合法重新排列数对",
+          "difficulty": "困难",
+          "engine": "graph-dsu"
+        },
+        {
+          "id": 3310,
+          "title": "移除可疑的方法",
+          "difficulty": "中等",
+          "engine": "graph-dsu"
+        },
+        {
+          "id": 1203,
+          "title": "项目管理",
+          "difficulty": "困难",
+          "engine": "dag-topo"
+        }
+      ]
+    },
+    {
+      "id": "batch-7",
+      "name": "动态规划与石子博弈家族",
+      "count": 16,
+      "engines": [
+        "interval-game",
+        "dp-2d"
+      ],
+      "problems": [
+        {
+          "id": 486,
+          "title": "预测赢家",
+          "difficulty": "中等",
+          "engine": "interval-game"
+        },
+        {
+          "id": 877,
+          "title": "石子游戏",
+          "difficulty": "中等",
+          "engine": "interval-game"
+        },
+        {
+          "id": 1406,
+          "title": "石子游戏 III",
+          "difficulty": "困难",
+          "engine": "interval-game"
+        },
+        {
+          "id": 1510,
+          "title": "石子游戏 IV",
+          "difficulty": "困难",
+          "engine": "interval-game"
+        },
+        {
+          "id": 1563,
+          "title": "石子游戏 V",
+          "difficulty": "困难",
+          "engine": "interval-game"
+        },
+        {
+          "id": 1872,
+          "title": "石子游戏 VIII",
+          "difficulty": "困难",
+          "engine": "interval-game"
+        },
+        {
+          "id": 940,
+          "title": "不同的子序列 II",
+          "difficulty": "困难",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 1621,
+          "title": "大小为 K 的不重叠线段的数目",
+          "difficulty": "中等",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 2060,
+          "title": "同源字符串检测",
+          "difficulty": "困难",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 2472,
+          "title": "不重叠回文子字符串的最大数目",
+          "difficulty": "困难",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 2911,
+          "title": "得到 K 个半回文串的最少修改次数",
+          "difficulty": "困难",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 3041,
+          "title": "修改数组后最大化数组中的连续元素数目",
+          "difficulty": "困难",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 3500,
+          "title": "将数组分割为子数组的最小代价",
+          "difficulty": "困难",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 3524,
+          "title": "求出数组的 X 值 I",
+          "difficulty": "中等",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 3693,
+          "title": "爬楼梯 II",
+          "difficulty": "中等",
+          "engine": "dp-2d"
+        },
+        {
+          "id": 3946,
+          "title": "购买最多物品数目 I",
+          "difficulty": "中等",
+          "engine": "dp-2d"
+        }
+      ]
+    },
+    {
+      "id": "batch-8",
+      "name": "数学、位运算、数论与几何状态",
+      "count": 22,
+      "engines": [
+        "math-state"
+      ],
+      "problems": [
+        {
+          "id": 319,
+          "title": "灯泡开关",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 672,
+          "title": "灯泡开关 II",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 836,
+          "title": "矩形重叠",
+          "difficulty": "简单",
+          "engine": "math-state"
+        },
+        {
+          "id": 1401,
+          "title": "圆和矩形是否有重叠",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 2409,
+          "title": "统计共同度过的日子数",
+          "difficulty": "简单",
+          "engine": "math-state"
+        },
+        {
+          "id": 2897,
+          "title": "对数组执行操作使平方和最大",
+          "difficulty": "困难",
+          "engine": "math-state"
+        },
+        {
+          "id": 3345,
+          "title": "最小可整除数位乘积 I",
+          "difficulty": "简单",
+          "engine": "math-state"
+        },
+        {
+          "id": 3348,
+          "title": "最小可整除数位乘积 II",
+          "difficulty": "困难",
+          "engine": "math-state"
+        },
+        {
+          "id": 3360,
+          "title": "移除石头游戏",
+          "difficulty": "简单",
+          "engine": "math-state"
+        },
+        {
+          "id": 3513,
+          "title": "不同 XOR 三元组的数目 I",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 3514,
+          "title": "不同 XOR 三元组的数目 II",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 3518,
+          "title": "最小回文排列 II",
+          "difficulty": "困难",
+          "engine": "math-state"
+        },
+        {
+          "id": 3536,
+          "title": "两个数字的最大乘积",
+          "difficulty": "简单",
+          "engine": "math-state"
+        },
+        {
+          "id": 3550,
+          "title": "数位和等于下标的最小下标",
+          "difficulty": "简单",
+          "engine": "math-state"
+        },
+        {
+          "id": 3644,
+          "title": "排序排列",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 3723,
+          "title": "数位平方和的最大值",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 3789,
+          "title": "采购的最小花费",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 3870,
+          "title": "统计范围内的逗号",
+          "difficulty": "简单",
+          "engine": "math-state"
+        },
+        {
+          "id": 3871,
+          "title": "统计范围内的逗号 II",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 3875,
+          "title": "构造奇偶一致的数组 I",
+          "difficulty": "简单",
+          "engine": "math-state"
+        },
+        {
+          "id": 3876,
+          "title": "构造奇偶一致的数组 II",
+          "difficulty": "中等",
+          "engine": "math-state"
+        },
+        {
+          "id": 3894,
+          "title": "交通信号灯的颜色",
+          "difficulty": "简单",
+          "engine": "math-state"
+        }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,6 @@ import problemsRaw from '../../data/problems.json';
 import { buildTagSubgraph } from '../../lib/graph';
 import {
   diffClass,
-  isFlagshipId,
   type ProblemIndexItem,
   type TagIndexItem,
 } from '../../lib/types';
@@ -84,9 +83,7 @@ const tagGraph = buildTagSubgraph(tag.problemIds, 12);
 
     <!-- Clean Minimal List Card (No Long Insight Text Clutter) -->
     <div id="tag-problem-list" class="atlas-card divide-y divide-[var(--hairline)] overflow-hidden">
-      {problems.map((p) => {
-        const flagship = isFlagshipId(p.id);
-        return (
+      {problems.map((p) => (
           <div
             class="tag-row group grid grid-cols-[58px_minmax(0,1fr)_auto] sm:grid-cols-[68px_minmax(0,1fr)_auto_74px_40px] items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3.5 transition-colors hover:bg-[var(--canvas-soft)]"
             data-id={p.id}
@@ -94,7 +91,7 @@ const tagGraph = buildTagSubgraph(tag.problemIds, 12);
             <a
               href={`/problems/${p.id}/`}
               class="font-mono text-[13px] font-medium tabular-nums no-underline"
-              style={flagship ? 'color: var(--sky-ink);' : 'color: var(--muted);'}
+              style="color: var(--muted);"
             >
               #{p.id}
             </a>
@@ -103,14 +100,6 @@ const tagGraph = buildTagSubgraph(tag.problemIds, 12);
               <span class="truncate text-[14.5px] font-medium group-hover:text-[var(--sky-ink)] transition-colors" style="color: var(--ink);">
                 {p.title}
               </span>
-              {flagship && (
-                <span
-                  class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                  style="background: var(--sky-surface); color: var(--sky-ink);"
-                >
-                  精讲
-                </span>
-              )}
             </a>
 
             <div class="hidden sm:flex items-center justify-end gap-1.5">
@@ -147,8 +136,7 @@ const tagGraph = buildTagSubgraph(tag.problemIds, 12);
               </button>
             </div>
           </div>
-        );
-      })}
+      ))}
     </div>
   </div>
 
