@@ -344,6 +344,326 @@ export const FLAGSHIPS: Record<FlagshipId, FlagshipMeta> = {
       constraints: ['$1 \\le \\text{nums.length} \\le 10^4$', '$-10^4 < \\text{nums}[i], \\text{target} < 10^4$', '$\\text{nums}$ 中的所有元素是不重复的且按升序排列'],
     },
   },
+  209: {
+    id: 209,
+    archetype: '滑动窗口',
+    triggerCue: '看到「正整数数组中寻找和 $\\ge \\text{target}$ 的最短连续子数组」，优先想到**双指针滑动窗口**：右扩至达标，再持续左缩逼近最短长度。',
+    summary: '利用正数前缀单调递增性质，右指针扩张蓄和至 $\\text{sum} \\ge \\text{target}$，随即内层循环不断右移左指针收缩窗口并刷新最短长度。',
+    timeTex: 'O(n)',
+    spaceTex: 'O(1)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '两层循环枚举所有连续子数组 $[l, r]$ 为什么慢？',
+        lead: '数组长度可达 $n \\le 10^5$，枚举左右端点并累加区间和需要 $O(n^2)$ 时间，在大规模输入下必然超时。',
+        bullets: [
+          '当 $[l, r]$ 的和已经达到 $\\text{target}$ 时，固定左端点继续向右扩大 $[l, r+k]$ 只会更长，毫无意义。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '正数单调性让左右指针均无需回头',
+        lead: '因为所有元素 $\\text{nums}[i] \\ge 1$，一旦 $[\\text{left}, \\text{right}]$ 满足 $\\text{sum} \\ge \\text{target}$，记录长度后即可放心把 $\\text{left}$ 右移一步尝试更短区间；后续更大的 $\\text{right}$ 也不再需要已经淘汰的旧 $\\text{left}$。',
+        bullets: [
+          '每个元素至多进入窗口一次、离开窗口一次，均摊时间严格线性。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '外扩内缩模板：达标即记录并立刻收缩',
+        lead: '右指针 $r$ 从 $0$ 遍历到 $n-1$ 累加 $\\text{sum}$；只要 $\\text{sum} \\ge \\text{target}$，就用 $r - l + 1$ 刷新最小长度并减去 $\\text{nums}[l]$、右移 $l$。若全程未达标则返回 $0$。',
+        formula: '\\text{ans} = \\min\\Bigl\\{r - l + 1 \\;\\Big|\\; \\sum_{k=l}^{r}\\text{nums}[k] \\ge \\text{target}\\Bigr\\}',
+        formulaCaption: '两指针总移动次数不超过 $2n$，时间 $O(n)$，空间 $O(1)$。',
+        bullets: [
+          '与 #3 / #1658 共享同一套滑动窗口骨架，区别仅在「何时触发左边界收缩」。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '无解时必须返回 $0$',
+        detail: '初始哨兵设为 $\\text{ans} = n + 1$；循环结束后若 $\\text{ans} > n$ 说明全部元素之和仍小于 $\\text{target}$，返回 $0$。',
+      },
+      {
+        label: '内层必须是 `while` 而非 `if`',
+        detail: '当加入一个极大的 $\\text{nums}[r]$ 时，可能需要连续移除多个左端元素才能逼近真正最短的合法窗口。',
+      },
+      {
+        label: '仅适用于正整数数组',
+        detail: '若数组包含负数，缩窗未必减和，需改用前缀和 + 单调队列（见 #862）。',
+      },
+    ],
+    statement: {
+      description: [
+        '给定一个含有 $n$ 个正整数的数组 $\\text{nums}$ 和一个正整数 $\\text{target}$。',
+        '找出该数组中满足其总和大于等于 $\\text{target}$ 的长度最小的连续子数组，并返回其长度；如果不存在符合条件的子数组，返回 $0$。',
+      ],
+      examples: [
+        { input: 'target = 7, nums = [2, 3, 1, 2, 4, 3]', output: '2', explanation: '子数组 $[4, 3]$ 是该条件下长度最小的子数组。' },
+        { input: 'target = 4, nums = [1, 4, 4]', output: '1', explanation: '单个元素 $[4]$ 即可满足总和 $\\ge 4$。' },
+      ],
+      constraints: ['$1 \\le \\text{target} \\le 10^9$', '$1 \\le \\text{nums.length} \\le 10^5$', '$1 \\le \\text{nums}[i] \\le 10^4$'],
+    },
+  },
+  2104: {
+    id: 2104,
+    archetype: '单调栈贡献',
+    triggerCue: '看到「所有连续子数组的最大值与最小值之差的总和」，优先想到**拆分极值贡献 + 两次单调栈**：用弹出时机锁定管辖区间 $(L, R)$。',
+    summary: '把范围和拆成「所有子数组最大值之和 $-$ 所有子数组最小值之和」，两次单调栈在元素 $k$ 弹出时一次性结算 $a_k \\cdot (k - L) \\cdot (R - k)$。',
+    timeTex: 'O(n)',
+    spaceTex: 'O(n)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '枚举每个子数组滚动更新最值为什么不够优雅？',
+        lead: '两层循环固定左端点并向右维护当前 $\\max$ 与 $\\min$，复杂度为 $O(n^2)$。虽能勉强通过 $n \\le 1000$，却没有抓住单调栈的线性贡献本质。',
+        bullets: [
+          '相邻子数组共享同一个最大值或最小值，反复累加同一极值存在大量冗余。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '拆成两笔账：最大值总和 $-$ 最小值总和',
+        lead: '由于 $\\sum (\\max - \\min) = \\sum \\max - \\sum \\min$，只需分别统计每个下标 $k$ 作为多少段子数组的最大值（与最小值）。设左侧最近严格更大下标为 $L$，右侧最近大于等于下标为 $R$，则合法区间共有 $(k - L)(R - k)$ 段。',
+        bullets: [
+          '一侧严格不等、另一侧允许相等，保证含重复极值的子数组被唯一归属，不重不漏。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '单调栈在「弹出瞬间」同时拿到左右边界 $L$ 与 $R$',
+        lead: '以最大值贡献为例：维护单调递减下标栈。当 $a_i \\ge a_{\\text{top}}$（或到达末尾哨兵 $i = n$）弹出 $k$ 时，当前扫描位置 $i$ 就是右边界 $R$，弹出后的新栈顶就是左边界 $L$（栈空为 $-1$），直接累加 $a_k \\cdot (k-L)(i-k)$。',
+        formula: '\\text{Ans} = \\sum_{k=0}^{n-1} a_k (k - L_{\\max})(R_{\\max} - k) - \\sum_{k=0}^{n-1} a_k (k - L_{\\min})(R_{\\min} - k)',
+        formulaCaption: '每个下标入栈一次、出栈一次，两遍单调栈总时间严格 $O(n)$。',
+        bullets: [
+          '乘法前务必转为 $64$ 位整型，避免大数值与区间数量相乘溢出。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '等值归属防重复计数',
+        detail: '最大值栈弹出条件写 `nums[top] <= nums[i]`，最小值栈写 `nums[top] >= nums[i]`，统一将相等极值归给更靠右的下标。',
+      },
+      {
+        label: '末尾哨兵 $i = n$ 清栈',
+        detail: '循环必须跑到 $i = n$ 强制弹出栈内残留元素，否则右侧没有更大/更小元素的下标永远不会被结算。',
+      },
+      {
+        label: '乘法前扩 $64$ 位整数',
+        detail: '元素绝对值可达 $10^9$，单边极值和可达 $10^{15}$ 量级，必须在乘法前强转 `int64` / `long long` / `long`。',
+      },
+    ],
+    statement: {
+      description: [
+        '给你一个整数数组 $\\text{nums}$。子数组的**范围**是子数组中最大元素和最小元素的差值。',
+        '返回 $\\text{nums}$ 中**所有**非空连续子数组范围的**和**。',
+      ],
+      examples: [
+        { input: 'nums = [1, 2, 3]', output: '4', explanation: '长度为 $2$ 的两段区间各贡献 $1$，整段 $[1,2,3]$ 贡献 $2$，总计 $4$。' },
+        { input: 'nums = [4, -2, -3, 4, 1]', output: '59', explanation: '所有子数组最大值之和减去最小值之和等于 $59$。' },
+      ],
+      constraints: ['$1 \\le \\text{nums.length} \\le 1000$', '$-10^9 \\le \\text{nums}[i] \\le 10^9$'],
+    },
+  },
+  115: {
+    id: 115,
+    archetype: '二维序列 DP',
+    triggerCue: '看到「在字符串 $s$ 的子序列中统计目标串 $t$ 出现的次数」，优先想到**双串前缀二维 DP**：字符不等只能跳过，相等则叠加「跳过 $+$ 匹配」两条转移。',
+    summary: '定义 $\\text{dp}[i][j]$ 为 $s[0..i-1]$ 中包含 $t[0..j-1]$ 作为子序列的方案数，按当前末尾字符是否相等进行二维状态转移。',
+    timeTex: 'O(mn)',
+    spaceTex: 'O(mn)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '枚举 $s$ 的所有子序列为什么不可行？',
+        lead: '长度为 $m$ 的字符串共有 $2^m$ 个子序列，当 $m \\le 1000$ 时指数级枚举完全不可接受。',
+        bullets: [
+          '不同选法在前缀匹配到相同位置 $(i, j)$ 后，后续子问题完全一致，存在大量重叠子问题。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '面向末尾字符 $s[i-1]$ 做「选或不选」二元决策',
+        lead: '计算 $\\text{dp}[i][j]$ 时，考察是否使用 $s[i-1]$ 来匹配 $t[j-1]$：无论字符是否相等，都可以放弃 $s[i-1]$，方案数为上方 $\\text{dp}[i-1][j]$；仅当 $s[i-1] = t[j-1]$ 时，才额外获得左上角 $\\text{dp}[i-1][j-1]$ 种匹配方案。',
+        bullets: [
+          '粉色向下箭头代表跳过 $s[i-1]$，翠绿斜向箭头代表消耗一对相等字符。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '边界 $\\text{dp}[i][0] = 1$ 与二维填表',
+        lead: '空目标串 $t = \\text{""}$ 在任意 $s$ 前缀中都有恰好 $1$ 种出现方式（全部跳过），故第 $0$ 列全为 $1$；非空目标串在空源串中方案数为 $0$。逐行填表后返回右下角 $\\text{dp}[m][n]$。',
+        formula: '\\text{dp}[i][j] = \\begin{cases} \\text{dp}[i-1][j] + \\text{dp}[i-1][j-1], & s[i-1] = t[j-1] \\\\[4pt] \\text{dp}[i-1][j], & s[i-1] \\neq t[j-1] \\end{cases}',
+        formulaCaption: '当 $j > i$ 时源前缀比目标前缀短，方案数恒为 $0$。',
+        bullets: [
+          '若压缩为一维滚动数组，内层 $j$ 必须从 $n$ 倒序遍历至 $1$ 以防覆盖 $\\text{dp}[i-1][j-1]$。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '混淆第 $0$ 行与第 $0$ 列初始化',
+        detail: '$\\text{dp}[i][0] = 1$（空 $t$ 恒有 $1$ 种空选），而 $\\text{dp}[0][j] = 0$（$j \\ge 1$，空 $s$ 凑不出非空 $t$），注意 $\\text{dp}[0][0] = 1$。',
+      },
+      {
+        label: '中间状态可能超出 $32$ 位有符号整型',
+        detail: '即便题目保证最终答案在 $32$ 位整型内，某些不可达最终态的中间格可能暂时溢出，C++ 推荐 `unsigned long long` / Java 用 `long`。',
+      },
+      {
+        label: '字符下标偏移 $1$ 位',
+        detail: 'DP 维度为 $(m+1)\\times(n+1)$，格子 $(i, j)$ 对应的末尾字符是 $s[i-1]$ 与 $t[j-1]$。',
+      },
+    ],
+    statement: {
+      description: [
+        '给你两个字符串 $s$ 和 $t$，统计并返回在 $s$ 的**子序列**中 $t$ 出现的个数。',
+        '题目数据保证答案符合 $32$ 位带符号整数范围。',
+      ],
+      examples: [
+        { input: 's = "rabbbit", t = "rabbit"', output: '3', explanation: '可以从中间三个 `b` 中任意删去一个，共 $3$ 种不同下标组合。' },
+        { input: 's = "babgbag", t = "bag"', output: '5', explanation: '在 `"babgbag"` 中共有 $5$ 种方式选出子序列 `"bag"`。' },
+      ],
+      constraints: ['$1 \\le s.\\text{length}, t.\\text{length} \\le 1000$', '$s$ 和 $t$ 由英文字母组成'],
+    },
+  },
+  1202: {
+    id: 1202,
+    archetype: '并查集连通分量',
+    triggerCue: '看到「给定若干可任意多次互换的下标对、求字典序最小结果」，优先想到**交换可传递 $\\implies$ 并查集划分连通分量 + 组内排序回填**。',
+    summary: '把每个可交换下标对视作无向边，用并查集将互相可达的下标聚为连通分量；同一分量内字符可任意重排，分别升序排序写回即得全局最小字典序。',
+    timeTex: 'O((n+m)\\alpha(n) + n\\log n)',
+    spaceTex: 'O(n)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '直接在字符串上做局部贪心交换或 BFS 状态搜索为什么不行？',
+        lead: '字符串长度可达 $n \\le 10^5$，两两交换可能经过多步中转才能把小字符搬到前面；若把整个字符串作为图状态做 BFS，状态数高达 $n!$，瞬间爆炸。',
+        bullets: [
+          '真正需要关注的不是具体交换步骤，而是「哪些下标之间可以互相传递字符」。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '交换关系具有传递性：连通分量内字符可以任意排列',
+        lead: '若下标 $a$ 可与 $b$ 换、$b$ 可与 $c$ 换，则 $a, b, c$ 三者所在连通分量支持任意置换（任意排列都可由相邻/生成树换位复合而成），而不同连通分量之间绝对无法跨越交换。',
+        bullets: [
+          '因此全局最优等价于：把每个连通分量的字符单独升序排好，再依次填回该分量的递增下标。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '两阶段流水线：并查集建分量 $\\to$ 组内排序回填',
+        lead: '阶段 1 遍历所有 $\\text{pairs}$ 执行路径压缩的 `union(u, v)`；阶段 2 按 `find(i)` 将下标分组（天然保持下标递增），取出对应字符升序排序后按原下标写回结果数组。',
+        formula: '\\forall C \\in \\text{Components}(V, E), \\quad \\text{res}[C_k] = \\text{sort}\\bigl(\\{s[i] \\mid i \\in C\\}\\bigr)_k',
+        formulaCaption: '每个下标只属于一个连通分量，总排序代价不超过 $O(n \\log n)$。',
+        bullets: [
+          '若没有任何边（$\\text{pairs}$ 为空），每个下标自成单点分量，直接返回原串。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '分组前必须再调用 `find(i)`',
+        detail: '仅靠合并过程中的路径压缩无法保证所有节点都直接指向最终根，分组时必须以 `find(i)` 而非 `parent[i]` 作为哈希键。',
+      },
+      {
+        label: '保持下标顺序递增',
+        detail: '按 $i = 0 \\dots n-1$ 顺序追加进 `groups[find(i)]`，每个分量的下标列表天然升序，无需额外对下标排序。',
+      },
+      {
+        label: '字符排序与字符串不可变性',
+        detail: '在 Go/Python/Java 中不要在循环内反复拼接字符串，应写入字节/字符数组后一次性构造返回。',
+      },
+    ],
+    statement: {
+      description: [
+        '给你一个字符串 $s$，以及该字符串中的一些「索引对」数组 $\\text{pairs}$，其中 $\\text{pairs}[i] = [a, b]$ 表示字符串中的两个索引（编号从 $0$ 开始）。',
+        '你可以**任意多次**交换在 $\\text{pairs}$ 中任意一对索引处的字符，返回在经过若干次交换后，$s$ 可以变成的按字典序最小的字符串。',
+      ],
+      examples: [
+        { input: 's = "dcab", pairs = [[0,3],[1,2]]', output: '"bacd"', explanation: '分量 $[0,3]$ 的 `d,b` 排成 `b,d`，分量 $[1,2]$ 的 `c,a` 排成 `a,c`，拼成 `"bacd"`。' },
+        { input: 's = "dcab", pairs = [[0,3],[1,2],[0,2]]', output: '"abcd"', explanation: '全部 $4$ 个下标连通成一个分量，整体升序排为 `"abcd"`。' },
+      ],
+      constraints: ['$1 \\le s.\\text{length} \\le 10^5$', '$0 \\le \\text{pairs.length} \\le 10^5$', '$s$ 中只含有小写英文字母'],
+    },
+  },
+  3530: {
+    id: 3530,
+    archetype: 'DAG 拓扑状压 DP',
+    triggerCue: '看到「$n \\le 22$ 的有向无环图求所有合法拓扑排序中位置加权利润最大值」，优先想到**前置依赖位掩码 $\\text{pre}[v]$ + 状态压缩 DP**。',
+    summary: '用位掩码 $\\text{mask}$ 表示已安排节点集合，仅当 $(\\text{mask} \\mathbin{\\&} \\text{pre}[u]) = \\text{pre}[u]$ 时节点 $u$ 解锁，结合当前 $1$-indexed 位置乘数刷表求最大利润。',
+    timeTex: 'O(n \\cdot 2^n)',
+    spaceTex: 'O(2^n)',
+    ladder: [
+      {
+        number: '01',
+        tag: '暴力直觉',
+        title: '为什么贪心选当前得分最小的解锁节点会出错？',
+        lead: '直觉上想把高分节点留到后面拿大乘数，但有时把某个较高分节点早点排掉，能解锁藏在它后面的超高分节点，让后者拿到更大的位置乘数。',
+        bullets: [
+          '直接回溯枚举全部合法拓扑序在无边时高达 $n!$，而 $22!$ 远超计算极限。',
+        ],
+      },
+      {
+        number: '02',
+        tag: '定位瓶颈',
+        title: '相同已排集合 $\\text{mask}$ 具有无后效性',
+        lead: '一旦确定「已经安排了哪些节点」（即集合 $\\text{mask}$），接下来处于第 $\\text{pos} = |\\text{mask}| + 1$ 位，哪些剩余节点已解锁也完全由 $\\text{mask}$ 决定，与之前的具体排列顺序无关。',
+        bullets: [
+          '把每个节点 $v$ 的全部直接前驱压缩为一个整数掩码 $\\text{pre}[v]$，即可 $O(1)$ 位运算判断是否解锁。',
+        ],
+      },
+      {
+        number: '03',
+        tag: '核心洞察',
+        title: '前置掩码解锁判定 + 刷表状压 DP',
+        lead: '初始化 $\\text{dp}[0] = 0$，其余状态为 $-1$（不可达剪枝）。从小到大枚举 $\\text{mask}$，跳过 $\\text{dp}[\\text{mask}] < 0$；对每个未选且满足 $(\\text{mask} \\mathbin{\\&} \\text{pre}[u]) = \\text{pre}[u]$ 的节点 $u$，向 $\\text{mask} \\mid 2^u$ 转移并加上 $\\text{pos} \\cdot \\text{score}[u]$。',
+        formula: '\\text{dp}[\\text{mask} \\mid 2^u] = \\max\\Bigl(\\text{dp}[\\text{mask} \\mid 2^u],\\; \\text{dp}[\\text{mask}] + (|\\text{mask}| + 1) \\cdot \\text{score}[u]\\Bigr)',
+        formulaCaption: '仅当 $u \\notin \\text{mask}$ 且 $(\\text{mask} \\mathbin{\\&} \\text{pre}[u]) = \\text{pre}[u]$ 时允许转移；最终答案为 $\\text{dp}[2^n - 1]$。',
+        bullets: [
+          '若原图无任何边，所有排列均合法，由排序不等式直接升序排 $\\text{score}$ 即可 $O(n\\log n)$ 得出答案。',
+        ],
+      },
+    ],
+    pitfalls: [
+      {
+        label: '位置编号从 $1$ 开始',
+        detail: '第 $1$ 个处理的节点乘数为 $1$ 而非 $0$，因此 $\\text{pos} = \\text{popcount}(\\text{mask}) + 1$。',
+      },
+      {
+        label: '跳过不可达掩码',
+        detail: '并非所有 $2^n$ 个子集都是合法拓扑前缀，必须将未达状态初始化为 $-1$ 并在枚举时跳过 `dp[mask] < 0`，否则会产生非法前置转移。',
+      },
+      {
+        label: '位运算优先级括号',
+        detail: '在 Go/C++/Java 中 `==` 优先级高于 `&`，务必写成 `(mask & pre[u]) == pre[u]`。',
+      },
+    ],
+    statement: {
+      description: [
+        '给你一个由 $n$ 个节点组成的有向无环图（DAG），边 $\\text{edges}[i] = [u_i, v_i]$ 表示 $u_i$ 必须在 $v_i$ 之前处理，每个节点有得分 $\\text{score}[i]$。',
+        '以有效拓扑排序处理所有节点，第 $k$ 个（从 $1$ 开始）处理的节点贡献 $k \\times \\text{score}[u]$ 的利润。返回所有合法拓扑排序中能获得的最大总利润。',
+      ],
+      examples: [
+        { input: 'n = 3, edges = [[0,1],[0,2]], score = [1,6,3]', output: '25', explanation: '最优拓扑序 $[0, 2, 1]$，利润为 $1\\times 1 + 3\\times 2 + 6\\times 3 = 25$。' },
+        { input: 'n = 2, edges = [[0,1]], score = [2,3]', output: '8', explanation: '唯一拓扑序 $[0, 1]$，利润为 $2\\times 1 + 3\\times 2 = 8$。' },
+      ],
+      constraints: ['$1 \\le n = \\text{score.length} \\le 22$', '$1 \\le \\text{score}[i] \\le 10^5$', '输入图保证为无重边 DAG'],
+    },
+  },
   2262: {
     id: 2262,
     archetype: '线性贡献递推',
@@ -542,9 +862,14 @@ export const FLAGSHIPS: Record<FlagshipId, FlagshipMeta> = {
 export const FLAGSHIP_LIST: FlagshipMeta[] = [
   FLAGSHIPS[1],
   FLAGSHIPS[3],
+  FLAGSHIPS[209],
   FLAGSHIPS[1658],
   FLAGSHIPS[32],
+  FLAGSHIPS[2104],
   FLAGSHIPS[704],
+  FLAGSHIPS[115],
+  FLAGSHIPS[1202],
+  FLAGSHIPS[3530],
   FLAGSHIPS[2262],
   FLAGSHIPS[1254],
   FLAGSHIPS[1140],

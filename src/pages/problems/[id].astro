@@ -4,9 +4,14 @@ import DraftingLayout from '../../layouts/DraftingLayout.astro';
 import FlagshipLadder from '../../components/flagships/FlagshipLadder.astro';
 import TwoSum1Workbench from '../../components/flagships/TwoSum1Workbench';
 import LongestSubstr3Workbench from '../../components/flagships/LongestSubstr3Workbench';
+import MinSubarray209Workbench from '../../components/flagships/MinSubarray209Workbench';
 import MinOps1658Workbench from '../../components/flagships/MinOps1658Workbench';
 import ValidParens32Workbench from '../../components/flagships/ValidParens32Workbench';
+import SubarrayRanges2104Workbench from '../../components/flagships/SubarrayRanges2104Workbench';
 import BinarySearch704Workbench from '../../components/flagships/BinarySearch704Workbench';
+import DistinctSubseq115Workbench from '../../components/flagships/DistinctSubseq115Workbench';
+import SmallestString1202Workbench from '../../components/flagships/SmallestString1202Workbench';
+import DagTopoProfit3530Workbench from '../../components/flagships/DagTopoProfit3530Workbench';
 import Appeal2262Workbench from '../../components/flagships/Appeal2262Workbench';
 import ClosedIslands1254Workbench from '../../components/flagships/ClosedIslands1254Workbench';
 import StoneGame1140Workbench from '../../components/flagships/StoneGame1140Workbench';
@@ -19,9 +24,14 @@ import { highlightLanguageFiles } from '../../lib/shiki-highlight';
 import { extractOptimalCodeTabs, type ExtractedCodeTab } from '../../lib/extract-problem-code';
 import { CODE_SPECS_1 } from '../../lib/traces/trace1';
 import { CODE_SPECS_3 } from '../../lib/traces/trace3';
+import { CODE_SPECS_209 } from '../../lib/traces/trace209';
 import { CODE_SPECS_1658 } from '../../lib/traces/trace1658';
 import { CODE_SPECS_32 } from '../../lib/traces/trace32';
+import { CODE_SPECS_2104 } from '../../lib/traces/trace2104';
 import { CODE_SPECS_704 } from '../../lib/traces/trace704';
+import { CODE_SPECS_115 } from '../../lib/traces/trace115';
+import { CODE_SPECS_1202 } from '../../lib/traces/trace1202';
+import { CODE_SPECS_3530 } from '../../lib/traces/trace3530';
 import { CODE_SPECS_2262 } from '../../lib/traces/trace2262';
 import { CODE_SPECS_1254 } from '../../lib/traces/trace1254';
 import { CODE_SPECS_1140 } from '../../lib/traces/trace1140';
@@ -30,9 +40,14 @@ import type { HighlightedLanguageFile, LanguageSourceSpec } from '../../componen
 const FLAGSHIP_CODE_SPECS: Record<FlagshipId, LanguageSourceSpec[]> = {
   1: CODE_SPECS_1,
   3: CODE_SPECS_3,
+  209: CODE_SPECS_209,
   1658: CODE_SPECS_1658,
   32: CODE_SPECS_32,
+  2104: CODE_SPECS_2104,
   704: CODE_SPECS_704,
+  115: CODE_SPECS_115,
+  1202: CODE_SPECS_1202,
+  3530: CODE_SPECS_3530,
   2262: CODE_SPECS_2262,
   1254: CODE_SPECS_1254,
   1140: CODE_SPECS_1140,
@@ -256,14 +271,29 @@ const containerClass = 'max-w-[1600px]';
       {flagshipMeta.id === 3 && (
         <LongestSubstr3Workbench client:visible files={highlightedFiles} />
       )}
+      {flagshipMeta.id === 209 && (
+        <MinSubarray209Workbench client:visible files={highlightedFiles} />
+      )}
       {flagshipMeta.id === 1658 && (
         <MinOps1658Workbench client:visible files={highlightedFiles} />
       )}
       {flagshipMeta.id === 32 && (
         <ValidParens32Workbench client:visible files={highlightedFiles} />
       )}
+      {flagshipMeta.id === 2104 && (
+        <SubarrayRanges2104Workbench client:visible files={highlightedFiles} />
+      )}
       {flagshipMeta.id === 704 && (
         <BinarySearch704Workbench client:visible files={highlightedFiles} />
+      )}
+      {flagshipMeta.id === 115 && (
+        <DistinctSubseq115Workbench client:visible files={highlightedFiles} />
+      )}
+      {flagshipMeta.id === 1202 && (
+        <SmallestString1202Workbench client:visible files={highlightedFiles} />
+      )}
+      {flagshipMeta.id === 3530 && (
+        <DagTopoProfit3530Workbench client:visible files={highlightedFiles} />
       )}
       {flagshipMeta.id === 2262 && (
         <Appeal2262Workbench client:visible files={highlightedFiles} />

@@ -8,8 +8,8 @@
 
 - **白纸制图设计语言（v2）**：见 [DESIGN.md](./DESIGN.md)。全站采用高对比度排版目录、斜线制图边距轨、克制浅/深石墨主题与精准算法语义色（天蓝增益 / 粉红冲突 / 翠绿确认）。
 - **零外部 CDN 运行时依赖**：本地打包 `@fontsource/inter`、`@fontsource/jetbrains-mono`、`katex` 样式与字体、`@xyflow/react` 样式、Shiki 语法高亮，以及全部 162 道交互式演示与题面配图。
-- **八道标杆题原生单步调试工作台（#1 / #3 / #1658 / #32 / #704 / #2262 / #1254 / #1140）**：
-  - 覆盖 7 大高频面试核心可视化引擎：哈希互补查找（#1）、双指针滑动窗口（#3 / #1658 逆向思维）、下标栈与哨兵（#32）、二分搜索空间（#704）、线性贡献递推（#2262）、二维网格波前洪泛（#1254）、区间博弈二维 DP（#1140）。
+- **十三道标杆题原生单步调试工作台（#1 / #3 / #209 / #1658 / #32 / #2104 / #704 / #115 / #1202 / #3530 / #2262 / #1254 / #1140）**：
+  - 覆盖 11 大高频面试核心可视化引擎：哈希互补查找（#1）、双指针滑动窗口（#3 / #209 / #1658 逆向思维）、下标栈与哨兵（#32）、单调栈极值贡献（#2104）、二分搜索空间（#704）、二维序列 DP（#115）、并查集连通分量（#1202）、DAG 拓扑状压 DP（#3530）、线性贡献递推（#2262）、二维网格波前洪泛（#1254）、区间博弈二维 DP（#1140）。
   - 顶部提炼单句「题干信号」（KaTeX 公式），直指识别题型的核心条件反射。
   - Stage `04` 宽屏左右分栏：左侧实时互动动画（支持自定义输入与预设），右侧 JetBrains New UI + One Dark Pro 同步单步调试器（默认 Go，支持 Go / Python / C++ / Java 四语言、关键行断点、变量监视、时间轴拖拽与键盘单步）。
   - 底部按需展开 `01 → 03` 推演阶梯、原题描述、边界与易错点、完整学习笔记，以及基于 React Flow 的本地关联题目图谱。
@@ -106,4 +106,4 @@ pnpm check && pnpm build
 1. 在 Cloudflare Dashboard 创建 Pages 项目并连接 GitHub 仓库 `main` 分支。
 2. 构建命令填写 `pnpm build`，输出目录填写 `dist`，环境变量配置 `NODE_VERSION=22` 与 `SITE_URL=https://atlas.riverkits.com`。
 3. 在 Custom domains 绑定 `atlas.riverkits.com`。
-4. 部署后验证（当前收录 162 题 / 64 个算法模型 / 8 道 v2 标杆精讲）：`/`、`/tags/`、`/problems/1/`、`/problems/3/`、`/problems/1658/`、`/problems/32/`、`/problems/704/`、`/problems/2262/`、`/problems/1254/`、`/problems/1140/`、`/search-index.json`、`/sitemap-index.xml`、`/rss.xml`。
+4. 部署后验证（当前收录 162 题 / 64 个算法模型 / 13 道 v2 标杆精讲）：`/`、`/tags/`、`/problems/1/`、`/problems/3/`、`/problems/209/`、`/problems/1658/`、`/problems/32/`、`/problems/2104/`、`/problems/704/`、`/problems/115/`、`/problems/1202/`、`/problems/3530/`、`/problems/2262/`、`/problems/1254/`、`/problems/1140/`、`/search-index.json`、`/sitemap-index.xml`、`/rss.xml`。

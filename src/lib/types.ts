@@ -36,7 +36,9 @@ export interface TagIndexItem {
   problemIds: number[];
 }
 
-export const FLAGSHIP_IDS = [1, 3, 1658, 32, 704, 2262, 1254, 1140] as const;
+export const FLAGSHIP_IDS = [
+  1, 3, 209, 1658, 32, 2104, 704, 115, 1202, 3530, 2262, 1254, 1140,
+] as const;
 
 export type FlagshipId = (typeof FLAGSHIP_IDS)[number];
 

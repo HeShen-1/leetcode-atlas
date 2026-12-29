@@ -245,6 +245,7 @@ export default function HomeDirectory({
   const [sortMode, setSortMode] = React.useState<SortMode>('id-asc');
   const [query, setQuery] = React.useState('');
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_BATCH);
+  const [showcaseExpanded, setShowcaseExpanded] = React.useState(false);
 
   const deferredQuery = React.useDeferredValue(query);
   const deferredTagSearch = React.useDeferredValue(tagSearch);
@@ -902,7 +903,7 @@ export default function HomeDirectory({
         </div>
       </div>
 
-      {/* Compact Restrained 8-Flagship Drafting Showcase Strip (Hidden While Actively Filtering) */}
+      {/* Compact Restrained Flagship Drafting Showcase Strip (2 Rows by Default, Expandable to All 13) */}
       {!hasActiveFilters && flagshipShowcase.length > 0 && (
         <section
           className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-5"
@@ -911,7 +912,7 @@ export default function HomeDirectory({
         >
           <div className="atlas-card overflow-hidden">
             <div
-              className="flex items-center justify-between gap-3 border-b px-4 sm:px-6 py-2.5"
+              className="flex flex-wrap items-center justify-between gap-3 border-b px-4 sm:px-6 py-2.5"
               style={{ borderColor: 'var(--hairline)', background: 'var(--canvas-soft)' }}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -923,26 +924,39 @@ export default function HomeDirectory({
                   原生互动动画 · 逐行单步调试
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  React.startTransition(() => {
-                    setScope('flagship');
-                    setSelectedTags([]);
-                  });
-                }}
-                className="font-mono text-[12px] tabular-nums cursor-pointer hover:underline"
-                style={{ color: 'var(--sky-ink)' }}
-              >
-                全部 {flagshipShowcase.length} 题 →
-              </button>
+              <div className="flex items-center gap-3">
+                {flagshipShowcase.length > 8 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowcaseExpanded((v) => !v)}
+                    className="font-mono text-[12px] cursor-pointer hover:underline"
+                    style={{ color: 'var(--muted)' }}
+                    data-showcase-expand="true"
+                  >
+                    {showcaseExpanded ? '收起' : `展开全部 ${flagshipShowcase.length} 题`}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    React.startTransition(() => {
+                      setScope('flagship');
+                      setSelectedTags([]);
+                    });
+                  }}
+                  className="font-mono text-[12px] tabular-nums cursor-pointer hover:underline"
+                  style={{ color: 'var(--sky-ink)' }}
+                >
+                  列表筛选 ({flagshipShowcase.length}) →
+                </button>
+              </div>
             </div>
 
             <div
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px"
               style={{ background: 'var(--hairline)' }}
             >
-              {flagshipShowcase.map((item) => (
+              {(showcaseExpanded ? flagshipShowcase : flagshipShowcase.slice(0, 8)).map((item) => (
                 <a
                   key={item.id}
                   href={`/problems/${item.id}/`}
