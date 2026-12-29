@@ -220,18 +220,29 @@ for (const entry of BUILTIN_CASES) {
   });
 }
 
-test('declarative v2 registry specs pass full lifecycle + preset assertions', () => {
+test('declarative v2 registry + built-ins achieve 162/162 (100%) full v2 coverage', () => {
+  const problems = JSON.parse(
+    fs.readFileSync(new URL('../src/data/problems.json', import.meta.url), 'utf8')
+  );
   const builtinIds = new Set(BUILTIN_CASES.map((c) => c.id));
   const specs = listDeclarativeV2Specs();
-  assert.equal(specs.length, 78, `expected 78 Wave 1 declarative specs, got ${specs.length}`);
+  assert.equal(specs.length, 149, `expected 149 declarative specs (batches 1..8), got ${specs.length}`);
+
+  const coveredIds = new Set(builtinIds);
   for (const spec of specs) {
     assert.ok(!builtinIds.has(spec.id), `duplicate id #${spec.id} between built-in and declarative v2 registry`);
+    coveredIds.add(spec.id);
     assertCodeSpecs(spec.id, spec.codeSpecs);
     assert.ok(spec.presets.length >= 2, `#${spec.id} must define >= 2 presets`);
     for (const preset of spec.presets) {
       const steps = spec.generateTrace(preset.inputs);
       assertTraceLifecycle(spec.id, preset.label, spec.codeSpecs, steps, preset.expectedReturn);
     }
+  }
+
+  assert.equal(coveredIds.size, problems.length, `expected 100% coverage (${problems.length}), got ${coveredIds.size}`);
+  for (const p of problems) {
+    assert.ok(coveredIds.has(p.id), `problem #${p.id} missing v2 coverage`);
   }
 });
 

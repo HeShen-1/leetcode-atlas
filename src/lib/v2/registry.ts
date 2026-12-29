@@ -4,17 +4,24 @@ import { batch1Specs } from './batches/batch1.ts';
 import { batch2Specs } from './batches/batch2.ts';
 import { batch3Specs } from './batches/batch3.ts';
 import { batch4Specs } from './batches/batch4.ts';
+import { batch5Specs } from './batches/batch5.ts';
+import { batch6SpecsById } from './batches/batch6.ts';
+import { batch7Specs } from './batches/batch7.ts';
+import { batch8Specs } from './batches/batch8.ts';
 
 /**
- * Declarative v2 registry populated across full-corpus migration batches.
- * Wave 1 wired: batch-1 (20) + batch-2 (19) + batch-3 (19) + batch-4 (20) = 78 specs
- * (+ 13 built-in v2 workbenches = 91 / 162 migrated).
+ * Full-corpus declarative v2 registry (149 declarative specs across batch-1..batch-8).
+ * Combined with the 13 built-in v2 workbenches, all 162 / 162 problems run natively on v2.
  */
 export const DECLARATIVE_V2_SPECS: Record<number, V2ProblemSpec> = {
   ...batch1Specs,
   ...batch2Specs,
   ...batch3Specs,
   ...batch4Specs,
+  ...batch5Specs,
+  ...batch6SpecsById,
+  ...batch7Specs,
+  ...batch8Specs,
 };
 
 export function getDeclarativeV2Spec(id: number): V2ProblemSpec | null {
